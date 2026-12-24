@@ -1,0 +1,686 @@
+{
+ "bosses": {
+  "cronos": {
+   "name": "Cronos",
+   "title": "A Última Hora",
+   "phases": [
+    "O Punho",
+    "A Onda de Choque",
+    "O Mostrador"
+   ]
+  },
+  "omega": {
+   "name": "Omega",
+   "title": "A Porta Aberta",
+   "phases": [
+    "Omega",
+    "A Chama Azul",
+    "Vidro Quebrado"
+   ]
+  },
+  "trovao": {
+   "name": "Trovão Branco",
+   "title": "O Dragão do Céu",
+   "phases": [
+    "A Adaga do Dragão Branco",
+    "Cavaleiro e Dragão"
+   ]
+  },
+  "ritual": {
+   "name": "Omega",
+   "title": "Ritual de Ouroboros",
+   "phases": [
+    "Omega",
+    "Serpente Esmeralda",
+    "Ouroboros"
+   ]
+  },
+  "azazel": {
+   "name": "Azazel",
+   "title": "O Ceifador",
+   "phases": [
+    "Azazel",
+    "O Ouvinte",
+    "O Coro"
+   ]
+  },
+  "guardian": {
+   "name": "Guardião",
+   "title": "Acorrentado no Estige",
+   "phases": [
+    "O Guardião do Estige",
+    "Três Correntes",
+    "Duas Correntes",
+    "A Última Corrente"
+   ]
+  },
+  "crono": {
+   "name": "Cronos",
+   "title": "Antes da Última Hora",
+   "phases": [
+    "Cronos",
+    "Os Selos",
+    "As Seis Torres"
+   ]
+  },
+  "mamon": {
+   "name": "Mamon",
+   "title": "Aquele que Observava",
+   "phases": [
+    "Mamon",
+    "Dois Dedos",
+    "O Altar"
+   ]
+  },
+  "square": {
+   "name": "Guarda da Cidade",
+   "title": "O Único",
+   "phases": [
+    "Guarda da Cidade"
+   ]
+  },
+  "one": {
+   "name": "O Único",
+   "title": "O Único",
+   "phases": [
+    "O Único",
+    "Acima da lei",
+    "Céu Vermelho"
+   ]
+  },
+  "mamonfury": {
+   "name": "Mamon",
+   "title": "Nada Mais a Perder",
+   "phases": [
+    "Mamon",
+    "A Floresta Negra",
+    "Incêndio"
+   ]
+  },
+  "blackring": {
+   "name": "Inimigo Sombrio",
+   "title": "O Inimigo Sombrio",
+   "phases": [
+    "Inimigo Sombrio",
+    "A Máquina",
+    "Eclipse"
+   ]
+  },
+  "reaper": {
+   "name": "Azazel",
+   "title": "A Casa no Kansas",
+   "phases": [
+    "Azazel",
+    "O Anfitrião",
+    "O Ceifador"
+   ]
+  },
+  "shade": {
+   "name": "Sombra do Mal",
+   "title": "A Casa no Kansas",
+   "phases": [
+    "Sombra do Mal",
+    "O Eco",
+    "Última Noite no Kansas"
+   ]
+  },
+  "eclipse": {
+   "name": "O Preso no Gelo",
+   "title": "Brecha do Eclipse",
+   "phases": [
+    "O Preso no Gelo",
+    "Geada Branca"
+   ]
+  },
+  "camp": {
+   "name": "Soldados do Arquiduque",
+   "title": "Brecha do Eclipse",
+   "phases": [
+    "O Acampamento"
+   ]
+  },
+  "hooded": {
+   "name": "O Encapuzado",
+   "title": "Brecha do Eclipse",
+   "phases": [
+    "O Encapuzado",
+    "Quatro Capuzes",
+    "A Brecha Aberta"
+   ]
+  },
+  "x09": {
+   "name": "Módulo T",
+   "title": "A Prisão Enterrada",
+   "phases": [
+    "Módulo T",
+    "X09",
+    "Fúria Emprestada"
+   ]
+  },
+  "depths": {
+   "name": "Sombra do Mal",
+   "title": "A Prisão Enterrada",
+   "phases": [
+    "Sombra do Mal",
+    "A Borda Aberta",
+    "Três Sombras"
+   ]
+  },
+  "akademia": {
+   "name": "Aluno Possuído",
+   "title": "Akademia",
+   "phases": [
+    "O pátio"
+   ]
+  },
+  "headmaster": {
+   "name": "Azazel",
+   "title": "Akademia",
+   "phases": [
+    "Azazel",
+    "Sem Dons",
+    "Chuva Vermelha"
+   ]
+  },
+  "engine": {
+   "name": "Cronos",
+   "title": "Akademia",
+   "phases": [
+    "O Motor",
+    "A Hora da Moenda",
+    "A Última Hora"
+   ]
+  },
+  "lancer": {
+   "name": "Lanceiro Possuído",
+   "title": "Akademia",
+   "phases": [
+    "O pátio"
+   ]
+  },
+  "cultist": {
+   "name": "Encapuzado",
+   "title": "Akademia",
+   "phases": [
+    "O pátio"
+   ]
+  },
+  "castle": {
+   "name": "Guarda do Castelo",
+   "title": "Castelo Machiavelli",
+   "phases": [
+    "As Masmorras"
+   ]
+  },
+  "muster": {
+   "name": "Soldado do Castelo",
+   "title": "Castelo Machiavelli",
+   "phases": [
+    "O Salão da Cúpula"
+   ]
+  },
+  "bruce": {
+   "name": "Bruce",
+   "title": "Castelo Machiavelli",
+   "phases": [
+    "Bruce",
+    "O pátio responde"
+   ]
+  },
+  "agouro": {
+   "name": "Príncipe Agouro",
+   "title": "Castelo Machiavelli",
+   "phases": [
+    "Príncipe Agouro",
+    "Sem ela"
+   ]
+  },
+  "alkor": {
+   "name": "Alkor",
+   "title": "Castelo Machiavelli",
+   "phases": [
+    "Alkor",
+    "A espada oculta"
+   ]
+  },
+  "claw": {
+   "name": "O Carcereiro",
+   "title": "Castelo Machiavelli",
+   "phases": [
+    "O Carcereiro",
+    "Ele está com sua arma"
+   ]
+  },
+  "trent": {
+   "name": "Trent",
+   "title": "Batalha dos Dragões",
+   "phases": [
+    "Trent",
+    "Trovão Vermelho",
+    "A Sombra Negra"
+   ]
+  },
+  "fallen": {
+   "name": "Trent",
+   "title": "Batalha dos Dragões",
+   "phases": [
+    "A Guarda Emprestada",
+    "Mãos na Neve",
+    "Meia-noite Vermelha"
+   ]
+  },
+  "trickster": {
+   "name": "O Trapaceiro",
+   "title": "O Trapaceiro",
+   "phases": [
+    "O Trapaceiro",
+    "Saco de Truques",
+    "Força de Desenho Animado"
+   ]
+  },
+  "wendigo": {
+   "name": "Wendigo",
+   "title": "As Caçadas",
+   "phases": [
+    "Wendigo"
+   ]
+  },
+  "frogman": {
+   "name": "Homem-Sapo",
+   "title": "As Caçadas",
+   "phases": [
+    "Homem-Sapo"
+   ]
+  },
+  "primordial": {
+   "name": "Wendigo Primordial",
+   "title": "As Caçadas",
+   "phases": [
+    "Wendigo Primordial"
+   ]
+  },
+  "royal": {
+   "name": "Guarda Real",
+   "title": "A Fronteira",
+   "phases": [
+    "Guarda Real"
+   ]
+  },
+  "headsman": {
+   "name": "Carrasco",
+   "title": "A Fronteira",
+   "phases": [
+    "Carrasco"
+   ]
+  },
+  "sirius": {
+   "name": "Sirius",
+   "title": "A Fronteira",
+   "phases": [
+    "Sirius",
+    "O Herói Perfeito",
+    "Estrela do Cão"
+   ]
+  },
+  "colray": {
+   "name": "Ray Dux",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Ray Dux, campeão do Vento"
+   ]
+  },
+  "colkung": {
+   "name": "Kung Lee",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Kung Lee, kung fu"
+   ]
+  },
+  "colallan": {
+   "name": "Allan Vance",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Allan Vance, boxe"
+   ]
+  },
+  "colconnor": {
+   "name": "Connor",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Connor, nenhuma regra além de uma"
+   ]
+  },
+  "colbowie": {
+   "name": "Bowie Wick",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Bowie Wick, a dança"
+   ]
+  },
+  "colclint": {
+   "name": "Clint",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Clint, o grandalhão"
+   ]
+  },
+  "colgracie": {
+   "name": "Gracie",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Gracie, jiu-jítsu"
+   ]
+  },
+  "colazrael": {
+   "name": "Azrael",
+   "title": "Torneio do Coliseu",
+   "phases": [
+    "Azrael",
+    "Relâmpago Vermelho",
+    "O Dilúvio"
+   ]
+  },
+  "gadreel": {
+   "name": "Gadreel",
+   "title": "Gadreel",
+   "phases": [
+    "Gadreel",
+    "O Matagal Vermelho",
+    "Caído"
+   ]
+  },
+  "redgiant": {
+   "name": "O Gigante Vermelho",
+   "title": "O Gigante Vermelho",
+   "phases": [
+    "O Gigante Vermelho",
+    "Fúria Vermelha"
+   ]
+  },
+  "procession": {
+   "name": "Os Possuídos",
+   "title": "Appel-Kai",
+   "phases": [
+    "O Desfile"
+   ]
+  },
+  "marksman": {
+   "name": "O Atirador",
+   "title": "Appel-Kai",
+   "phases": [
+    "O Atirador",
+    "A Outra Mão"
+   ]
+  },
+  "sick_thomas": {
+   "name": "Thomas, Doente",
+   "title": "A Fera na Cela",
+   "phases": [
+    "Thomas, Doente",
+    "Olho Verde"
+   ]
+  },
+  "sick_shinkai": {
+   "name": "Shinkai, Doente",
+   "title": "A Fera na Cela",
+   "phases": [
+    "Shinkai, Doente",
+    "Olho Verde"
+   ]
+  },
+  "sick_mikhail": {
+   "name": "Mikhail, Doente",
+   "title": "A Fera na Cela",
+   "phases": [
+    "Mikhail, Doente",
+    "Olho Verde"
+   ]
+  },
+  "beast": {
+   "name": "A Besta",
+   "title": "A Besta do Kansas",
+   "phases": [
+    "A Besta do Kansas",
+    "A Névoa que Rodeia",
+    "Luz Vermelha",
+    "O Céu de Sangue"
+   ]
+  },
+  "cell": {
+   "name": "A Fera na Cela",
+   "title": "A Fera na Cela",
+   "phases": [
+    "A Fera na Cela",
+    "Desespero"
+   ]
+  },
+  "heart": {
+   "name": "O Coração",
+   "title": "A Besta do Kansas",
+   "phases": [
+    "O Coração Dela"
+   ]
+  },
+  "rhadamanthus": {
+   "name": "Radamanto",
+   "title": "A Fronteira",
+   "phases": [
+    "Radamanto",
+    "Os Mortos que Ele Guarda",
+    "O Pássaro-Trovão Negro"
+   ]
+  },
+  "serpent": {
+   "name": "Serpente do Hudson",
+   "title": "As Caçadas",
+   "phases": [
+    "Serpente do Hudson"
+   ]
+  },
+  "thunder": {
+   "name": "Pássaro-Trovão",
+   "title": "As Caçadas",
+   "phases": [
+    "Pássaro-Trovão"
+   ]
+  },
+  "raven": {
+   "name": "Pássaro-Trovão Negro",
+   "title": "As Caçadas",
+   "phases": [
+    "Pássaro-Trovão Negro"
+   ]
+  },
+  "piasa": {
+   "name": "Piasa",
+   "title": "As Caçadas",
+   "phases": [
+    "Piasa"
+   ]
+  },
+  "wyrm": {
+   "name": "O Dragão Negro",
+   "title": "Batalha dos Dragões",
+   "phases": [
+    "Branco contra Negro",
+    "Fogo e Flechas",
+    "Céu Vermelho"
+   ]
+  },
+  "kansas": {
+   "name": "A Casa",
+   "title": "A Casa no Kansas",
+   "phases": []
+  },
+  "prison": {
+   "name": "O Prisioneiro",
+   "title": "A Prisão Enterrada",
+   "phases": []
+  },
+  "hunts": {
+   "name": "As Caçadas",
+   "title": "As Caçadas",
+   "phases": []
+  },
+  "wild": {
+   "name": "O Mundo Aberto",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "O Mundo Aberto"
+   ]
+  },
+  "sata": {
+   "name": "Satã",
+   "title": "O Vazio",
+   "phases": [
+    "Satã"
+   ]
+  },
+  "mamonwild": {
+   "name": "Mamon",
+   "title": "A Cidade Murada",
+   "phases": [
+    "Mamon"
+   ]
+  },
+  "w_wraith": {
+   "name": "Sombra dos Campos",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "Sombra dos Campos"
+   ]
+  },
+  "w_hollow": {
+   "name": "O Esvaziado",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "O Esvaziado"
+   ]
+  },
+  "w_rime": {
+   "name": "Andarilho da Geada",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "Andarilho da Geada"
+   ]
+  },
+  "w_frozen": {
+   "name": "Alabardeiro Congelado",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "Alabardeiro Congelado"
+   ]
+  },
+  "w_fiend": {
+   "name": "Demônio da Muralha",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "Demônio da Muralha"
+   ]
+  },
+  "w_butcher": {
+   "name": "Açougueiro",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "Açougueiro"
+   ]
+  },
+  "w_keeper": {
+   "name": "O Coveiro",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "O Coveiro"
+   ]
+  },
+  "w_knight": {
+   "name": "O Cavaleiro Congelado",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "O Cavaleiro Congelado"
+   ]
+  },
+  "w_antler": {
+   "name": "O Galhado",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "O Galhado"
+   ]
+  },
+  "w_demon": {
+   "name": "Demônio das Salas sem Fim",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "Demônio das Salas sem Fim"
+   ]
+  },
+  "w_lord": {
+   "name": "O Senhor do Castelo sem Fim",
+   "title": "O Mundo Aberto",
+   "phases": [
+    "O Senhor do Castelo sem Fim"
+   ]
+  }
+ },
+ "arenas": {
+  "bloodwood": "Floresta dos tentáculos de sangue",
+  "oubliette": "Cela sob o alçapão",
+  "redcoliseum": "Coliseu do mundo vermelho",
+  "dungeon": "Masmorras do Castelo Machiavelli",
+  "dome": "Salão da cúpula de vidro",
+  "crypt": "Cripta do crânio gigante",
+  "gallery": "Galeria em queda",
+  "courtyard": "Pátio em ruínas",
+  "bunker": "Bunker invadido",
+  "babel": "Topo da Torre de Babel",
+  "spire": "Torre à deriva no céu noturno",
+  "hall": "Salão dentro da torre",
+  "descent": "Escadaria da torre",
+  "summit": "Cume do reino sombrio",
+  "blackwood": "A floresta negra",
+  "hexspire": "Telhado da Torre Negra",
+  "styx": "Caverna do rio Estige",
+  "starfall": "Cidade da Estrela Cadente",
+  "city": "Praça do partido único",
+  "woods": "Floresta no Kansas, à noite",
+  "parlor": "Sala da mesa comprida",
+  "blaze": "A casa em chamas",
+  "prison": "Prisão sob um templo antigo",
+  "den": "Fundo da prisão enterrada",
+  "abyss": "Plataforma sobre o abismo",
+  "colosseum": "O Coliseu das cinco arenas",
+  "icemine": "Mina abandonada sob o acampamento",
+  "warcamp": "O acampamento da resistência, na neve",
+  "bridge": "Ponte sobre a cidade, na neve",
+  "heights": "O céu sobre a ponte",
+  "keep": "Ruínas da fortaleza, à noite",
+  "harbour": "Um porto sob a chuva",
+  "kai": "A avenida em Appel-Kai",
+  "roofs": "Os telhados de Velmara",
+  "belfry": "Sob o relógio de Velmara",
+  "within": "Dentro da Besta",
+  "village": "A Pequena Vila",
+  "camp": "Acampamento dos caçadores",
+  "hudson": "O Hudson, atrás do moinho",
+  "mine": "A mina Hemlock",
+  "swamp": "O pântano do Homem-Sapo",
+  "cliffs": "Os penhascos do Piasa",
+  "snow": "Neve fora de época",
+  "dakota": "Uma vila em Dakota",
+  "pass": "Ponte do juiz",
+  "gate": "Portão do Castelo do Vento",
+  "throne": "Trono do Castelo do Vento",
+  "akademia": "Akademia, a escola na colina",
+  "study": "A sala do diretor",
+  "stadium": "O estádio sob o portão aberto"
+ },
+ "other": {
+  "PARRY!": "APARADO!",
+  "Fastest hands and feet. Lighter blows, many of them, and never where the foe aims.": "As mãos e os pés mais rápidos. Golpes mais leves, muitos deles, e nunca onde o inimigo mira.",
+  "Perfect parries call down a bolt": "Aparos perfeitos invocam um raio",
+  "Thunder Step": "Passo do Trovão",
+  "Fights with his head: ray, rifle and wind from afar, the blade when he must.": "Luta com a cabeça: raio, rifle e vento de longe, a lâmina quando precisa.",
+  "Second dodge is free of recovery": "A segunda esquiva não tem recuperação",
+  "Has to be on top of the foe. Short, brutal and heavy: every blow counts.": "Precisa estar em cima do inimigo. Curto, brutal e pesado: cada golpe conta.",
+  "Heavies leave acid that burns his posture": "Golpes pesados deixam ácido que queima a postura dele"
+ }
+}
