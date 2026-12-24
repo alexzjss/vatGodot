@@ -486,6 +486,15 @@ func _hazards(dt: float) -> void:
 func take(dmg: float, heavy: bool, clip: String) -> float:
 	if not ready_for_hits():
 		return 0.0
+	var low := 0.0
+	if game.task:
+		dmg = game.task.filter(dmg, heavy, clip)
+		if dmg <= 0.0:
+			return 0.0
+		low = minf(hp, game.task.floor_hp())
+		game.task.took(dmg, heavy, clip)
+		if st == "die" or (st == "recoil" and t == 0.0):
+			return dmg
 	if st == "broken":
 		dmg *= 1.5
 		if clip == "exec":
@@ -493,14 +502,15 @@ func take(dmg: float, heavy: bool, clip: String) -> float:
 			set_state("recoil", "execHit" if clips.get("execHit") else "recoil")
 	elif st != "air":
 		posture += dmg * (0.12 if heavy else 0.05)
-	hp = maxf(0.0, hp - dmg)
+	hp = maxf(low, hp - dmg)
 	if clip == "launch" and st in ["idle", "broken"] and juggle_cd <= 0.0:
 		juggle_cd = 11.0
 		atk = ""
 		air_v = 7.6
 		set_state("air", "recoil")
 	elif st == "air":
-		air_v = 2.0
+		# there is a ceiling: without it blow after blow in the air carried him out of the arena for good
+		air_v = 2.0 if position.y < 2.6 else minf(air_v, 0.0)
 		set_state("air", "recoil", 0.03)
 	if hp <= 0.0:
 		atk = ""

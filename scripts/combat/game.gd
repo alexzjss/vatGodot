@@ -13,6 +13,7 @@ var overlay: ShaderMaterial
 var heroes: Array[Hero] = []
 var boss: Boss
 var hazards: Hazards
+var task: Task          # the objective of this battle, if it has one
 var dark := 0.0         # seconds the lights stay out
 var active := 0
 var cam_yaw := 0.0
@@ -86,6 +87,10 @@ func _ready() -> void:
 	boss.build(self, info, foe)
 	boss.position = Vector3(0, 0, -3.0)
 	_control(setup.hero)
+	task = Task.make(foe)
+	if task:
+		add_child(task)
+		task.setup_task(self, foe)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var rect := ColorRect.new()
@@ -98,7 +103,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.game = self
 	layer.add_child(hud)
-	announce(boss.title, Color(1.0, 0.85, 0.7), 2.4)
+	announce(boss.title if not task or not task.solo else task.label, Color(1.0, 0.85, 0.7), 2.4)
 	Snd.play("vs", 0.8, 0.0)
 	Snd.music(foe, 1)
 	_camera(10.0)
@@ -240,19 +245,23 @@ func _process(dt: float) -> void:
 		for h in heroes:
 			h.step(dt)
 		field.step(dt)
-		boss.step(dt * field.rate())
-		field.after_boss()
+		if not task or not task.solo:
+			boss.step(dt * field.rate())
+			field.after_boss()
 		if over == "":
 			hazards.step(dt)
+			if task:
+				task.step(dt)
 		dark = maxf(0.0, dark - dt)
 		if not me.alive() and alive_count() > 0:
 			swap()
 		_camera(dt)
 	lines = maxf(0.0, lines - dt * 2.2)
 	overlay.set_shader_parameter("lines", lines)
-	if over == "" and boss.st == "die":
+	var solo := task != null and task.solo
+	if over == "" and (task.complete if solo else boss.st == "die" and (not task or task.may_win())):
 		_end("win")
-	elif over == "" and alive_count() == 0:
+	elif over == "" and (alive_count() == 0 or (task and task.failed)):
 		_end("lose")
 	if over != "":
 		over_t += dt
@@ -304,6 +313,10 @@ func _burst(p: Vector3, color: Color, size: float) -> void:
 	_fx().impact_burst(p, color, cam.position, size).die(0.16, 0.05)
 
 func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
+	if task:
+		task.attacker = h
+		if task.strike(h, h.kit.damage(dmg), heavy, clip):
+			return
 	var done := boss.take(h.kit.damage(dmg), heavy, clip)
 	if done <= 0.0:
 		return
@@ -343,6 +356,8 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 		return false
 	if h.kit.guards() or ult_t >= 0.0:
 		return false
+	if task and task.wards(h, x):
+		return true
 	var p := h.position + Vector3(0, 1.25, 0) + h.forward() * 0.45
 	if x.kind == "p" and h.parry_t <= h.kit.parry_window():
 		note("parried")
@@ -357,15 +372,20 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 		shake = 0.5
 		announce("PARRY!", GOLD, 0.7)
 		h.kit.parried()
-		boss.posture += 24.0
-		if boss.posture >= 100.0:
-			boss.stagger()
+		if not x.has("from"):   # (blows of the objective do not wear down the boss)
+			boss.posture += 24.0
+			if boss.posture >= 100.0:
+				boss.stagger()
+		if task:
+			task.parried(h, x)
 		return true
 	if h.kit.avoid(x):
 		return true
 	note("hero_hit")
 	Snd.play("hurt")
-	h.hurt(float(x.dmg) * 1.5 * h.kit.taken(), boss.position)
+	h.hurt(float(x.dmg) * 1.5 * h.kit.taken(), x.get("from", boss.position))
+	if task:
+		task.hero_hit(h, x)
 	_burst(p, PINK, 0.5)
 	shake = maxf(shake, 0.6)
 	hold = maxi(hold, 4)
@@ -379,7 +399,7 @@ func boss_swing(b: Boss, x: Dictionary) -> void:
 		_fx().ring(b.position * Vector3(1, 0, 1), float(x.s.r) * 0.75, PINK).die(0.7)
 		shake = maxf(shake, 0.8)
 
-func glint(b: Boss, foot: bool, hand: String) -> void:
+func glint(b: Actor, foot: bool, hand: String) -> void:
 	Snd.play("tell", 0.55)
 	var p := b.fig.bone_position(("ft" if foot else "ha") + hand)
 	_fx().star(p, GOLD, cam.position).die(0.2, 0.1)
@@ -442,7 +462,7 @@ func skill_burst(h: Hero) -> void:
 
 func ultimate(h: Hero) -> void:
 	Snd.play("ultimate")
-	if ult_t >= 0.0 or not boss.ready_for_hits():
+	if ult_t >= 0.0 or not (boss.ready_for_hits() or (task and task.solo)):
 		return
 	note("ultimate")
 	ult_t = 0.0
@@ -511,6 +531,9 @@ func _ultimate(dt: float) -> void:
 	shake = maxf(0.0, shake - dt * 2.8)
 	if ult_t >= 2.2:
 		ult_t = -1.0
+		if task:
+			task.attacker = h
+			task.ult(h)
 		var done := boss.take(h.kit.damage(Catalog.ULTS[h.kit.ult].dmg), true, "ult")
 		field.ult_landed(h, h.kit.ult)
 		combo += int(done > 0.0) * 6

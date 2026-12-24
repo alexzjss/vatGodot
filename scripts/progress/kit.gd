@@ -328,10 +328,13 @@ func _button() -> String:
 func hit(dmg: float, post: float, react: String) -> void:
 	var g: Game = hero.game
 	var boss: Boss = g.boss
-	if not boss.ready_for_hits():
+	var solo: bool = g.task != null and g.task.solo   # waves without a boss: the blow goes to whoever is near
+	if not solo and not boss.ready_for_hits():
 		return
 	var heavy := react in ["heavy", "blast", "break", "launch"]
 	g.strike(hero, dmg * (1.0 + 0.5 * charged) * hero.damage_scale, heavy, "launch" if react == "launch" else "blast" if react == "blast" else "skill")
+	if solo:
+		return
 	if boss.st not in ["broken", "die"]:
 		boss.posture += post * 0.35 * g.field.post()
 		if boss.posture >= 100.0 and boss.st != "air":

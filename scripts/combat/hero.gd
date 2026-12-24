@@ -44,6 +44,7 @@ func airborne() -> bool:
 ## seconds in which hazards leave this hero alone after one of them landed
 var mercy := 0.0
 var struggle := 0
+var benched := false   # out of this fight (the ring of the tournament)
 
 func seize() -> void:
 	struggle = 0
@@ -83,6 +84,8 @@ func step(dt: float) -> void:
 	var to := flat(boss.position)
 	# a big body is reached from further out
 	to = to.normalized() * maxf(0.1, to.length() - (boss.radius - 0.5))
+	if game.task:
+		to = game.task.aim(self, to)
 	if not driven:
 		_brain(dt, boss, to)
 	match st:
@@ -134,11 +137,23 @@ func _push_off(boss: Boss) -> void:
 	if d.length() < room and absf(position.y - boss.position.y) < 1.2 and st != "dodge":
 		position += d.normalized() * (room - d.length())
 
+## the battle may refuse skills, tool or ultimate (and says why)
+func _sealed(a: String) -> bool:
+	if not game.task or a not in ["skill", "skill2", "skill3", "tool", "ult"]:
+		return false
+	var why: String = game.task.seal("ult" if a == "ult" else "skill")
+	if why == "":
+		return false
+	game.announce(why, Color(0.85, 0.7, 1.0), 1.2)
+	return true
+
 func _act(boss: Boss, to: Vector3) -> void:
 	if buffer == "":
 		return
 	var a := buffer
 	buffer = ""
+	if _sealed(a):
+		return
 	match a:
 		"light":
 			if boss.st == "broken" and to.length() < 3.0 * kit.reach():
@@ -223,6 +238,8 @@ func _attack(_dt: float, boss: Boss, to: Vector3) -> void:
 	if struck and t >= hit and buffer in ["skill", "skill2", "skill3", "tool", "ult"]:
 		var b := buffer
 		buffer = ""
+		if _sealed(b):
+			return
 		if b == "tool":
 			kit.tool_()
 		elif b == "ult":
@@ -341,6 +358,8 @@ func _brain(dt: float, boss: Boss, to: Vector3) -> void:
 			return
 	# answer the blow that is coming
 	var threat := boss.threat_to(self)
+	if game.task:
+		threat = game.task.threat(self, threat)
 	if threat.x >= 0.0 and threat.x < 0.16 and st in ["idle", "move", "attack"] and think <= 0.0:
 		think = 0.35
 		var r: float = randf()
@@ -353,11 +372,14 @@ func _brain(dt: float, boss: Boss, to: Vector3) -> void:
 	var lead: Hero = game.heroes[game.active]
 	var out := -to.normalized() if lead == self else boss.flat(lead.position).normalized().rotated(Vector3.UP, lane * 1.5 if lane != 0.0 else 2.4)
 	var spot := boss.position + out * (boss.radius + 1.0)
+	var errand: Variant = game.task.goal_spot(self) if game.task else null
+	if errand != null:
+		spot = errand
 	var go := flat(spot)
 	wish = go.normalized() * (0.85 if go.length() > 0.35 else 0.0)
 	if st == "air" and t > 0.2:
 		press("light")
-	elif to.length() < 2.4 and boss.st != "die":
+	elif to.length() < 2.4 and boss.st != "die" and (errand == null or go.length() < 2.0):
 		wish = Vector3.ZERO
 		if st == "attack" and t > 0.18 and buffer == "":
 			if combo >= 1 and combo < 3 and randf() < 0.02:
