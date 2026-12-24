@@ -60,6 +60,7 @@ static func play(n: String, volume := 1.0, pitch := 0.06) -> void:
 ## theme: a boss id (or "menu"); level: the phase, 1 to 3
 static func music(theme: String, level := 1) -> void:
 	var s := _me()
+	theme = {"sata": "shade", "mamonwild": "mamon"}.get(theme, theme)
 	var name := "music_menu" if theme == "menu" else "music_%s_%d" % [theme, clampi(level, 1, 3)]
 	if theme != "menu" and _stream(name) == null:
 		name = "music_base_%d" % clampi(level, 1, 3)
