@@ -37,7 +37,7 @@ void fragment() {
 	METALLIC = metal ? 0.6 : 0.0;
 	SPECULAR = metal ? 0.8 : 0.2;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = base * shadow_tint * 0.42 + rim_color * smoothstep(0.35, 0.55, fres) * rim_power * (0.25 + base * 1.5) + flash_color * flash;
+	EMISSION = base * (shadow_tint * 0.55 + vec3(0.22, 0.17, 0.20)) + rim_color * smoothstep(0.35, 0.55, fres) * rim_power * (0.25 + base * 1.5) + flash_color * flash;
 	if (abs(kind - 7.0) < 0.5) EMISSION = base * 4.0;
 }
 

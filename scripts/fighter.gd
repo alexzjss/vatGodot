@@ -51,3 +51,19 @@ func pose(n: String, t: float) -> void:
 	anim.play(n, 0.0)
 	anim.seek(t, true)
 	anim.pause()
+
+## where the blade was during the moment that ends at time t of animation n: newest first
+func blade_path(n: String, t: float, back: float, reach := Vector2(0.18, 0.95), steps := 18) -> Array:
+	var pivot: Node3D = find_child("weapon_pivot", true, false)
+	var out := []
+	for i in steps + 1:
+		pose(n, maxf(0.0, t - back * i / steps))
+		var x := pivot.global_transform
+		var y := x.basis.y.normalized()
+		out.append([x.origin + y * reach.x, x.origin + y * reach.y])
+	pose(n, t)
+	return out
+
+func bone_position(bone: String) -> Vector3:
+	var sk: Skeleton3D = find_children("*", "Skeleton3D", true, false)[0]
+	return sk.global_transform * sk.get_bone_global_pose(sk.find_bone(bone)).origin
