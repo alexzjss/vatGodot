@@ -159,8 +159,8 @@ const bosses = {}, failed = [];
 for (const [id, C] of Object.entries(BOSSES)) {
   if (C.arena === 'wild' || id === 'dummy') continue;
   const fig = C.fig || id;
-  if (!existsSync(`${WEB}/fighters/${fig}/model.glb`)) { failed.push([id, 'model built in code']); continue; }
-  if (!Object.keys(C.attacks || {}).length || !C.clips) { failed.push([id, 'no attack table']); continue; }
+  if (!existsSync(`${WEB}/fighters/${fig}/model.glb`) || id === 'beast') continue; // drawn by code: see below
+  if (!Object.keys(C.attacks || {}).length || !C.clips || id === 'wyrm') continue; // handled below
   try {
     const D = await read(fig), body = solid(D), style = C.style || { freq: 1.3, stride: .38, lean: 10 }, anims = {}, info = {};
     const G = C.prop ? prop(C.prop) : null;
@@ -173,6 +173,34 @@ for (const [id, C] of Object.entries(BOSSES)) {
     console.log(id, Object.keys(anims).length);
   } catch (e) { failed.push([id, e.message.slice(0, 160)]); }
 }
+// the three who come down sick: the hero's own body gone green, the hatchet and the way they use it
+{
+  const { TURNED_ATTACKS, turnedClips } = await web('src/combat/turned.js');
+  const { HATCHET } = await web('src/anim/weaponClips.js');
+  const G = prop('hatchet');
+  for (const hero of ['thomas', 'shinkai', 'mikhail']) {
+    const id = `sick_${hero}`, C = BOSSES[id], D = await read(hero), body = solid(D), anims = {}, info = {};
+    // the face is painted by a picture and keeps it; everything else is drained towards green
+    for (const m of D.meshes) if (m.C) for (let i = 0; i < m.C.length; i += 3) { const l = (m.C[i] + m.C[i + 1] + m.C[i + 2]) / 3; m.C[i] = m.C[i] * .55 + l * .2; m.C[i + 1] = m.C[i + 1] * .7 + l * .35 + .02; m.C[i + 2] = m.C[i + 2] * .45 + l * .15; }
+    D.meshes = D.meshes.filter(m => m.name !== 'weapon' && m.name !== 'sheath');
+    const style = { freq: 1.4, stride: .38, lean: 12 }, spec = { idle: { dur: 2.99 }, walk: { dur: 1 / style.freq, move: [0, 2.4, 4] } };
+    for (const name of new Set([...Object.keys(TURNED_ATTACKS), ...KEEP])) { const c = turnedClips[name]; if (c?.K) spec[name] = { clip: c, dur: Math.min(c.dur, 8), hits: TURNED_ATTACKS[name]?.hits?.map(h => h.t) || null }; }
+    for (const [name, s] of Object.entries(spec)) { anims[name] = bake(D, body, HATCHET, style, s, G?.hold); info[name] = +((anims[name].length - 1) / FPS).toFixed(3); }
+    await write(D, anims, geoOf(G.geo), id);
+    const attacks = { ...TURNED_ATTACKS };
+    delete attacks.cough; // they stop to cough: a rest, not an attack
+    bosses[id] = { name: C.name, title: C.title, arena: C.arena, big: false, hp: 3200, color: C.warm, phases: C.phases.map(p => p[1] || p[0]), clips: info, attacks, then: [], tune: {} };
+    console.log(id, Object.keys(anims).length);
+  }
+}
+// The walking parts of these chapters have nobody to fight: in the duel each one is the run of fights that follows it.
+const run = (id, then, arena) => { const C = BOSSES[id]; bosses[id] = { name: C.name, title: C.title, arena, big: false, hp: 0, color: C.warm, phases: [], clips: {}, attacks: {}, then, tune: {}, gauntlet: true }; };
+// (the models drawn by code: posed and written by creatures.mjs)
+const { creatures } = await import('./creatures.mjs');
+Object.assign(bosses, await creatures({ web, THREE, io, WEB, OUT }));
+run('kansas', ['reaper', 'shade'], 'woods');
+run('prison', ['x09', 'depths'], 'prison');
+run('hunts', ['wendigo', 'serpent', 'thunder', 'frogman', 'piasa', 'primordial', 'raven'], 'camp');
 data.cronos = bosses.cronos;
 writeFileSync(`${OUT}/data/fighters.json`, JSON.stringify(data, (k, v) => typeof v === 'function' ? undefined : v));
 writeFileSync(`${OUT}/data/bosses.json`, JSON.stringify(bosses, (k, v) => typeof v === 'function' ? undefined : v));

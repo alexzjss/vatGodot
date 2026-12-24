@@ -34,6 +34,8 @@ static func timeline(id: String, atk: String, a: Dictionary, T: Dictionary) -> A
 		o.merge(extra, true)
 		return o
 	var cue := _cues(a)
+	# attacks written for the fighters drawn by code carry their own list (tools/creatures.mjs)
+	out.append_array(a.get("plan", []).map(func(p): return [float(p[0]), str(p[1]), (p[2] as Dictionary).duplicate()]))
 	# ---- what the data itself describes ----
 	for t in a.get("rifts", []):
 		out.append(_z(t, "foe", tn.call("rift", {"col": "white", "lead": 0.22})))

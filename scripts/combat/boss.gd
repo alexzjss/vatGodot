@@ -23,6 +23,8 @@ var title := "CRONOS"
 var phase_names: Array = []
 var tune := {}
 var plan: Array = []      # what the running attack still has to do
+var speed := 2.6         # how fast it walks; 0 for one that is rooted
+var heavy := false       # too large to be thrown into the air
 var signature: Array = [] # moves kept for the turn of a phase
 var owed := ""            # one of them, waiting to be started
 var hidden := false
@@ -54,6 +56,8 @@ func build(g: Node, info: Dictionary, id: String) -> void:
 		top = maxf(top, bb.end.y * mi.global_transform.basis.get_scale().y)
 	tall = maxf(0.0, top - 2.4)
 	radius = maxf(radius, 0.5 + tall * 0.25)
+	speed = float(info.get("speed", 2.6))
+	heavy = bool(info.get("heavy", false))
 	max_hp = clampf(float(info.get("hp", 7000.0)) * 0.85, 4500.0, 9500.0)
 	hp = max_hp
 	set_state("intro", "intro")
@@ -117,8 +121,8 @@ func step(dt: float) -> void:
 		"idle":
 			face(to, dt, 8.0)
 			wait -= dt
-			if to.length() > 2.7 + radius:
-				position += to.normalized() * 2.6 * dt
+			if to.length() > 2.7 + radius and speed > 0.0:
+				position += to.normalized() * speed * dt
 				loop("walk")
 			else:
 				loop("idle")
@@ -494,7 +498,7 @@ func take(dmg: float, heavy: bool, clip: String) -> float:
 	elif st != "air":
 		posture += dmg * (0.12 if heavy else 0.05)
 	hp = maxf(0.0, hp - dmg)
-	if clip == "launch" and st in ["idle", "broken"] and juggle_cd <= 0.0:
+	if clip == "launch" and st in ["idle", "broken"] and juggle_cd <= 0.0 and not heavy:
 		juggle_cd = 11.0
 		atk = ""
 		air_v = 7.6

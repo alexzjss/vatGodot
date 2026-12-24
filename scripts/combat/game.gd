@@ -63,6 +63,10 @@ func _ready() -> void:
 	_bind()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/fighters.json"))
 	bosses = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/bosses.json"))
+	# a chapter part with nobody of its own stands for the run of fights after it
+	while bosses[setup.queue[setup.index]].get("gauntlet", false):
+		var at: int = setup.index
+		setup.queue = setup.queue.slice(0, at) + bosses[setup.queue[at]].then + setup.queue.slice(at + 1)
 	var foe: String = setup.queue[setup.index]
 	var info: Dictionary = bosses[foe]
 	arena = Stage.make(info.arena if setup.arena == "" or setup.mode == "campaign" else setup.arena)

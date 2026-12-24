@@ -115,14 +115,22 @@ func campaign() -> void:
 
 ## the chapter's opponent and whoever follows it, keeping those that already exist here
 func _queue(foe: String) -> Array:
+	if not bosses.has(foe):
+		return []
 	var ids: Array = [foe]
-	if bosses.has(foe):
-		ids.append_array(bosses[foe].then)
+	if AFTER.has(foe):
+		ids.append_array(AFTER[foe])
+	elif foe == "cell":
+		# whoever waits under the trapdoor is one of the other two
+		ids.append("sick_shinkai" if heroes[hero] == "thomas" else "sick_thomas")
+	elif bosses[foe].get("gauntlet", false):
+		ids = bosses[foe].then
 	else:
-		ids.append_array(AFTER.get(foe, []))
+		ids.append_array(bosses[foe].then)
 	return ids.filter(func(id): return bosses.has(id))
 
-const AFTER := {"kansas": ["reaper", "shade"], "prison": ["x09", "depths"], "hunts": ["wendigo", "frogman", "primordial"], "beast": ["martie"]}
+## chapters whose list on the web also names who only appears inside the fight
+const AFTER := {"rhadamanthus": ["royal", "headsman", "sirius"], "beast": ["heart"]}
 
 func duel() -> void:
 	_page("DUELO")
