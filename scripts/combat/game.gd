@@ -365,6 +365,8 @@ func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
 	if clip == "launch":
 		announce("LANÇADO!", h.color, 0.7)
 		_fx().ring(boss.position * Vector3(1, 0, 1), 0.8, h.color).die(0.6)
+	if heavy or clip == "slam":
+		arena.strike_ground(boss.position, 1.1 if clip == "slam" else 0.55, h.color)
 	if clip == "slam":
 		_fx().ring(boss.position * Vector3(1, 0, 1), 1.3, h.color).die(0.8, 0.2)
 		shake = 1.0
@@ -425,6 +427,7 @@ func boss_swing(b: Boss, x: Dictionary) -> void:
 	Snd.play("boom" if x.kind == "r" else "swing_heavy", 0.7)
 	if x.kind == "r":
 		_fx().ring(b.position * Vector3(1, 0, 1), float(x.s.r) * 0.75, PINK).die(0.7)
+		arena.strike_ground(b.position, 1.0)
 		shake = maxf(shake, 0.8)
 
 func glint(b: Actor, foot: bool, hand: String) -> void:
@@ -471,6 +474,7 @@ func phase_burst(b: Boss) -> void:
 	hazards.clear()
 	dark = 0.0
 	_fx().ring(b.position * Vector3(1, 0, 1), 2.6, PINK).die(1.2, 0.3)
+	arena.strike_ground(b.position, 1.5)
 	for h in heroes:
 		if h.alive():
 			h.vel = (h.position - b.position).normalized() * 14.0
@@ -567,6 +571,7 @@ func _ultimate(dt: float) -> void:
 		combo += int(done > 0.0) * 6
 		combo_t = 2.0
 		_fx().ring(boss.position * Vector3(1, 0, 1), 2.0, h.color).die(0.9, 0.2)
+		arena.strike_ground(boss.position, 1.5, h.color)
 		h.set_state("idle")
 		boss.position.y = 0.0
 		if boss.st == "attack":
