@@ -43,7 +43,7 @@ func _run() -> void:
 	_press("restart")
 	await _wait(30)
 	game = _find(Game)
-	_check("vitória leva ao próximo (index=%s titulo=%s over=%s)" % [Game.setup.index, game.boss.title if game else "-", game.over if game else "-"], game != null and Game.setup.index == 1 and game.boss.title == "CRONO")
+	_check("vitória leva ao próximo (index=%s titulo=%s over=%s)" % [Game.setup.index, game.boss.title if game else "-", game.over if game else "-"], game != null and Game.setup.index == 1 and game.boss.title == str(game.bosses[queue[1]].name).to_upper())
 	game.over = "win"
 	_press("menu")
 	await _wait(30)
