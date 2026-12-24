@@ -1,0 +1,482 @@
+class_name Game
+extends Node3D
+# the fight: input, camera, the loud answers to every event, and the start and end of it
+
+const ROSTER := [["shinkai", Color(0.35, 0.65, 1.0)], ["mikhail", Color(0.25, 1.0, 0.8)], ["thomas", Color(0.55, 1.0, 0.2)]]
+const PINK := Color(1.0, 0.18, 0.4)
+const GOLD := Color(1.0, 0.72, 0.2)
+
+var arena: Arena
+var cam: Camera3D
+var hud: Hud
+var overlay: ShaderMaterial
+var heroes: Array[Hero] = []
+var boss: Boss
+var active := 0
+var cam_yaw := 0.0
+var shake := 0.0
+var lines := 0.0
+var hold := 0          # frames of hit-stop left
+var slow := 0.0        # seconds of slow motion left
+var combo := 0
+var combo_t := 0.0
+var call_text := ""
+var call_color := Color.WHITE
+var call_t := 0.0
+var ult_t := -1.0
+var ult_hero: Hero
+var over := ""
+var over_t := 0.0
+var paused := false
+var log_events := {}
+
+# test harness
+var bot := false
+var primed := false   # test: everyone starts with the ultimate ready
+var frame := 0
+var frames := 0
+var snaps: Array = []
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a == "--bot":
+			bot = true
+		elif a == "--ult":
+			primed = true
+		elif a.begins_with("--frames="):
+			frames = int(a.trim_prefix("--frames="))
+		elif a.begins_with("--snap="):
+			for n in a.trim_prefix("--snap=").split(","):
+				snaps.append(int(n))
+		elif a.begins_with("--seed="):
+			seed(int(a.trim_prefix("--seed=")))
+	_bind()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/fighters.json"))
+	arena = Arena.new()
+	add_child(arena)
+	cam = Camera3D.new()
+	cam.fov = 55
+	add_child(cam)
+	for i in ROSTER.size():
+		var h := Hero.new()
+		add_child(h)
+		h.build(ROSTER[i][0], ROSTER[i][1], self, data[ROSTER[i][0]])
+		h.position = Vector3([0.0, -2.0, 2.0][i], 0, 4.5)
+		h.yaw = PI
+		heroes.append(h)
+		if primed:
+			h.energy = 100.0
+	boss = Boss.new()
+	add_child(boss)
+	boss.build(self, data.cronos)
+	boss.position = Vector3(0, 0, -3.0)
+	_control(0)
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay = ShaderMaterial.new()
+	overlay.shader = preload("res://shaders/anime.gdshader")
+	rect.material = overlay
+	layer.add_child(rect)
+	hud = Hud.new()
+	hud.game = self
+	layer.add_child(hud)
+	announce("A ÚLTIMA HORA", Color(1.0, 0.85, 0.7), 2.4)
+	_camera(10.0)
+	if not snaps.is_empty():
+		RenderingServer.render_loop_enabled = false
+
+func _bind() -> void:
+	var map := {
+		"up": [KEY_W, KEY_UP, [JOY_AXIS_LEFT_Y, -1.0]], "down": [KEY_S, KEY_DOWN, [JOY_AXIS_LEFT_Y, 1.0]],
+		"left": [KEY_A, KEY_LEFT, [JOY_AXIS_LEFT_X, -1.0]], "right": [KEY_D, KEY_RIGHT, [JOY_AXIS_LEFT_X, 1.0]],
+		"cam_left": [[JOY_AXIS_RIGHT_X, -1.0]], "cam_right": [[JOY_AXIS_RIGHT_X, 1.0]],
+		"light": [KEY_J, "m1", "b%d" % JOY_BUTTON_X], "heavy": [KEY_K, KEY_E, "b%d" % JOY_BUTTON_Y],
+		"dodge": [KEY_SPACE, KEY_SHIFT, "b%d" % JOY_BUTTON_A], "parry": [KEY_L, "m2", "b%d" % JOY_BUTTON_B, "b%d" % JOY_BUTTON_LEFT_SHOULDER],
+		"skill": [KEY_Q, "b%d" % JOY_BUTTON_RIGHT_SHOULDER], "ult": [KEY_V, KEY_R, "b%d" % JOY_BUTTON_DPAD_DOWN],
+		"swap": [KEY_TAB, KEY_C, "b%d" % JOY_BUTTON_DPAD_RIGHT, "b%d" % JOY_BUTTON_DPAD_LEFT],
+		"pause": [KEY_ESCAPE, KEY_P, "b%d" % JOY_BUTTON_START], "restart": [KEY_ENTER, "b%d" % JOY_BUTTON_START],
+	}
+	for action: String in map:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action, 0.2)
+		for k in map[action]:
+			var e: InputEvent
+			if k is int:
+				e = InputEventKey.new()
+				e.physical_keycode = k
+			elif k is Array:
+				e = InputEventJoypadMotion.new()
+				e.axis = k[0]
+				e.axis_value = k[1]
+			elif k.begins_with("m"):
+				e = InputEventMouseButton.new()
+				e.button_index = MOUSE_BUTTON_LEFT if k == "m1" else MOUSE_BUTTON_RIGHT
+			else:
+				e = InputEventJoypadButton.new()
+				e.button_index = int(k.substr(1))
+			InputMap.action_add_event(action, e)
+
+func _control(i: int) -> void:
+	heroes[active].driven = false
+	active = i
+	heroes[i].driven = not bot
+	heroes[i].damage_scale = 1.0
+	for k in heroes.size():
+		if k != i:
+			heroes[k].damage_scale = 0.5
+
+func swap() -> void:
+	for n in range(1, 3):
+		var i := (active + n) % 3
+		if heroes[i].alive():
+			_control(i)
+			announce(heroes[i].id.to_upper(), heroes[i].color, 0.8)
+			return
+
+func _unhandled_input(e: InputEvent) -> void:
+	if over != "":
+		if e.is_action_pressed("restart") and over_t > 1.0:
+			get_tree().reload_current_scene()
+		return
+	if e.is_action_pressed("pause"):
+		paused = not paused
+		Engine.time_scale = 0.0 if paused else 1.0
+		if paused:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
+	if paused or bot:
+		return
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		cam_yaw = clampf(cam_yaw + e.relative.x * 0.004, -PI, PI)
+	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if e.is_action_pressed("swap"):
+		swap()
+	for a in ["light", "heavy", "dodge", "parry", "skill", "ult"]:
+		if e.is_action_pressed(a):
+			heroes[active].press(a)
+
+func alive_count() -> int:
+	return heroes.filter(func(h): return h.alive()).size()
+
+## Cronos favours whoever is being played, but not always
+func pick_target() -> Hero:
+	var up := heroes.filter(func(h): return h.alive())
+	if up.is_empty():
+		return null
+	if heroes[active].alive() and randf() < 0.45:
+		return heroes[active]
+	return up.pick_random()
+
+func _process(dt: float) -> void:
+	frame += 1
+	_harness()
+	if paused:
+		hud.queue_redraw()
+		return
+	call_t -= dt
+	combo_t -= dt
+	if combo_t <= 0.0:
+		combo = 0
+	if hold > 0:
+		hold -= 1
+		Engine.time_scale = 0.06 if hold > 0 else 1.0
+	elif slow > 0.0:
+		slow -= dt / maxf(Engine.time_scale, 0.01)
+		Engine.time_scale = 0.3 if slow > 0.0 else 1.0
+	if ult_t >= 0.0:
+		_ultimate(dt)
+	else:
+		var me := heroes[active]
+		if me.driven:
+			var v := Input.get_vector("left", "right", "up", "down")
+			var f := -cam.global_basis.z
+			f.y = 0.0
+			f = f.normalized()
+			me.wish = (f * -v.y + f.cross(Vector3.UP) * v.x).limit_length(1.0)
+		for h in heroes:
+			h.step(dt)
+		boss.step(dt)
+		if not me.alive() and alive_count() > 0:
+			swap()
+		_camera(dt)
+	lines = maxf(0.0, lines - dt * 2.2)
+	overlay.set_shader_parameter("lines", lines)
+	if over == "" and boss.st == "die":
+		_end("win")
+	elif over == "" and alive_count() == 0:
+		_end("lose")
+	if over != "":
+		over_t += dt
+		if over == "lose":
+			boss.fig.anim.speed_scale = 1.0
+	hud.queue_redraw()
+
+func _camera(dt: float) -> void:
+	var me := heroes[active]
+	var to := boss.position - me.position
+	to.y = 0.0
+	if bot:
+		cam_yaw += dt * 0.12
+	else:
+		cam_yaw += Input.get_axis("cam_left", "cam_right") * dt * 2.4
+		cam_yaw = lerpf(cam_yaw, 0.0, 1.0 - exp(-0.6 * dt))
+	var dir := (to.normalized() if to.length() > 0.2 else me.forward()).rotated(Vector3.UP, -cam_yaw - 0.24)
+	var back := clampf(4.6 + to.length() * 0.35, 4.6, 8.0)
+	var want := me.position - dir * back + Vector3(0, 2.15 + me.position.y * 0.6 + to.length() * 0.08, 0)
+	var flat := Vector2(want.x, want.z)
+	if flat.length() > Arena.R + 0.7:
+		flat = flat.normalized() * (Arena.R + 0.7)
+		want.x = flat.x
+		want.z = flat.y
+	cam.position = cam.position.lerp(want, 1.0 - exp(-10.0 * dt))
+	var at := me.position.lerp(boss.position, 0.42) + Vector3(0, 1.15, 0)
+	cam.look_at(at, Vector3.UP)
+	shake = maxf(0.0, shake - dt * 2.8)
+	cam.h_offset = randf_range(-1, 1) * shake * shake * 0.22
+	cam.v_offset = randf_range(-1, 1) * shake * shake * 0.22
+
+# ---- what happens when blows meet ----
+func note(k: String) -> void:
+	log_events[k] = log_events.get(k, 0) + 1
+
+func announce(text: String, color: Color, time := 1.4) -> void:
+	call_text = text
+	call_color = color
+	call_t = time
+
+func _fx() -> Fx:
+	var f := Fx.new()
+	add_child(f)
+	return f
+
+func _burst(p: Vector3, color: Color, size: float) -> void:
+	_fx().impact_burst(p, color, cam.position, size).die(0.16, 0.05)
+
+func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
+	var done := boss.take(dmg, heavy, clip)
+	if done <= 0.0:
+		return
+	note("hit_" + clip)
+	combo += 1
+	combo_t = 2.0
+	h.energy = minf(100.0, h.energy + (6.0 if heavy else 3.0))
+	var p := boss.position + Vector3(randf_range(-0.2, 0.2), randf_range(0.9, 1.5), randf_range(-0.2, 0.2))
+	_burst(p, h.color, 0.62 if heavy else 0.34)
+	shake = maxf(shake, 0.55 if heavy else 0.25)
+	if heavy:
+		hold = maxi(hold, 7)
+		lines = maxf(lines, 0.5)
+	else:
+		hold = maxi(hold, 3)
+	if clip == "launch":
+		announce("LANÇADO!", h.color, 0.7)
+		_fx().ring(boss.position * Vector3(1, 0, 1), 0.8, h.color).die(0.6)
+	if clip == "slam":
+		_fx().ring(boss.position * Vector3(1, 0, 1), 1.3, h.color).die(0.8, 0.2)
+		shake = 1.0
+	if clip == "exec":
+		announce("EXECUÇÃO", PINK, 1.2)
+		slow = 0.7
+		lines = 1.0
+
+## returns true when the blow is used up (taken or parried)
+func boss_hits(h: Hero, x: Dictionary) -> bool:
+	if h.st == "down" or (h.st == "dodge" and h.t < 0.32):
+		if h.st == "dodge":
+			note("dodged")
+		return false
+	if h.st == "skill" or ult_t >= 0.0:
+		return false
+	var p := h.position + Vector3(0, 1.25, 0) + h.forward() * 0.45
+	if x.kind == "p" and h.parry_t <= 0.24:
+		note("parried")
+		h.parry_t = 9.0
+		h.set_state("parry", "parryHit", 0.02)
+		h.riposte_t = 1.0
+		h.energy = minf(100.0, h.energy + 14.0)
+		_burst(p, GOLD, 0.8)
+		hold = 10
+		lines = 0.7
+		shake = 0.5
+		announce("PARRY!", GOLD, 0.7)
+		boss.posture += 24.0
+		if boss.posture >= 100.0:
+			boss.stagger()
+		return true
+	note("hero_hit")
+	h.hurt(float(x.dmg) * 1.5, boss.position)
+	_burst(p, PINK, 0.5)
+	shake = maxf(shake, 0.6)
+	hold = maxi(hold, 4)
+	if not h.alive():
+		announce(h.id.to_upper() + " CAIU", PINK, 1.6)
+	return true
+
+func boss_swing(b: Boss, x: Dictionary) -> void:
+	if x.kind == "r":
+		_fx().ring(b.position * Vector3(1, 0, 1), float(x.s.r) * 0.75, PINK).die(0.7)
+		shake = maxf(shake, 0.8)
+
+func glint(b: Boss, foot: bool, hand: String) -> void:
+	var p := b.fig.bone_position(("ft" if foot else "ha") + hand)
+	_fx().star(p, GOLD, cam.position).die(0.2, 0.1)
+
+func danger(p: Vector3, r: float, time: float) -> Node3D:
+	var f := _fx()
+	f.position = Vector3(p.x, 0, p.z)
+	f.disc(r, Color(1.0, 0.06, 0.12), time)
+	f.die(0.2, time)
+	return f
+
+func shockwave(p: Vector3) -> Node3D:
+	var f := _fx()
+	f.position = Vector3(p.x, 0, p.z)
+	f.wave(PINK)
+	return f
+
+func orb(p: Vector3, size: float) -> Node3D:
+	var f := _fx()
+	f.position = p
+	f.orb(size, PINK)
+	return f
+
+func vanish_burst(p: Vector3) -> void:
+	_burst(p + Vector3(0, 1.1, 0), PINK, 0.6)
+
+func afterimage(h: Hero) -> void:
+	var f := _fx()
+	for i in 14:
+		var from := h.position + Vector3(randf_range(-0.3, 0.3), randf_range(0.2, 1.7), randf_range(-0.3, 0.3))
+		f.streak(from, h.vel.normalized() * randf_range(0.5, 1.4), h.color)
+	f.die(0.28)
+
+func phase_burst(b: Boss) -> void:
+	_fx().ring(b.position * Vector3(1, 0, 1), 2.6, PINK).die(1.2, 0.3)
+	for h in heroes:
+		if h.alive():
+			h.vel = (h.position - b.position).normalized() * 14.0
+	announce(["", "A ONDA DE CHOQUE", "O MOSTRADOR"][b.phase], PINK, 2.2)
+	lines = 1.0
+	shake = 1.0
+
+func skill_burst(h: Hero) -> void:
+	var f := _fx()
+	var p := boss.position + Vector3(0, 1.1, 0)
+	if h.id == "shinkai":
+		f.bolt(p + Vector3(0.4, 7, 0), p, h.color, cam.position, 0.02, 0.3, 4)
+		f.bolt(h.position + Vector3(0, 1.0, 0), p, h.color, cam.position, 0.008, 0.2, 2)
+	f.ring(h.position * Vector3(1, 0, 1), 1.0, h.color)
+	f.die(0.35, 0.08)
+	lines = 0.8
+
+func ultimate(h: Hero) -> void:
+	if ult_t >= 0.0 or not boss.ready_for_hits():
+		return
+	note("ultimate")
+	ult_t = 0.0
+	ult_hero = h
+	Engine.time_scale = 1.0
+	hold = 0
+	h.position = boss.position + (h.position - boss.position).normalized() * 2.0
+	h.position.y = 0.0
+	h.face(h.flat(boss.position), 1.0, 60.0)
+	h.set_state("skill", "awaken" if h.clips.get("awaken") else "finale", 0.1)
+	for o in heroes:
+		o.visible = o == h
+		o.edges.clear()
+		if o.trail:
+			o.trail.queue_free()
+			o.trail = null
+	announce({"shinkai": "RAIJIN", "mikhail": "VENDAVAL", "thomas": "JULGAMENTO"}[h.id], h.color, 2.6)
+
+## three cuts of the camera, then everything lands at once
+func _ultimate(dt: float) -> void:
+	var h := ult_hero
+	var before := ult_t
+	ult_t += dt
+	var f := h.forward()
+	var side := f.cross(Vector3.UP)
+	var chest := h.position + Vector3(0, 1.3, 0)
+	lines = 0.6
+	if ult_t < 0.55:
+		cam.position = chest + f * (1.5 - ult_t * 0.5) + side * 0.5 + Vector3(0, 0.1, 0)
+		cam.look_at(chest + Vector3(0, 0.15, 0), Vector3.UP)
+	elif ult_t < 1.1:
+		cam.position = chest - f * 1.6 + side * (1.6 - (ult_t - 0.55)) + Vector3(0, -0.7, 0)
+		cam.look_at(boss.position + Vector3(0, 1.4, 0), Vector3.UP)
+		if before < 0.55:
+			h.set_state("skill", "exec", 0.05)
+	else:
+		cam.position = boss.position + side * 5.2 + Vector3(0, 1.6, 0) - f * 1.0
+		cam.look_at(boss.position + Vector3(0, 1.4, 0), Vector3.UP)
+	if ult_t >= 1.1:
+		for o in heroes:
+			o.visible = true
+	for k in 6:
+		var at := 1.25 + k * 0.13
+		if before < at and ult_t >= at:
+			var p := boss.position + Vector3(0, 1.2, 0)
+			var fx := _fx()
+			var a := randf() * TAU
+			var dir := Vector3(cos(a), randf_range(-0.4, 0.8), sin(a)).normalized()
+			var across := dir.cross(Vector3.UP).normalized()
+			var edges_ := []
+			for i in 12:
+				var u := i / 11.0
+				var q := p + (across * cos(u * PI) + dir * sin(u * PI)) * 2.0
+				edges_.append([p.lerp(q, 0.55), q])
+			fx.arc(edges_, h.color, 3.0)
+			fx.bolt(p + Vector3(randf_range(-2, 2), 7, randf_range(-2, 2)), p, h.color, cam.position, 0.02, 0.35, 3)
+			fx.die(0.35, 0.08)
+			_burst(p + dir * 0.3, h.color, 0.55)
+			shake = 0.8
+	cam.h_offset = randf_range(-1, 1) * shake * 0.08
+	cam.v_offset = randf_range(-1, 1) * shake * 0.08
+	shake = maxf(0.0, shake - dt * 2.8)
+	if ult_t >= 2.2:
+		ult_t = -1.0
+		var done := boss.take(520.0, true, "ult")
+		combo += int(done > 0.0) * 6
+		combo_t = 2.0
+		_fx().ring(boss.position * Vector3(1, 0, 1), 2.0, h.color).die(0.9, 0.2)
+		h.set_state("idle")
+		boss.position.y = 0.0
+		if boss.st == "attack":
+			boss.rest(0.8)
+
+func _end(result: String) -> void:
+	over = result
+	over_t = 0.0
+	Engine.time_scale = 1.0
+	hold = 0
+	slow = 1.0 if result == "win" else 0.0
+
+func _harness() -> void:
+	if primed and frame == 160:
+		ultimate(heroes[0])
+	if not snaps.is_empty():
+		get_viewport().disable_3d = frame < int(snaps[0]) - 3
+		var next: int = snaps[0]
+		if frame == next - 3:
+			RenderingServer.render_loop_enabled = true
+		if frame == next:
+			_snap(next)
+			snaps.pop_front()
+	if frames > 0 and frame >= frames:
+		print("frames=%d boss_hp=%d/%d phase=%d over=%s heroes=%s" % [frame, boss.hp, boss.max_hp, boss.phase, over, heroes.map(func(h): return int(h.hp))])
+		print("events=", log_events)
+		get_tree().quit()
+
+func _snap(n: int) -> void:
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute("res://build")
+	get_viewport().get_texture().get_image().save_png("res://build/play_%d.png" % n)
+	if snaps.is_empty() and frames == 0:
+		get_tree().quit()
+	else:
+		RenderingServer.render_loop_enabled = false

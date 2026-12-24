@@ -1,0 +1,270 @@
+class_name Boss
+extends Actor
+# Cronos: picks an attack for the distance, walks into it, and lands each hit at the drawn moment
+
+var attacks := {}
+var atk := ""
+var target: Hero
+var done := {}
+var wait := 2.0
+var posture := 0.0
+var phase := 0
+var fired := 0
+var air_v := 0.0
+var juggle_cd := 6.0   # he will not be thrown up again before this runs out
+var rings: Array = []
+var shots: Array = []
+var marks: Array = []
+var last_atk := ""
+
+func build(g: Node, info: Dictionary) -> void:
+	attacks = info.attacks
+	setup("cronos", Color(1.0, 0.22, 0.42), g, info)
+	max_hp = 7000.0
+	hp = max_hp
+	set_state("intro", "intro")
+
+func airborne() -> bool:
+	return position.y > 0.3
+
+func ready_for_hits() -> bool:
+	return st not in ["intro", "phase", "die", "blink"]
+
+## x: seconds until a blow of his reaches this hero (-1: none), y: 1 when it can be parried
+func threat_to(h: Hero) -> Vector2:
+	if st != "attack":
+		return Vector2(-1, 0)
+	var list: Array = attacks[atk].get("hits", [])
+	for i in list.size():
+		var x: Dictionary = list[i]
+		if not done.has(i) and x.t > t and _reaches(x, h, 0.5):
+			return Vector2(x.t - t, 1.0 if x.kind == "p" else 0.0)
+	return Vector2(-1, 0)
+
+func _reaches(x: Dictionary, h: Hero, slack: float) -> bool:
+	var d := flat(h.position)
+	var s: Dictionary = x.get("s", {"type": "arc", "r": 3.0, "a": 75})
+	if d.length() > float(s.r) + slack:
+		return false
+	if s.type == "circle":
+		return true
+	return rad_to_deg(forward().angle_to(d.normalized())) <= float(s.a) + 5.0
+
+func step(dt: float) -> void:
+	t += dt
+	juggle_cd -= dt
+	_hazards(dt)
+	if position.y > 0.0 or air_v > 0.0:
+		air_v -= (7.0 if st == "air" else 26.0) * dt
+		position.y = maxf(0.0, position.y + air_v * dt)
+	if target == null or not target.alive():
+		target = game.pick_target()
+	var to := flat(target.position) if target else Vector3.FORWARD
+	fig.anim.speed_scale = 1.0
+	match st:
+		"intro", "phase", "recoil":
+			face(to, dt, 6.0)
+			if t >= length(st):
+				rest(0.4)
+		"idle":
+			face(to, dt, 8.0)
+			wait -= dt
+			if to.length() > 3.2:
+				position += to.normalized() * 2.6 * dt
+				loop("walk")
+			else:
+				loop("idle")
+			if wait <= 0.0 and game.alive_count() > 0:
+				target = game.pick_target()
+				_choose()
+		"attack":
+			_attack(dt, to)
+		"air":
+			if position.y <= 0.0:
+				rest(0.5)
+		"broken":
+			if t >= length("broken"):
+				posture = 0.0
+				rest(0.3)
+		"die":
+			fig.anim.speed_scale = 1.0 if t < length("die") - 0.05 else 0.0
+	slide(dt)
+
+func rest(extra := 0.0) -> void:
+	st = "idle"
+	t = 0.0
+	atk = ""
+	wait = [0.6, 0.35, 0.15][phase] + extra
+
+func _choose() -> void:
+	var d := flat(target.position).length()
+	var pool: Array = []
+	var total := 0.0
+	for k in attacks:
+		var a: Dictionary = attacks[k]
+		if k == "rewind" or k == last_atk:
+			continue
+		var w: float = a.w[phase]
+		if w > 0.0 and d >= a.range[0] and d <= a.range[1]:
+			pool.append([k, w])
+			total += w
+	if pool.is_empty():
+		wait = 0.3
+		return
+	var r := randf() * total
+	for p in pool:
+		r -= p[1]
+		if r <= 0.0:
+			start(p[0])
+			return
+	start(pool[-1][0])
+
+func start(k: String) -> void:
+	atk = k
+	last_atk = k
+	done = {}
+	fired = 0
+	face(flat(target.position), 1.0, 60.0)
+	set_state("attack", k, 0.12)
+	var a: Dictionary = attacks[k]
+	for i in a.get("hits", []).size():
+		var x: Dictionary = a.hits[i]
+		if x.kind == "r":
+			var centre := position
+			if a.has("leap"):
+				centre = target.position
+			marks.append(game.danger(centre, float(x.s.r), x.t))
+
+func _attack(dt: float, to: Vector3) -> void:
+	var a: Dictionary = attacks[atk]
+	var list: Array = a.get("hits", [])
+	var next_t := 99.0
+	for i in list.size():
+		if not done.has(i):
+			next_t = list[i].t
+			break
+	if t < next_t - 0.14:
+		face(to, dt, 7.0)
+	# drawn steps towards the target: [from, to, stop distance, speed]
+	for m in a.get("moves", []):
+		if t >= m[0] and t <= m[1] and to.length() > m[2]:
+			position += to.normalized() * minf(float(m[3]) * dt, to.length() - m[2])
+	if a.has("leap") and t >= a.leap[0] and t <= a.leap[1]:
+		var u: float = (t - a.leap[0]) / (a.leap[1] - a.leap[0])
+		position.y = sin(u * PI) * 3.6
+		var mark: Vector3 = marks[-1].position if marks and is_instance_valid(marks[-1]) else target.position
+		position.x = lerpf(position.x, mark.x, 1.0 - exp(-7.0 * dt))
+		position.z = lerpf(position.z, mark.z, 1.0 - exp(-7.0 * dt))
+	if a.has("blink") and t >= a.blink and fired == 0:
+		fired = 1
+		game.vanish_burst(position)
+		position = target.position - target.forward() * 1.9
+		position.y = 0.0
+		face(flat(target.position), 1.0, 60.0)
+		game.vanish_burst(position)
+	for i in list.size():
+		var x: Dictionary = list[i]
+		if done.has(i):
+			continue
+		if x.kind == "p" and not done.has("g%d" % i) and t >= x.t - 0.30:
+			done["g%d" % i] = true
+			game.glint(self, x.get("foot", 0) == 1, x.get("hand", "R"))
+		if t >= x.t:
+			done[i] = true
+			game.boss_swing(self, x)
+			for h: Hero in game.heroes:
+				if h.alive() and _reaches(x, h, 0.0) and h.position.y < 2.0:
+					game.boss_hits(h, x)
+					if st != "attack":
+						return
+	for i in a.get("rings", []).size():
+		var r: Dictionary = a.rings[i]
+		if not done.has("r%d" % i) and t >= r.t and (not r.get("p3", 0) or phase == 2):
+			done["r%d" % i] = true
+			rings.append({"node": game.shockwave(position), "r": 0.5, "v": float(r.v), "max": float(r.max), "hit": {}})
+	var proj: Array = a.get("proj", [])
+	for i in proj.size():
+		if not done.has("p%d" % i) and t >= proj[i].t:
+			done["p%d" % i] = true
+			_shoot(to.normalized(), 1.8 if proj[i].get("big", 0) else 1.0)
+	if a.has("fan") and not done.has("fan") and t >= a.fan.t:
+		done["fan"] = true
+		var n: int = a.fan.n
+		for i in n:
+			_shoot(to.normalized().rotated(Vector3.UP, lerpf(-a.fan.spread * 0.5, a.fan.spread * 0.5, i / float(n - 1))), 0.8)
+	if t >= length(atk):
+		rest()
+
+func _shoot(dir: Vector3, size: float) -> void:
+	var p := position + Vector3(0, 1.2, 0) + dir * 0.8
+	shots.append({"node": game.orb(p, size), "dir": dir, "size": size, "life": 2.2})
+
+func _hazards(dt: float) -> void:
+	for r in rings.duplicate():
+		r.r += r.v * dt
+		var ring: TorusMesh = r.node.get_child(0).mesh
+		ring.inner_radius = maxf(0.05, r.r - 0.06)
+		ring.outer_radius = r.r + 0.06
+		for h: Hero in game.heroes:
+			if h.alive() and not r.hit.has(h) and absf(Vector2(h.position.x - r.node.position.x, h.position.z - r.node.position.z).length() - r.r) < 0.35 and h.position.y < 0.6:
+				r.hit[h] = true
+				game.boss_hits(h, {"kind": "r", "dmg": 10})
+		if r.r > r.max:
+			r.node.queue_free()
+			rings.erase(r)
+	for s in shots.duplicate():
+		s.life -= dt
+		s.node.position += s.dir * 13.0 * dt
+		var gone: bool = s.life <= 0.0
+		for h: Hero in game.heroes:
+			var d: Vector3 = h.position + Vector3(0, 1.1, 0) - s.node.position
+			if h.alive() and not gone and d.length() < 0.45 + 0.2 * s.size:
+				gone = game.boss_hits(h, {"kind": "p", "dmg": 9.0 * s.size})
+		if gone:
+			s.node.queue_free()
+			shots.erase(s)
+	marks = marks.filter(func(m): return is_instance_valid(m))
+
+## a hit from the heroes; returns the damage actually taken
+func take(dmg: float, heavy: bool, clip: String) -> float:
+	if not ready_for_hits():
+		return 0.0
+	if st == "broken":
+		dmg *= 1.5
+		if clip == "exec":
+			posture = 0.0
+			set_state("recoil", "execHit" if clips.get("execHit") else "recoil")
+	elif st != "air":
+		posture += dmg * (0.12 if heavy else 0.05)
+	hp = maxf(0.0, hp - dmg)
+	if clip == "launch" and st in ["idle", "broken"] and juggle_cd <= 0.0:
+		juggle_cd = 11.0
+		atk = ""
+		air_v = 7.6
+		set_state("air", "recoil")
+	elif st == "air":
+		air_v = 2.0
+		set_state("air", "recoil", 0.03)
+	if hp <= 0.0:
+		atk = ""
+		set_state("die", "die", 0.1)
+		return dmg
+	var want := 2 if hp < max_hp * 0.33 else 1 if hp < max_hp * 0.66 else 0
+	if want > phase and st != "air":
+		phase = want
+		atk = ""
+		set_state("phase", "phase", 0.15)
+		game.phase_burst(self)
+	elif posture >= 100.0 and st not in ["broken", "air"]:
+		stagger()
+	return dmg
+
+func stagger() -> void:
+	posture = 100.0
+	atk = ""
+	set_state("broken", "broken", 0.1)
+	game.announce("GUARDA QUEBRADA", Color(1.0, 0.8, 0.3))
+
+func slam() -> void:
+	if st == "air":
+		air_v = -18.0
