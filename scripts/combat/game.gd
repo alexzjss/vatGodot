@@ -35,6 +35,7 @@ var log_events := {}
 ## what to fight: set by the menu before the scene is made
 static var setup := {"queue": ["cronos"], "index": 0, "arena": "courtyard", "hero": 0, "mode": "duel", "menu": true}
 var bosses := {}
+var story: StoryDirector
 
 # test harness
 var bot := false
@@ -101,12 +102,20 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.game = self
 	layer.add_child(hud)
-	announce(boss.title, Color(1.0, 0.85, 0.7), 2.4)
-	Snd.play("vs", 0.8, 0.0)
 	Snd.music(foe, 1)
 	_camera(10.0)
+	story = StoryDirector.new()
+	story.game = self
+	add_child(story)
+	if not story.open_fight():
+		_intro()
 	if not snaps.is_empty():
 		RenderingServer.render_loop_enabled = false
+
+func _intro() -> void:
+	boss.set_state("intro", "intro")
+	announce(Story.boss_name(str(boss.get_meta("id")), boss.title).to_upper(), Color(1.0, 0.85, 0.7), 2.4)
+	Snd.play("vs", 0.8, 0.0)
 
 func _bind() -> void:
 	var map := {
@@ -158,8 +167,12 @@ func swap() -> void:
 			return
 
 func _unhandled_input(e: InputEvent) -> void:
+	if story.blocking or (story.waiting and e.is_action_pressed("restart")):
+		return
 	if over != "":
 		if e.is_action_pressed("restart") and over_t > 1.0:
+			setup["retry"] = over == "lose"
+
 			if over == "win" and setup.index + 1 < setup.queue.size():
 				setup.index += 1
 				get_tree().reload_current_scene()
@@ -215,6 +228,10 @@ func _process(dt: float) -> void:
 	if paused:
 		hud.queue_redraw()
 		return
+	if story.blocking:
+		lines = maxf(0.0, lines - dt * 2.2)
+		overlay.set_shader_parameter("lines", lines)
+		return
 	call_t -= dt
 	combo_t -= dt
 	if combo_t <= 0.0:
@@ -251,7 +268,7 @@ func _process(dt: float) -> void:
 	elif over == "" and alive_count() == 0:
 		_end("lose")
 	if over != "":
-		over_t += dt
+		over_t = 0.0 if story.waiting else over_t + dt
 		if over == "lose":
 			boss.fig.anim.speed_scale = 1.0
 	hud.queue_redraw()
@@ -417,7 +434,8 @@ func phase_burst(b: Boss) -> void:
 	for h in heroes:
 		if h.alive():
 			h.vel = (h.position - b.position).normalized() * 14.0
-	announce(str(b.phase_names[b.phase]).to_upper() if b.phase < b.phase_names.size() else "FÚRIA", PINK, 2.2)
+	announce(Story.phase_name(str(b.get_meta("id")), b.phase, str(b.phase_names[b.phase])).to_upper() if b.phase < b.phase_names.size() else "FÚRIA", PINK, 2.2)
+	story.phase(b.phase + 1)
 	lines = 1.0
 	shake = 1.0
 
@@ -519,6 +537,7 @@ func _end(result: String) -> void:
 	Engine.time_scale = 1.0
 	hold = 0
 	slow = 1.0 if result == "win" else 0.0
+	story.close_fight(result)
 
 func _harness() -> void:
 	if primed and frame == 160:

@@ -109,8 +109,11 @@ func campaign() -> void:
 	_page("CAMPANHA")
 	for c: Dictionary in chapters:
 		var queue := _queue(c.foe)
-		var names := queue.map(func(id): return bosses[id].name)
-		_button(c.name, _fight.bind(queue, "", "campaign"), "%s\n%s" % [c.text, ", ".join(names) if queue else "Ainda não portado."], not queue.is_empty())
+		var names := queue.map(func(id): return Story.boss_name(id, bosses[id].name))
+		var seen := Story.seen_count(c.id, queue)
+		var mark := "  — concluído" if Story.chapter_done(c.id) else ""
+		var hint := "%s\n%s%s" % [c.text, ", ".join(names) if queue else "Ainda não portado.", "\nCenas vistas: %d" % seen if seen else ""]
+		_button(c.name + mark, _fight.bind(queue, "", "campaign", c.id), hint, not queue.is_empty())
 	_button("Voltar", main_menu)
 
 ## the chapter's opponent and whoever follows it, keeping those that already exist here
@@ -134,17 +137,17 @@ const AFTER := {"rhadamanthus": ["royal", "headsman", "sirius"], "beast": ["hear
 
 func duel() -> void:
 	_page("DUELO")
-	_button("Arena: %s" % (arenas[stage_pick].title if stage_pick else "a do oponente"), func():
+	_button("Arena: %s" % (Story.arena_name(stage_pick, arenas[stage_pick].title) if stage_pick else "a do oponente"), func():
 		var keys: Array = [""] + arenas.keys()
 		stage_pick = keys[(keys.find(stage_pick) + 1) % keys.size()]
 		duel(), "Aperte para passar pelas arenas.")
 	for id: String in bosses:
 		var b: Dictionary = bosses[id]
-		_button("%s" % b.name, _fight.bind([id], stage_pick, "duel"), str(b.title))
+		_button(Story.boss_name(id, b.name), _fight.bind([id], stage_pick, "duel"), Story.boss_title(id, str(b.title)))
 	_button("Voltar", main_menu)
 
-func _fight(queue: Array, arena_name: String, mode: String) -> void:
-	Game.setup = {"queue": queue, "index": 0, "arena": arena_name, "hero": hero, "mode": mode}
+func _fight(queue: Array, arena_name: String, mode: String, chapter := "") -> void:
+	Game.setup = {"queue": queue, "index": 0, "arena": arena_name, "hero": hero, "mode": mode, "chapter": chapter, "story": true}
 	get_parent().add_child(Game.new())
 	queue_free()
 
