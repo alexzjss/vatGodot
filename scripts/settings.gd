@@ -4,8 +4,9 @@ extends RefCounted
 
 const PATH := "user://options.cfg"
 const NAMES := {"quality": ["Baixa", "Média", "Alta"], "flash": ["Fracos", "Médios", "Fortes"], "screen": ["Janela", "Tela cheia"],
-	"sfx": ["Mudo", "25%", "50%", "75%", "100%"], "music": ["Muda", "25%", "50%", "75%", "100%"]}
+	"sfx": ["Mudo", "25%", "50%", "75%", "100%"], "music": ["Muda", "25%", "50%", "75%", "100%"], "difficulty": ["Fácil", "Normal", "Difícil"]}
 const ROWS := [
+	["Dificuldade", "difficulty", "Fácil, Normal ou Difícil: a vida dos chefes e o quanto os golpes deles machucam. Vale a partir da próxima luta."],
 	["Qualidade", "quality", "Baixa: resolução interna menor, sem brilho nem serrilhado suave. Para PCs modestos."],
 	["Clarões", "flash", "A força dos clarões quando um golpe acerta."],
 	["Tela", "screen", "Janela ou tela cheia."],
@@ -13,7 +14,7 @@ const ROWS := [
 	["Música", "music", "Volume dos temas."],
 ]
 
-static var values := {"quality": 2, "flash": 1, "screen": 0, "sfx": 3, "music": 2}
+static var values := {"quality": 2, "flash": 1, "screen": 0, "sfx": 3, "music": 2, "difficulty": 1}
 ## 0 weak to 1 strong
 static var flash := 0.5
 

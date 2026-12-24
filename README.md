@@ -32,6 +32,11 @@ A lógica está em `scripts/progress/`. Testes: `tools/test_progress.gd` (usa um
 
 Do jogo web ficaram de fora: as formas Dourada e Prateada (Azrael e Alice não entraram; Caça-Relâmpago virou habilidade comum), despertar, trajes, forja e relíquias. Várias habilidades são versões simplificadas, e armas trocadas usam as animações do estilo original do herói.
 
+## Dificuldade e equilíbrio
+Em **Opções**, Fácil, Normal ou Difícil mudam a vida dos chefes e o dano dos golpes deles (vale a partir da próxima luta). O ajuste por chefe fica em `scripts/combat/balance.gd`. `tools/test_balance.gd` põe o computador para lutar até o fim contra todos e mede vitórias, duração, vida que sobrou, custo por quadro, nós que ficam, personagens fora da arena e travamentos (`-- --dif=0|1|2 --seeds=3 --only=omega,one`). Os números vêm do computador jogando com o equipamento inicial, não de pessoas.
+
+No controle, A confirma e B volta nos menus; `tools/test_pad.gd` percorre as telas e a luta só com o controle (simulado).
+
 ## Teste automático
 O computador luta sozinho, sem tela:
 

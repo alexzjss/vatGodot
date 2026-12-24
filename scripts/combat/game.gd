@@ -365,7 +365,7 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 		return true
 	note("hero_hit")
 	Snd.play("hurt")
-	h.hurt(float(x.dmg) * 1.5 * h.kit.taken(), boss.position)
+	h.hurt(float(x.dmg) * 1.5 * h.kit.taken() * Balance.damage(str(boss.get_meta("id"))), boss.position)
 	_burst(p, PINK, 0.5)
 	shake = maxf(shake, 0.6)
 	hold = maxi(hold, 4)
