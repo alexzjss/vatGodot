@@ -16,10 +16,11 @@ static func hub(m: Menu, id := "") -> void:
 	m._button("Equipamento", equipment.bind(m, id), "Habilidades, supremo, arma e acessórios.")
 	m._button("Árvore de habilidades", tree.bind(m, id), "Gaste os pontos ganhos nas lutas.")
 	m._button("Atributos", attributes.bind(m, id), "Gaste almas em força, vigor, agilidade e espírito.")
+	m._button("Forja e relíquias", forge.bind(m, id), "Melhore as armas com o que os chefes deixam.")
 	m._button("Voltar", m.main_menu)
 
 const ROWS := [["skills", 0, "Habilidade 1", "Q / RB"], ["skills", 1, "Habilidade 2", "F / LT"], ["skills", 2, "Habilidade 3", "G / RT"],
-	["ult", 0, "Supremo", "V / ▼"], ["weapon", 0, "Arma", ""], ["acc", 0, "Acessório 1", "H / ▲"], ["acc", 1, "Acessório 2", "H / ▲"], ["acc", 2, "Acessório 3", "H / ▲"]]
+	["ult", 0, "Supremo", "V / ▼"], ["weapon", 0, "Arma", ""], ["outfit", 0, "Traje", ""], ["acc", 0, "Acessório 1", "H / ▲"], ["acc", 1, "Acessório 2", "H / ▲"], ["acc", 2, "Acessório 3", "H / ▲"]]
 
 static func equipment(m: Menu, id: String, focus := 0) -> void:
 	m._page("EQUIPAR %s" % id.to_upper())
@@ -29,6 +30,8 @@ static func equipment(m: Menu, id: String, focus := 0) -> void:
 		var k := Progress.equipped(id, r[0], r[1])
 		var shut: bool = r[0] == "skills" and r[1] >= Progress.slots(id)
 		var name_: String = "abre na árvore" if shut else "vazio" if k == "" else str(Catalog.item(k).name)
+		if r[0] == "weapon" and Progress.plus(k) > 0:
+			name_ += " +%d" % Progress.plus(k)
 		var hint := "Terceira Arte, na árvore de habilidades." if shut else str(Catalog.item(k).get("text", "Nada neste espaço."))
 		if r[3] != "":
 			hint += "\nBotão: " + r[3]
@@ -51,7 +54,7 @@ static func choose(m: Menu, id: String, row: int) -> void:
 		var open := k == "" or Progress.unlocked(k)
 		var text: String = "Nada" if k == "" else str(d.name)
 		if not open:
-			text += "   (nível %d)" % d.lv
+			text += "   (faça na forja)" if d.has("forge") else "   (nível %d)" % d.lv
 		elif k != "" and k == now:
 			text = "◆ " + text
 		var b: Button = m._button(text, func():
@@ -145,4 +148,46 @@ static func attributes(m: Menu, id: String, focus := 0) -> void:
 		if i == focus:
 			b.grab_focus()
 		i += 1
+	m._button("Voltar", hub.bind(m, id))
+
+static func _cost(c: Dictionary) -> String:
+	var out: Array = []
+	for k: String in c:
+		out.append("%d %s (%d)" % [c[k], "almas" if k == "almas" else Catalog.MATS[k], Progress.data().souls if k == "almas" else Progress.data().mats[k]])
+	return ", ".join(out)
+
+static func forge(m: Menu, id: String, focus := "") -> void:
+	m._page("FORJA: %s" % id.to_upper())
+	var D := Progress.data()
+	var l: Label = m._label(m.box, 22, Color(1.0, 0.86, 0.55))
+	l.text = "Almas %d\n%s\nRelíquias: %d (+%d%% de vida)" % [D.souls, "   ".join(Catalog.MATS.keys().map(func(k): return "%s %d" % [Catalog.MATS[k], D.mats[k]])), D.relics.size(), D.relics.size() * 6]
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.custom_minimum_size.x = 640
+	var add := func(key: String, text: String, hint: String, enabled: bool, act: Callable) -> void:
+		var b: Button = m._button(text, func():
+			if act.call():
+				Snd.play("ultimate", 0.6, 0.0)
+			else:
+				Snd.play("guard", 0.5, 0.0)
+			forge(m, id, key), hint, enabled)
+		if key == focus and enabled:
+			b.grab_focus()
+	for k: String in Catalog.choices(id, "weapon"):
+		var w: Dictionary = Catalog.WEAPONS[k]
+		if w.has("forge") and k not in D.made:
+			add.call(k, "Fazer: %s" % w.name, "%s\nCusta %s" % [w.text, _cost(w.forge)], true, Progress.make.bind(k))
+		elif Progress.unlocked(k):
+			var n := Progress.plus(k)
+			var full := n >= Catalog.TEMPER.size()
+			add.call(k, "%s +%d%s" % [w.name, n, "  (máximo)" if full else ""], "Já no limite." if full else "Têmpera +%d: mais 8%% de dano.\nCusta %s" % [n + 1, _cost(Catalog.TEMPER[n])], not full, Progress.temper.bind(k))
+	for k: String in Catalog.MATS:
+		add.call(k, "Comprar: %s" % Catalog.MATS[k], "%d almas" % Catalog.MAT_PRICE[k], true, Progress.buy_mat.bind(k))
+	for n: String in Catalog.WARES:
+		var has: bool = n in D.relics
+		add.call(n, "Relíquia: %s%s" % [n, "  (sua)" if has else ""], "%d almas. Mais 6%% de vida aos três." % Catalog.WARES[n], not has, Progress.buy_relic.bind(n))
+	if not D.relics.is_empty():
+		var r: Label = m._label(m.box, 20, Color(0.75, 1.0, 0.85))
+		r.text = "Guardadas: " + ", ".join(D.relics)
+		r.autowrap_mode = TextServer.AUTOWRAP_WORD
+		r.custom_minimum_size.x = 640
 	m._button("Voltar", hub.bind(m, id))

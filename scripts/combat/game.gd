@@ -113,7 +113,7 @@ func _bind() -> void:
 		"light": [KEY_J, "m1", "b%d" % JOY_BUTTON_X], "heavy": [KEY_K, KEY_E, "b%d" % JOY_BUTTON_Y],
 		"dodge": [KEY_SPACE, KEY_SHIFT, "b%d" % JOY_BUTTON_A], "parry": [KEY_L, "m2", "b%d" % JOY_BUTTON_B, "b%d" % JOY_BUTTON_LEFT_SHOULDER],
 		"skill": [KEY_Q, "b%d" % JOY_BUTTON_RIGHT_SHOULDER], "skill2": [KEY_F, [JOY_AXIS_TRIGGER_LEFT, 1.0]],
-		"skill3": [KEY_G, [JOY_AXIS_TRIGGER_RIGHT, 1.0]], "tool": [KEY_H, "b%d" % JOY_BUTTON_DPAD_UP], "ult": [KEY_V, KEY_R, "b%d" % JOY_BUTTON_DPAD_DOWN],
+		"skill3": [KEY_G, [JOY_AXIS_TRIGGER_RIGHT, 1.0]], "tool": [KEY_H, "b%d" % JOY_BUTTON_DPAD_UP], "awaken": [KEY_X, "b%d" % JOY_BUTTON_RIGHT_STICK], "ult": [KEY_V, KEY_R, "b%d" % JOY_BUTTON_DPAD_DOWN],
 		"swap": [KEY_TAB, KEY_C, "b%d" % JOY_BUTTON_DPAD_RIGHT, "b%d" % JOY_BUTTON_DPAD_LEFT],
 		"pause": [KEY_ESCAPE, KEY_P, "b%d" % JOY_BUTTON_START], "restart": [KEY_ENTER, "b%d" % JOY_BUTTON_START], "menu": [KEY_BACKSPACE, KEY_M, "b%d" % JOY_BUTTON_BACK],
 	}
@@ -181,12 +181,15 @@ func _unhandled_input(e: InputEvent) -> void:
 	if paused or bot:
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		cam_yaw = clampf(cam_yaw + e.relative.x * 0.004, -PI, PI)
+		if heroes[active].kit.tools.aiming:
+			heroes[active].kit.tools.nudge(e.relative)
+		else:
+			cam_yaw = clampf(cam_yaw + e.relative.x * 0.004, -PI, PI)
 	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if e.is_action_pressed("swap"):
 		swap()
-	for a in ["light", "heavy", "dodge", "parry", "skill", "skill2", "skill3", "tool", "ult"]:
+	for a in ["light", "heavy", "dodge", "parry", "skill", "skill2", "skill3", "tool", "ult", "awaken"]:
 		# a trigger is an axis: only the moment it crosses counts
 		if e is InputEventJoypadMotion and not Input.is_action_just_pressed(a):
 			continue
@@ -261,6 +264,8 @@ func _process(dt: float) -> void:
 	hud.queue_redraw()
 
 func _camera(dt: float) -> void:
+	if field.camera(cam):
+		return
 	var me := heroes[active]
 	var to := boss.position - me.position
 	to.y = 0.0

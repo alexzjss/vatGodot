@@ -27,6 +27,13 @@ var slips := 0
 var dashed := false      # one air dash per juggle
 var bounced := false
 var answered := false
+var forms: Awaken
+var tools: Tools
+var extra := 0           # cortes a mais de Azrael
+var rolls := 0           # suplex encadeado
+var holding := false     # o inimigo está nos braços dele
+var dropped := false
+var misses := 0          # Alice: um em cada dois
 
 func _init(h: Hero) -> void:
 	hero = h
@@ -35,8 +42,14 @@ func _init(h: Hero) -> void:
 	weapon = Catalog.WEAPONS[weapon_id]
 	ult = Progress.equipped(id, "ult")
 	_numbers()
+	Outfit.wear(h.fig, id, Progress.equipped(id, "outfit"))
 	_model()
-	h.max_hp = 100.0 * (1.0 + 0.07 * Progress.attr(id, "vigor") + (0.14 if knows("grit") else 0.0))
+	for a: String in accs():
+		if a in ["rifle", "picareta"]:
+			h.clips = Style.put(h.fig, h.clips, id + "_" + a)
+	forms = Awaken.new(self)
+	tools = Tools.new(self)
+	h.max_hp = 100.0 * (1.0 + 0.07 * Progress.attr(id, "vigor") + 0.06 * Progress.data().relics.size() + (0.14 if knows("grit") else 0.0))
 	h.hp = h.max_hp
 	h.energy = 40.0
 
@@ -57,25 +70,48 @@ func _numbers() -> void:
 	hero.stats = S
 
 func _model() -> void:
-	if weapon_id == Catalog.START[id].weapon or weapon.mesh == "" or hero.pivot == null:
+	if weapon_id == Catalog.START[id].weapon or hero.pivot == null:
 		return
-	var found := hero.pivot.find_children("*", "MeshInstance3D", true, false)
+	# the weapon's own way of fighting, with its own timing
+	hero.clips = Style.put(hero.fig, hero.clips, id + "_" + weapon_id)
+	var S := Style.data(id + "_" + weapon_id)
+	if not S.is_empty():
+		hero.stats.hits = S.hits
+		hero.stats.cancel = S.cancel
+		hero.stats.heavy = [float(weapon.heavy), float(S.heavy[1]), float(S.heavy[2])]
+	if weapon.mesh == "":
+		return
 	for mi: MeshInstance3D in hero.fig.find_children("sheath*", "MeshInstance3D", true, false):
 		mi.visible = false
-	if found.is_empty():
+	var held := weapon_mesh()
+	if held == null:
 		return
-	var mi: MeshInstance3D = found[0]
 	if weapon.mesh == "bare":
-		mi.visible = false
+		held.visible = false
 		return
-	var scene: Node = load("res://assets/weapons/%s.glb" % weapon.mesh).instantiate()
-	var src: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
-	var mat: ShaderMaterial = mi.get_surface_override_material(0).duplicate()
+	put_model(held, weapon.mesh)
+
+func weapon_mesh() -> MeshInstance3D:
+	if hero.pivot == null:
+		return null
+	var found := hero.pivot.find_children("*", "MeshInstance3D", true, false)
+	return found[0] if not found.is_empty() else null
+
+## the material of a weapon built from vertex colours, with its ink line
+func steel() -> ShaderMaterial:
+	var mat: ShaderMaterial = weapon_mesh().get_surface_override_material(0).duplicate()
 	mat.set_shader_parameter("use_map", false)
 	var line: ShaderMaterial = mat.next_pass.duplicate()
 	line.set_shader_parameter("smooth_from_uv", true)
 	line.set_shader_parameter("width", 0.0035)
 	mat.next_pass = line
+	return mat
+
+## a model of assets/weapons in place of what is in his hand
+func put_model(mi: MeshInstance3D, model: String) -> void:
+	var scene: Node = load("res://assets/weapons/%s.glb" % model).instantiate()
+	var src: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
+	var mat := steel()
 	mi.mesh = src.mesh
 	mi.set_surface_override_material(0, mat)
 	scene.free()
@@ -83,11 +119,15 @@ func _model() -> void:
 func trail_color() -> Color:
 	if on("indra"):
 		return Color(0.55, 0.75, 1.0)
+	if forms.on():
+		return forms.form.color
 	return weapon.get("color", hero.color)
 
 # ---- números ----
 func power() -> float:
-	var m := 1.0 + 0.04 * Progress.attr(id, "power")
+	var m := (1.0 + 0.04 * Progress.attr(id, "power")) * (1.0 + 0.08 * Progress.plus(weapon_id))
+	if forms.on():
+		m *= float(Catalog.AWAKE.dmg)
 	if knows("might"):
 		m *= 1.1
 	if on("indra"):
@@ -102,7 +142,7 @@ func power() -> float:
 		m *= 1.0 + minf(0.3, hero.game.combo * 0.01)
 	if knows("bond") and not hero.driven:
 		m *= 1.4
-	return minf(m, 2.2)
+	return minf(m, 2.6)
 
 func haste() -> float:
 	var base: Dictionary = Catalog.WEAPONS[Catalog.START[id].weapon]
@@ -111,10 +151,12 @@ func haste() -> float:
 		m *= 1.12
 	if on("dandelion"):
 		m *= 1.15
-	return minf(m, 1.45)
+	if forms.on():
+		m *= float(Catalog.AWAKE.rate)
+	return minf(m, 1.55)
 
 func run() -> float:
-	return (1.3 if on("manto") else 1.0) * (1.15 if on("dandelion") else 1.0) * (1.0 + 0.012 * Progress.attr(id, "agility"))
+	return (1.2 if forms.is_("prateada") else 1.0) * (1.3 if on("manto") else 1.0) * (1.15 if on("dandelion") else 1.0) * (1.0 + 0.012 * Progress.attr(id, "agility"))
 
 ## how far his blows reach, over his own weapon's
 func reach() -> float:
@@ -129,7 +171,7 @@ func parry_window() -> float:
 	return 0.24 * (1.35 if "escudo" in accs() else 1.0) * (1.5 if on("clareza") else 1.0)
 
 func dodge_safe() -> float:
-	return 0.32 * (1.45 if on("cintila") else 1.0)
+	return 0.32 * maxf(1.45 if on("cintila") else 1.0, 1.6 if forms.is_("prateada") else 1.0)
 
 ## true while nothing can reach him because of what he is doing
 func guards() -> bool:
@@ -152,6 +194,9 @@ func accs() -> Array:
 	return [0, 1, 2].map(func(i): return Progress.equipped(id, "acc", i))
 
 func skill_at(i: int) -> String:
+	var lent := forms.lent(i) if forms else ""
+	if lent != "":
+		return lent
 	return Progress.equipped(id, "skills", i) if i < Progress.slots(id) else ""
 
 # ---- o relógio ----
@@ -164,6 +209,10 @@ func step(dt: float) -> void:
 		if k == "dandelion" and before > 0.0 and buffs[k] <= 0.0:
 			_bloom()
 	absorbing -= dt
+	forms.step(dt)
+	tools.step(dt)
+	if holding and (hero.st != "skill" or key != "suplex"):
+		_drop(hero.game.boss)
 	if hero.st != "skill":
 		cur = {}
 	if hero.position.y < 0.05 and hero.game.boss.st != "air":
@@ -238,6 +287,9 @@ func _cast(k: String, d: Dictionary) -> void:
 	var g: Game = hero.game
 	key = k
 	cur = d
+	extra = 0
+	rolls = 0
+	dropped = false
 	hit_i = 0
 	ev_i = 0
 	charged = 0.0
@@ -264,6 +316,20 @@ func act(dt: float, boss: Boss, to: Vector3) -> void:
 			hero.set_state("idle")
 		return
 	var t := hero.t
+	if key == "rifle":
+		return    # tools.step conducts the aim
+	if key == "suplex":
+		_suplex(dt, boss, to)
+		return
+	if key == "azrael" and extra < 4 and t > 0.91 and t < 1.06 and (hero.buffer == "light" or not hero.driven and randf() < 0.5):
+		# one more: the clock of the move goes back to just before the fifth cut
+		extra += 1
+		hero.buffer = ""
+		hero.t = 0.83
+		hero.fig.anim.seek(0.83, true)
+		hit_i = 4
+		ev_i = 4
+		t = hero.t
 	# held to charge: the body waits at the drawn moment
 	if cur.has("hold") and hero.driven and t >= cur.hold and charged < 1.0 and Input.is_action_pressed(_button()):
 		charged += dt
@@ -344,6 +410,8 @@ func landed(heavy: bool, clip: String) -> void:
 	var g: Game = hero.game
 	var boss: Boss = g.boss
 	var p := boss.position + Vector3(0, 1.2, 0)
+	if forms.is_("dourada") and not heavy and (clip.begins_with("l") or clip == "air"):
+		_twice(float(hero.stats.light[0]) * 0.6)
 	if on("dandelion") and clip != "bloom":
 		seeds = mini(12, seeds + 1)
 	var post: float = float(weapon.post) / float(Catalog.WEAPONS[Catalog.START[id].weapon].post) * (1.25 if knows("breaker") else 1.0) * (1.0 + 0.03 * Progress.attr(id, "power")) * g.field.post()
@@ -395,6 +463,8 @@ func parried() -> void:
 
 ## a blow went through him while he dodged
 func dodged() -> void:
+	if forms.is_("prateada"):
+		hero.game.field.late = 0.9    # a foe who misses loses his turn
 	if answered or not on("cintila"):
 		return
 	answered = true
@@ -408,6 +478,13 @@ func dodged() -> void:
 
 ## true when this blow never touches him
 func avoid(x: Dictionary) -> bool:
+	if forms.changing:
+		return true
+	if on("alice"):
+		misses += 1
+		if misses % 2 == 1:
+			_miss()
+			return true
 	if absorbing > 0.0:
 		absorbing = 0.0
 		stored = mini(3, stored + 1)
@@ -523,7 +600,7 @@ func slammed() -> void:
 # ---- ferramentas ----
 func next_tool() -> String:
 	for k: String in accs():
-		if k != "" and Catalog.ACCS[k].get("tool", false):
+		if k != "" and Catalog.ACCS[k].get("tool", false) and not (k == "picareta" and tools and not tools.axe.is_empty()):
 			if cools.get(k, 0.0) <= 0.0:
 				return k
 	return ""
@@ -534,11 +611,17 @@ func tool_() -> bool:
 		return _refuse("SEM FERRAMENTA")
 	var d: Dictionary = Catalog.ACCS[k]
 	cools[k] = float(d.cool)
+	if k == "rifle":
+		_cast(k, {"name": d.name, "clip": d.clip, "support": true})
+		tools.start_rifle()
+		return true
 	_cast(k, {"name": d.name, "clip": d.clip, "inv": [0.0, 0.1], "ev": [[0.28, "tool_" + k]], "end": 0.6})
 	return true
 
 # ---- o que o computador escolhe ----
 func think(to: Vector3) -> String:
+	if forms.ready() and (forms.low() or randf() < 0.3):
+		return "awaken"
 	if randf() < 0.12 and next_tool() != "":
 		return "tool"
 	if randf() > 0.45:
@@ -954,30 +1037,21 @@ func _event(e: String, boss: Boss, to: Vector3) -> void:
 			g.lines = 1.0
 			g.shake = 1.0
 			Snd.play("boom")
-		"tool_rifle":
-			var head := randf() < 0.25
-			var f := _fx(Vector3.ZERO)
-			f.beam(chest + fwd * 0.8, target + Vector3(0, 0.6 if head else 0.0, 0), 0.035, Color(1.0, 0.85, 0.5))
-			f.die(0.15, 0.03)
-			_fx(chest + fwd * 1.0).burst(Color(1.0, 0.7, 0.3), 0.7).die(0.2)
-			Snd.play("boom", 0.8)
-			if head:
-				g.announce("NA CABEÇA!", Color(1.0, 0.8, 0.3), 0.8)
-			hit(150.0 if head else 85.0, 6.0, "heavy" if head else "")
 		"tool_picareta":
-			var f := _fx(chest)
-			f.slab(Vector3(0.12, 0.12, 0.8), Color(0.9, 0.95, 1.0))
-			var goal := target
-			var from := chest
-			g.field.add(f, func(_dt: float, t: float) -> bool:
-				var u := minf(1.0, t / 0.22)
-				f.position = from.lerp(g.boss.position + Vector3(0, 1.1, 0), u)
-				f.rotation.x = t * 30.0
-				if u >= 1.0:
-					Snd.play("hit_heavy")
-					hit(95.0, 40.0, "heavy")
-					return false
-				return true)
+			tools.throw_axe()
+		"azrael":
+			var fin := false
+			_azrael(chest, fin)
+		"azraelEnd":
+			_azrael(chest, true)
+		"alice":
+			_buff("alice")
+			misses = 0
+			g.field.late = 2.0
+			_aura(Color(0.85, 0.87, 1.0))
+			var f := _fx(floor_)
+			f.tornado(Color(0.75, 0.75, 1.0), 2.4, 4.0).die(0.6, 0.3)
+			Snd.play("bell")
 		"tool_hook", "tool_teia":
 			var f := _fx(Vector3.ZERO)
 			f.beam(chest, target, 0.03, Color(0.6, 0.85, 1.0) if e == "tool_teia" else Color(0.8, 0.75, 0.65))
@@ -1000,3 +1074,109 @@ func _event(e: String, boss: Boss, to: Vector3) -> void:
 			var zone := g.field.salt
 			g.field.add(f, func(_dt: float, _t: float) -> bool: return zone.left > 0.0)
 			Snd.play("glass", 0.5)
+
+# ---- formas ----
+func awaken() -> bool:
+	return forms.start()
+
+## Forma Dourada: the light blow comes again a moment later
+func _twice(dmg: float) -> void:
+	var g: Game = hero.game
+	var done := [false]
+	g.field.add(null, func(_dt: float, t: float) -> bool:
+		if t < 0.09:
+			return true
+		if g.boss.ready_for_hits():
+			var p := g.boss.position + Vector3(0, 1.1, 0)
+			var f := _fx(Vector3.ZERO)
+			f.bolt(hero.position + Vector3(0, 1.2, 0), p, Color(1.0, 0.8, 0.25), g.cam.position, 0.012, 0.16, 2)
+			f.die(0.18)
+			g.strike(hero, dmg * hero.damage_scale, false, "double")
+		return false)
+
+func _azrael(chest: Vector3, fin: bool) -> void:
+	var f := _fx(chest)
+	var tilt: float = [0.6, -0.5, 0.15, -1.1, 0.9][ev_i % 5] if not fin else 1.5
+	var gold := Color(1.0, 0.78, 0.2)
+	f.crescent(gold, 5.0 if fin else 3.8, hero.yaw, tilt, 0.34 if fin else 0.22, 3.0).crescent(Color.WHITE, 3.6 if fin else 2.7, hero.yaw, tilt, 0.14, 3.0)
+	f.die(0.26, 0.06)
+	Snd.play("swing_heavy" if fin else "swing", 0.8)
+	hero.vel += hero.forward() * 3.0
+	if fin:
+		_fx(hero.game.boss.position * Vector3(1, 0, 1)).shock(gold, 0.3, 6.0, 0.45).crack(4.5, gold).die(0.7, 0.15)
+		hero.game.lines = 1.0
+		hero.game.shake = 0.9
+		Snd.play("boom")
+
+## Alice: the blow goes wide and the wind cuts back
+func _miss() -> void:
+	var g: Game = hero.game
+	var p := g.boss.position + Vector3(0, 1.2, 0)
+	g.afterimage(hero)
+	hero.mercy = 0.6
+	var f := _fx(p)
+	f.crescent(Color(0.85, 0.87, 1.0), 2.0, randf() * TAU, randf_range(-1, 1), 0.3, 4.0)
+	f.die(0.25, 0.05)
+	g.boss.take(32.0 * power(), false, "bolt")
+	g.note("miss")
+	g.announce("PASSOU AO LARGO", Color(0.85, 0.87, 1.0), 0.6)
+
+# ---- suplex ----
+## grabs, lifts over the shoulder and drives into the floor; light on the landing rolls into another, up to three
+func _suplex(dt: float, boss: Boss, to: Vector3) -> void:
+	var g: Game = hero.game
+	var t := hero.t
+	if not holding and not dropped:
+		var d: Array = cur.dash
+		if t <= d[1] and to.length() > d[2]:
+			hero.position += to.normalized() * minf(float(d[3]) * dt, to.length() - float(d[2]))
+		if t >= 0.2:
+			if hero.flat(boss.position).length() - (boss.radius - 0.5) <= 3.2 and boss.ready_for_hits() and boss.st != "die":
+				holding = true
+				boss.st = "held"
+				boss.atk = ""
+				boss.fig.anim.play("recoil" if boss.clips.has("recoil") else "idle", 0.1)
+			elif t >= 0.55:
+				dropped = true
+	var big := boss.radius > 0.8
+	if holding:
+		# a blow may have taken him out of the grip
+		if boss.st != "held":
+			holding = false
+			dropped = true
+		else:
+			var k := clampf((t - 0.2) / 0.35, 0.0, 1.0)
+			var a := k * k * (3.0 - 2.0 * k) * PI
+			boss.air_v = 0.0
+			if not big:
+				var p := hero.position + hero.forward() * cos(a) * 1.0
+				boss.position = Vector3(p.x, sin(a) * 1.2, p.z)
+		if holding and t >= 0.55:
+			var again := rolls < 2 and (hero.buffer == "light" or not hero.driven and randf() < 0.5)
+			hit(170.0 if rolls == 0 and not again else 110.0, 30.0 if not again else 14.0, "skill")
+			_event("slamfx", boss, to)
+			if again and boss.st == "held":
+				rolls += 1
+				hero.buffer = ""
+				sick = mini(5, sick + 1)
+				sick_t = 0.0
+				hero.yaw += PI
+				hero.fig.rotation.y = hero.yaw
+				hero.t = 0.16
+				hero.fig.anim.seek(0.16, true)
+				g.announce(["DE NOVO", "E MAIS UMA"][rolls - 1], Color(1.0, 0.35, 0.3), 0.8)
+				g.note("suplex_chain")
+			else:
+				_drop(boss)
+	if hero.t >= float(cur.get("end", hero.length(cur.clip))):
+		_leave(boss)
+
+## lets go: he bounces off the floor and can be chased
+func _drop(boss: Boss) -> void:
+	holding = false
+	dropped = true
+	if boss.st != "held":
+		return
+	boss.position.y = maxf(0.05, boss.position.y)
+	boss.air_v = 4.0
+	boss.set_state("air", "recoil")

@@ -162,6 +162,8 @@ func _act(boss: Boss, to: Vector3) -> void:
 			kit.use(["skill", "skill2", "skill3"].find(a))
 		"tool":
 			kit.tool_()
+		"awaken":
+			kit.awaken()
 		"ult":
 			if energy >= 100.0:
 				energy = 0.0
@@ -367,4 +369,4 @@ func _brain(dt: float, boss: Boss, to: Vector3) -> void:
 		elif st in ["idle", "move"] and think <= 0.0:
 			think = randf_range(0.2, 0.7)
 			var pick := kit.think(to)
-			press("ult" if energy >= 100.0 else pick if pick != "" else "light")
+			press(pick if pick == "awaken" else "ult" if energy >= 100.0 else pick if pick != "" else "light")

@@ -13,6 +13,7 @@ var garden := {}         # campo de dente-de-leão
 var best := 0
 var banner := {}         # {text, sub, color, t}
 var reward := {}
+var late := 0.0          # o inimigo perde a vez
 
 func _init(g: Game) -> void:
 	game = g
@@ -26,7 +27,11 @@ func rate() -> float:
 		return 1.0
 	if frozen > 0.0:
 		return 0.0
+	if _cine() != null:
+		return 0.0
 	var r := 1.0
+	if not game.heroes.is_empty() and game.heroes[game.active].kit.tools.aiming:
+		r *= 0.5
 	if domain > 0.0:
 		r *= 0.75
 	if inside(salt):
@@ -55,6 +60,9 @@ func say(text: String, color: Color, sub := "") -> void:
 
 func step(dt: float) -> void:
 	best = maxi(best, game.combo)
+	if late > 0.0 and game.boss.st == "idle":
+		game.boss.wait += late
+		late = 0.0
 	frozen -= dt
 	domain -= dt
 	if not banner.is_empty():
@@ -130,3 +138,32 @@ func ult_landed(h: Hero, k: String) -> void:
 	f.die(1.2, 0.3)
 	Snd.play("boom")
 	Snd.play("glass", 0.8)
+
+## the hero in the middle of changing form, or null
+func _cine() -> Hero:
+	for h: Hero in game.heroes:
+		if h.kit.forms.changing:
+			return h
+	return null
+
+## true when the camera belongs to a transformation or to the sight of the rifle
+func camera(cam: Camera3D) -> bool:
+	var h := _cine()
+	if h:
+		h.kit.forms.camera(cam)
+		return true
+	var me := game.heroes[game.active]
+	if me.kit.tools.aiming and me.driven:
+		me.kit.tools.camera(cam)
+		return true
+	cam.fov = 55
+	if me.kit.holding:
+		# the lift is watched from the side: behind him the body would come down on the lens
+		var side := me.forward().cross(Vector3.UP)
+		if side.dot(cam.position - me.position) < 0.0:
+			side = -side
+		var want := me.position + side * (5.0 + game.boss.tall * 2.0) + Vector3(0, 2.0, 0)
+		cam.position = cam.position.lerp(want, 0.2)
+		cam.look_at(me.position + Vector3(0, 1.1, 0), Vector3.UP)
+		return true
+	return false
