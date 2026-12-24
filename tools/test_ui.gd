@@ -93,7 +93,7 @@ func _title_and_menu() -> void:
 	_press(menu.box, "Opções")
 	var flash: int = Settings.values.flash
 	await _wait(2)
-	var b: Button = menu.box.get_child(1)
+	var b: Button = menu.box.get_child(2)
 	b.grab_focus()
 	b.pressed.emit()
 	await _wait(2)

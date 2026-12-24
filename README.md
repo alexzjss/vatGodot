@@ -80,6 +80,11 @@ vivas ao fundo (`arena_life.gd`) e a resposta do chão a golpes fortes (`arena_r
 - Fotos de arenas: `xvfb-run -a godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60
   --resolution 1280x720 --script tools/arena_shot.gd -- nome --fx snow blaze` (saem em `build/`).
 
+## Dificuldade e equilíbrio
+Em **Opções**, Fácil, Normal ou Difícil mudam a vida dos chefes e o dano dos golpes deles (vale a partir da próxima luta). O ajuste por chefe fica em `scripts/combat/balance.gd`. `tools/test_balance.gd` põe o computador para lutar até o fim contra todos e mede vitórias, duração, vida que sobrou, custo por quadro, nós que ficam, personagens fora da arena e travamentos (`-- --dif=0|1|2 --seeds=3 --only=omega,one`). Os números vêm do computador jogando com o equipamento inicial, não de pessoas.
+
+No controle, A confirma e B volta nos menus; `tools/test_pad.gd` percorre as telas e a luta só com o controle (simulado).
+
 ## Teste automático
 O computador luta sozinho, sem tela:
 

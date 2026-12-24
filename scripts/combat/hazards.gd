@@ -17,6 +17,9 @@ func _init(g: Game) -> void:
 
 func clear() -> void:
 	for z in list:
+		# a phase turning in the middle of a grab would leave the hero held for good
+		if z.k == "grab" and z.held:
+			z.h.release()
 		_free(z)
 	list.clear()
 

@@ -12,6 +12,8 @@ var phase := 0
 var fired := 0
 var air_v := 0.0
 var juggle_cd := 6.0   # he will not be thrown up again before this runs out
+var air_t := 0.0       # how long this juggle has lasted: after AIR_MAX no blow holds him up
+const AIR_MAX := 2.4
 var rings: Array = []
 var shots: Array = []
 var marks: Array = []
@@ -54,7 +56,7 @@ func build(g: Node, info: Dictionary, id: String) -> void:
 		top = maxf(top, bb.end.y * mi.global_transform.basis.get_scale().y)
 	tall = maxf(0.0, top - 2.4)
 	radius = maxf(radius, 0.5 + tall * 0.25)
-	max_hp = clampf(float(info.get("hp", 7000.0)) * 0.85, 4500.0, 9500.0)
+	max_hp = clampf(float(info.get("hp", 7000.0)) * 0.85, 4500.0, 9500.0) * Balance.hp(id)
 	hp = max_hp
 	set_state("intro", "intro")
 
@@ -97,9 +99,10 @@ func step(dt: float) -> void:
 	if st != "attack":
 		_end_beams()
 		charges = 0
+	air_t = air_t + dt if st == "air" else 0.0
 	if position.y > 0.0 or air_v > 0.0:
-		air_v -= (7.0 if st == "air" else 26.0) * dt
-		position.y = maxf(0.0, position.y + air_v * dt)
+		air_v -= (7.0 if st == "air" and air_t < AIR_MAX else 26.0) * dt
+		position.y = clampf(position.y + air_v * dt, 0.0, 4.5)
 	if target == null or not target.alive():
 		target = game.pick_target()
 	var to := flat(target.position) if target else Vector3.FORWARD
@@ -509,8 +512,8 @@ func take(dmg: float, heavy: bool, clip: String) -> float:
 		air_v = 7.6
 		set_state("air", "recoil")
 	elif st == "air":
-		# there is a ceiling: without it blow after blow in the air carried him out of the arena for good
-		air_v = 2.0 if position.y < 2.6 else minf(air_v, 0.0)
+		# a ceiling and a time limit: without them blow after blow in the air carried him off for good
+		air_v = 2.0 if air_t < AIR_MAX and position.y < 2.6 else minf(air_v, 0.0)
 		set_state("air", "recoil", 0.03)
 	if hp <= 0.0:
 		atk = ""

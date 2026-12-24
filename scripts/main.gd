@@ -2,6 +2,7 @@ extends Node3D
 # entry: the menu, a fight straight away (--foe= / --bot) or a posed scene for stills (--shot=)
 
 func _ready() -> void:
+	Pad.bind()
 	Settings.load_file()
 	Settings.apply(get_viewport())
 	var fight: bool = not Game.setup.menu
