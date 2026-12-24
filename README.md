@@ -21,7 +21,17 @@ Você controla um herói por vez; os outros dois são do computador.
 | Trocar de herói | Tab ou C | direcional esquerda/direita |
 | Pausa | Esc ou P | Menu |
 
+As dicas na tela trocam sozinhas entre teclado e controle conforme o último botão apertado. Nos menus, A confirma e B volta.
+
 Brilho **dourado** se apara. Círculo **vermelho** se esquiva. No ar, leve continua o combo e pesado derruba.
+
+## Interface
+- **Abertura** animada e menu com o caçador escolhido em cena.
+- **Tutorial** (no menu): nove lições jogadas contra um Cronos que só ataca quando a lição pede.
+- **Pausa:** continuar, lista de golpes (do que cada herói tem equipado; Q/E ou LB/RB troca de herói), opções, reiniciar e sair.
+- Transições e tela de carregamento com dica entre o menu e as lutas.
+
+Tudo em `scripts/ui/`. Testes: `tools/test_ui.gd`; capturas: `tools/ui_shot.gd`. Fontes Grenze Gotisch e Barlow Condensed (SIL OFL, em `assets/ui/fonts/`).
 
 ## Habilidades, equipamento e progresso
 No menu, **Equipe e habilidades**: equipar (3 habilidades, supremo, arma, 3 acessórios), árvore de habilidades e atributos. Vencer dá experiência (o nível libera itens), almas (atributos) e pontos (árvore); o progresso fica em `user://progresso.json`. O terceiro espaço de habilidade abre na árvore.
