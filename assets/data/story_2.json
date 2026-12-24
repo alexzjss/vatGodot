@@ -1,0 +1,1854 @@
+{
+ "fights": {
+  "eclipse": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Os trilhos estão congelados, mas o gelo está morno contra o ouvido. Ele zumbe.",
+     "focus": "heroes"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "O frio se levanta junto com ele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Herói",
+     "text": "É o alarme. Eles estão no acampamento!",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "A mina está em silêncio. Dentro da placa havia apenas gelo, no formato de um homem.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Congelado onde estava."
+    }
+   ]
+  },
+  "camp": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "A Lua está se movendo. Eles querem derrubar a torre antes que ela chegue lá.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "",
+     "text": "Totalidade. O Sol se foi.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A torre continua de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O acampamento foi tomado."
+    }
+   ]
+  },
+  "hooded": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Os relógios. Eles não estavam quebrados. Estavam prendendo a respiração.",
+     "focus": "heroes"
+    },
+    {
+     "who": "The Hooded One",
+     "text": "Você guardou uma torre. Eu vim pela hora.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Qual deles está respirando?",
+      "focus": "wide"
+     },
+     {
+      "who": "The Hooded One",
+      "text": "Abaixe isso. Ou assista.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Nada fica no chão.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "The Hooded One",
+     "text": "Eu posso levar de volta. Tudo. Me dê um segundo.",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Eles estão correndo de novo. Todos, menos aquele. Que hora ele está contando?",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A sua hora é dele."
+    }
+   ]
+  },
+  "akademia": {
+   "before": [
+    {
+     "who": "",
+     "text": "O sino parou de tocar. Os alunos.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A aula não acabou."
+    }
+   ]
+  },
+  "lancer": {
+   "before": [
+    {
+     "who": "",
+     "text": "O arsenal está aberto. As lanças.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A aula não acabou."
+    }
+   ]
+  },
+  "cultist": {
+   "before": [
+    {
+     "who": "",
+     "text": "As serpentes de pedra despertam. Os encapuzados.",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Azazel",
+     "text": "Tantos alunos, e vocês foram tão cuidadosos com eles. Subam, cordeirinhos.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "A porta do diretor está aberta.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A aula não acabou."
+    }
+   ]
+  },
+  "headmaster": {
+   "before": [
+    {
+     "who": "Azazel",
+     "text": "O diretor não vai mais precisar desta sala.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "Sal no chão. Ele realmente achou que isso bastaria.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "Azazel",
+      "text": "Meus filhos são imunes aos seus selos. Os seus? Os seus eu simplesmente tomo.",
+      "focus": "boss"
+     },
+     {
+      "who": "",
+      "text": "Ele toma o que lhe foi dado.",
+      "focus": "heroes"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "O telhado se foi.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Azazel",
+     "text": "Três de uma vez, cordeirinhos.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "Os seus alunos, lá em cima nas torres.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "As Mãos do Juízo Final, abertas sobre a cidade.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "E um velho amigo que nunca fica sem tempo.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Azazel sumiu da sala. As torres, o portão e Cronos ainda estão lá fora.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A aula terminou."
+    }
+   ]
+  },
+  "engine": {
+   "before": [
+    {
+     "who": "Cronos",
+     "text": "Ele me ofereceu todas as horas que restavam. Eu as tomei. Vejam o que fizeram de mim.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Três ao mesmo tempo: as torres, o portão, a hora.",
+     "focus": "wide"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "As engrenagens se soltaram.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Acabou o tempo.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Azazel",
+     "text": "Fiquem com a sua escolinha. Meus filhos estão em todas as outras.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A última hora passou. A colina está em silêncio.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O portão julga."
+    }
+   ]
+  },
+  "procession": {
+   "before": [
+    {
+     "who": "",
+     "text": "Velmara, o dia do desfile. Escolte a regente até a prefeitura.",
+     "focus": "wide"
+    },
+    {
+     "who": "Regent Ysolde",
+     "text": "Fique ao meu lado. Eles vieram me ver, e eu não vou me esconder deles.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Marksman",
+     "text": "Não... a minha mão. Tirem isso da minha cabeça!",
+     "focus": "boss"
+    },
+    {
+     "who": "Regent Ysolde",
+     "text": "Ele está fugindo para os telhados. Não o mate. Traga-o de volta a si.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O desfile acaba aqui."
+    }
+   ]
+  },
+  "marksman": {
+   "before": [
+    {
+     "who": "Marksman",
+     "text": "Por favor. Eu dei corda nesse relógio todas as manhãs. Eu não quero isto.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "\"Ele é meu até o último tiro ser disparado.\"",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Outra coisa olha através dos olhos dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Marksman",
+     "text": "Pegou a minha mão. Tirem isso... por favor, tirem!",
+     "focus": "boss"
+    },
+    {
+     "who": "Ilyan",
+     "text": "Onde... o desfile. Eu estava dando corda no relógio, e alguém sussurrou.",
+     "focus": "boss"
+    },
+    {
+     "who": "Ilyan",
+     "text": "Eu acertei alguém?",
+     "focus": "boss"
+    },
+    {
+     "who": "Regent Ysolde",
+     "text": "Ninguém. Você está em casa, Ilyan.",
+     "focus": "wide"
+    },
+    {
+     "who": "Regent Ysolde",
+     "text": "Quem quer que segurava a sua mão a soltou. Vamos descobrir quem foi.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O relógio continua a correr."
+    }
+   ]
+  },
+  "wendigo": {
+   "before": [
+    {
+     "who": "",
+     "text": "O Hudson. Uma floresta silenciosa, um riacho de água salgada e um rio cheio de peixes mortos. Dois campistas encontrados com as costelas abertas. Algo cheira a podridão e terra molhada.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Nenhum pássaro. Nem um.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "O acampamento fica ali. Peixes na margem. Deixa eu olhar.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "A trilha simplesmente para. Algo anda por onde este mundo não consegue ver.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Tudo parou. E ali: pegadas, ainda molhadas.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Aí está você.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Voltou para o ninho. Estará inteiro de novo ao amanhecer.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Sal em toda a volta. Depois o selo.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "O círculo está fechado. Agora, a palavra.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Um já foi. Agora o rio: aquilo nunca foi só o Wendigo.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ele come esta noite."
+    }
+   ]
+  },
+  "serpent": {
+   "before": [
+    {
+     "who": "",
+     "text": "Um cardume inteiro de barriga para cima. A água cheira a metal. Algo vivia neste rio e está sofrendo.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Pó negro, cristal moído fino como farinha, vindo da roda do moinho. Queima a pele. Rio abaixo, nada cresce."
+    },
+    {
+     "who": "Herói",
+     "text": "Aí está você. Olha só o seu estado.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Headless Horseman",
+     "text": "(Ele ergue a espada. Está com você.)",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Ou eu quebro aquele moinho, e você vai para casa.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Vai. É seu de novo.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O rio fica com você."
+    }
+   ]
+  },
+  "thunder": {
+   "before": [
+    {
+     "who": "",
+     "text": "A Mina Hemlock. Um pássaro de tempestades circula o poço e não vai embora. Os mineiros saem chorando e se deitam para dormir onde estão.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Aquela nuvem não se mexe há uma semana. Fica dando voltas e voltas.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Tem alguém chorando lá embaixo.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Vai. Para fora. Eu não vou te machucar.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Deixou uma coisa para trás: um ovo. De ouro.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Pronto. Agora esse ovo vai para casa.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Calma. Estou levando de volta.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Hoje não precisa matar nada.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A tempestade continua."
+    }
+   ]
+  },
+  "frogman": {
+   "before": [
+    {
+     "who": "",
+     "text": "Um pântano em Ohio. Casas sobre palafitas, coaxar a noite toda e gente sumida das próprias camas.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Um sapato de criança no atracadouro, os cadarços ainda amarrados. Abaixo, a lama foi riscada em duas longas linhas que terminam na água."
+    },
+    {
+     "who": "Herói",
+     "text": "Coaxar. Centenas deles. E então para, tudo de uma vez.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Devolva-os.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Lá vai ele para o fundo. Agora, os casulos.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Preso no escuro."
+    }
+   ]
+  },
+  "piasa": {
+   "before": [
+    {
+     "who": "",
+     "text": "Os penhascos de Illinois. Pintado na rocha muito antes da cidade: escamas, galhadas de cervo, um rosto quase humano e uma cauda que dá duas voltas no corpo.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Uma torre de vigia sem ninguém. E aquela parede: alguém a pintou.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Num canto da pintura, alguém desenhou dois raios e uma linha atravessando os dois."
+    },
+    {
+     "who": "Herói",
+     "text": "Aí está. Tão feio quanto na pintura.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Alguém vai ter que pintá-lo de novo, deitado.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ele continua na rocha."
+    }
+   ]
+  },
+  "primordial": {
+   "before": [
+    {
+     "who": "",
+     "text": "Minnesota, fora de época. Neve num mês que não tem neve.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Neve, em agosto. E nem um pássaro, nem uma raposa.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Uma cabana. Faz muito tempo que ninguém acende aquele fogão.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Um totem de ossos: crânios enfiados uns sobre os outros, com galhadas de veado no topo. Quem o construiu tentava prender algo ali, ou avisar onde ele mora."
+    },
+    {
+     "who": "Herói",
+     "text": "Esse não é um filhote. Me arranjem algo mais frio que ele.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "A neve está virando chuva.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "O inverno se quebra. Ele não se levanta.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O longo inverno."
+    }
+   ]
+  },
+  "raven": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Todos os cinco estão encerrados. E agora, aquela tempestade sobre Dakota...",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Uma vila em Dakota. Um pássaro escuro de olhos vermelhos derruba as torres com raios.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Ninguém na rua. Estão todos nos porões.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Olhem os olhos dele. Vermelhos como brasa. Mirem no olho.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Esse grito. É o da mina.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Ele voltou. Certo: lá vamos nós.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Lá vai ele ao chão. Calma, agora. Calma.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Esse era o último. O dourado já está indo para casa.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "A tempestade se rompe. Nada mais na parede.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "As torres caem."
+    }
+   ]
+  },
+  "rhadamanthus": {
+   "before": [
+    {
+     "who": "",
+     "text": "Ele julga nos portões. A corte se reúne.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A ponte está condenada. Os mortos que ele guarda.",
+      "focus": "wide"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Sentença final. O Pássaro-Trovão Negro.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Rhadamanthus",
+     "text": "Os vivos podem passar. Desta vez.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "O caminho está aberto para o Castelo do Vento.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Sentenciado."
+    }
+   ]
+  },
+  "royal": {
+   "before": [
+    {
+     "who": "",
+     "text": "No portão do castelo. Dois o guardam.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O portão continua fechado."
+    }
+   ]
+  },
+  "headsman": {
+   "win": [
+    {
+     "who": "A voice from inside",
+     "text": "Deixem-nos entrar. Quero vê-los.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "O portão está aberto. O guarda e o carrasco caíram.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O portão continua fechado."
+    }
+   ]
+  },
+  "sirius": {
+   "before": [
+    {
+     "who": "Sirius",
+     "text": "Você quebrou o meu portão para me ver. Então olhe.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "Sirius",
+      "text": "Você sabe quem eu sou?",
+      "focus": "boss"
+     },
+     {
+      "who": "",
+      "text": "Os olhos dele ficam vermelhos.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "Sirius",
+      "text": "Fiquem. Todos ficam. Olhem para mim!",
+      "focus": "boss"
+     },
+     {
+      "who": "",
+      "text": "Ninguém pode deixá-lo.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Sirius",
+     "text": "Eles me amavam porque eu nunca perdia.",
+     "focus": "boss"
+    },
+    {
+     "who": "Sirius",
+     "text": "Então isso... é perder?",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Levanta. O vento ainda é seu.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ele sorri para a multidão."
+    }
+   ]
+  },
+  "cell": {
+   "before": [
+    {
+     "who": "",
+     "text": "Algo está chorando sob o alçapão.",
+     "focus": "wide"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A corrente cede.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Parou de lutar. Agora só está chorando.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ninguém desce até aqui."
+    }
+   ]
+  },
+  "sick_thomas": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Thomas? Você conseguiu descer.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Thomas",
+     "text": "Fica... longe de mim.",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Thomas!",
+     "focus": "heroes"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A febre toma conta dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Thomas",
+     "text": "Minha cabeça... aquilo era eu?",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Escuta. Parou de chorar.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Thomas voltou a ser ele mesmo, e não sobrou nada para chorar na cela.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ninguém desce até aqui."
+    }
+   ]
+  },
+  "sick_shinkai": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Shinkai? Você conseguiu descer.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Shinkai",
+     "text": "Fica... longe de mim.",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Shinkai!",
+     "focus": "heroes"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A febre toma conta dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Shinkai",
+     "text": "Minha cabeça... aquilo era eu?",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Escuta. Parou de chorar.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Shinkai voltou a ser ele mesmo, e não sobrou nada para chorar na cela.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ninguém desce até aqui."
+    }
+   ]
+  },
+  "sick_mikhail": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Mikhail? Você conseguiu descer.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Mikhail",
+     "text": "Fica... longe de mim.",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Mikhail!",
+     "focus": "heroes"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A febre toma conta dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Mikhail",
+     "text": "Minha cabeça... aquilo era eu?",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Escuta. Parou de chorar.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Mikhail voltou a ser ele mesmo, e não sobrou nada para chorar na cela.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ninguém desce até aqui."
+    }
+   ]
+  },
+  "gadreel": {
+   "before": [
+    {
+     "who": "Gadreel",
+     "text": "Está sentindo o cheiro? É tudo o que restou do céu em mim.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "Gadreel",
+      "text": "Pode me cortar o quanto quiser. A mata me mantém inteiro.",
+      "focus": "boss"
+     },
+     {
+      "who": "",
+      "text": "A floresta responde a ele.",
+      "focus": "wide"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Nenhum céu o aceitará de volta.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Gadreel",
+     "text": "Ele disse que com isto teriam que me aceitar de volta.",
+     "focus": "boss"
+    },
+    {
+     "who": "Gadreel",
+     "text": "...Ah. Só cheira a chuva.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Levado pela mata."
+    }
+   ]
+  },
+  "colray": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Mãos nuas. Sem aço, sem disparos. Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Ray Dux faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colkung": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Kung Lee faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colallan": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Allan Vance faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colconnor": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Connor faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colbowie": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Bowie Wick faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colclint": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Clint faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colgracie": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Comecem!",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Referee",
+     "text": "O vencedor da luta: o desafiante!",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Gracie faz uma reverência de joelhos, e cinco arenas se põem de pé.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Fora do torneio."
+    }
+   ]
+  },
+  "colazrael": {
+   "before": [
+    {
+     "who": "Referee",
+     "text": "Pare. Você não está na lista.",
+     "focus": "wide"
+    },
+    {
+     "who": "Azrael",
+     "text": "Não preciso de lista. Vim atrás de quem ainda estiver de pé.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ele para de brincar.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "A água se lembra da corrente.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Azrael",
+     "text": "Vocês acham que um círculo de areia e umas palmas podem acabar com isto?",
+     "focus": "boss"
+    },
+    {
+     "who": "Referee",
+     "text": "Feitiço de Domínio: a Corte Azul. Ninguém sai antes que o juiz permita.",
+     "focus": "wide"
+    },
+    {
+     "who": "Azrael",
+     "text": "Me. Solta.",
+     "focus": "boss"
+    },
+    {
+     "who": "Referee",
+     "text": "Não vai se sustentar sozinho. Coloquem-no de volta lá dentro!",
+     "focus": "heroes"
+    },
+    {
+     "who": "Azrael",
+     "text": "Fiquem com a sua gaiolinha. Estarei esperando no fim de tudo isto.",
+     "focus": "boss"
+    },
+    {
+     "who": "Referee",
+     "text": "O Torneio do Coliseu terminou. O campeão: o desafiante!",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Tendões e cinzas."
+    }
+   ]
+  },
+  "redgiant": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Sem sol. Sem lua. Só vermelho.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Música. Ninguém está tocando.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Tem alguma coisa queimando lá em cima.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "...Alguém.",
+     "focus": "heroes"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A areia se lembra dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Herói",
+     "text": "...Levou tudo. O poder se foi.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A areia leva você."
+    }
+   ]
+  },
+  "mamonfury": {
+   "before": [
+    {
+     "who": "Mamon",
+     "text": "Finalmente você está maduro. Não vou deixar nada de você.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "Mamon",
+      "text": "Luz demais aqui em cima. Desça até onde eu cresci.",
+      "focus": "boss"
+     },
+     {
+      "who": "",
+      "text": "Aqui nada cresce além dele. A mata negra.",
+      "focus": "wide"
+     },
+     {
+      "who": "Herói",
+      "text": "As árvores... se movem com ele.",
+      "focus": "heroes"
+     }
+    ],
+    "3": [
+     {
+      "who": "Mamon",
+      "text": "Fique. Deixe-me ver você queimar de perto.",
+      "focus": "boss"
+     },
+     {
+      "who": "Azrael",
+      "text": "Levanta. Não atravessei a escuridão para ver você ser plantado.",
+      "focus": "heroes"
+     },
+     {
+      "who": "Mamon",
+      "text": "Azrael. Ainda escolhendo quem tem permissão para morrer?",
+      "focus": "boss"
+     },
+     {
+      "who": "Azrael",
+      "text": "Faça com que ele continue olhando para você. Eu cuido do fogo.",
+      "focus": "heroes"
+     },
+     {
+      "who": "Mamon",
+      "text": "Se eu cair, a mata inteira cai comigo!",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Azrael",
+     "text": "Está feito. Ele era a última coisa entre você e aquela torre.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Você sabia que eu viria até aqui.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Azrael",
+     "text": "Eu sabia de quem é o nome que espera lá em cima. Não é o de um estranho. É...",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Atrás de você!",
+     "focus": "heroes"
+    },
+    {
+     "who": "Dark Enemy",
+     "text": "Anjos falam demais.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azrael",
+     "text": "Shinkai... pegue o que me resta. Não deixe que aquilo use o seu nome.",
+     "focus": "wide"
+    },
+    {
+     "who": "Dark Enemy",
+     "text": "Suba, então. A torre está aberta.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Nada restou."
+    }
+   ]
+  },
+  "blackring": {
+   "before": [
+    {
+     "who": "Dark Enemy",
+     "text": "Você subiu. Ele disse que subiria.",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Quem é você?",
+     "focus": "heroes"
+    },
+    {
+     "who": "Dark Enemy",
+     "text": "Pergunte quando eu estiver em pedaços.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Por baixo das placas: a máquina.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Apagam-se as luzes.",
+      "focus": "wide"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Dark Enemy",
+     "text": "Vocês não podem... cortar fora... aquilo de que são feitos.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azrael",
+     "text": "Pegue. Termine o que eu estava dizendo.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Shinkai",
+     "text": "\"Black.\"",
+     "focus": "heroes"
+    },
+    {
+     "who": "Shinkai",
+     "text": "Esse é o meu nome. Por que aquilo usava o meu nome?",
+     "focus": "heroes"
+    },
+    {
+     "who": "Shinkai",
+     "text": "...Guarde a resposta. Eu vou voltar para perguntar.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Atrás de você."
+    }
+   ]
+  }
+ },
+ "chapters": {
+  "eclipse": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Algo congelado na mina, um exército subindo a colina e um sol prestes a se apagar.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "O Sol volta.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A fenda se fechou, e todos os relógios do acampamento concordam sobre a hora. Todos os relógios, menos um.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "hour": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Uma escola na colina, tomada por dentro. Os próprios alunos barram o caminho.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Akademia. A Estrada da Colina.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Uma mochila caída na estrada. A última página de anotações para no meio de uma palavra, e o lápis continuou sozinho, em círculos, até rasgar o papel."
+    },
+    {
+     "who": "",
+     "text": "No pátio de treino, um boneco de palha com uma lança ainda cravada. Todos os furos estão no mesmo lugar. Ninguém ensinou isso a eles."
+    },
+    {
+     "who": "",
+     "text": "Uma serpente de pedra da escola, rachada da mandíbula para baixo. Era oca, e algo ficou de pé dentro dela por muito, muito tempo."
+    },
+    {
+     "who": "",
+     "text": "Uma linha de sal atravessa a estrada, despejada às pressas. Ninguém pisou nela. Seja o que for que chegou, não veio pela estrada."
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "A última hora.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "O portão foi derrubado, as jaulas estão abertas e a máquina virou sucata. A escola na colina continua de pé.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "appelkai": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Um desfile, um telhado e um único tiro.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Velmara, bem cedo. Antes do Desfile.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A rota, num mural: o carro segue a passo lento da ponte velha até a prefeitura. Alguém circulou cada telhado com vista para o trajeto."
+    },
+    {
+     "who": "",
+     "text": "Um prêmio de tiro: \"Primeiro rifle de Velmara, pelo terceiro ano seguido: Ilyan, guardião do relógio da prefeitura.\" Os olhos do retrato foram arranhados."
+    },
+    {
+     "who": "",
+     "text": "Um homem com a cabeça dolorida: \"Meu próprio irmão veio pra cima de mim com os olhos pretos. Eu o derrubei. Quando acordou, perguntou que dia era.\""
+    },
+    {
+     "who": "",
+     "text": "Um desenho de giz: uma criança desenhou um homem num telhado. Atrás dele, outro, mais alto, todo preto, segurando o braço que segura a arma."
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Ilyan volta para casa.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A regente vive, ninguém morreu, e o que quer que dominava o atirador perdeu o controle sobre Velmara.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "hunts": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Um mural de casos abertos num acampamento de caçadores. Resolva-os; a tempestade sobre Dakota fica por último.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Cinco casos na parede, e um sexto em que ninguém toca.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Por onde eu começo?",
+     "focus": "heroes"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "O mural está vazio.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Seis casos, e o último deles está voando para casa.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "frontier": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Um juiz na montanha guarda a ponte, e um filho dourado espera no castelo sobre o vento.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Onde as montanhas julgam. O Caminho dos Peregrinos.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Moedas que ninguém pegou: uma tigela de pedra cheia delas, duas para cada nome riscado ao redor. A passagem foi paga. Alguém decidiu que eles não atravessariam."
+    },
+    {
+     "who": "",
+     "text": "Uma balança talhada na rocha, um prato muito mais baixo que o outro. Embaixo, muitas mãos escreveram a mesma palavra e depois tentaram raspá-la."
+    },
+    {
+     "who": "",
+     "text": "Uma laje partida de ponta a ponta. Quem estava sobre ela deixou uma pegada de bota perto da borda, apontando para o lado errado."
+    },
+    {
+     "who": "",
+     "text": "Uma pena negra do tamanho de um braço, cravada no chão, ainda estalando. A grama ao redor está deitada em linha reta."
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Uma lágrima negra.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "O filho dourado perdeu, e viveu. A Fronteira está aberta.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "cell": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Algo está chorando sob um alçapão. É pequeno para o que parece, e o cômodo é menor ainda.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "O choro para.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "gadreel": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Um anjo caído numa floresta de sangue.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "A floresta o solta.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "O presente de Azazel se parte em sua mão. Gadreel permanece de joelhos e, pela primeira vez em muito tempo, não cheira a enxofre.",
+     "focus": "boss"
+    }
+   ]
+  },
+  "coliseum": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Cinco arenas e uma única regra: mãos nuas.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Azrael está selado.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A corte azul se fecha e o leva junto. Não vai durar para sempre.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "giant": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Um mundo vermelho, uma colina com alguém cravado numa lança e uma armadura sem ponto fraco.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Um mundo vermelho. A Estrada para o Coliseu.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Um campo de lâminas: espadas e lanças de pé onde foram largadas, todas curvadas para o mesmo lado, como se um só golpe tivesse atravessado todas."
+    },
+    {
+     "who": "",
+     "text": "Uma pegada maior que um homem deitado, tão funda que a areia no fundo virou vidro."
+    },
+    {
+     "who": "",
+     "text": "Um escudo dobrado ao meio. Ferro bom, dois dedos de espessura. Quem o segurava ainda está debaixo dele."
+    },
+    {
+     "who": "",
+     "text": "O homem na lança: veio aqui sozinho, há muito tempo. A lança que o atravessa ainda queima, e a areia embaixo dele não esfriou."
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "O gigante cai.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Nada na armadura cedeu. O rosto, sim.",
+     "focus": "boss"
+    }
+   ]
+  },
+  "shadow": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Mamon espera num cume do reino sombrio, e alguém espera atrás dele.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "O Fim?",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Eles estão vindo atrás de nós.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Mas nós vamos resistir.",
+     "focus": "heroes"
+    }
+   ]
+  }
+ }
+}
