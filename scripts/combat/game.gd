@@ -31,6 +31,7 @@ var over := ""
 var over_t := 0.0
 var paused := false
 var log_events := {}
+var field := Field.new(self)   # what skills leave behind, and the reward (scripts/progress)
 
 ## what to fight: set by the menu before the scene is made
 static var setup := {"queue": ["cronos"], "index": 0, "arena": "courtyard", "hero": 0, "mode": "duel", "menu": true}
@@ -110,7 +111,8 @@ func _bind() -> void:
 		"cam_left": [[JOY_AXIS_RIGHT_X, -1.0]], "cam_right": [[JOY_AXIS_RIGHT_X, 1.0]],
 		"light": [KEY_J, "m1", "b%d" % JOY_BUTTON_X], "heavy": [KEY_K, KEY_E, "b%d" % JOY_BUTTON_Y],
 		"dodge": [KEY_SPACE, KEY_SHIFT, "b%d" % JOY_BUTTON_A], "parry": [KEY_L, "m2", "b%d" % JOY_BUTTON_B, "b%d" % JOY_BUTTON_LEFT_SHOULDER],
-		"skill": [KEY_Q, "b%d" % JOY_BUTTON_RIGHT_SHOULDER], "ult": [KEY_V, KEY_R, "b%d" % JOY_BUTTON_DPAD_DOWN],
+		"skill": [KEY_Q, "b%d" % JOY_BUTTON_RIGHT_SHOULDER], "skill2": [KEY_F, [JOY_AXIS_TRIGGER_LEFT, 1.0]],
+		"skill3": [KEY_G, [JOY_AXIS_TRIGGER_RIGHT, 1.0]], "tool": [KEY_H, "b%d" % JOY_BUTTON_DPAD_UP], "ult": [KEY_V, KEY_R, "b%d" % JOY_BUTTON_DPAD_DOWN],
 		"swap": [KEY_TAB, KEY_C, "b%d" % JOY_BUTTON_DPAD_RIGHT, "b%d" % JOY_BUTTON_DPAD_LEFT],
 		"pause": [KEY_ESCAPE, KEY_P, "b%d" % JOY_BUTTON_START], "restart": [KEY_ENTER, "b%d" % JOY_BUTTON_START], "menu": [KEY_BACKSPACE, KEY_M, "b%d" % JOY_BUTTON_BACK],
 	}
@@ -150,6 +152,7 @@ func swap() -> void:
 		if heroes[i].alive():
 			_control(i)
 			announce(heroes[i].id.to_upper(), heroes[i].color, 0.8)
+			heroes[i].kit.entered()
 			return
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -182,7 +185,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if e.is_action_pressed("swap"):
 		swap()
-	for a in ["light", "heavy", "dodge", "parry", "skill", "ult"]:
+	for a in ["light", "heavy", "dodge", "parry", "skill", "skill2", "skill3", "tool", "ult"]:
+		# a trigger is an axis: only the moment it crosses counts
+		if e is InputEventJoypadMotion and not Input.is_action_just_pressed(a):
+			continue
 		if e.is_action_pressed(a):
 			heroes[active].press(a)
 
@@ -232,7 +238,9 @@ func _process(dt: float) -> void:
 			me.wish = (f * -v.y + f.cross(Vector3.UP) * v.x).limit_length(1.0)
 		for h in heroes:
 			h.step(dt)
-		boss.step(dt)
+		field.step(dt)
+		boss.step(dt * field.rate())
+		field.after_boss()
 		if over == "":
 			hazards.step(dt)
 		dark = maxf(0.0, dark - dt)
@@ -295,10 +303,11 @@ func _burst(p: Vector3, color: Color, size: float) -> void:
 	_fx().impact_burst(p, color, cam.position, size).die(0.16, 0.05)
 
 func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
-	var done := boss.take(dmg, heavy, clip)
+	var done := boss.take(h.kit.damage(dmg), heavy, clip)
 	if done <= 0.0:
 		return
 	note("hit_" + clip)
+	h.kit.landed(heavy, clip)
 	Snd.play("hit_bolt" if h.id == "shinkai" and heavy else "hit_heavy" if heavy else "hit")
 	combo += 1
 	combo_t = 2.0
@@ -326,14 +335,15 @@ func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
 func boss_hits(h: Hero, x: Dictionary) -> bool:
 	if h.st == "held" and x.kind == "p":
 		x = {"kind": "r", "dmg": x.dmg}
-	if h.st == "down" or (h.st == "dodge" and h.t < 0.32):
+	if h.st == "down" or (h.st == "dodge" and h.t < h.kit.dodge_safe()):
 		if h.st == "dodge":
 			note("dodged")
+			h.kit.dodged()
 		return false
-	if h.st == "skill" or ult_t >= 0.0:
+	if h.kit.guards() or ult_t >= 0.0:
 		return false
 	var p := h.position + Vector3(0, 1.25, 0) + h.forward() * 0.45
-	if x.kind == "p" and h.parry_t <= 0.24:
+	if x.kind == "p" and h.parry_t <= h.kit.parry_window():
 		note("parried")
 		Snd.play("parry")
 		h.parry_t = 9.0
@@ -345,13 +355,16 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 		lines = 0.7
 		shake = 0.5
 		announce("PARRY!", GOLD, 0.7)
+		h.kit.parried()
 		boss.posture += 24.0
 		if boss.posture >= 100.0:
 			boss.stagger()
 		return true
+	if h.kit.avoid(x):
+		return true
 	note("hero_hit")
 	Snd.play("hurt")
-	h.hurt(float(x.dmg) * 1.5, boss.position)
+	h.hurt(float(x.dmg) * 1.5 * h.kit.taken(), boss.position)
 	_burst(p, PINK, 0.5)
 	shake = maxf(shake, 0.6)
 	hold = maxi(hold, 4)
@@ -438,14 +451,18 @@ func ultimate(h: Hero) -> void:
 	h.position = boss.position + (h.position - boss.position).normalized() * 2.0
 	h.position.y = 0.0
 	h.face(h.flat(boss.position), 1.0, 60.0)
-	h.set_state("skill", "awaken" if h.clips.get("awaken") else "finale", 0.1)
+	var u: Dictionary = Catalog.ULTS[h.kit.ult]
+	if u.get("team", false) and alive_count() < 3:
+		u = Catalog.ULTS[Catalog.START[h.id].ult]
+		h.kit.ult = Catalog.START[h.id].ult
+	h.set_state("skill", u.clips[0], 0.1)
 	for o in heroes:
 		o.visible = o == h
 		o.edges.clear()
 		if o.trail:
 			o.trail.queue_free()
 			o.trail = null
-	announce({"shinkai": "RAIJIN", "mikhail": "VENDAVAL", "thomas": "JULGAMENTO"}[h.id], h.color, 2.6)
+	announce(str(u.name).to_upper(), h.color, 2.6)
 
 ## three cuts of the camera, then everything lands at once
 func _ultimate(dt: float) -> void:
@@ -463,7 +480,7 @@ func _ultimate(dt: float) -> void:
 		cam.position = chest - f * 1.6 + side * (1.6 - (ult_t - 0.55)) + Vector3(0, -0.7, 0)
 		cam.look_at(boss.position + Vector3(0, 1.4, 0), Vector3.UP)
 		if before < 0.55:
-			h.set_state("skill", "exec", 0.05)
+			h.set_state("skill", Catalog.ULTS[h.kit.ult].clips[1], 0.05)
 	else:
 		cam.position = boss.position + side * 5.2 + Vector3(0, 1.6, 0) - f * 1.0
 		cam.look_at(boss.position + Vector3(0, 1.4, 0), Vector3.UP)
@@ -493,7 +510,8 @@ func _ultimate(dt: float) -> void:
 	shake = maxf(0.0, shake - dt * 2.8)
 	if ult_t >= 2.2:
 		ult_t = -1.0
-		var done := boss.take(520.0, true, "ult")
+		var done := boss.take(h.kit.damage(Catalog.ULTS[h.kit.ult].dmg), true, "ult")
+		field.ult_landed(h, h.kit.ult)
 		combo += int(done > 0.0) * 6
 		combo_t = 2.0
 		_fx().ring(boss.position * Vector3(1, 0, 1), 2.0, h.color).die(0.9, 0.2)
@@ -507,6 +525,7 @@ func _end(result: String) -> void:
 	Snd.hush()
 	Snd.play(result, 0.9, 0.0)
 	hazards.clear()
+	field.end(result)
 	dark = 0.0
 	for h in heroes:
 		h.release()
