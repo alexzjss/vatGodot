@@ -62,7 +62,14 @@ func _label(to: Node, size: int, color: Color) -> Label:
 	to.add_child(l)
 	return l
 
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel"):
+		Pad.back(box)
+
 func _page(title: String) -> void:
+	var f := get_viewport().gui_get_focus_owner()
+	if head.text == title and f and f.get_parent() == box:
+		Pad.keep_focus.call_deferred(box, box.get_children().filter(func(c): return c is Button).find(f))
 	head.text = title
 	info.text = ""
 	for c in box.get_children():
