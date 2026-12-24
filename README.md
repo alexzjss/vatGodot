@@ -32,6 +32,19 @@ A lógica está em `scripts/progress/`. Testes: `tools/test_progress.gd` (usa um
 
 Do jogo web ficaram de fora: as formas Dourada e Prateada (Azrael e Alice não entraram; Caça-Relâmpago virou habilidade comum), despertar, trajes, forja e relíquias. Várias habilidades são versões simplificadas, e armas trocadas usam as animações do estilo original do herói.
 
+## Cenários
+
+As 50 arenas têm cada uma o seu visual, definido em `scripts/arena_themes.gd`: céu (lua, aurora, cometa,
+horizonte em silhueta, teto de caverna), piso pintado no shader (neve, terra, tábuas, metal, água, rocha em
+brasa, mármore, gelo, carne, selo, areia, paralelepípedo), clima em partículas (`arena_weather.gd`), coisas
+vivas ao fundo (`arena_life.gd`) e a resposta do chão a golpes fortes (`arena_react.gd`). Os `.glb` não mudaram.
+
+- A opção Qualidade reduz partículas, luzes e relevo; no Baixa não há névoa volumétrica, SSAO nem reflexos.
+- Para não esconder os avisos de perigo, os pisos claros são escurecidos, o brilho dos padrões é fraco dentro
+  do ringue e as partículas somem perto da câmera.
+- Fotos de arenas: `xvfb-run -a godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60
+  --resolution 1280x720 --script tools/arena_shot.gd -- nome --fx snow blaze` (saem em `build/`).
+
 ## Teste automático
 O computador luta sozinho, sem tela:
 

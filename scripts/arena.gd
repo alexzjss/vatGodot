@@ -8,6 +8,15 @@ var flickers: Array = []
 var floaters: Array = []
 var time := 0.0
 var radius := R
+var place := "courtyard"
+## the look of this place (scripts/arena_themes.gd)
+var theme: Dictionary = {}
+var life: ArenaLife
+var react: ArenaReact
+var sky_mat: ShaderMaterial
+var floor_mat_stage: ShaderMaterial   # the painted floor of a captured arena, which lights up under a blow
+var shock := Vector4(0, 0, 9, 0)
+var lamps_surge := 0.0
 var sky_top := Color(0.012, 0.010, 0.050)
 var sky_mid := Color(0.10, 0.045, 0.19)
 var sky_low := Color(0.42, 0.10, 0.20)
@@ -17,6 +26,7 @@ var moon_energy := 1.1
 
 func _ready() -> void:
 	rng.seed = 7
+	theme = ArenaThemes.of(place)
 	_sky()
 	_floor()
 	_wall()
@@ -26,6 +36,7 @@ func _ready() -> void:
 	_banners()
 	_debris()
 	_air()
+	_dress()
 
 func _mat(a: Color, b: Color, scale: float, extra := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -75,13 +86,17 @@ func _torus(inner: float, outer: float) -> TorusMesh:
 
 func _sky() -> void:
 	var env := Environment.new()
-	var sm := ShaderMaterial.new()
-	sm.shader = preload("res://shaders/sky.gdshader")
-	sm.set_shader_parameter("top", sky_top)
-	sm.set_shader_parameter("mid", sky_mid)
-	sm.set_shader_parameter("low", sky_low)
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = preload("res://shaders/stage_sky.gdshader")
+	sky_mat.set_shader_parameter("top", sky_top)
+	sky_mat.set_shader_parameter("mid", sky_mid)
+	sky_mat.set_shader_parameter("low", sky_low)
+	for k in ["moon_size", "stars", "clouds", "wind", "horizon", "aurora", "comet", "meteors", "cavern", "accent"]:
+		sky_mat.set_shader_parameter(k, theme[k])
+	sky_mat.set_shader_parameter("moon_color", theme.moon)
 	var sky := Sky.new()
-	sky.sky_material = sm
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -93,14 +108,14 @@ func _sky() -> void:
 	env.glow_intensity = 0.6
 	env.glow_bloom = 0.02
 	env.glow_hdr_threshold = 1.0
-	env.ssao_enabled = true
+	env.ssao_enabled = Settings.values.quality > 0
 	env.ssao_radius = 0.8
 	env.ssao_intensity = 2.5
-	env.ssr_enabled = true
-	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.011
-	env.volumetric_fog_albedo = Color(0.45, 0.38, 0.75)
-	env.volumetric_fog_emission = Color(0.012, 0.006, 0.03)
+	env.ssr_enabled = Settings.values.quality > 1
+	env.volumetric_fog_enabled = Settings.values.quality > 0
+	env.volumetric_fog_density = theme.fog_density
+	env.volumetric_fog_albedo = theme.fog
+	env.volumetric_fog_emission = (theme.fog as Color) * 0.025
 	env.volumetric_fog_length = 70.0
 	env.volumetric_fog_anisotropy = 0.55
 	env.volumetric_fog_sky_affect = 0.0
@@ -111,7 +126,7 @@ func _sky() -> void:
 	we.environment = env
 	add_child(we)
 	var moon := DirectionalLight3D.new()
-	moon.light_color = Color(0.66, 0.70, 1.0)
+	moon.light_color = theme.light
 	moon.light_energy = moon_energy
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 45.0
@@ -119,7 +134,7 @@ func _sky() -> void:
 	moon.rotation_degrees = Vector3(-38, 152, 0)
 	add_child(moon)
 	var key := DirectionalLight3D.new()
-	key.light_color = Color(1.0, 0.62, 0.55)
+	key.light_color = theme.back
 	key.light_energy = 0.45
 	key.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	key.rotation_degrees = Vector3(-28, -35, 0)
@@ -256,6 +271,10 @@ func sparks(pos: Vector3, amount: int, color: Color, spread: Vector3, rise: floa
 	var m := _glow_mat(color, 4.0)
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.billboard_keep_scale = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 1.2
+	m.distance_fade_max_distance = 4.5
 	q.material = m
 	p.draw_pass_1 = q
 	p.position = pos
@@ -324,10 +343,48 @@ func _air() -> void:
 	sparks(Vector3(0, 0.8, 0), 320, Color(1.0, 0.36, 0.10), Vector3(12, 1.0, 12), 0.5, 7.0, 0.020)
 	sparks(Vector3(0, 2.5, 0), 140, Color(0.35, 0.55, 1.0), Vector3(12, 2.0, 12), 0.15, 9.0, 0.016)
 
+## weather, living things and the answer of the ground, the same for every arena
+func _dress() -> void:
+	for w: String in theme.weather:
+		add_child(ArenaWeather.make(w, radius, theme.accent))
+	life = ArenaLife.new()
+	add_child(life)
+	life.setup(self, theme.life)
+	react = ArenaReact.new()
+	react.kind = theme.react
+	add_child(react)
+
+## a lamp that flickers like a flame
+func lamp(pos: Vector3, color: Color, energy: float, reach: float, parent: Node = self) -> OmniLight3D:
+	var l := OmniLight3D.new()
+	l.position = pos
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = reach
+	parent.add_child(l)
+	flickers.append([l, energy, rng.randf() * 9.0])
+	return l
+
+func sky_flash(k: float) -> void:
+	sky_mat.set_shader_parameter("flash", k)
+
+## a heavy blow reached the floor at `pos`; power 0.5 (a strong hit) to 1.5 (an ultimate)
+func strike_ground(pos: Vector3, power: float, _color := Color.WHITE) -> void:
+	if react == null:
+		return
+	react.strike(pos, power)
+	life.startle(power)
+	lamps_surge = maxf(lamps_surge, minf(power, 1.0))
+	shock = Vector4(pos.x, pos.z, 0.0, power)
+
 func _process(dt: float) -> void:
 	time += dt
+	lamps_surge = maxf(0.0, lamps_surge - dt * 2.5)
 	for f in flickers:
-		f[0].light_energy = f[1] * (0.85 + 0.15 * sin(time * 9.0 + f[2]) + 0.08 * sin(time * 23.0 + f[2] * 3.0))
+		f[0].light_energy = f[1] * (0.85 + 0.15 * sin(time * 9.0 + f[2]) + 0.08 * sin(time * 23.0 + f[2] * 3.0) + lamps_surge * 0.5)
 	for f in floaters:
 		f[0].position = f[1] + Vector3(0, sin(time * 0.6 + f[2]) * 0.35, 0)
 		f[0].rotate_y(dt * 0.12)
+	if floor_mat_stage and shock.z < 1.0:
+		shock.z += dt
+		floor_mat_stage.set_shader_parameter("shock", shock)

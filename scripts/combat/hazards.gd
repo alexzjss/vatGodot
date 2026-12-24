@@ -158,6 +158,7 @@ func _step(z: Dictionary, dt: float) -> bool:
 				return false
 			var f := _fx(z.p)
 			f.pillar(z.r, z.color)
+			game.arena.strike_ground(z.p, clampf(z.r * 0.3, 0.3, 0.9))
 			f.die(0.22, 0.12)
 			Snd.play("thunder" if z.color == COLORS.bolt else "splash" if z.color == COLORS.blood else "boom", 0.5)
 			game.shake = maxf(game.shake, 0.25)
