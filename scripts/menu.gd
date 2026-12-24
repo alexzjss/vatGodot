@@ -91,6 +91,9 @@ func main_menu() -> void:
 	_page("VÍNCULOS\nALÉM DO TEMPO")
 	_button("Campanha", campaign, "Os capítulos, um oponente depois do outro.")
 	_button("Duelo", duel, "Qualquer oponente, em qualquer arena.")
+	_button("Mundo aberto", func():
+		get_parent().add_child(World.new())
+		queue_free(), "Andar pela terra com os três: acampamentos, bandos, segredos e os grandes.")
 	_button("Herói: %s" % heroes[hero].capitalize(), func():
 		hero = (hero + 1) % 3
 		main_menu(), "Quem você controla. Na luta, Tab troca.")

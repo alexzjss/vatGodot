@@ -72,9 +72,9 @@ func _draw() -> void:
 	if game.paused:
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.55))
 		_text("PAUSA", Vector2(0, s.y * 0.5), 80, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
-		_text("M / Select: voltar ao menu", Vector2(0, s.y * 0.58), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
+		_text("M / Select: fugir" if Game.setup.mode == "world" else "M / Select: voltar ao menu", Vector2(0, s.y * 0.58), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	if game.over != "" and game.over_t > 0.8:
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, minf(0.6, game.over_t - 0.8)))
 		var next: bool = game.over == "win" and Game.setup.index + 1 < Game.setup.queue.size()
 		_text("VITÓRIA" if game.over == "win" else "DERROTA", Vector2(0, s.y * 0.46), 90, Color(1.0, 0.86, 0.5) if game.over == "win" else Game.PINK, HORIZONTAL_ALIGNMENT_CENTER, s.x)
-		_text("Enter / Start: %s     M / Select: menu" % ("próximo oponente" if next else "lutar de novo" if game.over == "lose" else "voltar ao menu"), Vector2(0, s.y * 0.56), 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
+		_text("Enter / Start: voltar ao mundo" if Game.setup.mode == "world" else "Enter / Start: %s     M / Select: menu" % ("próximo oponente" if next else "lutar de novo" if game.over == "lose" else "voltar ao menu"), Vector2(0, s.y * 0.56), 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
