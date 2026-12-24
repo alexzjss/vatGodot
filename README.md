@@ -35,6 +35,7 @@ Você controla um herói por vez; os outros dois são do computador.
 | Habilidades 1, 2 e 3 | Q, F, G | RB, LT, RT |
 | Ferramenta (acessório) | H | direcional cima |
 | Supremo (barra cheia) | V ou R | direcional baixo |
+| Despertar (aura cheia ou pouca vida) | X | R3 |
 | Trocar de herói | Tab ou C | direcional esquerda/direita |
 | Pausa | Esc ou P | Menu |
 
@@ -55,9 +56,16 @@ No menu, **Equipe e habilidades**: equipar (3 habilidades, supremo, arma, 3 aces
 
 Combos: um golpe que acerta cancela em habilidade, ferramenta ou supremo; pesado com o inimigo no ar persegue; no ar, a esquiva troca de lado e recomeça a sequência, e habilidades continuam o combo.
 
-A lógica está em `scripts/progress/`. Testes: `tools/test_progress.gd` (usa um arquivo de progresso separado). Modelos das armas: `cd tools && node weapons.mjs ../../vatBattles`.
+### Formas, trajes e forja
+- **Despertar:** Shinkai vira a Forma Dourada (golpe leve acerta duas vezes, corrente que queima de perto, Caça-Relâmpago e Azrael); Mikhail, a Forma Prateada (esquiva mais longa, passos rápidos, Alice e Soco de Tornado). Dura 18 s. Thomas não tem outra forma, como no jogo web. As quatro habilidades de forma não se equipam.
+- **Armas:** cada arma trocada luta no seu próprio estilo, com os tempos e a empunhadura dela (`tools/styles.mjs`); Mikhail ganhou o Sambo.
+- **Suplex** ergue o inimigo e emenda até três (leve na queda). **Rifle:** segure H, mire e solte; na cabeça quase em dobro. **Picareta:** fica no chão até alguém passar por cima.
+- **Trajes:** Natal, Armadura Gótica, Vestes de Caçador e Corpo Base (`tools/outfits.mjs`).
+- **Forja e relíquias** (menu da equipe): vitórias deixam material; têmpera +1 a +5 (8% de dano cada), Lança de Geada e Machado de Chifre só existem depois de forjados; cada relíquia dá 6% de vida. O material também se compra com almas. `Progress.add_mats` e `Progress.add_relic` servem para o mundo aberto entregar achados.
 
-Do jogo web ficaram de fora: as formas Dourada e Prateada (Azrael e Alice não entraram; Caça-Relâmpago virou habilidade comum), despertar, trajes, forja e relíquias. Várias habilidades são versões simplificadas, e armas trocadas usam as animações do estilo original do herói.
+A lógica está em `scripts/progress/`. Testes: `tools/test_progress.gd` (usa um arquivo de progresso separado). Modelos e animações das armas e trajes: `cd tools && node weapons.mjs ../../vatBattles && node styles.mjs ../../vatBattles && node outfits.mjs ../../vatBattles`. Conferência visual: `tools/weapon_sheet.gd` e `tools/formas_shot.gd`.
+
+Várias habilidades continuam mais simples que no jogo web, e não entraram Disparo Elétrico, Raijin, Veneno, Cinético, Genjutsu e Ventania. As habilidades especiais usam a empunhadura da arma original do herói.
 
 ## Teste automático
 O computador luta sozinho, sem tela:

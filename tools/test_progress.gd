@@ -55,6 +55,7 @@ func _rich() -> void:
 	var D := Progress.data()
 	D.xp = 100000
 	D.pts = 99
+	D.made = ["geada", "chifre"]
 	for id: String in Catalog.HEROES:
 		for n: String in Catalog.nodes(id):
 			Progress.hero(id).tree.append(n)
@@ -63,6 +64,8 @@ func _new_game(hero: int) -> void:
 	if game:
 		game.queue_free()
 		await _wait(2)
+	# a game freed in the middle of a hit-stop leaves the clock slow
+	Engine.time_scale = 1.0
 	Game.setup = {"queue": ["cronos"], "index": 0, "arena": "courtyard", "hero": hero, "mode": "duel", "menu": false}
 	game = Game.new()
 	root.add_child(game)
@@ -92,6 +95,11 @@ func _set_up() -> Hero:
 		h.kit.buffs.clear()
 		h.kit.stored = 0
 		h.kit.cur = {}
+		h.kit.forms.left = 0.0
+		h.kit.forms.changing = false
+		h.kit.forms.woke_low = false
+		h.kit.forms._look(false) if not h.kit.forms.form.is_empty() else null
+		h.mercy = 0.0
 		h.driven = false
 		h.think = 999.0
 		h.wish = Vector3.ZERO
@@ -212,6 +220,182 @@ func _combos() -> void:
 	await _wait(60)
 	_check("vitória paga a recompensa e salva (%s)" % [game.field.reward.get("xp", 0)], game.over == "win" and game.field.reward.get("xp", 0) > 0 and FileAccess.get_file_as_string(PATH).contains("cronos"))
 
+## despertar, the skills each form lends, and what each form does
+func _forms() -> void:
+	await _new_game(2)
+	var me := _set_up()
+	me.press("awaken")
+	await _play(3)
+	_check("Thomas não tem outra forma", me.st != "skill" and not me.kit.forms.on() and me.energy > 99.0)
+	for hi in 2:
+		var id: String = Catalog.HEROES[hi]
+		await _new_game(hi)
+		me = _set_up()
+		var kit := me.kit
+		var F: Dictionary = kit.forms.form
+		me.energy = 40.0
+		me.press("awaken")
+		await _play(3)
+		_check("%s não desperta sem aura" % id, me.st != "skill")
+		me.hp = me.max_hp * 0.2
+		me.press("awaken")
+		await _play(5)
+		_check("%s desperta com pouca vida, sem gastar aura" % id, kit.forms.changing and me.energy >= 40.0)
+		var hp := me.hp
+		game.boss_hits(me, {"kind": "r", "dmg": 30.0})
+		_check("%s não se fere ao despertar" % id, me.hp == hp)
+		await _play(200)
+		_check("%s está na %s" % [id, F.name], kit.forms.on() and not kit.forms.changing and me.st in ["idle", "move"] and kit.skill_at(0) == F.slots[0] and kit.skill_at(1) == F.slots[1])
+		_check("%s fica mais forte e mais rápido" % id, kit.power() >= 1.19 and kit.haste() > 1.1)
+		for k: String in F.slots:
+			me = _set_up()
+			me.kit.forms.left = 18.0
+			var before := game.boss.hp
+			var i: int = F.slots.find(k)
+			me.press(["skill", "skill2"][i])
+			await _play(3)
+			var started := me.st == "skill" and me.kit.key == k
+			await _play(220)
+			_check("%s habilidade da forma %s (dano %d)" % [id, k, before - game.boss.hp], started and (k == "alice" or before - game.boss.hp > 0.0))
+		me = _set_up()
+		me.kit.forms.left = 0.2
+		await _play(30)
+		_check("%s a forma acaba e devolve as habilidades" % id, not me.kit.forms.on() and me.kit.skill_at(0) != F.slots[0])
+	await _new_game(0)
+	me = _set_up()
+	me.kit.forms.left = 18.0
+	game.log_events.clear()
+	me.press("light")
+	await _play(40)
+	_check("Forma Dourada: o golpe leve acerta duas vezes", game.log_events.get("hit_double", 0) == 1)
+	me = _set_up()
+	me.kit.forms.left = 18.0
+	me.position = Vector3(0, 0, 0.6)
+	var whole := game.boss.hp
+	await _play(70)
+	_check("Forma Dourada: a corrente queima quem chega perto", game.boss.hp < whole)
+	await _new_game(1)
+	me = _set_up()
+	me.kit.forms.left = 18.0
+	_check("Forma Prateada: esquiva mais longa", me.kit.dodge_safe() > 0.45)
+	me.kit.buffs["alice"] = 12.0
+	me.kit.misses = 0
+	var got := 0
+	for i in 4:
+		var hp := me.hp
+		me.mercy = 0.0
+		me.set_state("idle")
+		game.boss_hits(me, {"kind": "r", "dmg": 5.0})
+		got += 1 if me.hp < hp else 0
+	_check("Alice: um golpe em cada dois passa ao largo (%d de 4 acertam)" % got, got == 2)
+
+## the chain of the suplex, the rifle's sight and the pickaxe on the floor
+func _closer() -> void:
+	Progress.hero("thomas").skills = ["suplex", "", ""]
+	await _new_game(2)
+	var me := _set_up()
+	game.log_events.clear()
+	me.press("skill")
+	var high := 0.0
+	for i in 260:
+		await _play(1)
+		high = maxf(high, game.boss.position.y)
+		if me.kit.holding and me.t > 0.4 and me.buffer == "":
+			me.press("light")
+	_check("Suplex levanta o inimigo (%.1f m)" % high, high > 0.7)
+	_check("leve emenda até três suplex (%d emendas, doença %d)" % [game.log_events.get("suplex_chain", 0), me.kit.sick], game.log_events.get("suplex_chain", 0) == 2 and me.kit.sick >= 2)
+	_check("o inimigo é solto", game.boss.st != "held" and not me.kit.holding)
+	me = _set_up()
+	me.press("skill")
+	await _play(20)
+	me.set_state("hurt", "hurt")
+	await _play(3)
+	_check("interrompido, o suplex solta o inimigo", game.boss.st != "held")
+	Progress.hero("mikhail").acc = ["rifle", "", ""]
+	await _new_game(1)
+	me = _set_up()
+	game.log_events.clear()
+	Input.action_press("tool")
+	me.press("tool")
+	await _play(60)
+	_check("segurar mira o rifle", me.kit.tools.aiming and not me.kit.tools.shot and me.kit.weapon_mesh().visible)
+	me.kit.tools.aim = Vector2(0, game.boss.fig.bone_position("head").y - (game.boss.position.y + 1.15 + game.boss.tall * 0.4))
+	_check("a mira acha a cabeça", me.kit.tools.on_target() == "head")
+	var whole := game.boss.hp
+	Input.action_release("tool")
+	await _play(60)
+	_check("soltar atira na cabeça (dano %d)" % [whole - game.boss.hp], game.log_events.get("headshot", 0) == 1 and whole - game.boss.hp > 140.0 and not me.kit.tools.aiming and me.st == "idle")
+	me = _set_up()
+	Input.action_press("tool")
+	me.press("tool")
+	await _play(30)
+	me.kit.tools.aim = Vector2(2.0, 1.4)
+	whole = game.boss.hp
+	Input.action_release("tool")
+	await _play(60)
+	_check("tiro fora não acerta", game.boss.hp == whole)
+	Progress.hero("mikhail").acc = ["picareta", "", ""]
+	await _new_game(1)
+	me = _set_up()
+	me.press("tool")
+	await _play(60)
+	_check("a picareta fica no chão e não há outra para jogar", not me.kit.tools.axe.is_empty() and me.kit.next_tool() == "")
+	var at: Vector3 = me.kit.tools.axe.node.position if not me.kit.tools.axe.is_empty() else Vector3.ZERO
+	me.position = Vector3(at.x, 0, at.z)
+	await _play(5)
+	_check("passar por cima devolve a picareta", me.kit.tools.axe.is_empty())
+
+## every swapped weapon fights with its own clips and lands its blows
+func _styles() -> void:
+	for hi in 3:
+		var id: String = Catalog.HEROES[hi]
+		var bad: Array = []
+		for k: String in Catalog.choices(id, "weapon"):
+			Progress.hero(id).weapon = k
+			await _new_game(hi)
+			var me := _set_up()
+			var before := game.boss.hp
+			me.press("light")
+			await _play(40)
+			var swapped: bool = k == Catalog.START[id].weapon or not Style.data(id + "_" + k).is_empty()
+			if not swapped or game.boss.hp >= before:
+				bad.append(k)
+		Progress.hero(id).weapon = Catalog.START[id].weapon
+		_check("%s: toda arma luta e acerta %s" % [id, str(bad) if bad else ""], bad.is_empty())
+
+func _forge_and_clothes() -> void:
+	_wipe()
+	Progress.data().xp = 100000
+	_check("arma de forja começa fechada", not Progress.unlocked("geada") and not Progress.equip("shinkai", "weapon", 0, "geada"))
+	_check("sem material não se forja", not Progress.make("geada") and not Progress.temper("katana"))
+	Progress.data().souls = 5000
+	Progress.add_mats({"gelo": 5, "aco": 20})
+	_check("forja a Lança de Geada", Progress.make("geada") and Progress.equip("shinkai", "weapon", 0, "geada"))
+	_check("têmpera sobe e custa", Progress.temper("katana") and Progress.temper("katana") and Progress.plus("katana") == 2 and Progress.data().mats.aco == 20 - 6 - 8)
+	Progress.temper("rubra")
+	Progress.forget()
+	_check("forja volta do arquivo", Progress.plus("katana") == 2 and Progress.plus("rubra") == 1 and "geada" in Progress.data().made)
+	var loot := Progress.reward("cronos", 8000.0, true, 3)
+	_check("vitória deixa material (%s)" % ", ".join(loot.loot), not loot.loot.is_empty())
+	Progress.reward("b", 8000.0, true, 3)
+	Progress.reward("c", 8000.0, true, 3)
+	_check("o terceiro chefe novo deixa uma relíquia", Progress.data().relics.size() == 1)
+	_check("relíquia se compra uma vez", Progress.buy_relic("Amuleto da caçada") and not Progress.buy_relic("Amuleto da caçada"))
+	for k: String in Catalog.OUTFITS:
+		for id: String in Catalog.HEROES:
+			Progress.equip(id, "outfit", 0, k)
+			_check_quiet("%s veste %s" % [id, k], Progress.equipped(id, "outfit") == k and (Catalog.OUTFITS[k].model == "" or ResourceLoader.exists("res://assets/outfits/%s_%s.glb" % [id, Catalog.OUTFITS[k].model])))
+	for id: String in Catalog.HEROES:
+		Progress.equip(id, "outfit", 0, "armadura")
+	await _new_game(0)
+	var worn := game.heroes[0].fig.meshes.filter(func(m): return str(m.name).begins_with("cloth") and m.visible)
+	_check("o traje entra na luta e tira os panos do casaco", worn.is_empty())
+	_check("relíquias dão vida (%d)" % game.heroes[0].max_hp, game.heroes[0].max_hp >= 111.0)
+
+func _check_quiet(what: String, ok: bool) -> void:
+	if not ok:
+		_check(what, false)
+
 func _screens() -> void:
 	game.queue_free()
 	await _wait(2)
@@ -242,6 +426,11 @@ func _screens() -> void:
 	await _wait(3)
 	press.call("Voltar")
 	_check("abre atributos", press.call("Atributos"))
+	press.call("Voltar")
+	_check("abre a forja", press.call("Forja"))
+	await _wait(2)
+	press.call("Voltar")
+	_check("abre os trajes", press.call("Equipamento") and press.call("Traje"))
 	menu.queue_free()
 
 func _run() -> void:
@@ -251,6 +440,10 @@ func _run() -> void:
 	await _every_skill()
 	_weapons()
 	await _combos()
+	await _forms()
+	await _closer()
+	await _styles()
+	await _forge_and_clothes()
 	await _screens()
 	_wipe()
 	print("falhas: ", failed)

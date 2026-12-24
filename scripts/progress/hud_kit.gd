@@ -13,8 +13,17 @@ static func draw(hud: Hud) -> void:
 		return
 	if g.ult_t >= 0.0:
 		return
+	for h: Hero in g.heroes:
+		if h.kit.forms.changing:
+			# the cinema bars while he turns
+			hud.draw_rect(Rect2(0, 0, s.x, 90), Color.BLACK)
+			hud.draw_rect(Rect2(0, s.y - 90, s.x, 90), Color.BLACK)
+			_banner(hud, s)
+			return
 	var me := g.heroes[g.active]
 	var kit := me.kit
+	if kit.tools.aiming and me.driven and not kit.tools.shot:
+		_sight(hud, kit)
 	var pad := Prompts.pad
 	var x := s.x - 470.0
 	var y := s.y - 150.0
@@ -41,6 +50,10 @@ static func draw(hud: Hud) -> void:
 		hud._text(KEYS[i][1 if pad else 0], at + Vector2(-46, -48), 20, Color(1.0, 0.86, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 92)
 		hud._text(_fit(name_), at + Vector2(-56, 58 + (i % 2) * 14), 13, Color(0.9, 0.88, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 112)
 	var tags: Array = []
+	if kit.forms.on():
+		tags.append("%s %d" % [kit.forms.form.name, int(ceil(kit.forms.left))])
+	if kit.forms.ready():
+		hud._text("%s: DESPERTAR" % ("R3" if pad else "X"), Vector2(s.x - 530, y - 110 - 26 * 3), 26, kit.forms.form.color, HORIZONTAL_ALIGNMENT_RIGHT, 500)
 	for b: String in kit.buffs:
 		if kit.buffs[b] > 0.0:
 			tags.append("%s %d" % [Catalog.SKILLS[b].name, int(ceil(kit.buffs[b]))])
@@ -53,6 +66,18 @@ static func draw(hud: Hud) -> void:
 	for i in tags.size():
 		hud._text(tags[i], Vector2(s.x - 530, y - 82 - i * 26), 20, me.color.lerp(Color.WHITE, 0.4), HORIZONTAL_ALIGNMENT_RIGHT, 500)
 	_banner(hud, s)
+
+## the cross hair of the rifle: it turns gold on the head
+static func _sight(hud: Hud, kit: Kit) -> void:
+	var cam: Camera3D = kit.hero.game.cam
+	var p := cam.unproject_position(kit.tools.point())
+	var on := kit.tools.on_target()
+	var c := Color(1.0, 0.8, 0.25) if on == "head" else Color.WHITE if on == "body" else Color(1.0, 0.35, 0.35)
+	hud.draw_arc(p, 26, 0, TAU, 40, c, 2.5, true)
+	for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		hud.draw_line(p + d * 12, p + d * 44, c, 2.5, true)
+	hud.draw_circle(p, 3, c)
+	hud._text("Mire e solte H (ou golpe leve) para atirar", p + Vector2(-250, 86), 20, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER, 500)
 
 static func _tool_shown(kit: Kit) -> String:
 	var k := kit.next_tool()
@@ -96,6 +121,8 @@ static func _reward(hud: Hud, s: Vector2) -> void:
 	var y := s.y * 0.63
 	hud._text("+%d experiência     +%d almas%s" % [r.xp, r.souls, "     +%d ponto(s) de árvore" % r.pts if r.pts > 0 else ""], Vector2(0, y), 34, Color(1.0, 0.86, 0.55), HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	var st := Progress.standing()
+	if not r.get("loot", []).is_empty():
+		hud._text("ACHOU: " + ", ".join(r.loot), Vector2(0, y + 140), 22, Color(0.8, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	hud._bar(Vector2(s.x * 0.5 - 260, y + 18), 520, 14, float(st[1]) / float(st[2]), Color(0.75, 0.55, 1.0))
 	hud._text("%sNível %d     maior combo: %d" % ["SUBIU DE NÍVEL!   " if r.up else "", st[0], r.combo], Vector2(0, y + 66), 26, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	if not r.new.is_empty():

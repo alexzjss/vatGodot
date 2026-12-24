@@ -27,6 +27,8 @@ static func rows(id: String) -> Array:
 			out.append([k.call("tool"), str(Catalog.ACCS[a].name), Catalog.ACCS[a].text])
 	var u := Progress.equipped(id, "ult")
 	out.append([k.call("ult"), str(Catalog.ULTS[u].name), "Supremo (barra cheia). " + str(Catalog.ULTS[u].text)])
+	if id != "thomas":
+		out.append([k.call("awaken"), "Despertar", "Muda de forma (aura cheia, ou uma vez por luta com pouca vida)."])
 	out.append(["", "EQUIPE", ""])
 	out.append([k.call("swap"), "Trocar de herói", "Os outros dois lutam sozinhos."])
 	var w: Dictionary = Catalog.WEAPONS[Progress.equipped(id, "weapon")]

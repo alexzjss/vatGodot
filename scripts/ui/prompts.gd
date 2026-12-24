@@ -11,7 +11,7 @@ static var _one: Prompts
 const KEYS := {
 	"move": ["WASD", "Analógico E"], "camera": ["Mouse", "Analógico D"],
 	"light": ["J", "X"], "heavy": ["K", "Y"], "dodge": ["Espaço", "A"], "parry": ["L", "B"],
-	"skill": ["Q", "RB"], "skill2": ["F", "LT"], "skill3": ["G", "RT"], "tool": ["H", "▲"], "ult": ["V", "▼"],
+	"skill": ["Q", "RB"], "skill2": ["F", "LT"], "skill3": ["G", "RT"], "tool": ["H", "▲"], "ult": ["V", "▼"], "awaken": ["X", "R3"],
 	"swap": ["Tab", "◄ ►"], "pause": ["Esc", "Start"], "restart": ["Enter", "Start"], "menu": ["M", "Select"],
 	"accept": ["Enter", "A"], "back": ["Esc", "B"], "tabs": ["Q E", "LB RB"],
 }

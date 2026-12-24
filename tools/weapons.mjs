@@ -11,9 +11,18 @@ const { createServer } = await import(pathToFileURL(`${WEB}/node_modules/vite/di
 const vite = await createServer({ root: WEB, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
 const { prop } = await vite.ssrLoadModule('/src/characters/props.js');
 mkdirSync(OUT, { recursive: true });
+const THREE = await vite.ssrLoadModule('three');
+/** the drill's turning part is a second geometry in the web game: here both are one mesh */
+function merged(a, b) {
+  const out = new THREE.BufferGeometry(), n = a.attributes.position.count;
+  for (const k of Object.keys(a.attributes)) { if (!b.attributes[k]) continue; const x = a.attributes[k], y = b.attributes[k], v = new x.array.constructor(x.array.length + y.array.length); v.set(x.array); v.set(y.array, x.array.length); out.setAttribute(k, new THREE.BufferAttribute(v, x.itemSize)); }
+  const idx = g => g.index ? Array.from(g.index.array) : Array.from({ length: g.attributes.position.count }, (_, i) => i);
+  out.setIndex(new THREE.BufferAttribute(Uint32Array.from([...idx(a), ...idx(b).map(i => i + n)]), 1));
+  return out;
+}
 // katana is the model of Shinkai's own blade: exported so the others never need it; the rest come from the web
-for (const name of ['rubra', 'hatchet', 'drill', 'rapier', 'maul', 'cacadora', 'saqueadora', 'retalhadora', 'starcutter', 'osso', 'geada', 'chifre', 'noite']) {
-  const g = prop(name).geo, n = g.attributes.position.count, doc = new Document(), buf = doc.createBuffer();
+for (const name of ['rubra', 'hatchet', 'drill', 'rapier', 'maul', 'cacadora', 'saqueadora', 'retalhadora', 'starcutter', 'osso', 'geada', 'chifre', 'noite', 'rifle', 'picareta', 'hook']) {
+  const P0 = prop(name), g = P0.spin ? merged(P0.geo, P0.spin) : P0.geo, n = g.attributes.position.count, doc = new Document(), buf = doc.createBuffer();
   const acc = (a, type) => doc.createAccessor().setArray(a).setType(type).setBuffer(buf);
   const P = Float32Array.from(g.attributes.position.array), N = Float32Array.from(g.attributes.normal.array), H = (g.attributes.aSN || g.attributes.normal).array, C = g.attributes.aColor.array, M = g.attributes.aMat.array;
   const col = new Uint8Array(n * 4), uv = new Float32Array(n * 2), uv2 = new Float32Array(n * 2);

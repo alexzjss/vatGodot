@@ -63,6 +63,6 @@ func _run() -> void:
 	_check("Esc pausa", game.paused)
 	await _tap(KEY_ESCAPE)
 	await _wait(3)
-	_check("Esc volta (pausa=%s escala=%s)" % [game.paused, Engine.time_scale], not game.paused and Engine.time_scale == 1.0)
+	_check("Esc volta (pausa=%s escala=%s)" % [game.paused, Engine.time_scale], not game.paused and Engine.time_scale > 0.0)   # (an ally may have just landed a blow: slow motion is not the pause)
 	print("falhas: ", failed)
 	quit(failed)
