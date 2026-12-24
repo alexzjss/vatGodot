@@ -15,12 +15,22 @@ Você controla um herói por vez; os outros dois são do computador.
 | Golpe pesado; após 2 leves, lança para o alto | K ou E | Y |
 | Esquiva (cancela golpes) | Espaço ou Shift | A |
 | Parry | L ou botão direito | B ou LB |
-| Habilidade | Q | RB |
+| Habilidades 1, 2 e 3 | Q, F, G | RB, LT, RT |
+| Ferramenta (acessório) | H | direcional cima |
 | Supremo (barra cheia) | V ou R | direcional baixo |
 | Trocar de herói | Tab ou C | direcional esquerda/direita |
 | Pausa | Esc ou P | Menu |
 
 Brilho **dourado** se apara. Círculo **vermelho** se esquiva. No ar, leve continua o combo e pesado derruba.
+
+## Habilidades, equipamento e progresso
+No menu, **Equipe e habilidades**: equipar (3 habilidades, supremo, arma, 3 acessórios), árvore de habilidades e atributos. Vencer dá experiência (o nível libera itens), almas (atributos) e pontos (árvore); o progresso fica em `user://progresso.json`. O terceiro espaço de habilidade abre na árvore.
+
+Combos: um golpe que acerta cancela em habilidade, ferramenta ou supremo; pesado com o inimigo no ar persegue; no ar, a esquiva troca de lado e recomeça a sequência, e habilidades continuam o combo.
+
+A lógica está em `scripts/progress/`. Testes: `tools/test_progress.gd` (usa um arquivo de progresso separado). Modelos das armas: `cd tools && node weapons.mjs ../../vatBattles`.
+
+Do jogo web ficaram de fora: as formas Dourada e Prateada (Azrael e Alice não entraram; Caça-Relâmpago virou habilidade comum), despertar, trajes, forja e relíquias. Várias habilidades são versões simplificadas, e armas trocadas usam as animações do estilo original do herói.
 
 ## Teste automático
 O computador luta sozinho, sem tela:
@@ -66,4 +76,4 @@ node tools/convert.mjs ../vatBattles && node tools/arenas.mjs ../vatBattles
 
 - Lutadores que o jogo web desenha por código: a Besta do Kansas, a Fera da cela e as três versões doentes dos heróis, Radamanto, Sata, a Serpente, o Trovão, o Piasa, o Corvo e o Coração.
 - Mecânicas próprias de cada batalha (lasers, invocações, veículos, dragão voador, caçadas, tiro do telhado, mãos nuas no torneio). Cada chefe usa só os ataques de corpo, projéteis e ondas.
-- Mundo aberto, inventário e equipamento, árvore de habilidades, história, cenas e diálogos, som e música, online.
+- Mundo aberto, história, cenas e diálogos, online.

@@ -94,6 +94,7 @@ func main_menu() -> void:
 	_button("Herói: %s" % heroes[hero].capitalize(), func():
 		hero = (hero + 1) % 3
 		main_menu(), "Quem você controla. Na luta, Tab troca.")
+	_button("Equipe e habilidades", Screens.hub.bind(self), "Equipar, árvore de habilidades e atributos.")
 	_button("Opções", options)
 	_button("Sair", func(): get_tree().quit())
 

@@ -17,12 +17,12 @@ var buffer := ""
 var buffer_t := 0.0
 var parry_t := 9.0
 var riposte_t := 0.0
-var skill_cd := 0.0
 var edges: Array = []
 var trail: Fx
 var pivot: Node3D
 var think := 0.0
 var lane := 0.0
+var kit: Kit             # what he carries and what it changes (scripts/progress)
 var wish := Vector3.ZERO
 
 func build(hero_id: String, rim: Color, g: Node, info: Dictionary) -> void:
@@ -32,7 +32,7 @@ func build(hero_id: String, rim: Color, g: Node, info: Dictionary) -> void:
 	stats = info.stats
 	setup(hero_id, rim, g, info)
 	pivot = fig.find_child("weapon_pivot", true, false)
-	hp = max_hp
+	kit = Kit.new(self)
 	lane = {"shinkai": 0.0, "mikhail": -1.25, "thomas": 1.25}[hero_id]
 
 func alive() -> bool:
@@ -61,11 +61,11 @@ func press(a: String) -> void:
 	buffer_t = 0.28
 
 func step(dt: float) -> void:
-	t += dt
+	t += dt * (kit.haste() if st in ["attack", "air"] else 1.0)
+	kit.step(dt)
 	parry_t += dt
 	buffer_t -= dt
 	riposte_t -= dt
-	skill_cd -= dt
 	mercy -= dt
 	if st == "held":
 		buffer = ""
@@ -74,7 +74,7 @@ func step(dt: float) -> void:
 		return
 	if buffer_t <= 0.0:
 		buffer = ""
-	fig.anim.speed_scale = 1.0
+	fig.anim.speed_scale = kit.haste() if st in ["attack", "air"] else 1.0
 	if st == "down":
 		slide(dt)
 		position.y = maxf(0.0, position.y - 9.0 * dt)
@@ -88,7 +88,7 @@ func step(dt: float) -> void:
 	match st:
 		"idle", "move":
 			var v := wish
-			position += v * 7.0 * dt
+			position += v * 7.0 * kit.run() * dt
 			if v.length() > 0.15:
 				st = "move"
 				loop("run", clampf(v.length(), 0.6, 1.0))
@@ -115,7 +115,7 @@ func step(dt: float) -> void:
 			if st in ["parry"] and t >= 0.34:
 				set_state("idle")
 		"skill":
-			_skill(dt, boss, to)
+			kit.act(dt, boss, to)
 		"hurt":
 			if t >= 0.38:
 				set_state("idle")
@@ -141,7 +141,7 @@ func _act(boss: Boss, to: Vector3) -> void:
 	buffer = ""
 	match a:
 		"light":
-			if boss.st == "broken" and to.length() < 3.0:
+			if boss.st == "broken" and to.length() < 3.0 * kit.reach():
 				_strike("exec", 0, to)
 			elif riposte_t > 0.0 and to.length() < 4.0:
 				riposte_t = 0.0
@@ -149,18 +149,19 @@ func _act(boss: Boss, to: Vector3) -> void:
 			else:
 				_strike("l1", 0, to)
 		"heavy":
-			_strike("heavy", 0, to)
+			if boss.airborne() and boss.st == "air" and to.length() < 7.0:
+				kit.chase()
+			else:
+				_strike("heavy", 0, to)
 		"dodge":
 			dodge(wish)
 		"parry":
 			parry_t = 0.0
 			set_state("parry", "parry", 0.03)
-		"skill":
-			if skill_cd <= 0.0:
-				skill_cd = 6.0
-				face(to, 1.0, 60.0)
-				set_state("skill", "skill" if clips.get("skill") else "shukoudan" if clips.get("shukoudan") else "heavy")
-				struck = false
+		"skill", "skill2", "skill3":
+			kit.use(["skill", "skill2", "skill3"].find(a))
+		"tool":
+			kit.tool_()
 		"ult":
 			if energy >= 100.0:
 				energy = 0.0
@@ -173,6 +174,7 @@ func dodge(dir: Vector3) -> void:
 	vel = d * 17.0
 	set_state("dodge", clip, 0.04)
 	game.afterimage(self)
+	kit.dodging()
 
 func _strike(clip: String, n: int, to: Vector3) -> void:
 	Snd.play("swing_heavy" if clip in ["heavy", "launch", "airSlam", "exec"] else "swing", 0.8 if driven else 0.35, 0.12)
@@ -195,11 +197,11 @@ func _hit_time(clip: String) -> float:
 func _attack(_dt: float, boss: Boss, to: Vector3) -> void:
 	var clip := move
 	var hit := _hit_time(clip)
-	if t < hit and to.length() > 1.35 and to.length() < 5.0:
-		vel = to.normalized() * clampf((to.length() - 1.25) / maxf(hit - t, 0.05), 0.0, 16.0)
+	if t < hit and to.length() > 1.35 * kit.reach() and to.length() < 5.0:
+		vel = to.normalized() * clampf((to.length() - 1.25 * kit.reach()) / maxf(hit - t, 0.05), 0.0, 16.0)
 	if not struck and t >= hit:
 		struck = true
-		if to.length() < 2.7 and forward().dot(to.normalized()) > 0.25:
+		if to.length() < 2.7 * kit.reach() and forward().dot(to.normalized()) > 0.25:
 			var i := LIGHT.find(clip)
 			var dmg := float(stats.light[maxi(i, 0)])
 			var heavy := clip in ["heavy", "riposte", "exec", "l4"]
@@ -216,6 +218,18 @@ func _attack(_dt: float, boss: Boss, to: Vector3) -> void:
 		return
 	if buffer == "parry" and t >= hit:
 		_act(boss, to)
+		return
+	# a blow that connected cancels straight into a skill, the tool or the ultimate
+	if struck and t >= hit and buffer in ["skill", "skill2", "skill3", "tool", "ult"]:
+		var b := buffer
+		buffer = ""
+		if b == "tool":
+			kit.tool_()
+		elif b == "ult":
+			buffer = b
+			_act(boss, to)
+		else:
+			kit.use(["skill", "skill2", "skill3"].find(b), true)
 		return
 	var i := LIGHT.find(clip)
 	var cancel: float = stats.cancel[i] if i >= 0 else hit + 0.28
@@ -248,48 +262,38 @@ func _air(dt: float, boss: Boss, to: Vector3) -> void:
 			struck = true
 			if to.length() < 3.2:
 				game.strike(self, 80.0 * damage_scale, true, "slam")
+				kit.slammed()
 		if t > 0.55:
 			set_state("idle")
 		return
 	position.y = lerpf(position.y, boss.position.y + 0.05, 1.0 - exp(-14.0 * dt))
 	if to.length() > 1.3:
 		position += to.normalized() * minf((to.length() - 1.3) * 8.0, 9.0) * dt
+	if buffer in ["skill", "skill2", "skill3", "tool"] and (struck or t >= 0.12):
+		_act(boss, to)
+		return
 	if not struck and t >= 0.12:
 		struck = true
-		if to.length() < 2.8 and boss.airborne():
+		if to.length() < 2.8 * kit.reach() and boss.airborne():
 			game.strike(self, float(stats.light[combo % 4]) * damage_scale, false, "air")
 	if buffer == "dodge":
 		buffer = ""
-		dodge(wish)
+		if not kit.air_dash():
+			dodge(wish)
 		return
 	if t >= 0.22 and buffer != "":
 		var b := buffer
 		buffer = ""
-		if b == "heavy" or (b == "light" and combo >= 3):
+		if b == "heavy" or (b == "light" and combo >= kit.air_hits()):
 			struck = false
 			set_state("air", "airSlam" if clips.get("airSlam") else "plunge")
 			boss.slam()
 		elif b == "light":
 			combo += 1
 			struck = false
-			set_state("air", AIR[combo])
+			set_state("air", AIR[combo % 4])
 		return
 	if t >= length(clip) + 0.18:
-		set_state("idle")
-
-func _skill(dt: float, boss: Boss, to: Vector3) -> void:
-	if t > 0.22 and t < 0.42 and to.length() > 1.4:
-		position += to.normalized() * 22.0 * dt
-	if not struck and t >= 0.34:
-		struck = true
-		game.skill_burst(self)
-		if to.length() < 4.0:
-			game.strike(self, 120.0 * damage_scale, true, "skill")
-	if buffer == "dodge" and t > 0.45:
-		buffer = ""
-		dodge(wish)
-		return
-	if t >= 0.8:
 		set_state("idle")
 
 ## a ribbon behind the blade while it is swinging
@@ -309,10 +313,14 @@ func _trail() -> void:
 	if edges.size() > 2:
 		trail = Fx.new()
 		game.add_child(trail)
-		trail.arc(edges, color, 2.0)
+		trail.arc(edges, kit.trail_color(), 2.0)
 
 func hurt(dmg: float, from: Vector3) -> void:
 	hp = maxf(0.0, hp - dmg)
+	if hp <= 0.0 and kit.stand():
+		return
+	if hp > 0.0 and kit.steady():
+		return
 	vel = flat(from).normalized() * -9.0
 	combo = 0
 	if hp <= 0.0:
@@ -358,4 +366,5 @@ func _brain(dt: float, boss: Boss, to: Vector3) -> void:
 				press("light")
 		elif st in ["idle", "move"] and think <= 0.0:
 			think = randf_range(0.2, 0.7)
-			press("ult" if energy >= 100.0 else "skill" if skill_cd <= 0.0 and randf() < 0.3 else "light")
+			var pick := kit.think(to)
+			press("ult" if energy >= 100.0 else pick if pick != "" else "light")

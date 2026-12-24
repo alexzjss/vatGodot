@@ -26,6 +26,10 @@ func _text(text: String, at: Vector2, size_: int, color: Color, align := HORIZON
 	draw_string(font, at, text, align, width, size_, color)
 
 func _draw() -> void:
+	_fight()
+	HudKit.draw(self)
+
+func _fight() -> void:
 	var s := get_viewport_rect().size
 	if game.dark > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0.01, 0.0, 0.03, 0.82 * clampf(game.dark * 2.0, 0.0, 1.0)))
@@ -57,7 +61,7 @@ func _draw() -> void:
 	var me := game.heroes[game.active]
 	if me.energy >= 100.0:
 		_text("SUPREMO PRONTO  [V] / ▼", Vector2(48, s.y - 215), 22, me.color)
-	_text("J leve   K pesado   Espaço esquiva   L parry   Q habilidade   V supremo   Tab troca", Vector2(0, s.y - 18), 17, Color(0.85, 0.82, 0.95, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, s.x - 30)
+	_text("J leve   K pesado   Espaço esquiva   L parry   Q F G habilidades   H ferramenta   V supremo   Tab troca", Vector2(0, s.y - 18), 17, Color(0.85, 0.82, 0.95, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, s.x - 30)
 	if game.combo > 1:
 		var pop := 1.0 + maxf(0.0, game.combo_t - 1.85) * 2.0
 		_text(str(game.combo), Vector2(s.x - 360, s.y * 0.42), int(104 * pop), Color(1.0, 0.82, 0.35), HORIZONTAL_ALIGNMENT_RIGHT, 300)
