@@ -1,0 +1,73 @@
+name: Executável do Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # para publicar o Release "teste"
+
+env:
+  GODOT_VERSAO: 4.8-stable
+  TEMPLATES_DIR: 4.8.stable
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Guardar a Godot entre execuções
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSAO }}-windows
+
+      - name: Baixar a Godot e os export templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT_VERSAO"
+          editor="Godot_v${GODOT_VERSAO}_linux.x86_64.zip"
+          modelos="Godot_v${GODOT_VERSAO}_export_templates.tpz"
+          mkdir -p /tmp/godot && cd /tmp/godot
+          for f in "$editor" "$modelos" SHA512-SUMS.txt; do
+            curl -sSL --fail --retry 3 -o "$f" "$base/$f"
+          done
+          grep -E " ($editor|$modelos)$" SHA512-SUMS.txt | sha512sum -c -
+          mkdir -p ~/godot ~/.local/share/godot/export_templates/$TEMPLATES_DIR
+          unzip -q "$editor" -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSAO}_linux.x86_64 ~/godot/godot
+          unzip -q -j "$modelos" 'templates/windows_release_x86_64*' templates/version.txt \
+            -d ~/.local/share/godot/export_templates/$TEMPLATES_DIR
+
+      - name: Exportar
+        run: GODOT=~/godot/godot tools/export.sh windows
+
+      - name: Anexar como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: VinculosAlemDoTempo-windows
+          path: build/windows/VinculosAlemDoTempo.exe
+          if-no-files-found: error
+
+      - name: Publicar no Release de teste
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd build/windows && zip -q ../VinculosAlemDoTempo-windows.zip VinculosAlemDoTempo.exe)
+          # recria o Release para a etiqueta "teste" apontar para este commit
+          gh release delete teste --cleanup-tag --yes || true
+          gh release create teste build/VinculosAlemDoTempo-windows.zip \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Versão de teste" \
+            --notes "Gerada automaticamente do commit $GITHUB_SHA. Baixe o .zip, extraia e abra o .exe."

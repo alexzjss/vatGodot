@@ -5,6 +5,23 @@ Reimaginação em Godot 4.8 de [vatBattles](https://github.com/alexzjss/vatBattl
 ## Abrir
 Abra a pasta no Godot 4.8 e aperte F5.
 
+## Jogar sem abrir o editor
+**Windows (baixar pronto):**
+
+1. No GitHub, abra **Releases** e escolha **Versão de teste** (marcada como *Pre-release*).
+2. Baixe `VinculosAlemDoTempo-windows.zip`, extraia e abra `VinculosAlemDoTempo.exe`.
+3. O Windows pode avisar que o programa é desconhecido (ele não é assinado): **Mais informações** e depois **Executar assim mesmo**.
+
+A versão é refeita a cada push na `main` (leva alguns minutos; acompanhe na aba **Actions**). Cada execução também guarda o `.exe` como artefato `VinculosAlemDoTempo-windows`. Precisa de placa de vídeo com suporte a Vulkan.
+
+**Gerar no seu computador:** instale os export templates na Godot 4.8 (**Editor > Gerenciar modelos de exportação**) e rode, no Linux ou no Git Bash:
+
+```bash
+GODOT=/caminho/godot tools/export.sh todos   # ou windows / linux
+```
+
+Os executáveis saem em `build/windows/` e `build/linux/`. Arquivos `.json` e `.bin` entram no pacote pelos filtros de `export_presets.cfg`.
+
 ## Jogar
 Você controla um herói por vez; os outros dois são do computador.
 
