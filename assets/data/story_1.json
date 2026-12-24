@@ -1,0 +1,1356 @@
+{
+ "fights": {
+  "omega": {
+   "before": [
+    {
+     "who": "",
+     "text": "A porta ficou aberta...",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Fogo negro.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Não sobrou nada para segurar.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "O bunker resistiu.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Omega embainha a lâmina e vai embora pelas rachaduras. Ele não está morto. Você também não.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O bunker caiu...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "ritual": {
+   "before": [
+    {
+     "who": "",
+     "text": "O círculo foi traçado.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "O livro responde.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "A serpente morde a própria cauda.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "O ritual está completo.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O ritual continua...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "azazel": {
+   "before": [
+    {
+     "who": "Azazel",
+     "text": "Não temam o ceifador, cordeirinhos.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Ele atendeu ao chamado.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "O chão sangra.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Nem um som.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Azazel",
+     "text": "Então ninguém sai desta torre!",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "Corram, cordeirinhos.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "A torre está desabando!",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O ceifador é paciente...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "trovao": {
+   "before": [
+    {
+     "who": "",
+     "text": "A Torre de Babel.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Charlie atende ao seu chamado!",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "A tempestade se rompe.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Trovão Branco abaixa a adaga. Charlie o leva para o alto, até a Cidade Dourada.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A torre continua de pé...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "guardian": {
+   "before": [
+    {
+     "who": "",
+     "text": "Quatro correntes o prendem.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ele aprendeu o trovão.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "O rio responde a ele.",
+      "focus": "boss"
+     }
+    ],
+    "4": [
+     {
+      "who": "",
+      "text": "O vento é dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "Trovão, água, vento e trevas: as quatro correntes!",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O rio leva você...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "crono": {
+   "before": [
+    {
+     "who": "",
+     "text": "Sob um céu rachado: a Cidade da Estrela Cadente.",
+     "focus": "wide"
+    },
+    {
+     "who": "Cronos",
+     "text": "Então o cão perdeu as correntes. Vocês chegaram cedo.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "A distância não significa nada.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ele escreve no ar.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "A cidade responde a ele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Cronos",
+     "text": "Esta não era a minha hora. A última será.",
+     "focus": "boss"
+    },
+    {
+     "who": "?",
+     "text": "Que decepção. Ele fugiu, e vocês deixaram. Então divirtam a mim no lugar dele.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Acabou o tempo...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "mamon": {
+   "before": [
+    {
+     "who": "",
+     "text": "Alguém estava observando.",
+     "focus": "boss"
+    },
+    {
+     "who": "Mamon",
+     "text": "Ele foge de tudo, aquele ali. E você o deixou ir.",
+     "focus": "boss"
+    },
+    {
+     "who": "Mamon",
+     "text": "Mostrem-me alguma coisa. Um braço já é mais do que vocês precisam.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Um braço basta.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ele ergue a outra mão.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Ele está se divertindo.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Mamon",
+     "text": "Chega. Você ainda não está maduro.",
+     "focus": "boss"
+    },
+    {
+     "who": "Mamon",
+     "text": "Viva mais um pouco. Seria um desperdício colher você agora.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ele boceja...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "square": {
+   "before": [
+    {
+     "who": "",
+     "text": "Uma cidade sob um só governante.",
+     "focus": "wide"
+    },
+    {
+     "who": "Voz",
+     "text": "Cidadãos. Ajoelhem-se e sejam contados.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Segurem a praça.",
+     "focus": "heroes"
+    }
+   ],
+   "win": [
+    {
+     "who": "",
+     "text": "O sino toca. Ele foi avisado.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A praça é dele...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "one": {
+   "before": [
+    {
+     "who": "O Único",
+     "text": "Esta cidade tem uma só voz. Ela se ajoelha quando eu falo.",
+     "focus": "boss"
+    },
+    {
+     "who": "O Único",
+     "text": "Você ainda está de pé.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "A cidade tem uma só voz.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Os olhos dele ficam vermelhos.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Ele não sabe perder.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "O Único",
+     "text": "Olhe para mim enquanto queima!",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Metade da luz dele se foi: agora ele tem um olho só.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "A cidade tem a própria voz de volta.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A cidade se ajoelha...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "trent": {
+   "before": [
+    {
+     "who": "",
+     "text": "Na ponte, sob a neve.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A respiração dele acelera.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Algo circula lá em cima.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Trent",
+     "text": "Henshin, Draco!",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "O Dragão Negro!",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Charlie!",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A ponte é dele...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "wyrm": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Charlie! Comigo!",
+     "focus": "heroes"
+    },
+    {
+     "who": "Trent",
+     "text": "O Dragão Branco. Então ele escolheu você.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Sobre a ponte.",
+     "focus": "wide"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "As nuvens ficam vermelhas.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "A tempestade responde a ele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Trent",
+     "text": "Não aqui. Lá embaixo, onde tudo começou.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "O Dragão Negro cai sobre as ruínas.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Arrancado do céu...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "fallen": {
+   "before": [
+    {
+     "who": "Cronos",
+     "text": "Seu dragão está morto, Trent. E você ainda se ajoelha na neve.",
+     "focus": "boss"
+    },
+    {
+     "who": "Trent",
+     "text": "Eu posso acabar com ele sozinho.",
+     "focus": "boss"
+    },
+    {
+     "who": "Cronos",
+     "text": "Não. Você nunca conseguiu.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "De volta às ruínas.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Cronos invoca suas sombras.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Cronos quer acabar com isso.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Cronos",
+     "text": "Levante-se. Eu não disse que tinha acabado.",
+     "focus": "boss"
+    },
+    {
+     "who": "Trent",
+     "text": "Então esse é o cheiro da neve...",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "Trent",
+     "text": "Você vai sentir falta por muito tempo. Eu ainda sinto.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Ele leva um braço...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "reaper": {
+   "before": [
+    {
+     "who": "",
+     "text": "A porta não vai se abrir de novo. Dentro da casa.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Azazel",
+     "text": "Dezoito cadeiras, e vocês me fizeram esperar.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "Eu já avisei uma vez. Não temam o ceifador, cordeirinhos.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Ele guardou um lugar para você.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "A mesa se parte.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Agora não há mais nada entre vocês.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Azazel",
+     "text": "Quieto, agora.",
+     "focus": "boss"
+    },
+    {
+     "who": "Azazel",
+     "text": "Fique com isso. Você vai precisar de uma mão aonde está indo.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "A lanterna caiu. A casa está em chamas.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Uma cadeira para cada cordeiro...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "shade": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "Minha sombra... ela não se mexe junto comigo.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Ela veste a armadura de ninguém.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ela corta, e então a sombra dela corta.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "O telhado quase se foi.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Herói",
+     "text": "Vazia. Não havia ninguém lá dentro.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Dezoito estacas, e ninguém à mesa.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ninguém saiu da casa...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "x09": {
+   "before": [
+    {
+     "who": "",
+     "text": "Suas correntes são longas o bastante para chegar ao topo. Ele esteve ao seu lado a descida inteira.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Ele está solto. Módulo T!",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Nada mais o prende.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Uma luz vermelha que não é dele.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "A fera quer sair.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "Ele levou a luz vermelha consigo. O Módulo T escapou!",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "O elevador vai para o mesmo lado.",
+     "focus": "heroes"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "No fundo da prisão...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "depths": {
+   "before": [
+    {
+     "who": "Herói",
+     "text": "A luz vermelha... ele ainda está descendo.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Sombra do Mal",
+     "text": "Ele não está fugindo de você. Ele foi chamado.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Ela desceu antes de você.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Cada vez menos chão para pisar.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "Está atrás de você!",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Sombra do Mal",
+     "text": "Você sempre chega depois do fim.",
+     "focus": "boss"
+    },
+    {
+     "who": "Herói",
+     "text": "Sumiu. E o que quer que o tenha levado não está nesta prisão.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "O caminho de volta são sete voltas para cima.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "É uma longa queda...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "beast": {
+   "before": [
+    {
+     "who": "",
+     "text": "Ela se alimenta de sofrimento.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ela sentiu o seu cheiro.",
+      "focus": "boss"
+     }
+    ],
+    "3": [
+     {
+      "who": "",
+      "text": "A torre caiu.",
+      "focus": "boss"
+     }
+    ],
+    "4": [
+     {
+      "who": "",
+      "text": "Não sobrou nada de pé.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "Ela se alimenta de sofrimento... e o seu é o maior de todos.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O porto está perdido...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "heart": {
+   "before": [
+    {
+     "who": "",
+     "text": "Dentro dela. Só de dentro ela pode morrer.",
+     "focus": "boss"
+    }
+   ],
+   "win": [
+    {
+     "who": "",
+     "text": "Era só um menino: Martie.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ela fica com você...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "castle": {
+   "before": [
+    {
+     "who": "",
+     "text": "Debaixo do castelo, à noite.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O castelo fica com você...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "claw": {
+   "before": [
+    {
+     "who": "",
+     "text": "Ninguém tem a chave.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "De mãos vazias: ele está com a sua arma!",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "",
+     "text": "A última cela está vazia. Ele caiu sem segurar nada.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Atrás da cela, uma escada sobe até o salão.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "A última cela...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "muster": {
+   "before": [
+    {
+     "who": "",
+     "text": "Sob o vidro, à meia-noite. O Salão da Cúpula.",
+     "focus": "wide"
+    }
+   ],
+   "win": [
+    {
+     "who": "Bruce",
+     "text": "Chega. Este é meu.",
+     "focus": "boss"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O salão fica com você...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "bruce": {
+   "before": [
+    {
+     "who": "Bruce",
+     "text": "Seis homens. Ele só mandou seis.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "A espada do príncipe.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Dois dedos para o alto.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Bruce",
+     "text": "Você bate como quem tem gente esperando. Então desça. Ela não está em si.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Fumaça, e ninguém dentro dela. Ele deixou vazio o seu posto à porta.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Olhos frios...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "alkor": {
+   "before": [
+    {
+     "who": "Alkor",
+     "text": "Duzentos homens, e mesmo assim você desceu até aqui. Ótimo. Ele estava ficando com fome.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Um príncipe e aquilo que ele alimenta.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "",
+      "text": "Ele para de fingir.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Alkor",
+     "text": "Você quebrou um príncipe. Meu pai construiu este lugar para guardar algo melhor.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "O príncipe se cala. O crânio fechou a boca.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "Ele drenou você até o fim...",
+     "focus": "wide"
+    }
+   ]
+  },
+  "agouro": {
+   "before": [
+    {
+     "who": "Alice",
+     "text": "Vão. Por favor. Eu não consigo fazer isso parar.",
+     "focus": "boss"
+    },
+    {
+     "who": "Príncipe Agouro",
+     "text": "Ela segura a minha vida. Matem-me através dela, se puderem.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "Um presságio em preto e branco.",
+     "focus": "boss"
+    }
+   ],
+   "phases": {
+    "2": [
+     {
+      "who": "Alice",
+      "text": "Está quieto. Finalmente está quieto.",
+      "focus": "boss"
+     },
+     {
+      "who": "",
+      "text": "Ninguém às costas dele.",
+      "focus": "boss"
+     }
+    ]
+   },
+   "win": [
+    {
+     "who": "Príncipe Agouro",
+     "text": "Alice. Alice, volte aqui.",
+     "focus": "boss"
+    },
+    {
+     "who": "Alkor",
+     "text": "Você não sabe o que ele estava sustentando.",
+     "focus": "boss"
+    },
+    {
+     "who": "",
+     "text": "O presságio se cumpriu. Era sobre ele.",
+     "focus": "wide"
+    }
+   ],
+   "lose": [
+    {
+     "who": "",
+     "text": "O fio resiste...",
+     "focus": "wide"
+    }
+   ]
+  }
+ },
+ "chapters": {
+  "door": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Alguém deixou a porta do bunker aberta.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Segure o bunker!",
+     "focus": "heroes"
+    }
+   ]
+  },
+  "ouroboros": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Uma torre à deriva no céu noturno...",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "...e Omega está invocando algo.",
+     "focus": "boss"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "A porta resiste. Um refúgio.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Fora da torre. O ritual funcionou, e Azazel caminha pelo mundo. Mas o cofre está fechado, e você está vivo atrás dele.",
+     "focus": "heroes"
+    }
+   ]
+  },
+  "babel": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Trovão Branco espera no topo da Torre de Babel.",
+     "focus": "boss"
+    }
+   ]
+  },
+  "hades": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Descendo o rio Estige, até a Cidade da Estrela Cadente.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Ele se foi. As correntes estão quebradas, Cronos escapou, e Mamon desapareceu com a luta pela metade. Ninguém venceu esta noite. O céu sobre a cidade se fechou.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "one": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Uma cidade sob um só governante, e o herói de capa azul que o protege.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "A cidade tem muitas vozes. O Único se foi, e sua estátua jaz na praça.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "dragons": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Neve, ruínas e dois dragões sobre a cidade.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Um cristal vermelho, ainda pulsando: foi o que restou.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "O elmo está vazio. O Dragão Negro está morto, e o homem que o montava sorriu para a neve. O cristal na sua mão ainda está quente, e pulsa.",
+     "focus": "heroes"
+    }
+   ]
+  },
+  "kansas": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Três andares, janelas cobertas, sal no chão.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Kansas, muito depois da meia-noite.",
+     "focus": "wide"
+    },
+    {
+     "who": "Herói",
+     "text": "Dezoito estacas. Nove de cada lado.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Um varal de latas. Amarrado no caminho, na altura do tornozelo. Alguém queria ouvir quem chega. Ou não ser ouvido por ninguém.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Um banquinho. Ninguém sentado nele.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Uma cadeira de jantar. Ela saiu pela janela do andar de cima com a lamparina ainda amarrada. Quem a arremessou estava vencendo, por um momento.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Um círculo de sal. Escuro em volta, limpo por dentro. Três anéis, um depois do outro, e dois deles estão quebrados.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Herói",
+     "text": "Sal.",
+     "focus": "heroes"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Cinzas. A casa se foi. De manhã, vasculharam duas vezes e não acharam armadura nenhuma.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "prison": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Sete voltas para baixo, sob um templo antigo.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Lá no fundo, algo responde. Correntes.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "A cela está vazia. O cadeado nunca foi trancado.",
+     "focus": "heroes"
+    },
+    {
+     "who": "Cela X09",
+     "text": "As grades estão entortadas para fora. O que quer que estivesse aqui saiu por conta própria.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Daqui para baixo não há luz. Ele não se aproxima do fogo: acenda as tochas.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "A dama de ferro está aberta. Não há ninguém dentro.",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "Algo soltou o ar, e todas as tochas se apagaram.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "Há luz lá embaixo, e não é fogo.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "Fora da escuridão. A Sombra partiu do jeito que sempre parte. O Módulo T está em algum lugar sob o Kansas, e a luz vermelha com ele.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "beast": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Ela se alimenta de sofrimento, e o porto está cheio de gente.",
+     "focus": "boss"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "A chuva para. O que se alimentava do porto era um menino que não podia sair da cadeira. O nome dele era Martie.",
+     "focus": "wide"
+    }
+   ]
+  },
+  "castle": {
+   "opening": [
+    {
+     "who": "",
+     "text": "Um príncipe, uma cripta e um crânio gigante.",
+     "focus": "wide"
+    }
+   ],
+   "ending": [
+    {
+     "who": "",
+     "text": "O fio foi cortado. Alice respira sozinha. Debaixo das penas havia apenas um garoto com uma coroa.",
+     "focus": "wide"
+    },
+    {
+     "who": "",
+     "text": "O castelo está desabando! Corram para o portão!",
+     "focus": "heroes"
+    },
+    {
+     "who": "",
+     "text": "O castelo se foi. Quatro deles saíram do outro lado. Atrás, havia apenas um buraco na noite onde um príncipe tinha vivido.",
+     "focus": "wide"
+    }
+   ]
+  }
+ }
+}
