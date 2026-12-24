@@ -153,7 +153,7 @@ for (const id of ['shinkai', 'mikhail', 'thomas']) {
   data[id] = { moves: mv, clips: info, stats: JSON.parse(JSON.stringify(H)) };
   console.log(id, Object.keys(anims).length, 'animations');
 }
-// every opponent of the web game that has a model of its own (the open world is left for later)
+// every opponent of the web game that has a model of its own (the open world comes after, from wild.mjs)
 const KEEP = ['idle', 'walk', 'intro', 'die', 'broken', 'recoil', 'phase', 'execHit', 'taunt', 'hurt'];
 const bosses = {}, failed = [];
 for (const [id, C] of Object.entries(BOSSES)) {
@@ -198,6 +198,9 @@ const run = (id, then, arena) => { const C = BOSSES[id]; bosses[id] = { name: C.
 // (the models drawn by code: posed and written by creatures.mjs)
 const { creatures } = await import('./creatures.mjs');
 Object.assign(bosses, await creatures({ web, THREE, io, WEB, OUT }));
+// the open world (wild.mjs)
+const { wild } = await import('./wild.mjs');
+Object.assign(bosses, await wild({ web, THREE, WEB, BONES, read, solid, bake, write, geoOf }));
 run('kansas', ['reaper', 'shade'], 'woods');
 run('prison', ['x09', 'depths'], 'prison');
 run('hunts', ['wendigo', 'serpent', 'thunder', 'frogman', 'piasa', 'primordial', 'raven'], 'camp');

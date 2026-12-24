@@ -4,7 +4,10 @@ extends RefCounted
 # Times and numbers are the web game's; the shapes are retold with the patterns in hazards.gd.
 
 ## bosses that share the moves of another
-const SAME := {"sirius": "one", "engine": "engine", "fallen": "trent", "headsman": "trent", "lancer": "trent", "cultist": "trent", "wild": "trent"}
+const SAME := {"sirius": "one", "engine": "engine", "fallen": "trent", "headsman": "trent", "lancer": "trent", "cultist": "trent", "wild": "trent",
+	# the open world borrows the bodies and the moves of others
+	"w_wraith": "square", "w_hollow": "hooded", "w_rime": "camp", "w_frozen": "muster", "w_fiend": "muster", "w_butcher": "trent", "w_keeper": "trent",
+	"w_knight": "royal", "w_antler": "claw", "w_demon": "claw", "w_lord": "royal", "sata": "shade", "mamonwild": "mamon"}
 const TUNE_OF := {"sirius": "one", "fallen": "trent"}
 
 static func _z(t: float, at: String, extra := {}) -> Array:
