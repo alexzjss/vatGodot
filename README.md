@@ -95,6 +95,9 @@ godot --headless --path . --fixed-fps 60 -- --bot --frames=10800 --seed=1
 `tools/play.sh 420,900 1` salva prints da luta nesses quadros.
 
 ## Converter os lutadores de novo
+
+Os que o jogo web desenha por código saem de `tools/creatures.mjs` e `tools/wild.mjs`, chamados pelo `convert.mjs`. `tools/foe_shot.gd` fotografa qualquer oponente.
+
 Os modelos e animações em `assets/` são gerados a partir do jogo web:
 
 ```bash
@@ -112,6 +115,8 @@ cd ../vatGodot/tools && npm i && node convert.mjs ../../vatBattles
 
 - **Campanha:** os capítulos do jogo web, um oponente depois do outro.
 - **Duelo:** qualquer um dos oponentes portados, em qualquer arena.
+- **Mundo aberto:** os três andam pela terra (WASD/analógico, mouse/analógico direito para a câmera, Shift/RB corre, E/A interage, Tab troca quem vai à frente, M/Select mapa, Esc/Start pausa). Bandos que alcançam o grupo começam uma luta; os grandes esperam um desafio; fogueiras salvam e permitem viajar. Progresso em `user://world.json`. Código em `scripts/world/`, testes em `tools/test_world.gd`, fotos com `tools/world_shot.gd`, dados gerados por `tools/world.mjs`.
+- **História:** antes de cada luta da campanha há uma cena (Enter, Espaço ou A avançam; Esc ou Start pulam), com falas nas mudanças de fase e no fim. Textos em `assets/data/story_*.json`, nomes em português em `assets/data/pt_titles.json`, código em `scripts/story/`, progresso em `user://story.json`, teste em `tools/test_story.gd`.
 - **Menu:** M, Backspace ou Select na pausa ou no fim da luta.
 
 ## Gerar os dados de novo a partir do jogo web
@@ -127,7 +132,6 @@ node tools/convert.mjs ../vatBattles && node tools/arenas.mjs ../vatBattles
 
 ## Ainda não portado
 
-- Lutadores que o jogo web desenha por código: a Besta do Kansas, a Fera da cela e as três versões doentes dos heróis, Radamanto, Sata, a Serpente, o Trovão, o Piasa, o Corvo e o Coração.
 - Mecânicas próprias de cada batalha (lasers, invocações, veículos, dragão voador, caçadas, tiro do telhado, mãos nuas no torneio). Cada chefe usa só os ataques de corpo, projéteis e ondas.
 - Mundo aberto, história, cenas e diálogos, online.
 
@@ -144,3 +148,6 @@ São versões resumidas do jogo web: seguem a ideia de cada luta, não os mesmos
 
 Teste: `$GODOT --headless --path . --fixed-fps 60 --script tools/test_tasks.gd` (heróis imortais; confirma o evento de cada objetivo e a vitória). Capturas: `tools/task_shot.gd`.
 
+
+- No mundo aberto: a árvore dourada, o celeiro, o túnel, o vazio violeta e o castelo sem fim; missões, cavalos, comércio.
+- Inventário e equipamento, árvore de habilidades, som e música, online.

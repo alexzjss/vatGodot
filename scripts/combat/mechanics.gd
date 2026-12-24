@@ -4,7 +4,10 @@ extends RefCounted
 # Times and numbers are the web game's; the shapes are retold with the patterns in hazards.gd.
 
 ## bosses that share the moves of another
-const SAME := {"sirius": "one", "engine": "engine", "fallen": "trent", "headsman": "trent", "lancer": "trent", "cultist": "trent", "wild": "trent"}
+const SAME := {"sirius": "one", "engine": "engine", "fallen": "trent", "headsman": "trent", "lancer": "trent", "cultist": "trent", "wild": "trent",
+	# the open world borrows the bodies and the moves of others
+	"w_wraith": "square", "w_hollow": "hooded", "w_rime": "camp", "w_frozen": "muster", "w_fiend": "muster", "w_butcher": "trent", "w_keeper": "trent",
+	"w_knight": "royal", "w_antler": "claw", "w_demon": "claw", "w_lord": "royal", "sata": "shade", "mamonwild": "mamon"}
 const TUNE_OF := {"sirius": "one", "fallen": "trent"}
 
 static func _z(t: float, at: String, extra := {}) -> Array:
@@ -34,6 +37,8 @@ static func timeline(id: String, atk: String, a: Dictionary, T: Dictionary) -> A
 		o.merge(extra, true)
 		return o
 	var cue := _cues(a)
+	# attacks written for the fighters drawn by code carry their own list (tools/creatures.mjs)
+	out.append_array(a.get("plan", []).map(func(p): return [float(p[0]), str(p[1]), (p[2] as Dictionary).duplicate()]))
 	# ---- what the data itself describes ----
 	for t in a.get("rifts", []):
 		out.append(_z(t, "foe", tn.call("rift", {"col": "white", "lead": 0.22})))

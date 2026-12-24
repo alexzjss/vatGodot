@@ -123,10 +123,13 @@ func root_page(focus := 0) -> void:
 		_button("Continuar", game.set_paused.bind(false), "Volta para a luta."),
 		_button("Lista de golpes", moves, "O que cada herói faz e com qual botão."),
 		_button("Opções", options, "Som, qualidade e tela."),
-		_button("Reiniciar luta", func(): game.leave("again"), "Começa esta luta de novo."),
-		_button("Sair para o menu", func(): game.leave("menu"), "A luta atual é perdida."),
 	]
-	all[focus].grab_focus()
+	if Game.setup.mode == "world":
+		all.append(_button("Fugir da luta", func(): game.leave("menu"), "Volta para o mundo aberto."))
+	else:
+		all.append(_button("Reiniciar luta", func(): game.leave("again"), "Começa esta luta de novo."))
+		all.append(_button("Sair para o menu", func(): game.leave("menu"), "A luta atual é perdida."))
+	all[mini(focus, all.size() - 1)].grab_focus()
 
 func options(focus := 0) -> void:
 	_page("options", "OPÇÕES")

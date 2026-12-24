@@ -78,9 +78,12 @@ static func _boss(hud: Hud, s: Vector2) -> void:
 	var w := minf(s.x * 0.52, 1100.0)
 	var x := (s.x - w) * 0.5
 	UiKit.stroke(hud, Vector2(x - 130, 44), Vector2(x + w * 0.55, 40), 56.0, Color(UiKit.INK, 0.7))
-	UiKit.text(hud, b.title, Vector2(x + 6, 56), 46, UiKit.PAPER, UiKit.title())
-	if b.phase < b.phase_names.size() and str(b.phase_names[b.phase]).to_upper() != b.title:
-		UiKit.text(hud, str(b.phase_names[b.phase]), Vector2(x, 54), 24, Color(0.95, 0.65, 0.78), null, HORIZONTAL_ALIGNMENT_RIGHT, w - 90)
+	var id := str(b.get_meta("id"))
+	var title: String = b.title if Game.setup.mode == "world" else Story.boss_name(id, b.title).to_upper()
+	var stage_name := Story.phase_name(id, b.phase, str(b.phase_names[b.phase])) if b.phase < b.phase_names.size() else ""
+	UiKit.text(hud, title, Vector2(x + 6, 56), 46, UiKit.PAPER, UiKit.title())
+	if stage_name != "" and stage_name.to_upper() != title:
+		UiKit.text(hud, stage_name, Vector2(x, 54), 24, Color(0.95, 0.65, 0.78), null, HORIZONTAL_ALIGNMENT_RIGHT, w - 90)
 	# one diamond for each phase of the fight still to be beaten
 	for i in 3:
 		var at := Vector2(x + w - 56 + i * 28, 45)
@@ -193,8 +196,9 @@ static func _over(hud: Hud, s: Vector2) -> void:
 	UiKit.stroke(hud, Vector2(s.x * 0.08, s.y * 0.45), Vector2(s.x * 0.08 + s.x * 0.84 * k, s.y * 0.37), 150.0, Color(accent.darkened(0.35), 0.95))
 	UiKit.stroke(hud, Vector2(s.x * 0.2, s.y * 0.52), Vector2(s.x * 0.2 + s.x * 0.62 * k, s.y * 0.47), 16.0, accent)
 	UiKit.text(hud, "VITÓRIA" if won else "DERROTA", Vector2(0, s.y * 0.46), int(190 * (1.0 + pow(1.0 - k, 2.0))), Color(UiKit.PAPER, k), UiKit.title(), HORIZONTAL_ALIGNMENT_CENTER, s.x, 22)
-	var list: Array = [[Prompts.key("restart"), "próximo oponente" if next else "voltar ao menu" if won else "lutar de novo"]]
-	if next or not won:
+	var world: bool = Game.setup.mode == "world"
+	var list: Array = [[Prompts.key("restart"), "voltar ao mundo" if world else "próximo oponente" if next else "voltar ao menu" if won else "lutar de novo"]]
+	if not world and (next or not won):
 		list.append([Prompts.key("menu"), "menu"])
 	if not won and g.task and g.task.defeat_text != "":
 		UiKit.text(hud, g.task.defeat_text, Vector2(0, s.y * 0.53), 30, Color(1.0, 0.78, 0.78), null, HORIZONTAL_ALIGNMENT_CENTER, s.x)

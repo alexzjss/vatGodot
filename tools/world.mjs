@@ -27,6 +27,9 @@ console.warn = () => {};
 
 const scene = new THREE.Group(), A = new Wild(scene);
 if (!A.ground_) A.build(scene);
+// the web game slides the land under the player (a floating origin): everything here is saved in true world coordinates
+const shifted = [scene, A.landG].filter(g => g.position.lengthSq() > 0);
+for (const g of shifted) { console.log('undoing offset', g.position.toArray().join()); g.position.set(0, 0, 0); }
 scene.updateMatrixWorld(true);
 mkdirSync(OUT, { recursive: true });
 const io = new NodeIO();

@@ -172,6 +172,10 @@ func main_menu() -> void:
 	_page("VÍNCULOS\nALÉM DO TEMPO")
 	_button("Campanha", campaign, "Os capítulos, um oponente depois do outro.")
 	_button("Duelo", duel, "Qualquer oponente, em qualquer arena.")
+	_button("Mundo aberto", func():
+		TitleScreen.seen = true
+		get_parent().add_child(World.new())
+		queue_free(), "Andar pela terra com os três: acampamentos, bandos, segredos e os grandes.")
 	_button("Herói: %s" % heroes[hero].capitalize(), func():
 		hero = (hero + 1) % 3
 		main_menu(), "Quem você controla. Na luta, Tab troca.")
@@ -192,38 +196,52 @@ func campaign() -> void:
 	_page("CAMPANHA")
 	for c: Dictionary in chapters:
 		var queue := _queue(c.foe)
-		var names := queue.map(func(id): return bosses[id].name)
-		_button(c.name, _fight.bind(queue, "", "campaign"), "%s\n%s" % [c.text, ", ".join(names) if queue else "Ainda não portado."], not queue.is_empty())
+		var names := queue.map(func(id): return Story.boss_name(id, bosses[id].name))
+		var seen := Story.seen_count(c.id, queue)
+		var mark := "  — concluído" if Story.chapter_done(c.id) else ""
+		var hint := "%s\n%s%s" % [c.text, ", ".join(names) if queue else "Ainda não portado.", "\nCenas vistas: %d" % seen if seen else ""]
+		_button(c.name + mark, _fight.bind(queue, "", "campaign", c.id), hint, not queue.is_empty())
 	_button("Voltar", main_menu)
 
 ## the chapter's opponent and whoever follows it, keeping those that already exist here
 func _queue(foe: String) -> Array:
+	if not bosses.has(foe):
+		return []
 	var ids: Array = [foe]
-	if bosses.has(foe):
-		ids.append_array(bosses[foe].then)
+	if AFTER.has(foe):
+		ids.append_array(AFTER[foe])
+	elif foe == "cell":
+		# whoever waits under the trapdoor is one of the other two
+		ids.append("sick_shinkai" if heroes[hero] == "thomas" else "sick_thomas")
+	elif bosses[foe].get("gauntlet", false):
+		ids = bosses[foe].then
 	else:
-		ids.append_array(AFTER.get(foe, []))
+		ids.append_array(bosses[foe].then)
 	return ids.filter(func(id): return bosses.has(id))
 
-const AFTER := {"kansas": ["reaper", "shade"], "prison": ["x09", "depths"], "hunts": ["wendigo", "frogman", "primordial"], "beast": ["martie"]}
+## chapters whose list on the web also names who only appears inside the fight
+const AFTER := {"rhadamanthus": ["royal", "headsman", "sirius"], "beast": ["heart"]}
 
 func duel() -> void:
 	_page("DUELO")
-	_button("Arena: %s" % (arenas[stage_pick].title if stage_pick else "a do oponente"), func():
+	_button("Arena: %s" % (Story.arena_name(stage_pick, arenas[stage_pick].title) if stage_pick else "a do oponente"), func():
 		var keys: Array = [""] + arenas.keys()
 		stage_pick = keys[(keys.find(stage_pick) + 1) % keys.size()]
 		duel(), "Aperte para passar pelas arenas.")
 	for id: String in bosses:
 		var b: Dictionary = bosses[id]
-		_button("%s" % b.name, _fight.bind([id], stage_pick, "duel"), str(b.title))
+		_button(Story.boss_name(id, b.name), _fight.bind([id], stage_pick, "duel"), Story.boss_title(id, str(b.title)))
 	_button("Voltar", main_menu)
 
-func _fight(queue: Array, arena_name: String, mode: String) -> void:
-	var info_: Dictionary = bosses[queue[0]]
+func _fight(queue: Array, arena_name: String, mode: String, chapter := "") -> void:
+	var first: String = queue[0]
+	if bosses[first].get("gauntlet", false):
+		first = bosses[first].then[0]
+	var info_: Dictionary = bosses[first]
 	var place := str(info_.arena) if arena_name == "" or mode == "campaign" else arena_name
-	_start({"queue": queue, "index": 0, "arena": arena_name, "hero": hero, "mode": mode},
-		{"title": str(info_.name), "sub": str(info_.get("title", "")), "tip": Transition.tip(),
-		"load": ["res://assets/fighters/%s.glb" % queue[0], "res://assets/arenas/%s.glb" % place]})
+	_start({"queue": queue, "index": 0, "arena": arena_name, "hero": hero, "mode": mode, "chapter": chapter, "story": true},
+		{"title": Story.boss_name(first, str(info_.name)), "sub": Story.boss_title(first, str(info_.get("title", ""))), "tip": Transition.tip(),
+		"load": ["res://assets/fighters/%s.glb" % first, "res://assets/arenas/%s.glb" % place].filter(func(path): return ResourceLoader.exists(path))})
 
 func tutorial() -> void:
 	_start(Tutorial.setup(), {"title": "Tutorial", "sub": "O básico da luta, contra um Cronos paciente.", "tip": Transition.tip(0)})
