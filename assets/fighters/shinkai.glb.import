@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c23emtjgxe3yn"
+uid="uid://bqj5om2dp03ty"
 path="res://.godot/imported/shinkai.glb-ef2fd5fb5e4274f352dd4a895b633868.scn"
 
 [deps]
@@ -32,7 +32,7 @@ meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
-animation/fps=60
+animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false

@@ -1,27 +1,32 @@
 // Converts the fighters of the web game into glTF files Godot can read, with their code-driven
 // animations baked into bone tracks.  Usage: node tools/convert.mjs <path to vatBattles>
+import { weld } from '@gltf-transform/functions';
 import { NodeIO, Document } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { writeFileSync, readFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const WEB = resolve(process.argv[2] || '../vatBattles'), OUT = resolve(import.meta.dirname, '../assets');
 globalThis.localStorage = { getItem: () => null, setItem() {} };
-const web = p => import(pathToFileURL(`${WEB}/${p}`).href);
-const THREE = await web('node_modules/three/build/three.module.js');
+// the web game is loaded through its own bundler, which understands import.meta.glob
+const { createServer } = await import(pathToFileURL(`${WEB}/node_modules/vite/dist/node/index.js`).href);
+const vite = await createServer({ root: WEB, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });
+const web = p => vite.ssrLoadModule('/' + p);
+const THREE = await vite.ssrLoadModule('three');
 const { Rig, BONES, PARENT } = await web('src/characters/rig.js');
 const { measure } = await web('src/characters/body.js');
 const { Animator } = await web('src/anim/pose.js');
 const { playerClips, STANCES, STYLE } = await web('src/anim/playerClips.js');
-const { bossClips, BS } = await web('src/anim/bossClips.js');
-const { ATTACKS } = await web('src/combat/attacks.js');
+const { BOSSES } = await web('src/combat/bosses.js');
+const { TUNE } = await web('src/combat/tuning.js');
+const { CHAPTERS } = await web('src/campaign.js');
 const { fightingAs, loadout, ITEMS } = await web('src/combat/gear.js');
 const { prop } = await web('src/characters/props.js');
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-const FPS = 60, V = () => new THREE.Vector3();
+const FPS = 30, V = () => new THREE.Vector3();
 
 /** reads a fighter: joints in rest space and every primitive flattened into plain arrays */
 async function read(id) {
@@ -64,9 +69,9 @@ function bake(D, body, stance, style, spec, weapon) {
   const rig = new Rig(D.J, D.x.scale || 1, D.x.lift || 0, weapon ? { ...body, weapon } : body, D.x.sheath);
   const an = new Animator(stance, style); an.weight = true; an.breath = 0;
   const frames = [], dt = 1 / FPS;
-  for (let i = 0; i < 30; i++) rig.solve(an.update(dt)) ; // settle in the stance
+  for (let i = 0; i < 15; i++) rig.solve(an.update(dt)) ; // settle in the stance
   if (spec.clip) an.play(spec.clip, { hits: spec.hits || null, blend: spec.clip.blend });
-  if (spec.move) for (let i = 0; i < 90; i++) rig.solve(an.update(dt, ...spec.move));
+  if (spec.move) for (let i = 0; i < 45; i++) rig.solve(an.update(dt, ...spec.move));
   const n = Math.max(2, Math.round(spec.dur * FPS) + 1);
   rig.dt = dt;
   for (let f = 0; f < n; f++) {
@@ -79,7 +84,7 @@ function bake(D, body, stance, style, spec, weapon) {
   return frames;
 }
 
-async function write(D, anims, weaponGeo, sheathMesh) {
+async function write(D, anims, weaponGeo, out = D.id) {
   const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene(D.id);
   doc.createExtension(EXTTextureWebP);
   const acc = (arr, type) => doc.createAccessor().setArray(arr).setType(type).setBuffer(buf);
@@ -95,10 +100,10 @@ async function write(D, anims, weaponGeo, sheathMesh) {
     const mat = doc.createMaterial(name).setMetallicFactor(0).setRoughnessFactor(1);
     if (m.image) mat.setBaseColorTexture(doc.createTexture(name).setImage(m.image.data).setMimeType(m.image.mime));
     // the face keeps its real texture coordinates; everything else carries the smoothed outline normal there
-    const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc(m.P, 'VEC3')).setAttribute('NORMAL', acc(m.N, 'VEC3')).setAttribute('COLOR_0', acc(col, 'VEC4'))
+    const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc(m.P, 'VEC3')).setAttribute('NORMAL', acc(m.N, 'VEC3')).setAttribute('COLOR_0', acc(Uint8Array.from(col, v => Math.round(Math.min(1, Math.max(0, v)) * 255)), 'VEC4').setNormalized(true))
       .setAttribute('TEXCOORD_0', acc(m.image && m.uv ? m.uv : uv, 'VEC2')).setAttribute('TEXCOORD_1', acc(uv2, 'VEC2'));
     if (m.idx) prim.setIndices(acc(m.idx, 'SCALAR'));
-    if (skinned) prim.setAttribute('JOINTS_0', acc(Uint16Array.from(m.JI), 'VEC4')).setAttribute('WEIGHTS_0', acc(m.W, 'VEC4'));
+    if (skinned) prim.setAttribute('JOINTS_0', acc(Uint8Array.from(m.JI), 'VEC4')).setAttribute('WEIGHTS_0', acc(Float32Array.from(m.W), 'VEC4'));
     const node = doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)); if (skinned) node.setSkin(skin); parent.addChild(node);
   };
   for (const m of D.meshes) {
@@ -110,14 +115,24 @@ async function write(D, anims, weaponGeo, sheathMesh) {
     addMesh(m, m.name, rootNode, true);
   }
   if (weaponGeo) addMesh(weaponGeo, 'weapon', weaponNode, false);
+  const all = Object.values(anims).flat();
+  // a bone whose offset never leaves its rest place needs no position track
+  const still = BONES.map((b, i) => { const par = PARENT[b], r = par ? D.J[b].clone().sub(D.J[par]) : D.J[b]; return all.every(f => f.bones[i][0].distanceTo(r) < 1e-4); });
+  const times = {};
   for (const [name, frames] of Object.entries(anims)) {
-    const a = doc.createAnimation(name), time = acc(Float32Array.from(frames, (_, i) => i / FPS), 'SCALAR');
-    const track = (node, path, get) => { const size = path === 'rotation' ? 4 : 3, out = new Float32Array(frames.length * size); frames.forEach((f, i) => get(f).toArray(out, i * size)); const s = doc.createAnimationSampler().setInput(time).setOutput(acc(out, size === 4 ? 'VEC4' : 'VEC3')).setInterpolation('LINEAR'); a.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s)); };
-    BONES.forEach((b, i) => { track(joints[i], 'rotation', f => f.bones[i][1]); track(joints[i], 'translation', f => f.bones[i][0]); });
+    const a = doc.createAnimation(name), time = times[frames.length] ||= acc(Float32Array.from(frames, (_, i) => i / FPS), 'SCALAR');
+    const track = (node, path, get) => {
+      let out, o;
+      if (path === 'rotation') { out = new Int16Array(frames.length * 4); frames.forEach((f, i) => get(f).toArray().forEach((v, k) => out[i * 4 + k] = Math.round(v * 32767))); o = acc(out, 'VEC4').setNormalized(true); }
+      else { out = new Float32Array(frames.length * 3); frames.forEach((f, i) => get(f).toArray(out, i * 3)); o = acc(out, 'VEC3'); }
+      const s = doc.createAnimationSampler().setInput(time).setOutput(o).setInterpolation('LINEAR'); a.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s));
+    };
+    BONES.forEach((b, i) => { track(joints[i], 'rotation', f => f.bones[i][1]); if (!still[i]) track(joints[i], 'translation', f => f.bones[i][0]); });
     for (const [node, key] of [[rootNode, 'root'], [weaponNode, 'weapon'], [sheathNode, 'sheath']]) if (frames[0][key]) { track(node, 'translation', f => f[key][0]); track(node, 'rotation', f => f[key][1]); }
-    { const s = D.x.scale || 1; rootNode.setScale([s, s, s]); }
   }
-  writeFileSync(`${OUT}/fighters/${D.id}.glb`, await io.writeBinary(doc));
+  { const s = D.x.scale || 1; rootNode.setScale([s, s, s]); }
+  await doc.transform(weld());
+  writeFileSync(`${OUT}/fighters/${out}.glb`, await io.writeBinary(doc));
 }
 
 const geoOf = g => ({ P: Float32Array.from(g.attributes.position.array), N: Float32Array.from(g.attributes.normal.array), H: Float32Array.from((g.attributes.aSN || g.attributes.normal).array), C: g.attributes.aColor && Float32Array.from(g.attributes.aColor.array), mat: g.attributes.aMat && Float32Array.from(g.attributes.aMat.array), idx: g.index ? Uint32Array.from(g.index.array) : null });
@@ -138,13 +153,41 @@ for (const id of ['shinkai', 'mikhail', 'thomas']) {
   data[id] = { moves: mv, clips: info, stats: JSON.parse(JSON.stringify(H)) };
   console.log(id, Object.keys(anims).length, 'animations');
 }
-{
-  const D = await read('cronos'), body = solid(D), style = { freq: 1.35, stride: .4, lean: 10 }, anims = {}, info = {};
-  const spec = { idle: { dur: 2.99 }, walk: { dur: 1 / style.freq, move: [0, 2.4, 4] } };
-  for (const [name, c] of Object.entries(bossClips)) if (c?.K) spec[name] = { clip: c, dur: c.dur, hits: ATTACKS[name]?.hits?.map(h => h.t) || null };
-  for (const [name, s] of Object.entries(spec)) { anims[name] = bake(D, body, BS, style, s, null); info[name] = +((anims[name].length - 1) / FPS).toFixed(3); }
-  await write(D, anims, null);
-  data.cronos = { clips: info, attacks: ATTACKS };
-  console.log('cronos', Object.keys(anims).length, 'animations');
+// every opponent of the web game that has a model of its own (the open world is left for later)
+const KEEP = ['idle', 'walk', 'intro', 'die', 'broken', 'recoil', 'phase', 'execHit', 'taunt', 'hurt'];
+const bosses = {}, failed = [];
+for (const [id, C] of Object.entries(BOSSES)) {
+  if (C.arena === 'wild' || id === 'dummy') continue;
+  const fig = C.fig || id;
+  if (!existsSync(`${WEB}/fighters/${fig}/model.glb`)) { failed.push([id, 'model built in code']); continue; }
+  if (!Object.keys(C.attacks || {}).length || !C.clips) { failed.push([id, 'no attack table']); continue; }
+  try {
+    const D = await read(fig), body = solid(D), style = C.style || { freq: 1.3, stride: .38, lean: 10 }, anims = {}, info = {};
+    const G = C.prop ? prop(C.prop) : null;
+    const spec = { idle: { dur: 2.99 }, walk: { dur: 1 / style.freq, move: [0, 2.4, 4] } };
+    for (const name of new Set([...Object.keys(C.attacks), ...KEEP])) { const c = C.clips[name]; if (c?.K) spec[name] = { clip: c, dur: Math.min(c.dur, 8), hits: C.attacks[name]?.hits?.map(h => h.t) || null }; }
+    for (const [name, s] of Object.entries(spec)) { anims[name] = bake(D, body, C.stance, style, s, G?.hold); info[name] = +((anims[name].length - 1) / FPS).toFixed(3); }
+    await write(D, anims, G ? geoOf(G.geo) : null, id);
+    const mf = `${WEB}/fighters/${fig}/fighter.json`, meta = existsSync(mf) ? JSON.parse(readFileSync(mf)) : { name: id[0].toUpperCase() + id.slice(1) };
+    bosses[id] = { name: C.name || meta.name, title: C.title || '', arena: C.arena, big: !!C.big, hp: C.tune?.hp || TUNE.boss?.hp || 6000, color: C.warm || meta.palette?.a || '#ff3866', phases: (C.phases || []).map(p => p[1] || p[0]), clips: info, attacks: C.attacks, then: C.then || [] };
+    console.log(id, Object.keys(anims).length);
+  } catch (e) { failed.push([id, e.message.slice(0, 160)]); }
 }
-writeFileSync(`${OUT}/data/fighters.json`, JSON.stringify(data, (k, v) => typeof v === 'function' ? undefined : v, 1));
+data.cronos = bosses.cronos;
+writeFileSync(`${OUT}/data/fighters.json`, JSON.stringify(data, (k, v) => typeof v === 'function' ? undefined : v));
+writeFileSync(`${OUT}/data/bosses.json`, JSON.stringify(bosses, (k, v) => typeof v === 'function' ? undefined : v));
+const PT = {
+  door: ['A Porta Aberta', 'Alguém deixou a porta do bunker aberta. Segure o bunker.'], ouroboros: ['Ritual de Ouroboros', 'Uma torre à deriva no céu noturno, e Omega está invocando algo.'],
+  babel: ['O Dragão do Céu', 'O Trovão Branco espera no topo da Torre de Babel.'], hades: ['Garras de Hades', 'Descendo o rio Estige, até a Cidade da Estrela Cadente.'],
+  one: ['O Único', 'Uma cidade sob um só governante, e o herói de capa azul que o protege.'], dragons: ['Batalha dos Dragões', 'Neve, ruínas e dois dragões sobre a cidade.'],
+  kansas: ['A Casa no Kansas', 'Três andares, janelas cobertas, sal no chão.'], prison: ['A Prisão Enterrada', 'Sete voltas para baixo, sob um templo antigo.'],
+  beast: ['A Besta do Kansas', 'Ela se alimenta de sofrimento, e o porto está cheio de gente.'], castle: ['Castelo Machiavelli', 'Um príncipe, uma cripta e um crânio gigante.'],
+  eclipse: ['Brecha do Eclipse', 'Defenda o acampamento até o sol se apagar.'], hour: ['A Última Hora', 'Akademia. A escola na colina foi tomada, e o tempo está acabando.'],
+  appelkai: ['Appel-Kai', 'Um desfile, um telhado e um único tiro.'], hunts: ['As Caçadas', 'Um mural de casos abertos: rio, mina, pântano, penhasco, neve e uma tempestade negra.'],
+  frontier: ['A Fronteira', 'Radamanto segura a ponte. Sirius segura o castelo.'], cell: ['A Fera na Cela', 'Algo está chorando sob o alçapão.'],
+  gadreel: ['Gadreel', 'Um anjo caído numa floresta de sangue.'], coliseum: ['Torneio do Coliseu', 'Cinco arenas, um lutador contra outro.'],
+  giant: ['O Gigante Vermelho', 'Um mundo vermelho e uma armadura sem ponto fraco.'], shadow: ['O Inimigo Sombrio', 'Mamon, Azrael e quem estiver por trás deles.'],
+};
+writeFileSync(`${OUT}/data/chapters.json`, JSON.stringify(CHAPTERS.map(c => ({ id: c.id, name: PT[c.id]?.[0] || c.name, text: PT[c.id]?.[1] || c.text, foe: c.foe })), null, 1));
+console.log(Object.keys(bosses).length, 'bosses; skipped:', failed);
+await vite.close();

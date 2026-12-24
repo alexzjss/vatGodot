@@ -7,6 +7,13 @@ var rng := RandomNumberGenerator.new()
 var flickers: Array = []
 var floaters: Array = []
 var time := 0.0
+var radius := R
+var sky_top := Color(0.012, 0.010, 0.050)
+var sky_mid := Color(0.10, 0.045, 0.19)
+var sky_low := Color(0.42, 0.10, 0.20)
+var ambient := Color(0.30, 0.27, 0.55)
+var ambient_energy := 0.3
+var moon_energy := 1.1
 
 func _ready() -> void:
 	rng.seed = 7
@@ -70,13 +77,16 @@ func _sky() -> void:
 	var env := Environment.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = preload("res://shaders/sky.gdshader")
+	sm.set_shader_parameter("top", sky_top)
+	sm.set_shader_parameter("mid", sky_mid)
+	sm.set_shader_parameter("low", sky_low)
 	var sky := Sky.new()
 	sky.sky_material = sm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.30, 0.27, 0.55)
-	env.ambient_light_energy = 0.3
+	env.ambient_light_color = ambient
+	env.ambient_light_energy = ambient_energy
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.85
 	env.glow_enabled = true
@@ -102,7 +112,7 @@ func _sky() -> void:
 	add_child(we)
 	var moon := DirectionalLight3D.new()
 	moon.light_color = Color(0.66, 0.70, 1.0)
-	moon.light_energy = 1.1
+	moon.light_energy = moon_energy
 	moon.shadow_enabled = true
 	moon.directional_shadow_max_distance = 45.0
 	moon.light_volumetric_fog_energy = 1.4

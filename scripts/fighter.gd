@@ -44,7 +44,8 @@ func _dress(model: Node, rim: Color) -> void:
 			mats.append(mat)
 
 func play(n: String, blend := 0.08) -> void:
-	anim.play(n, blend)
+	if anim.has_animation(n):
+		anim.play(n, blend)
 
 ## freezes the body at one moment of an animation
 func pose(n: String, t: float) -> void:

@@ -32,6 +32,7 @@ func _run() -> void:
 	root.add_child(game)
 	await _wait(200)
 	game.boss.wait = 999.0
+	game.boss.radius = 0.5
 	var me := game.heroes[0]
 	var before := me.position
 	_key(KEY_W, true)

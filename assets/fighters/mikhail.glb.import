@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b08iavbhvrpsk"
+uid="uid://njpcymib8b3b"
 path="res://.godot/imported/mikhail.glb-f19021c3537f9874256ca3634bdfb1a7.scn"
 
 [deps]
@@ -32,7 +32,7 @@ meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
-animation/fps=60
+animation/fps=30
 animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false

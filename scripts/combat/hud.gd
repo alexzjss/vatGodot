@@ -36,8 +36,9 @@ func _draw() -> void:
 	ghost = maxf(k, ghost - get_process_delta_time() * 0.25)
 	var w := s.x * 0.52
 	var x := (s.x - w) * 0.5
-	_text("CRONOS", Vector2(x, 54), 34, Color(1.0, 0.86, 0.8))
-	_text(["Primeira hora · O Punho", "Segunda hora · A Onda", "Última hora · O Mostrador"][b.phase], Vector2(x, 54), 20, Color(0.85, 0.65, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, w)
+	_text(b.title, Vector2(x, 54), 34, Color(1.0, 0.86, 0.8))
+	if b.phase < b.phase_names.size() and str(b.phase_names[b.phase]).to_upper() != b.title:
+		_text(str(b.phase_names[b.phase]), Vector2(x, 54), 20, Color(0.85, 0.65, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, w)
 	_bar(Vector2(x, 66), w, 20, ghost, Color(1.0, 0.8, 0.5, 0.85))
 	_bar(Vector2(x, 66), w, 20, k, Color(0.93, 0.1, 0.35), Color(0, 0, 0, 0))
 	_bar(Vector2(x + w * 0.2, 92), w * 0.6, 8, b.posture / 100.0, Color(1.0, 0.75, 0.2))
@@ -66,7 +67,9 @@ func _draw() -> void:
 	if game.paused:
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.55))
 		_text("PAUSA", Vector2(0, s.y * 0.5), 80, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
+		_text("M / Select: voltar ao menu", Vector2(0, s.y * 0.58), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
 	if game.over != "" and game.over_t > 0.8:
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, minf(0.6, game.over_t - 0.8)))
-		_text("A HORA ACABOU" if game.over == "win" else "O TEMPO SE ESGOTOU", Vector2(0, s.y * 0.46), 90, Color(1.0, 0.86, 0.5) if game.over == "win" else Game.PINK, HORIZONTAL_ALIGNMENT_CENTER, s.x)
-		_text("Enter / Start para lutar de novo", Vector2(0, s.y * 0.56), 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)
+		var next: bool = game.over == "win" and Game.setup.index + 1 < Game.setup.queue.size()
+		_text("VITÓRIA" if game.over == "win" else "DERROTA", Vector2(0, s.y * 0.46), 90, Color(1.0, 0.86, 0.5) if game.over == "win" else Game.PINK, HORIZONTAL_ALIGNMENT_CENTER, s.x)
+		_text("Enter / Start: %s     M / Select: menu" % ("próximo oponente" if next else "lutar de novo" if game.over == "lose" else "voltar ao menu"), Vector2(0, s.y * 0.56), 30, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, s.x)

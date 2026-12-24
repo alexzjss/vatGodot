@@ -44,3 +44,26 @@ cd ../vatGodot/tools && npm i && node convert.mjs ../../vatBattles
 
 ## Fotos sem tela
 `GODOT=/caminho/godot tools/shot.sh wide` (`wide`, `duel`, `hero`, `boss`) grava em `build/`.
+
+## Modos
+
+- **Campanha:** os capítulos do jogo web, um oponente depois do outro.
+- **Duelo:** qualquer um dos oponentes portados, em qualquer arena.
+- **Menu:** M, Backspace ou Select na pausa ou no fim da luta.
+
+## Gerar os dados de novo a partir do jogo web
+
+```bash
+cd tools && npm install && cd ..
+```
+```bash
+node tools/convert.mjs ../vatBattles && node tools/arenas.mjs ../vatBattles
+```
+
+`tools/test_all.sh` põe o computador para lutar contra todos os oponentes e acusa erros de script; `tools/test_flow.gd` confere menu, campanha e volta ao menu.
+
+## Ainda não portado
+
+- Lutadores que o jogo web desenha por código: a Besta do Kansas, a Fera da cela e as três versões doentes dos heróis, Radamanto, Sata, a Serpente, o Trovão, o Piasa, o Corvo e o Coração.
+- Mecânicas próprias de cada batalha (lasers, invocações, veículos, dragão voador, caçadas, tiro do telhado, mãos nuas no torneio). Cada chefe usa só os ataques de corpo, projéteis e ondas.
+- Mundo aberto, inventário e equipamento, árvore de habilidades, história, cenas e diálogos, som e música, online.

@@ -16,11 +16,29 @@ var rings: Array = []
 var shots: Array = []
 var marks: Array = []
 var last_atk := ""
+var radius := 0.5
+## how much taller than a person, for the camera
+var tall := 0.0
+var title := "CRONOS"
+var phase_names: Array = []
 
-func build(g: Node, info: Dictionary) -> void:
-	attacks = info.attacks
-	setup("cronos", Color(1.0, 0.22, 0.42), g, info)
-	max_hp = 7000.0
+func build(g: Node, info: Dictionary, id: String) -> void:
+	# keep only what can be acted out: an attack needs its animation and something that reaches someone
+	for k: String in info.attacks:
+		var a: Dictionary = info.attacks[k]
+		if info.clips.has(k) and (a.get("hits", []).size() > 0 or a.has("proj") or a.has("fan") or a.has("rings")):
+			attacks[k] = a
+	setup(id, Color(1.0, 0.22, 0.42), g, info)
+	title = str(info.name).to_upper()
+	phase_names = info.get("phases", [])
+	radius = 1.4 if info.get("big", false) else 0.5
+	var top := 0.0
+	for mi: MeshInstance3D in fig.find_children("*", "MeshInstance3D", true, false):
+		var bb := mi.get_aabb()
+		top = maxf(top, bb.end.y * mi.global_transform.basis.get_scale().y)
+	tall = maxf(0.0, top - 2.4)
+	radius = maxf(radius, 0.5 + tall * 0.25)
+	max_hp = clampf(float(info.get("hp", 7000.0)) * 0.85, 4500.0, 9500.0)
 	hp = max_hp
 	set_state("intro", "intro")
 
@@ -38,17 +56,17 @@ func threat_to(h: Hero) -> Vector2:
 	for i in list.size():
 		var x: Dictionary = list[i]
 		if not done.has(i) and x.t > t and _reaches(x, h, 0.5):
-			return Vector2(x.t - t, 1.0 if x.kind == "p" else 0.0)
+			return Vector2(x.t - t, 1.0 if x.get("kind", "p") == "p" else 0.0)
 	return Vector2(-1, 0)
 
 func _reaches(x: Dictionary, h: Hero, slack: float) -> bool:
 	var d := flat(h.position)
 	var s: Dictionary = x.get("s", {"type": "arc", "r": 3.0, "a": 75})
-	if d.length() > float(s.r) + slack:
+	if d.length() > float(s.get("r", 3.0)) + slack:
 		return false
-	if s.type == "circle":
+	if s.get("type", "arc") == "circle":
 		return true
-	return rad_to_deg(forward().angle_to(d.normalized())) <= float(s.a) + 5.0
+	return rad_to_deg(forward().angle_to(d.normalized())) <= float(s.get("a", 75)) + 5.0
 
 func step(dt: float) -> void:
 	t += dt
@@ -64,12 +82,12 @@ func step(dt: float) -> void:
 	match st:
 		"intro", "phase", "recoil":
 			face(to, dt, 6.0)
-			if t >= length(st):
+			if t >= length(move if move != "" else st):
 				rest(0.4)
 		"idle":
 			face(to, dt, 8.0)
 			wait -= dt
-			if to.length() > 3.2:
+			if to.length() > 2.7 + radius:
 				position += to.normalized() * 2.6 * dt
 				loop("walk")
 			else:
@@ -83,11 +101,11 @@ func step(dt: float) -> void:
 			if position.y <= 0.0:
 				rest(0.5)
 		"broken":
-			if t >= length("broken"):
+			if t >= (length("broken") if clips.has("broken") else 3.5):
 				posture = 0.0
 				rest(0.3)
 		"die":
-			fig.anim.speed_scale = 1.0 if t < length("die") - 0.05 else 0.0
+			fig.anim.speed_scale = 1.0 if not clips.has("die") or t < length("die") - 0.05 else 0.0
 	slide(dt)
 
 func rest(extra := 0.0) -> void:
@@ -102,10 +120,12 @@ func _choose() -> void:
 	var total := 0.0
 	for k in attacks:
 		var a: Dictionary = attacks[k]
-		if k == "rewind" or k == last_atk:
+		if k == "rewind" or (k == last_atk and attacks.size() > 1):
 			continue
-		var w: float = a.w[phase]
-		if w > 0.0 and d >= a.range[0] and d <= a.range[1]:
+		var weights: Array = a.get("w", [1, 1, 1])
+		var w: float = weights[mini(phase, weights.size() - 1)]
+		var reach: Array = a.get("range", [0, 30])
+		if w > 0.0 and d >= reach[0] and d <= reach[1] + radius:
 			pool.append([k, w])
 			total += w
 	if pool.is_empty():
@@ -129,11 +149,11 @@ func start(k: String) -> void:
 	var a: Dictionary = attacks[k]
 	for i in a.get("hits", []).size():
 		var x: Dictionary = a.hits[i]
-		if x.kind == "r":
+		if x.get("kind", "p") != "p" and x.get("s", {}).get("type", "") == "circle":
 			var centre := position
 			if a.has("leap"):
 				centre = target.position
-			marks.append(game.danger(centre, float(x.s.r), x.t))
+			marks.append(game.danger(centre, float(x.s.get("r", 3.0)), x.t))
 
 func _attack(dt: float, to: Vector3) -> void:
 	var a: Dictionary = attacks[atk]
@@ -147,7 +167,7 @@ func _attack(dt: float, to: Vector3) -> void:
 		face(to, dt, 7.0)
 	# drawn steps towards the target: [from, to, stop distance, speed]
 	for m in a.get("moves", []):
-		if t >= m[0] and t <= m[1] and to.length() > m[2]:
+		if m.size() >= 4 and t >= m[0] and t <= m[1] and to.length() > m[2]:
 			position += to.normalized() * minf(float(m[3]) * dt, to.length() - m[2])
 	if a.has("leap") and t >= a.leap[0] and t <= a.leap[1]:
 		var u: float = (t - a.leap[0]) / (a.leap[1] - a.leap[0])
@@ -166,7 +186,7 @@ func _attack(dt: float, to: Vector3) -> void:
 		var x: Dictionary = list[i]
 		if done.has(i):
 			continue
-		if x.kind == "p" and not done.has("g%d" % i) and t >= x.t - 0.30:
+		if x.get("kind", "p") == "p" and not done.has("g%d" % i) and t >= x.t - 0.30:
 			done["g%d" % i] = true
 			game.glint(self, x.get("foot", 0) == 1, x.get("hand", "R"))
 		if t >= x.t:
@@ -179,19 +199,19 @@ func _attack(dt: float, to: Vector3) -> void:
 						return
 	for i in a.get("rings", []).size():
 		var r: Dictionary = a.rings[i]
-		if not done.has("r%d" % i) and t >= r.t and (not r.get("p3", 0) or phase == 2):
+		if not done.has("r%d" % i) and t >= r.get("t", 1.0) and (not r.get("p3", 0) or phase == 2):
 			done["r%d" % i] = true
-			rings.append({"node": game.shockwave(position), "r": 0.5, "v": float(r.v), "max": float(r.max), "hit": {}})
+			rings.append({"node": game.shockwave(position), "r": 0.5, "v": float(r.get("v", 10.0)), "max": float(r.get("max", 18.0)), "hit": {}})
 	var proj: Array = a.get("proj", [])
 	for i in proj.size():
-		if not done.has("p%d" % i) and t >= proj[i].t:
+		if not done.has("p%d" % i) and t >= proj[i].get("t", 0.8):
 			done["p%d" % i] = true
 			_shoot(to.normalized(), 1.8 if proj[i].get("big", 0) else 1.0)
-	if a.has("fan") and not done.has("fan") and t >= a.fan.t:
+	if a.has("fan") and not done.has("fan") and t >= a.fan.get("t", 0.8):
 		done["fan"] = true
-		var n: int = a.fan.n
+		var n: int = maxi(2, a.fan.get("n", 5))
 		for i in n:
-			_shoot(to.normalized().rotated(Vector3.UP, lerpf(-a.fan.spread * 0.5, a.fan.spread * 0.5, i / float(n - 1))), 0.8)
+			_shoot(to.normalized().rotated(Vector3.UP, lerpf(-a.fan.get("spread", 1.0) * 0.5, a.fan.get("spread", 1.0) * 0.5, i / float(n - 1))), 0.8)
 	if t >= length(atk):
 		rest()
 

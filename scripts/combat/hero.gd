@@ -60,6 +60,8 @@ func step(dt: float) -> void:
 		return
 	var boss: Boss = game.boss
 	var to := flat(boss.position)
+	# a big body is reached from further out
+	to = to.normalized() * maxf(0.1, to.length() - (boss.radius - 0.5))
 	if not driven:
 		_brain(dt, boss, to)
 	match st:
@@ -107,8 +109,9 @@ func step(dt: float) -> void:
 
 func _push_off(boss: Boss) -> void:
 	var d := -flat(boss.position)
-	if d.length() < 0.95 and absf(position.y - boss.position.y) < 1.2 and st != "dodge":
-		position += d.normalized() * (0.95 - d.length())
+	var room := boss.radius + 0.45
+	if d.length() < room and absf(position.y - boss.position.y) < 1.2 and st != "dodge":
+		position += d.normalized() * (room - d.length())
 
 func _act(boss: Boss, to: Vector3) -> void:
 	if buffer == "":
@@ -312,7 +315,7 @@ func _brain(dt: float, boss: Boss, to: Vector3) -> void:
 		return
 	var lead: Hero = game.heroes[game.active]
 	var out := -to.normalized() if lead == self else boss.flat(lead.position).normalized().rotated(Vector3.UP, lane * 1.5 if lane != 0.0 else 2.4)
-	var spot := boss.position + out * 1.5
+	var spot := boss.position + out * (boss.radius + 1.0)
 	var go := flat(spot)
 	wish = go.normalized() * (0.85 if go.length() > 0.35 else 0.0)
 	if st == "air" and t > 0.2:

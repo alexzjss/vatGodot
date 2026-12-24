@@ -25,14 +25,14 @@ func length(n: String) -> float:
 func set_state(s: String, clip := "", blend := 0.07, speed := 1.0) -> void:
 	st = s
 	t = 0.0
-	if clip != "":
+	if clip != "" and fig.anim.has_animation(clip):
 		move = clip
 		if fig.anim.current_animation == clip:
 			fig.anim.stop(true)
 		fig.anim.play(clip, blend, speed)
 
 func loop(n: String, speed := 1.0) -> void:
-	if fig.anim.current_animation != n:
+	if fig.anim.current_animation != n and fig.anim.has_animation(n):
 		fig.anim.play(n, 0.18)
 	fig.anim.speed_scale = speed
 
@@ -53,7 +53,7 @@ func slide(dt: float) -> void:
 	position += vel * dt
 	vel *= exp(-9.0 * dt)
 	var d := Vector2(position.x, position.z)
-	if d.length() > Arena.R - 1.2:
-		d = d.normalized() * (Arena.R - 1.2)
+	if d.length() > game.arena.radius - 1.2:
+		d = d.normalized() * (game.arena.radius - 1.2)
 		position.x = d.x
 		position.z = d.y

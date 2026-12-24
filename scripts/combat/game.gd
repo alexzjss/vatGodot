@@ -30,6 +30,10 @@ var over_t := 0.0
 var paused := false
 var log_events := {}
 
+## what to fight: set by the menu before the scene is made
+static var setup := {"queue": ["cronos"], "index": 0, "arena": "courtyard", "hero": 0, "mode": "duel", "menu": true}
+var bosses := {}
+
 # test harness
 var bot := false
 var primed := false   # test: everyone starts with the ultimate ready
@@ -38,6 +42,7 @@ var frames := 0
 var snaps: Array = []
 
 func _ready() -> void:
+	setup["menu"] = false
 	for a in OS.get_cmdline_user_args():
 		if a == "--bot":
 			bot = true
@@ -50,9 +55,14 @@ func _ready() -> void:
 				snaps.append(int(n))
 		elif a.begins_with("--seed="):
 			seed(int(a.trim_prefix("--seed=")))
+		elif a.begins_with("--foe="):
+			setup = {"queue": [a.trim_prefix("--foe=")], "index": 0, "arena": "", "hero": 0, "mode": "duel"}
 	_bind()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/fighters.json"))
-	arena = Arena.new()
+	bosses = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/bosses.json"))
+	var foe: String = setup.queue[setup.index]
+	var info: Dictionary = bosses[foe]
+	arena = Stage.make(info.arena if setup.arena == "" or setup.mode == "campaign" else setup.arena)
 	add_child(arena)
 	cam = Camera3D.new()
 	cam.fov = 55
@@ -68,9 +78,9 @@ func _ready() -> void:
 			h.energy = 100.0
 	boss = Boss.new()
 	add_child(boss)
-	boss.build(self, data.cronos)
+	boss.build(self, info, foe)
 	boss.position = Vector3(0, 0, -3.0)
-	_control(0)
+	_control(setup.hero)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var rect := ColorRect.new()
@@ -83,7 +93,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.game = self
 	layer.add_child(hud)
-	announce("A ÚLTIMA HORA", Color(1.0, 0.85, 0.7), 2.4)
+	announce(boss.title, Color(1.0, 0.85, 0.7), 2.4)
 	_camera(10.0)
 	if not snaps.is_empty():
 		RenderingServer.render_loop_enabled = false
@@ -97,7 +107,7 @@ func _bind() -> void:
 		"dodge": [KEY_SPACE, KEY_SHIFT, "b%d" % JOY_BUTTON_A], "parry": [KEY_L, "m2", "b%d" % JOY_BUTTON_B, "b%d" % JOY_BUTTON_LEFT_SHOULDER],
 		"skill": [KEY_Q, "b%d" % JOY_BUTTON_RIGHT_SHOULDER], "ult": [KEY_V, KEY_R, "b%d" % JOY_BUTTON_DPAD_DOWN],
 		"swap": [KEY_TAB, KEY_C, "b%d" % JOY_BUTTON_DPAD_RIGHT, "b%d" % JOY_BUTTON_DPAD_LEFT],
-		"pause": [KEY_ESCAPE, KEY_P, "b%d" % JOY_BUTTON_START], "restart": [KEY_ENTER, "b%d" % JOY_BUTTON_START],
+		"pause": [KEY_ESCAPE, KEY_P, "b%d" % JOY_BUTTON_START], "restart": [KEY_ENTER, "b%d" % JOY_BUTTON_START], "menu": [KEY_BACKSPACE, KEY_M, "b%d" % JOY_BUTTON_BACK],
 	}
 	for action: String in map:
 		if InputMap.has_action(action):
@@ -140,13 +150,24 @@ func swap() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if over != "":
 		if e.is_action_pressed("restart") and over_t > 1.0:
-			get_tree().reload_current_scene()
+			if over == "win" and setup.index + 1 < setup.queue.size():
+				setup.index += 1
+				get_tree().reload_current_scene()
+			elif over == "win":
+				_menu()
+			else:
+				get_tree().reload_current_scene()
+		elif e.is_action_pressed("menu"):
+			_menu()
 		return
 	if e.is_action_pressed("pause"):
 		paused = not paused
 		Engine.time_scale = 0.0 if paused else 1.0
 		if paused:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
+	if paused and e.is_action_pressed("menu"):
+		_menu()
 		return
 	if paused or bot:
 		return
@@ -159,6 +180,12 @@ func _unhandled_input(e: InputEvent) -> void:
 	for a in ["light", "heavy", "dodge", "parry", "skill", "ult"]:
 		if e.is_action_pressed(a):
 			heroes[active].press(a)
+
+func _menu() -> void:
+	Engine.time_scale = 1.0
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	setup["menu"] = true
+	get_tree().reload_current_scene()
 
 func alive_count() -> int:
 	return heroes.filter(func(h): return h.alive()).size()
@@ -226,19 +253,21 @@ func _camera(dt: float) -> void:
 		cam_yaw += Input.get_axis("cam_left", "cam_right") * dt * 2.4
 		cam_yaw = lerpf(cam_yaw, 0.0, 1.0 - exp(-0.6 * dt))
 	var dir := (to.normalized() if to.length() > 0.2 else me.forward()).rotated(Vector3.UP, -cam_yaw - 0.24)
-	var back := clampf(4.6 + to.length() * 0.35, 4.6, 8.0)
-	var want := me.position - dir * back + Vector3(0, 2.15 + me.position.y * 0.6 + to.length() * 0.08, 0)
+	var back := clampf(4.6 + to.length() * 0.35, 4.6, 8.0) + boss.tall * 2.1
+	var want := me.position - dir * back + Vector3(0, 2.15 + me.position.y * 0.6 + to.length() * 0.08 + boss.tall * 0.55, 0)
 	var flat := Vector2(want.x, want.z)
-	if flat.length() > Arena.R + 0.7:
-		flat = flat.normalized() * (Arena.R + 0.7)
+	var edge := arena.radius + 0.7 + boss.tall * 1.8
+	if flat.length() > edge:
+		flat = flat.normalized() * edge
 		want.x = flat.x
 		want.z = flat.y
 	cam.position = cam.position.lerp(want, 1.0 - exp(-10.0 * dt))
-	var at := me.position.lerp(boss.position, 0.42) + Vector3(0, 1.15, 0)
+	var at := me.position.lerp(boss.position, 0.42) + Vector3(0, 1.15 + boss.tall * 0.4, 0)
 	cam.look_at(at, Vector3.UP)
 	shake = maxf(0.0, shake - dt * 2.8)
 	cam.h_offset = randf_range(-1, 1) * shake * shake * 0.22
 	cam.v_offset = randf_range(-1, 1) * shake * shake * 0.22
+	RenderingServer.global_shader_parameter_set("focus_point", heroes[active].position + Vector3(0, 1.0, 0))
 
 # ---- what happens when blows meet ----
 func note(k: String) -> void:
@@ -360,7 +389,7 @@ func phase_burst(b: Boss) -> void:
 	for h in heroes:
 		if h.alive():
 			h.vel = (h.position - b.position).normalized() * 14.0
-	announce(["", "A ONDA DE CHOQUE", "O MOSTRADOR"][b.phase], PINK, 2.2)
+	announce(str(b.phase_names[b.phase]).to_upper() if b.phase < b.phase_names.size() else "FÚRIA", PINK, 2.2)
 	lines = 1.0
 	shake = 1.0
 
