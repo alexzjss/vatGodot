@@ -37,6 +37,7 @@ var field := Field.new(self)   # what skills leave behind, and the reward (scrip
 ## what to fight: set by the menu before the scene is made
 static var setup := {"queue": ["cronos"], "index": 0, "arena": "courtyard", "hero": 0, "mode": "duel", "menu": true}
 var bosses := {}
+var tutorial: Tutorial
 
 # test harness
 var bot := false
@@ -103,6 +104,13 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.game = self
 	layer.add_child(hud)
+	var pause_menu := PauseMenu.new()   # scripts/ui
+	pause_menu.game = self
+	add_child(pause_menu)
+	if setup.mode == "tutorial":
+		tutorial = Tutorial.new()
+		tutorial.game = self
+		add_child(tutorial)
 	announce(boss.title if not task or not task.solo else task.label, Color(1.0, 0.85, 0.7), 2.4)
 	Snd.play("vs", 0.8, 0.0)
 	Snd.music(foe, 1)
@@ -165,23 +173,19 @@ func _unhandled_input(e: InputEvent) -> void:
 	if over != "":
 		if e.is_action_pressed("restart") and over_t > 1.0:
 			if over == "win" and setup.index + 1 < setup.queue.size():
-				setup.index += 1
-				get_tree().reload_current_scene()
+				leave("next")
 			elif over == "win":
-				_menu()
+				leave("menu")
 			else:
-				get_tree().reload_current_scene()
+				leave("again")
 		elif e.is_action_pressed("menu"):
-			_menu()
+			leave("menu")
 		return
 	if e.is_action_pressed("pause"):
-		paused = not paused
-		Engine.time_scale = 0.0 if paused else 1.0
-		if paused:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		set_paused(not paused)
 		return
 	if paused and e.is_action_pressed("menu"):
-		_menu()
+		leave("menu")
 		return
 	if paused or bot:
 		return
@@ -198,11 +202,30 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.is_action_pressed(a):
 			heroes[active].press(a)
 
-func _menu() -> void:
-	Engine.time_scale = 1.0
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	setup["menu"] = true
-	get_tree().reload_current_scene()
+func set_paused(on: bool) -> void:
+	paused = on
+	Engine.time_scale = 0.0 if on else 1.0
+	if on:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+## out of this fight, behind the curtain: "next" opponent, this one "again", or to the "menu"
+func leave(where: String) -> void:
+	if Transition.busy():
+		return
+	var tree := get_tree()
+	var card := {}
+	if where == "next":
+		var info: Dictionary = bosses[setup.queue[setup.index + 1]]
+		card = {"title": str(info.name), "sub": str(info.get("title", "")), "tip": Transition.tip()}
+	Transition.go(func():
+		Engine.time_scale = 1.0
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if where == "next":
+			setup.index += 1
+		elif where == "menu":
+			setup["menu"] = true
+			TitleScreen.seen = true
+		tree.reload_current_scene(), card)
 
 func alive_count() -> int:
 	return heroes.filter(func(h): return h.alive()).size()

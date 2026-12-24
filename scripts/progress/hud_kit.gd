@@ -15,7 +15,7 @@ static func draw(hud: Hud) -> void:
 		return
 	var me := g.heroes[g.active]
 	var kit := me.kit
-	var pad := not Input.get_connected_joypads().is_empty()
+	var pad := Prompts.pad
 	var x := s.x - 470.0
 	var y := s.y - 150.0
 	for i in 4:

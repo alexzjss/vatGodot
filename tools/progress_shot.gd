@@ -32,6 +32,7 @@ func _run() -> void:
 	Progress.data().pts = 3
 	Progress.hero("mikhail").tree = ["might", "aerial"]
 	_dark()
+	TitleScreen.seen = true
 	var menu := Menu.new()
 	root.add_child(menu)
 	await _wait(20)

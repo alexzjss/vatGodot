@@ -5,6 +5,7 @@ func _initialize() -> void:
 	_run()
 
 func _run() -> void:
+	TitleScreen.seen = true
 	var menu: Node = load("res://scripts/menu.gd").new()
 	root.add_child(menu)
 	for page in ["menu", "campaign"]:
