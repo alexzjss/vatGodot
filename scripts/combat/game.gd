@@ -366,7 +366,7 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 		hold = 10
 		lines = 0.7
 		shake = 0.5
-		announce("PARRY!", GOLD, 0.7)
+		announce("APARADO!", GOLD, 0.7)
 		boss.posture += 24.0
 		if boss.posture >= 100.0:
 			boss.stagger()
