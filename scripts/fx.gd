@@ -201,14 +201,14 @@ func disc(r: float, color: Color, time: float) -> void:
 	edge.inner_radius = r - 0.05
 	edge.outer_radius = r + 0.05
 	edge.rings = 72
-	var rim := _add(edge, glow(color, 3.0))
+	var rim := _add(edge, glow(color, 2.0))
 	rim.scale.y = 0.15
 	rim.position.y = 0.04
 	var fill := CylinderMesh.new()
 	fill.top_radius = r
 	fill.bottom_radius = r
 	fill.height = 0.01
-	var inner := _add(fill, glow(color, 0.35))
+	var inner := _add(fill, glow(color, 0.2))
 	inner.position.y = 0.03
 	inner.scale = Vector3(0.02, 1, 0.02)
 	create_tween().tween_property(inner, "scale", Vector3.ONE, time)
@@ -234,3 +234,45 @@ func orb(size: float, color: Color) -> void:
 	l.light_energy = 1.2
 	l.omni_range = 3.0
 	add_child(l)
+
+## a warning strip on the floor along -Z from the origin, filling until it cuts
+func strip(w: float, length: float, color: Color, time: float) -> void:
+	for side in [-0.5, 0.5]:
+		var edge := BoxMesh.new()
+		edge.size = Vector3(0.05, 0.01, length)
+		var e := _add(edge, glow(color, 2.0))
+		e.position = Vector3(side * w, 0.04, 0)
+	var fill := BoxMesh.new()
+	fill.size = Vector3(w, 0.008, length)
+	var f := _add(fill, glow(color, 0.18))
+	f.position.y = 0.03
+	f.scale.x = 0.03
+	create_tween().tween_property(f, "scale:x", 1.0, time)
+
+## something bursting up out of a circle
+func pillar(r: float, color: Color, h := 3.2) -> void:
+	for i in 7:
+		var a := TAU * i / 7.0 + randf()
+		var k := 0.0 if i == 0 else r * 0.62
+		var spike := CylinderMesh.new()
+		spike.top_radius = 0.0
+		spike.bottom_radius = 0.34 if i == 0 else 0.2
+		spike.height = h * (1.0 if i == 0 else randf_range(0.45, 0.75))
+		spike.radial_segments = 6
+		var mi := _add(spike, glow(color, 2.6))
+		mi.position = Vector3(cos(a) * k, spike.height * 0.5, sin(a) * k)
+		mi.rotation = Vector3(sin(a) * k * 0.2, 0, -cos(a) * k * 0.2)
+		mi.scale.y = 0.05
+		create_tween().tween_property(mi, "scale:y", 1.0, 0.07)
+	var l := OmniLight3D.new()
+	l.light_color = color
+	l.light_energy = 2.5
+	l.omni_range = r + 3.0
+	l.position.y = 1.0
+	add_child(l)
+
+func slab(size: Vector3, color: Color, energy := 2.0) -> void:
+	var b := BoxMesh.new()
+	b.size = size
+	var mi := _add(b, glow(color, energy))
+	mi.position.y = size.y * 0.5

@@ -12,6 +12,8 @@ var hud: Hud
 var overlay: ShaderMaterial
 var heroes: Array[Hero] = []
 var boss: Boss
+var hazards: Hazards
+var dark := 0.0         # seconds the lights stay out
 var active := 0
 var cam_yaw := 0.0
 var shake := 0.0
@@ -78,6 +80,7 @@ func _ready() -> void:
 			h.energy = 100.0
 	boss = Boss.new()
 	add_child(boss)
+	hazards = Hazards.new(self)
 	boss.build(self, info, foe)
 	boss.position = Vector3(0, 0, -3.0)
 	_control(setup.hero)
@@ -94,6 +97,8 @@ func _ready() -> void:
 	hud.game = self
 	layer.add_child(hud)
 	announce(boss.title, Color(1.0, 0.85, 0.7), 2.4)
+	Snd.play("vs", 0.8, 0.0)
+	Snd.music(foe, 1)
 	_camera(10.0)
 	if not snaps.is_empty():
 		RenderingServer.render_loop_enabled = false
@@ -228,6 +233,9 @@ func _process(dt: float) -> void:
 		for h in heroes:
 			h.step(dt)
 		boss.step(dt)
+		if over == "":
+			hazards.step(dt)
+		dark = maxf(0.0, dark - dt)
 		if not me.alive() and alive_count() > 0:
 			swap()
 		_camera(dt)
@@ -291,6 +299,7 @@ func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
 	if done <= 0.0:
 		return
 	note("hit_" + clip)
+	Snd.play("hit_bolt" if h.id == "shinkai" and heavy else "hit_heavy" if heavy else "hit")
 	combo += 1
 	combo_t = 2.0
 	h.energy = minf(100.0, h.energy + (6.0 if heavy else 3.0))
@@ -315,6 +324,8 @@ func strike(h: Hero, dmg: float, heavy: bool, clip: String) -> void:
 
 ## returns true when the blow is used up (taken or parried)
 func boss_hits(h: Hero, x: Dictionary) -> bool:
+	if h.st == "held" and x.kind == "p":
+		x = {"kind": "r", "dmg": x.dmg}
 	if h.st == "down" or (h.st == "dodge" and h.t < 0.32):
 		if h.st == "dodge":
 			note("dodged")
@@ -324,6 +335,7 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 	var p := h.position + Vector3(0, 1.25, 0) + h.forward() * 0.45
 	if x.kind == "p" and h.parry_t <= 0.24:
 		note("parried")
+		Snd.play("parry")
 		h.parry_t = 9.0
 		h.set_state("parry", "parryHit", 0.02)
 		h.riposte_t = 1.0
@@ -338,6 +350,7 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 			boss.stagger()
 		return true
 	note("hero_hit")
+	Snd.play("hurt")
 	h.hurt(float(x.dmg) * 1.5, boss.position)
 	_burst(p, PINK, 0.5)
 	shake = maxf(shake, 0.6)
@@ -347,15 +360,18 @@ func boss_hits(h: Hero, x: Dictionary) -> bool:
 	return true
 
 func boss_swing(b: Boss, x: Dictionary) -> void:
+	Snd.play("boom" if x.kind == "r" else "swing_heavy", 0.7)
 	if x.kind == "r":
 		_fx().ring(b.position * Vector3(1, 0, 1), float(x.s.r) * 0.75, PINK).die(0.7)
 		shake = maxf(shake, 0.8)
 
 func glint(b: Boss, foot: bool, hand: String) -> void:
+	Snd.play("tell", 0.55)
 	var p := b.fig.bone_position(("ft" if foot else "ha") + hand)
 	_fx().star(p, GOLD, cam.position).die(0.2, 0.1)
 
 func danger(p: Vector3, r: float, time: float) -> Node3D:
+	Snd.play("tell_red", 0.5)
 	var f := _fx()
 	f.position = Vector3(p.x, 0, p.z)
 	f.disc(r, Color(1.0, 0.06, 0.12), time)
@@ -375,9 +391,11 @@ func orb(p: Vector3, size: float) -> Node3D:
 	return f
 
 func vanish_burst(p: Vector3) -> void:
+	Snd.play("vanish", 0.6)
 	_burst(p + Vector3(0, 1.1, 0), PINK, 0.6)
 
 func afterimage(h: Hero) -> void:
+	Snd.play("dodge", 0.6)
 	var f := _fx()
 	for i in 14:
 		var from := h.position + Vector3(randf_range(-0.3, 0.3), randf_range(0.2, 1.7), randf_range(-0.3, 0.3))
@@ -385,6 +403,11 @@ func afterimage(h: Hero) -> void:
 	f.die(0.28)
 
 func phase_burst(b: Boss) -> void:
+	Snd.play("roar")
+	Snd.play("phase", 0.8)
+	Snd.music(str(b.get_meta("id")), b.phase + 1)
+	hazards.clear()
+	dark = 0.0
 	_fx().ring(b.position * Vector3(1, 0, 1), 2.6, PINK).die(1.2, 0.3)
 	for h in heroes:
 		if h.alive():
@@ -404,6 +427,7 @@ func skill_burst(h: Hero) -> void:
 	lines = 0.8
 
 func ultimate(h: Hero) -> void:
+	Snd.play("ultimate")
 	if ult_t >= 0.0 or not boss.ready_for_hits():
 		return
 	note("ultimate")
@@ -480,6 +504,12 @@ func _ultimate(dt: float) -> void:
 
 func _end(result: String) -> void:
 	over = result
+	Snd.hush()
+	Snd.play(result, 0.9, 0.0)
+	hazards.clear()
+	dark = 0.0
+	for h in heroes:
+		h.release()
 	over_t = 0.0
 	Engine.time_scale = 1.0
 	hold = 0

@@ -41,7 +41,22 @@ func alive() -> bool:
 func airborne() -> bool:
 	return position.y > 0.05
 
+## seconds in which hazards leave this hero alone after one of them landed
+var mercy := 0.0
+var struggle := 0
+
+func seize() -> void:
+	struggle = 0
+	set_state("held", "hurt", 0.05)
+
+func release() -> void:
+	if st == "held":
+		set_state("idle")
+	mercy = 0.8
+
 func press(a: String) -> void:
+	if st == "held" and a == "light":
+		struggle += 1
 	buffer = a
 	buffer_t = 0.28
 
@@ -51,6 +66,12 @@ func step(dt: float) -> void:
 	buffer_t -= dt
 	riposte_t -= dt
 	skill_cd -= dt
+	mercy -= dt
+	if st == "held":
+		buffer = ""
+		if not driven and fmod(t, 0.22) < dt:
+			struggle += 1
+		return
 	if buffer_t <= 0.0:
 		buffer = ""
 	fig.anim.speed_scale = 1.0
@@ -154,6 +175,7 @@ func dodge(dir: Vector3) -> void:
 	game.afterimage(self)
 
 func _strike(clip: String, n: int, to: Vector3) -> void:
+	Snd.play("swing_heavy" if clip in ["heavy", "launch", "airSlam", "exec"] else "swing", 0.8 if driven else 0.35, 0.12)
 	combo = n
 	struck = false
 	face(to, 1.0, 60.0)
@@ -302,6 +324,13 @@ func hurt(dmg: float, from: Vector3) -> void:
 
 func _brain(dt: float, boss: Boss, to: Vector3) -> void:
 	think -= dt
+	# get off ground that is about to burst
+	var away: Vector3 = game.hazards.danger_from(self)
+	if away != Vector3.ZERO and st in ["idle", "move", "attack"] and think <= 0.0:
+		think = 0.3
+		if randf() < 0.75:
+			dodge(away)
+			return
 	# answer the blow that is coming
 	var threat := boss.threat_to(self)
 	if threat.x >= 0.0 and threat.x < 0.16 and st in ["idle", "move", "attack"] and think <= 0.0:

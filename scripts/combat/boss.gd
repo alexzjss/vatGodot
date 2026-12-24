@@ -21,14 +21,30 @@ var radius := 0.5
 var tall := 0.0
 var title := "CRONOS"
 var phase_names: Array = []
+var tune := {}
+var plan: Array = []      # what the running attack still has to do
+var signature: Array = [] # moves kept for the turn of a phase
+var owed := ""            # one of them, waiting to be started
+var hidden := false
+var charges := 0
+var charge_t := 0.0
+var charge_dir := Vector3.ZERO
+var charge: Dictionary = {}
+var beams: Array = []
 
 func build(g: Node, info: Dictionary, id: String) -> void:
 	# keep only what can be acted out: an attack needs its animation and something that reaches someone
 	for k: String in info.attacks:
 		var a: Dictionary = info.attacks[k]
-		if info.clips.has(k) and (a.get("hits", []).size() > 0 or a.has("proj") or a.has("fan") or a.has("rings")):
+		var T: Dictionary = info.get("tune", {})
+		if info.clips.has(k) and (a.get("hits", []).size() > 0 or a.has("proj") or a.has("fan") or a.has("rings") or not Mechanics.timeline(id, k, a, T).is_empty()):
 			attacks[k] = a
+			var w: Array = a.get("w", [1])
+			if w.max() <= 0.0 and not Mechanics.timeline(id, k, a, T).is_empty() and k not in ["rewind", "answer"]:
+				signature.append(k)
+	tune = info.get("tune", {})
 	setup(id, Color(1.0, 0.22, 0.42), g, info)
+	set_meta("id", id)
 	title = str(info.name).to_upper()
 	phase_names = info.get("phases", [])
 	radius = 1.4 if info.get("big", false) else 0.5
@@ -46,6 +62,10 @@ func airborne() -> bool:
 	return position.y > 0.3
 
 func ready_for_hits() -> bool:
+	if hidden:
+		return false
+	if st == "attack" and attacks[atk].has("inv") and t >= attacks[atk].inv[0] and t < attacks[atk].inv[1]:
+		return false
 	return st not in ["intro", "phase", "die", "blink"]
 
 ## x: seconds until a blow of his reaches this hero (-1: none), y: 1 when it can be parried
@@ -72,6 +92,11 @@ func step(dt: float) -> void:
 	t += dt
 	juggle_cd -= dt
 	_hazards(dt)
+	if st != "attack" and hidden:
+		_appear(false)
+	if st != "attack":
+		_end_beams()
+		charges = 0
 	if position.y > 0.0 or air_v > 0.0:
 		air_v -= (7.0 if st == "air" else 26.0) * dt
 		position.y = maxf(0.0, position.y + air_v * dt)
@@ -83,7 +108,12 @@ func step(dt: float) -> void:
 		"intro", "phase", "recoil":
 			face(to, dt, 6.0)
 			if t >= length(move if move != "" else st):
-				rest(0.4)
+				if owed != "" and target:
+					var k := owed
+					owed = ""
+					start(k)
+				else:
+					rest(0.4)
 		"idle":
 			face(to, dt, 8.0)
 			wait -= dt
@@ -120,7 +150,7 @@ func _choose() -> void:
 	var total := 0.0
 	for k in attacks:
 		var a: Dictionary = attacks[k]
-		if k == "rewind" or (k == last_atk and attacks.size() > 1):
+		if (k == "rewind" and hp > max_hp * 0.5) or (k == last_atk and attacks.size() > 1):
 			continue
 		var weights: Array = a.get("w", [1, 1, 1])
 		var w: float = weights[mini(phase, weights.size() - 1)]
@@ -147,6 +177,13 @@ func start(k: String) -> void:
 	face(flat(target.position), 1.0, 60.0)
 	set_state("attack", k, 0.12)
 	var a: Dictionary = attacks[k]
+	plan = Mechanics.timeline(str(get_meta("id")), k, a, tune)
+	plan.sort_custom(func(x, y): return x[0] < y[0])
+	if a.get("center", 0):
+		game.vanish_burst(position)
+		position = Vector3.ZERO
+		game.vanish_burst(position)
+		face(flat(target.position), 1.0, 60.0)
 	for i in a.get("hits", []).size():
 		var x: Dictionary = a.hits[i]
 		if x.get("kind", "p") != "p" and x.get("s", {}).get("type", "") == "circle":
@@ -212,8 +249,208 @@ func _attack(dt: float, to: Vector3) -> void:
 		var n: int = maxi(2, a.fan.get("n", 5))
 		for i in n:
 			_shoot(to.normalized().rotated(Vector3.UP, lerpf(-a.fan.get("spread", 1.0) * 0.5, a.fan.get("spread", 1.0) * 0.5, i / float(n - 1))), 0.8)
-	if t >= length(atk):
+	while not plan.is_empty() and t >= plan[0][0]:
+		var p: Array = plan.pop_front()
+		_do(p[1], p[2])
+		if st != "attack":
+			return
+	_charge_step(dt)
+	_beam_step(dt)
+	if t >= length(atk) and plan.is_empty() and charges <= 0 and beams.is_empty():
+		_appear(false)
 		rest()
+
+## the floor point an option asks for
+func _spot(o: Dictionary) -> Vector3:
+	var h: Hero = target
+	var p := h.position
+	match o.get("at", "foe"):
+		"self":
+			p = position
+		"front":
+			p = position + forward() * float(o.get("reach", 3.0))
+		"behind":
+			p = h.position - h.forward() * 1.2
+		"foe":
+			p = h.position + h.wish * 7.0 * float(o.get("lead", 0.0)) * float(o.get("delay", 0.8))
+	var spread: float = o.get("spread", 0.0)
+	return Vector3(p.x, 0, p.z) + Vector3(randf_range(-spread, spread), 0, randf_range(-spread, spread))
+
+func _do(what: String, o: Dictionary) -> void:
+	game.note("m_" + what)
+	var H: Hazards = game.hazards
+	var h: Hero = target
+	if h == null:
+		return
+	var to := flat(h.position)
+	var yaw_to := atan2(to.x, to.z)
+	match what:
+		"zone":
+			for i in int(o.get("n", 1)):
+				var q := o.duplicate()
+				if i > 0:
+					q["spread"] = maxf(float(o.get("spread", 0.0)), 2.4)
+				H.zone(_spot(q), q)
+		"scatter":
+			for i in int(o.get("n", 4)):
+				var a := randf() * TAU
+				var d: float = sqrt(randf()) * (4.5 if o.get("near", false) else game.arena.radius - 1.0)
+				var c := h.position if o.get("near", false) else Vector3.ZERO
+				H.zone(c + Vector3(cos(a), 0, sin(a)) * d, o)
+		"circle":
+			for i in int(o.n):
+				var a: float = TAU * i / o.n
+				H.zone(h.position + Vector3(cos(a), 0, sin(a)) * float(o.around), o)
+		"spiral":
+			for i in int(o.get("n", 6)):
+				var q := o.duplicate()
+				q["delay"] = float(o.get("delay", 0.8)) + i * float(o.get("step", 0.08))
+				var d := 0.0 if i == 0 else 1.6 + i * 0.62
+				H.zone(h.position + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * d, q)
+		"trail":
+			for off in (o.get("angles", [0.0]) if phase > 0 else [0.0]):
+				var dir := Vector3(sin(yaw_to + off), 0, cos(yaw_to + off))
+				for i in int(o.get("n", 9)):
+					var q := o.duplicate()
+					q["delay"] = float(o.get("delay", 0.7)) + i * float(o.get("step", 0.06))
+					H.zone(position + dir * (radius + 1.4 + i * float(o.get("gap", 1.4))), q)
+		"lines":
+			for off in o.get("angles", [0.0]):
+				var yaw: float = (rotation.y if o.get("forward", false) else yaw_to) + off
+				var centre := h.position
+				if o.get("forward", false):
+					centre = position + Vector3(sin(yaw), 0, cos(yaw)) * float(o.get("len", 10.0)) * 0.5
+				elif o.get("from_boss", false):
+					yaw = atan2(to.x, to.z) + off
+					centre = position + Vector3(sin(yaw), 0, cos(yaw)) * 16.0
+				H.line(centre, yaw, o)
+			if o.get("blink", false):
+				_blink(h.position - h.forward().rotated(Vector3.UP, randf_range(-1.2, 1.2)) * (2.4 + radius))
+		"shots":
+			var from := position + Vector3(0, 0.45 if o.get("low", false) else 1.25, 0)
+			var aim := Vector3(to.x, 0, to.z).normalized()
+			if o.has("around"):
+				for i in int(o.around):
+					var a: float = TAU * i / o.around + randf()
+					var p: Vector3 = h.position + Vector3(cos(a), 0, sin(a)) * 6.0 + Vector3(0, 1.1, 0)
+					H.shot(p, h.position + Vector3(0, 1.1, 0) - p, o)
+			else:
+				for off in o.get("yaws", [0.0]):
+					var dir := Vector3(sin(off), 0, cos(off)) if o.get("world", false) else aim.rotated(Vector3.UP, off)
+					var q := o.duplicate()
+					if o.has("turn") and o.get("yaws", []).size() > 1 and not o.has("low"):
+						q["turn"] = float(o.turn)
+					H.shot(from + dir * (radius + 0.4), dir, q)
+		"ring":
+			H.ring(position, o)
+		"sweep":
+			H.sweep(yaw_to, o)
+		"cone":
+			H.cone(position, yaw_to, o)
+		"echo":
+			if phase > 0:
+				H.cone(position, rotation.y, {"r": 3.6, "a": 72.0, "delay": o.get("delay", 0.62), "dmg": o.get("dmg", 9.0), "col": "blood"})
+		"pool":
+			H.pool(h.position, o)
+		"grab":
+			H.grab(o, self)
+		"pull":
+			H.pull(self, o)
+		"dark":
+			game.dark = float(o.get("time", 2.0))
+		"vanish":
+			hidden = true
+			fig.visible = false
+			game.vanish_burst(position)
+		"appear":
+			_appear(o.get("behind", false))
+		"away":
+			var away := -to.normalized()
+			_blink(h.position + away.rotated(Vector3.UP, randf_range(-0.6, 0.6)) * 8.0)
+		"heal":
+			hp = minf(max_hp, hp + max_hp * float(o.get("part", 0.03)))
+			game.announce("ELE SE RECUPERA", Color(0.6, 1.0, 0.6), 1.2)
+		"charge":
+			charges = int(o.get("times", 1))
+			charge = o
+			_aim_charge()
+		"beams":
+			_end_beams()
+			for i in int(o.n):
+				var f := Fx.new()
+				game.add_child(f)
+				f.position = position
+				f.strip(0.8, o.len[i], Color(1.0, 0.2, 0.3), 0.85)
+				f.get_child(0).position.z = o.len[i] * 0.5
+				for c: Node3D in f.get_children():
+					c.position.z = o.len[i] * 0.5
+				beams.append({"node": f, "yaw": yaw_to + (1.5 if i == 0 else -1.2), "v": o.speed[i], "len": o.len[i], "t": 0.0, "life": o.time})
+
+func _blink(to: Vector3) -> void:
+	game.vanish_burst(position)
+	position = Vector3(to.x, 0, to.z)
+	slide(0.0)
+	face(flat(target.position), 1.0, 60.0)
+	game.vanish_burst(position)
+
+func _appear(behind: bool) -> void:
+	if behind and target:
+		_blink(target.position - target.forward() * (2.2 + radius))
+	if hidden:
+		hidden = false
+		fig.visible = true
+		game.vanish_burst(position)
+
+func _aim_charge() -> void:
+	var to := flat(target.position)
+	charge_dir = to.normalized()
+	charge_t = -float(charge.get("lock", 0.34)) - 0.55
+	face(charge_dir, 1.0, 60.0)
+	game.hazards.line(position + charge_dir * 12.0, atan2(charge_dir.x, charge_dir.z), {"w": charge.get("w", 2.2), "len": 24.0, "delay": -charge_t, "dmg": 0.0, "col": "blood"})
+
+func _charge_step(dt: float) -> void:
+	if charges <= 0:
+		return
+	var before := charge_t
+	charge_t += dt
+	if charge_t < 0.0:
+		return
+	if before < 0.0:
+		done["ram"] = []
+	position += charge_dir * float(charge.get("v", 17.0)) * dt
+	for h: Hero in game.heroes:
+		if h.alive() and not done.ram.has(h) and Vector2(h.position.x - position.x, h.position.z - position.z).length() < radius + 0.9:
+			done.ram.append(h)
+			game.boss_hits(h, {"kind": "r", "dmg": float(charge.get("dmg", 18.0)) / 1.5})
+	if charge_t > 0.55 or Vector2(position.x, position.z).length() > game.arena.radius - 1.3:
+		charges -= 1
+		game.shake = 0.8
+		if charges > 0:
+			_aim_charge()
+
+func _beam_step(dt: float) -> void:
+	for b in beams.duplicate():
+		b.t += dt
+		b.node.position = position
+		if b.t > 0.85:
+			b.yaw += b.v * dt
+		b.node.rotation.y = b.yaw
+		var dir := Vector3(sin(b.yaw), 0, cos(b.yaw))
+		if b.t > 0.85:
+			for h: Hero in game.heroes:
+				var d: Vector3 = h.position - position
+				var u := dir.dot(d)
+				if h.alive() and h.mercy <= 0.0 and u > 0.5 and u < b.len and (d - dir * u).length() < 0.5 and h.position.y < 1.0:
+					if game.boss_hits(h, {"kind": "r", "dmg": 8.0}):
+						h.mercy = 0.8
+		if b.t > b.life:
+			b.node.queue_free()
+			beams.erase(b)
+
+func _end_beams() -> void:
+	for b in beams:
+		b.node.queue_free()
+	beams.clear()
 
 func _shoot(dir: Vector3, size: float) -> void:
 	var p := position + Vector3(0, 1.2, 0) + dir * 0.8
@@ -274,6 +511,8 @@ func take(dmg: float, heavy: bool, clip: String) -> float:
 		phase = want
 		atk = ""
 		set_state("phase", "phase", 0.15)
+		if not signature.is_empty():
+			owed = signature[(phase - 1) % signature.size()]
 		game.phase_burst(self)
 	elif posture >= 100.0 and st not in ["broken", "air"]:
 		stagger()
@@ -282,6 +521,7 @@ func take(dmg: float, heavy: bool, clip: String) -> float:
 func stagger() -> void:
 	posture = 100.0
 	atk = ""
+	Snd.play("break")
 	set_state("broken", "broken", 0.1)
 	game.announce("GUARDA QUEBRADA", Color(1.0, 0.8, 0.3))
 

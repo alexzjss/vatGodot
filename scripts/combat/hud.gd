@@ -27,6 +27,8 @@ func _text(text: String, at: Vector2, size_: int, color: Color, align := HORIZON
 
 func _draw() -> void:
 	var s := get_viewport_rect().size
+	if game.dark > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, s), Color(0.01, 0.0, 0.03, 0.82 * clampf(game.dark * 2.0, 0.0, 1.0)))
 	var b := game.boss
 	if game.ult_t >= 0.0:
 		var c := game.call_color

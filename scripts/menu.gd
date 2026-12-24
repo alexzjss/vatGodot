@@ -47,6 +47,7 @@ func _ready() -> void:
 	info = _label(side, 24, Color(0.85, 0.8, 0.95))
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	info.custom_minimum_size = Vector2(660, 90)
+	Snd.music("menu")
 	main_menu()
 
 func _json(n: String) -> Dictionary:
@@ -74,8 +75,12 @@ func _button(text: String, action: Callable, hint := "", enabled := true) -> But
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.disabled = not enabled
 	b.add_theme_font_size_override("font_size", 30)
-	b.pressed.connect(action)
-	b.focus_entered.connect(func(): info.text = hint)
+	b.pressed.connect(func():
+		Snd.play("ui_ok", 0.6, 0.0)
+		action.call())
+	b.focus_entered.connect(func():
+		info.text = hint
+		Snd.play("ui", 0.4, 0.0))
 	b.mouse_entered.connect(b.grab_focus)
 	box.add_child(b)
 	if enabled and box.get_viewport().gui_get_focus_owner() == null:

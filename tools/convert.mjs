@@ -169,7 +169,7 @@ for (const [id, C] of Object.entries(BOSSES)) {
     for (const [name, s] of Object.entries(spec)) { anims[name] = bake(D, body, C.stance, style, s, G?.hold); info[name] = +((anims[name].length - 1) / FPS).toFixed(3); }
     await write(D, anims, G ? geoOf(G.geo) : null, id);
     const mf = `${WEB}/fighters/${fig}/fighter.json`, meta = existsSync(mf) ? JSON.parse(readFileSync(mf)) : { name: id[0].toUpperCase() + id.slice(1) };
-    bosses[id] = { name: C.name || meta.name, title: C.title || '', arena: C.arena, big: !!C.big, hp: C.tune?.hp || TUNE.boss?.hp || 6000, color: C.warm || meta.palette?.a || '#ff3866', phases: (C.phases || []).map(p => p[1] || p[0]), clips: info, attacks: C.attacks, then: C.then || [] };
+    bosses[id] = { name: C.name || meta.name, title: C.title || '', arena: C.arena, big: !!C.big, hp: C.tune?.hp || TUNE.boss?.hp || 6000, color: C.warm || meta.palette?.a || '#ff3866', phases: (C.phases || []).map(p => p[1] || p[0]), clips: info, attacks: C.attacks, then: C.then || [], tune: TUNE[id] || TUNE[fig] || {} };
     console.log(id, Object.keys(anims).length);
   } catch (e) { failed.push([id, e.message.slice(0, 160)]); }
 }
