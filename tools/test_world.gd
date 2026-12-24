@@ -84,7 +84,7 @@ func _run() -> void:
 	var w: World = _find(World)
 	_check("entra no mundo", w != null and _find(Menu) == null)
 	_check("três heróis (%d) e mapa carregado" % w.party.size(), w.party.size() == 3 and w.map != null)
-	_check("chefes do mundo colocados (%d)" % w.great.size(), w.great.size() >= 6)
+	_check("chefes do mundo colocados (%d)" % w.great.size(), w.great.size() == 6 and w.great.all(func(x): return x.foe.begins_with("w_") or x.foe in ["sata", "mamonwild"]))
 
 	var seen := _reachable(w)
 	var lost := []
@@ -137,7 +137,7 @@ func _run() -> void:
 	var trip: WorldTrip = _find(WorldTrip)
 	_check("o bando alcança e a luta começa", trip != null and not w.is_inside_tree())
 	await _wait(30)
-	_check("luta contra o bando (%s, %d de vida)" % [trip.game.boss.title, trip.game.boss.max_hp], trip.game.boss.title.begins_with("SOMBRA") and trip.game.boss.max_hp < 3000.0)
+	_check("luta contra o bando (%s, %d de vida)" % [trip.game.boss.title, trip.game.boss.max_hp], trip.game.boss.title.begins_with("SOMBRA") and trip.game.boss.get_meta("id") == "w_wraith" and trip.game.boss.max_hp < 3000.0)
 	_check("mapa escondido na luta", not w.map.is_visible_in_tree())
 	trip.game.over = "win"
 	await _finish()

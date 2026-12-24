@@ -21,17 +21,17 @@ void fragment() {
 	float snow = step(0.5, UV.y + (n - 0.5) * 0.55 + (m - 0.5) * 0.10 - rock * 0.45);
 	float road = 1.0 - smoothstep(-0.35, 0.35, UV.x + (k - 0.5) * 2.6 + (m - 0.5) * 0.7);
 	base *= 0.86 + 0.30 * smoothstep(0.42, 0.46, n) - 0.14 * step(0.58, k);
-	base = mix(base, vec3(0.205, 0.165, 0.135) * (0.86 + 0.28 * k), road * (1.0 - rock));
+	base = mix(base, vec3(0.135, 0.100, 0.066) * (0.86 + 0.28 * k), road * (1.0 - rock));
 	vec3 stone = vec3(0.150, 0.148, 0.185) * (0.72 + 0.5 * vn(vec2(dot(q, vec2(0.11, 0.09)), wp.y * 0.62 + n * 3.0))) * (1.0 + 0.30 * step(0.62, vn(vec2(dot(q, vec2(0.5, 0.4)), wp.y * 1.9))));
 	base = mix(base, stone, rock);
-	if (snow > 0.5) base = mix(vec3(0.66, 0.74, 0.90), vec3(0.42, 0.45, 0.56), road * 0.55);
+	if (snow > 0.5) base = mix(vec3(0.28, 0.35, 0.55), vec3(0.18, 0.21, 0.33), road * 0.55);
 	// brush strokes, so that wide ground is never one flat tone
-	base *= 0.90 + 0.20 * step(0.52, fbm(vec2(q.x * 0.9 + q.y * 0.4, (q.y - q.x * 0.3) * 3.2)));
+	base *= 1.0 + (step(0.52, fbm(vec2(q.x * 0.9 + q.y * 0.4, (q.y - q.x * 0.3) * 1.7))) - 0.5) * 0.14 * (1.0 - road * 0.8);
 	base *= mix(0.62, 1.0, UV2.y);
 	ALBEDO = base;
 	ROUGHNESS = snow > 0.5 ? 0.55 : 0.95;
 	SPECULAR = 0.15;
-	EMISSION = base * ambient * 0.55;
+	EMISSION = base * ambient * (snow > 0.5 ? 0.35 : 0.55);
 }
 
 void light() {

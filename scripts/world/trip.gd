@@ -26,7 +26,7 @@ func begin(the_world: Node, the_spec: Dictionary) -> void:
 func _dress() -> void:
 	var boss := game.boss
 	boss.title = str(spec.name).to_upper()
-	boss.phase_names = []
+	boss.phase_names = spec.get("phases", [])
 	boss.max_hp = float(spec.hp)
 	boss.hp = boss.max_hp
 	if spec.kind == "group":

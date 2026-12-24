@@ -8,6 +8,7 @@ const SPRINT := 12.5
 const MAP_SCRIPT := "res://scripts/world/map.gd"
 
 ## the great ones: id, the opponents that may play it (first one present in bosses.json), name, line, place (x, z), life, arena
+const PHASES := {"sata": ["Satã", "O Senhor Ajoelhado", "Armadura Negra"], "mamonwild": ["Mamon", "Dois Dedos", "Tudo Dele"]}
 const GREAT := [
 	["keeper", ["w_keeper", "headsman"], "O Coveiro", "Ele ainda está contando", Vector2(-92, -196), 5200.0, "crypt"],
 	["knight", ["w_knight", "royal"], "O Cavaleiro Congelado", "Jurado a um rei que ninguém lembra", Vector2(246, -28), 5800.0, "snow"],
@@ -15,7 +16,6 @@ const GREAT := [
 	["sata", ["sata", "reaper"], "Satã", "Ele deixou o fogo aceso", Vector2(-227, 250), 8200.0, "abyss"],
 	["mamonwild", ["mamonwild", "mamon"], "Mamon", "Toque o sino, e ele vem", Vector2(250, -230), 9000.0, "summit"],
 	["lord", ["w_lord", "sirius"], "O Senhor do Castelo Sem Fim", "Ele esperava três", Vector2(-30, 962), 10500.0, "hall"],
-	["wild", ["wild"], "O Mundo Aberto", "Nenhuma estrada está marcada", Vector2(96, 684), 8000.0, "woods"],
 ]
 
 var data := {}
@@ -27,6 +27,7 @@ var foes: WorldFoes
 var hud: WorldHud
 var map: Control
 var cam: Camera3D
+var lamp: OmniLight3D           # a soft light that goes with the party, for the passage and the night side of hills
 var party: Array[Fighter] = []
 var yaws := [0.0, 0.0, 0.0]
 var trail: Array[Vector3] = []
@@ -66,6 +67,11 @@ func _ready() -> void:
 		var f := Fighter.make(Game.ROSTER[i][0], Game.ROSTER[i][1])
 		add_child(f)
 		party.append(f)
+	lamp = OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.72, 0.5)
+	lamp.light_energy = 0.9
+	lamp.omni_range = 11.0
+	add_child(lamp)
 	foes = WorldFoes.new()
 	add_child(foes)
 	foes.setup(self, data.groups)
@@ -339,6 +345,7 @@ func _camera(dt: float, snap := false) -> void:
 	var want := pivot + dir * cam_now
 	want.y = maxf(want.y, land.height(want.x, want.z) + 0.4)
 	cam.position = want
+	lamp.position = at + Vector3(0, 3.2, 0) + Vector3(dir.x, 0, dir.z) * 1.5
 	cam.look_at(pivot + Vector3(0, 0.15, 0), Vector3.UP)
 	RenderingServer.global_shader_parameter_set("focus_point", at + Vector3(0, 1.0, 0))
 
@@ -479,7 +486,7 @@ func use() -> void:
 				save()
 		"boss":
 			var b: Dictionary = near.boss
-			ambush({"id": b.id, "kind": "boss", "foe": b.foe, "name": b.name, "hp": b.hp, "arena": b.arena}, b.line)
+			ambush({"id": b.id, "kind": "boss", "foe": b.foe, "name": b.name, "hp": b.hp, "arena": b.arena, "phases": PHASES.get(b.id, [])}, b.line)
 
 func read(title: String, text: String) -> void:
 	hud.page = [title, text]

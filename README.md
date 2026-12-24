@@ -49,6 +49,7 @@ cd ../vatGodot/tools && npm i && node convert.mjs ../../vatBattles
 
 - **Campanha:** os capítulos do jogo web, um oponente depois do outro.
 - **Duelo:** qualquer um dos oponentes portados, em qualquer arena.
+- **Mundo aberto:** os três andam pela terra (WASD/analógico, mouse/analógico direito para a câmera, Shift/RB corre, E/A interage, Tab troca quem vai à frente, M/Select mapa, Esc/Start pausa). Bandos que alcançam o grupo começam uma luta; os grandes esperam um desafio; fogueiras salvam e permitem viajar. Progresso em `user://world.json`. Código em `scripts/world/`, testes em `tools/test_world.gd`, fotos com `tools/world_shot.gd`, dados gerados por `tools/world.mjs`.
 - **Menu:** M, Backspace ou Select na pausa ou no fim da luta.
 
 ## Gerar os dados de novo a partir do jogo web
@@ -66,4 +67,5 @@ node tools/convert.mjs ../vatBattles && node tools/arenas.mjs ../vatBattles
 
 - Lutadores que o jogo web desenha por código: a Besta do Kansas, a Fera da cela e as três versões doentes dos heróis, Radamanto, Sata, a Serpente, o Trovão, o Piasa, o Corvo e o Coração.
 - Mecânicas próprias de cada batalha (lasers, invocações, veículos, dragão voador, caçadas, tiro do telhado, mãos nuas no torneio). Cada chefe usa só os ataques de corpo, projéteis e ondas.
-- Mundo aberto, inventário e equipamento, árvore de habilidades, história, cenas e diálogos, som e música, online.
+- No mundo aberto: a árvore dourada, o celeiro, o túnel, o vazio violeta e o castelo sem fim; missões, cavalos, comércio.
+- Inventário e equipamento, árvore de habilidades, história, cenas e diálogos, som e música, online.

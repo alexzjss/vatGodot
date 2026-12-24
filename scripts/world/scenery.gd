@@ -220,7 +220,7 @@ func update_grass(at: Vector3) -> void:
 			if k.is_empty() or k[0] < 1.2 or k[1] > 0.42:
 				continue
 			var y := land.height(x, z)
-			if (z > land.WET_Z and y < land.water + 0.2) or absf(land.height(x + 0.8, z) - y) > 0.55 or absf(land.height(x, z + 0.8) - y) > 0.55 or land.inside(x, z, y, 0.1):
+			if (z > land.WET_Z and y < land.water + 0.2) or absf(land.height(x + 0.8, z) - y) > 0.55 or absf(land.height(x, z + 0.8) - y) > 0.55 or land.inside(x, z, y, 0.1) or (absf(y - land.floor_y) < 0.3 and absf(x) < 40.0 and z > 360.0 and z < 480.0):
 				continue
 			var s := rng.randf_range(0.55, 1.15) * clampf((GRASS_R - d) / 9.0, 0.0, 1.0)
 			mm.set_instance_transform(count, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), Vector3(x, y - 0.03, z)))
