@@ -38,9 +38,12 @@ func _draw() -> void:
 	ghost = maxf(k, ghost - get_process_delta_time() * 0.25)
 	var w := s.x * 0.52
 	var x := (s.x - w) * 0.5
-	_text(b.title, Vector2(x, 54), 34, Color(1.0, 0.86, 0.8))
-	if b.phase < b.phase_names.size() and str(b.phase_names[b.phase]).to_upper() != b.title:
-		_text(str(b.phase_names[b.phase]), Vector2(x, 54), 20, Color(0.85, 0.65, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, w)
+	var id := str(b.get_meta("id"))
+	var title := Story.boss_name(id, b.title).to_upper()
+	var stage_name := Story.phase_name(id, b.phase, str(b.phase_names[b.phase])) if b.phase < b.phase_names.size() else ""
+	_text(title, Vector2(x, 54), 34, Color(1.0, 0.86, 0.8))
+	if stage_name != "" and stage_name.to_upper() != title:
+		_text(stage_name, Vector2(x, 54), 20, Color(0.85, 0.65, 0.8), HORIZONTAL_ALIGNMENT_RIGHT, w)
 	_bar(Vector2(x, 66), w, 20, ghost, Color(1.0, 0.8, 0.5, 0.85))
 	_bar(Vector2(x, 66), w, 20, k, Color(0.93, 0.1, 0.35), Color(0, 0, 0, 0))
 	_bar(Vector2(x + w * 0.2, 92), w * 0.6, 8, b.posture / 100.0, Color(1.0, 0.75, 0.2))
