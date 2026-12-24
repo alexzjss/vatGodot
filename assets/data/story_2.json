@@ -71,7 +71,7 @@
      "focus": "heroes"
     },
     {
-     "who": "The Hooded One",
+     "who": "O Encapuzado",
      "text": "Você guardou uma torre. Eu vim pela hora.",
      "focus": "boss"
     }
@@ -84,7 +84,7 @@
       "focus": "wide"
      },
      {
-      "who": "The Hooded One",
+      "who": "O Encapuzado",
       "text": "Abaixe isso. Ou assista.",
       "focus": "boss"
      }
@@ -99,7 +99,7 @@
    },
    "win": [
     {
-     "who": "The Hooded One",
+     "who": "O Encapuzado",
      "text": "Eu posso levar de volta. Tudo. Me dê um segundo.",
      "focus": "boss"
     },
@@ -297,19 +297,19 @@
      "focus": "wide"
     },
     {
-     "who": "Regent Ysolde",
+     "who": "Regente Ysolde",
      "text": "Fique ao meu lado. Eles vieram me ver, e eu não vou me esconder deles.",
      "focus": "heroes"
     }
    ],
    "win": [
     {
-     "who": "Marksman",
+     "who": "O Atirador",
      "text": "Não... a minha mão. Tirem isso da minha cabeça!",
      "focus": "boss"
     },
     {
-     "who": "Regent Ysolde",
+     "who": "Regente Ysolde",
      "text": "Ele está fugindo para os telhados. Não o mate. Traga-o de volta a si.",
      "focus": "wide"
     }
@@ -324,7 +324,7 @@
   "marksman": {
    "before": [
     {
-     "who": "Marksman",
+     "who": "O Atirador",
      "text": "Por favor. Eu dei corda nesse relógio todas as manhãs. Eu não quero isto.",
      "focus": "boss"
     },
@@ -345,7 +345,7 @@
    },
    "win": [
     {
-     "who": "Marksman",
+     "who": "O Atirador",
      "text": "Pegou a minha mão. Tirem isso... por favor, tirem!",
      "focus": "boss"
     },
@@ -360,12 +360,12 @@
      "focus": "boss"
     },
     {
-     "who": "Regent Ysolde",
+     "who": "Regente Ysolde",
      "text": "Ninguém. Você está em casa, Ilyan.",
      "focus": "wide"
     },
     {
-     "who": "Regent Ysolde",
+     "who": "Regente Ysolde",
      "text": "Quem quer que segurava a sua mão a soltou. Vamos descobrir quem foi.",
      "focus": "wide"
     }
@@ -456,7 +456,7 @@
      "focus": "heroes"
     },
     {
-     "who": "Headless Horseman",
+     "who": "Cavaleiro Sem Cabeça",
      "text": "(Ele ergue a espada. Está com você.)",
      "focus": "heroes"
     },
@@ -733,7 +733,7 @@
    },
    "win": [
     {
-     "who": "Rhadamanthus",
+     "who": "Radamanto",
      "text": "Os vivos podem passar. Desta vez.",
      "focus": "boss"
     },
@@ -768,7 +768,7 @@
   "headsman": {
    "win": [
     {
-     "who": "A voice from inside",
+     "who": "Uma voz lá dentro",
      "text": "Deixem-nos entrar. Quero vê-los.",
      "focus": "wide"
     },
@@ -1078,14 +1078,14 @@
   "colray": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Mãos nuas. Sem aço, sem disparos. Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1105,14 +1105,14 @@
   "colkung": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1132,14 +1132,14 @@
   "colallan": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1159,14 +1159,14 @@
   "colconnor": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1186,14 +1186,14 @@
   "colbowie": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1213,14 +1213,14 @@
   "colclint": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1240,14 +1240,14 @@
   "colgracie": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Comecem!",
      "focus": "wide"
     }
    ],
    "win": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O vencedor da luta: o desafiante!",
      "focus": "wide"
     },
@@ -1267,7 +1267,7 @@
   "colazrael": {
    "before": [
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Pare. Você não está na lista.",
      "focus": "wide"
     },
@@ -1300,7 +1300,7 @@
      "focus": "boss"
     },
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Feitiço de Domínio: a Corte Azul. Ninguém sai antes que o juiz permita.",
      "focus": "wide"
     },
@@ -1310,7 +1310,7 @@
      "focus": "boss"
     },
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "Não vai se sustentar sozinho. Coloquem-no de volta lá dentro!",
      "focus": "heroes"
     },
@@ -1320,7 +1320,7 @@
      "focus": "boss"
     },
     {
-     "who": "Referee",
+     "who": "Juiz",
      "text": "O Torneio do Coliseu terminou. O campeão: o desafiante!",
      "focus": "wide"
     }
@@ -1454,7 +1454,7 @@
      "focus": "heroes"
     },
     {
-     "who": "Dark Enemy",
+     "who": "Inimigo Sombrio",
      "text": "Anjos falam demais.",
      "focus": "boss"
     },
@@ -1464,7 +1464,7 @@
      "focus": "wide"
     },
     {
-     "who": "Dark Enemy",
+     "who": "Inimigo Sombrio",
      "text": "Suba, então. A torre está aberta.",
      "focus": "boss"
     }
@@ -1479,7 +1479,7 @@
   "blackring": {
    "before": [
     {
-     "who": "Dark Enemy",
+     "who": "Inimigo Sombrio",
      "text": "Você subiu. Ele disse que subiria.",
      "focus": "boss"
     },
@@ -1489,7 +1489,7 @@
      "focus": "heroes"
     },
     {
-     "who": "Dark Enemy",
+     "who": "Inimigo Sombrio",
      "text": "Pergunte quando eu estiver em pedaços.",
      "focus": "boss"
     }
@@ -1512,7 +1512,7 @@
    },
    "win": [
     {
-     "who": "Dark Enemy",
+     "who": "Inimigo Sombrio",
      "text": "Vocês não podem... cortar fora... aquilo de que são feitos.",
      "focus": "boss"
     },
