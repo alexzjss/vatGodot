@@ -89,9 +89,10 @@ func impact(p: Vector3, color: Color, view: Vector3, size := 1.0) -> void:
 			rays.add_vertex(v)
 		for v in [p, p + d * 0.11 * size * (1.0 + float(i % 2) * 1.3), p + (right * cos(a + 0.23) + up * sin(a + 0.23)) * 0.11 * size]:
 			core.add_vertex(v + fwd * 0.02)
-	_add(rays.commit(), glow(color, 4.0))
-	_add(core.commit(), glow(Color(1.0, 0.93, 0.82), 3.0))
-	for i in 55:
+	var k := Settings.flash
+	_add(rays.commit(), glow(color, 1.6 + 1.6 * k))
+	_add(core.commit(), glow(Color(1.0, 0.93, 0.82), 1.2 + 1.2 * k))
+	for i in Settings.pick(20, 40, 55):
 		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 1), rng.randf_range(-1, 1)).normalized()
 		var box := BoxMesh.new()
 		box.size = Vector3(0.008, 0.008, rng.randf_range(0.05, 0.22))
@@ -101,7 +102,7 @@ func impact(p: Vector3, color: Color, view: Vector3, size := 1.0) -> void:
 	var l := OmniLight3D.new()
 	l.position = p + fwd * 0.4
 	l.light_color = color.lerp(Color.WHITE, 0.35)
-	l.light_energy = 2.2
+	l.light_energy = 0.4 + 1.2 * k
 	l.omni_range = 5.0
 	l.light_volumetric_fog_energy = 1.5
 	add_child(l)

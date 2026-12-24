@@ -45,6 +45,7 @@ var snaps: Array = []
 
 func _ready() -> void:
 	setup["menu"] = false
+	Settings.apply(get_viewport())
 	for a in OS.get_cmdline_user_args():
 		if a == "--bot":
 			bot = true

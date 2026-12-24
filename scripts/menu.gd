@@ -94,7 +94,16 @@ func main_menu() -> void:
 	_button("Herói: %s" % heroes[hero].capitalize(), func():
 		hero = (hero + 1) % 3
 		main_menu(), "Quem você controla. Na luta, Tab troca.")
+	_button("Opções", options)
 	_button("Sair", func(): get_tree().quit())
+
+func options() -> void:
+	_page("OPÇÕES")
+	for o: Array in Settings.ROWS:
+		_button("%s: %s" % [o[0], Settings.label(o[1])], func():
+			Settings.cycle(o[1])
+			options(), o[2])
+	_button("Voltar", main_menu)
 
 func campaign() -> void:
 	_page("CAMPANHA")

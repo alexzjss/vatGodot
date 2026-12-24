@@ -7,6 +7,10 @@ const OUTLINE := preload("res://shaders/outline.gdshader")
 var anim: AnimationPlayer
 var meshes: Array[MeshInstance3D] = []
 var mats: Array[ShaderMaterial] = []
+var cloth: Array[ShaderMaterial] = []   # materials of the loose panels, which trail behind the body
+var _before := Vector3.INF
+var _trail := Vector3.ZERO
+var _speed := Vector3.ZERO
 
 static func make(id: String, rim: Color) -> Fighter:
 	var f := Fighter.new()
@@ -42,6 +46,28 @@ func _dress(model: Node, rim: Color) -> void:
 			mat.next_pass = line
 			mi.set_surface_override_material(s, mat)
 			mats.append(mat)
+			if str(mi.name).begins_with("cloth"):
+				var box := mi.get_aabb()
+				for m: ShaderMaterial in [mat, line]:
+					m.set_shader_parameter("hang_top", box.end.y)
+					m.set_shader_parameter("hang_len", maxf(0.2, box.size.y))
+					cloth.append(m)
+
+## the loose cloth is a weight on a spring: it lags when the body starts and overshoots when it stops
+func _process(dt: float) -> void:
+	if cloth.is_empty() or dt <= 0.0 or not is_inside_tree():
+		return
+	var now := global_position
+	if _before == Vector3.INF or now.distance_to(_before) > 2.0:
+		_before = now
+	var v := (now - _before) / dt
+	_before = now
+	var want := (-v * 0.055 + Vector3(0, absf(v.length()) * 0.012, 0)).limit_length(0.42)
+	_speed += ((want - _trail) * 60.0 - _speed * 7.0) * minf(dt, 0.033)
+	_trail += _speed * minf(dt, 0.033)
+	var local := global_transform.basis.orthonormalized().inverse() * _trail
+	for m in cloth:
+		m.set_shader_parameter("sway", local)
 
 func play(n: String, blend := 0.08) -> void:
 	if anim.has_animation(n):

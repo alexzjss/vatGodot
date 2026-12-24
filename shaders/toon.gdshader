@@ -8,6 +8,10 @@ uniform float rim_power = 1.0;
 uniform vec3 shadow_tint : source_color = vec3(0.40, 0.34, 0.62);
 uniform float flash = 0.0;
 uniform vec3 flash_color : source_color = vec3(1.0);
+// loose cloth: how far its free end trails, and the height it hangs from (0: not cloth)
+uniform vec3 sway = vec3(0.0);
+uniform float hang_top = 0.0;
+uniform float hang_len = 0.8;
 
 varying float kind;
 varying vec3 rest;
@@ -19,7 +23,15 @@ float noise(vec3 p) {
 		mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
 
-void vertex() { kind = floor(UV2.y + 0.5); rest = VERTEX; }
+void vertex() {
+	kind = floor(UV2.y + 0.5);
+	rest = VERTEX;
+	if (hang_top > 0.0) {
+		float w = pow(clamp((hang_top - VERTEX.y) / hang_len, 0.0, 1.0), 1.4);
+		vec3 wave = vec3(sin(TIME * 5.3 + VERTEX.y * 7.0), 0.0, cos(TIME * 4.1 + VERTEX.y * 9.0)) * (0.018 + length(sway) * 0.14);
+		VERTEX += (sway + wave) * w;
+	}
+}
 
 void fragment() {
 	vec3 base = COLOR.rgb;
@@ -37,7 +49,10 @@ void fragment() {
 	METALLIC = metal ? 0.6 : 0.0;
 	SPECULAR = metal ? 0.8 : 0.2;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	EMISSION = base * (shadow_tint * 0.55 + vec3(0.22, 0.17, 0.20)) + rim_color * smoothstep(0.35, 0.55, fres) * rim_power * (0.25 + base * 1.5) + flash_color * flash;
+	// black clothes would vanish into a night stage: they get a wider, stronger edge and a faint lift
+	float dark = 1.0 - smoothstep(0.02, 0.16, dot(base, vec3(0.33)));
+	float edge = smoothstep(0.35 - 0.16 * dark, 0.55 - 0.12 * dark, fres);
+	EMISSION = base * (shadow_tint * 0.55 + vec3(0.22, 0.17, 0.20)) + shadow_tint * 0.045 * dark + rim_color * edge * rim_power * (0.25 + 0.3 * dark + base * 1.5) + flash_color * flash;
 	if (abs(kind - 7.0) < 0.5) EMISSION = base * 4.0;
 }
 

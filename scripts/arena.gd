@@ -89,7 +89,7 @@ func _sky() -> void:
 	env.ambient_light_energy = ambient_energy
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.85
-	env.glow_enabled = true
+	env.glow_enabled = Settings.values.quality > 0
 	env.glow_intensity = 0.6
 	env.glow_bloom = 0.02
 	env.glow_hdr_threshold = 1.0
