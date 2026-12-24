@@ -509,7 +509,8 @@ func take(dmg: float, heavy: bool, clip: String) -> float:
 		air_v = 7.6
 		set_state("air", "recoil")
 	elif st == "air":
-		air_v = 2.0
+		# there is a ceiling: without it blow after blow in the air carried him out of the arena for good
+		air_v = 2.0 if position.y < 2.6 else minf(air_v, 0.0)
 		set_state("air", "recoil", 0.03)
 	if hp <= 0.0:
 		atk = ""
