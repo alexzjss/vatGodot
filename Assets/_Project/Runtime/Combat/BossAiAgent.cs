@@ -89,7 +89,7 @@ namespace VAT.Runtime.Combat
                     wait = decision.PauseSeconds * .2f;
                     break;
                 case BossActionType.Burst:
-                    boss.TryBossStrike(21 * power, duration, 4.6f, false, false, party.Fighters);
+                    boss.TryBossStrike(21 * power, duration, DifficultyTuning.BossBurstRadius, false, false, party.Fighters);
                     followUp = false;
                     wait = decision.PauseSeconds;
                     break;

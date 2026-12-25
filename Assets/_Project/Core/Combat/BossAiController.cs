@@ -168,9 +168,15 @@ namespace VAT.Core.Combat
             var previous = standing.FirstOrDefault(item => item.Id == CurrentTargetId);
             if (BurstReady)
             {
+                var inRange = standing.FirstOrDefault(item => item.Distance <= DifficultyTuning.BossBurstRadius);
+                if (inRange.Id == null)
+                {
+                    CurrentTargetId = standing.OrderBy(item => item.Distance).First().Id;
+                    return Make(BossActionType.Approach, CurrentTargetId);
+                }
                 hitsTaken = 0;
-                CurrentTargetId = target.Id;
-                return Make(BossActionType.Burst, target.Id);
+                CurrentTargetId = inRange.Id;
+                return Make(BossActionType.Burst, inRange.Id);
             }
             if (target.IsDrinkingFlask)
             {

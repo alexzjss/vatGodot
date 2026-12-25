@@ -91,6 +91,30 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void BurstStaysReadyUntilAStandingHeroEntersItsRadius()
+        {
+            var brain = new BossAiController();
+            for (int i = 0; i < DifficultyTuning.BossBurstAfterHits; i++) brain.RecordHitTaken();
+
+            var targets = new[]
+            {
+                Target("fallen", 0, standing: false, distance: 1),
+                Target("weak", .1f, distance: 10),
+                Target("nearer", .8f, distance: DifficultyTuning.BossBurstRadius + .01f)
+            };
+            var approach = brain.Decide(1, targets);
+            Assert.Equal(BossActionType.Approach, approach.Action);
+            Assert.Equal("nearer", approach.TargetId);
+            Assert.True(brain.BurstReady);
+
+            targets[2] = Target("nearer", .8f, distance: DifficultyTuning.BossBurstRadius);
+            var burst = brain.Decide(1, targets);
+            Assert.Equal(BossActionType.Burst, burst.Action);
+            Assert.Equal("nearer", burst.TargetId);
+            Assert.False(brain.BurstReady);
+        }
+
+        [Fact]
         public void EveryActionHasNoAttackTellAndScaledPhaseTimingApplies()
         {
             var brain = new BossAiController();
