@@ -42,6 +42,8 @@ namespace VAT.Runtime.VerticalSlice
         private bool guardHeld;
         private GUIStyle wrapped;
 
+        public PrologueSliceFlow Flow => flow;
+
         private HeroActor Active => trio[flow.Party.ActiveIndex];
 
         public void Configure(TextAsset campaign, TextAsset kits, TextAsset battles,

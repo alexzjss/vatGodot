@@ -70,6 +70,21 @@ bash Tools/audio/convert_audio.sh sfx "CAMINHO_DOS_EFEITOS" Assets/_Project/Audi
 bash Tools/audio/convert_audio.sh bgm "CAMINHO_DAS_MUSICAS" Assets/_Project/Audio/BGM
 ```
 
+O acervo do jogo é gerado de uma vez por `build_audio.py`: converte os efeitos de `../vatBattles/sounds` (CC0), compõe a trilha em camadas (`compose_bgm.py`) e grava o catálogo `Assets/_Project/Data/Audio/audio_catalog.json`, os créditos e os `.meta`. Precisa de FFmpeg, FluidSynth, da SoundFont FluidR3 GM (MIT), NumPy e SciPy.
+
+```sh
+python3 Tools/audio/build_audio.py --source ../vatBattles/sounds --soundfont /usr/share/sounds/sf2/FluidR3_GM.sf2
+```
+
+### Sistema de áudio no jogo
+
+`VAT > Bootstrap Vertical Slice Scene` já monta o áudio; uma cena criada antes precisa ser gerada de novo.
+
+- **Trilha:** quatro camadas (exploração, tensão, combate, chefe) tocam em sincronia e só mudam de volume. O combate entra no tempo da música e demora alguns segundos para sair.
+- **Mundo aberto:** adicione `AudioManager` (com catálogo e clipes) e `DynamicMusicController` ligado ao `OpenWorldPlayerController`, registre inimigos com `AddThreat` e ponha `FootstepSfx` no jogador. Ainda não há cena que faça isso sozinha.
+- **Efeitos:** `AudioManager.Play("id")` usa os cues do catálogo, com prioridade, limite de vozes e variação; `PlayUi` serve para menus. Nenhum som anuncia ataques inimigos.
+- **Ducking:** diálogos, supremos e aparo perfeito abaixam a trilha e o ambiente.
+
 ### Dados da versão web
 
 ```sh
