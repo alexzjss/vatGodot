@@ -23,6 +23,16 @@ O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo 
 
 Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
 
+## Menus UGUI
+
+Execute **VAT → Build Menu UI Canvas** na cena aberta e pressione **Play**. Salve a cena para manter o Canvas, o EventSystem e a vitrine 3D. Use as setas ou o direcional para navegar, **Enter / A** para confirmar e **Esc / B** para voltar; o mouse também funciona.
+
+Se a cena da vertical slice estiver aberta, **História → Prólogo A → Equipamentos → Continuar** inicia os prólogos e o Bunker. A derrota passa pela nova tela e **Tentar de novo** volta ao Bunker. As outras seleções não iniciam batalhas por conta própria: novas cenas podem ligar `MenuCanvasController.LaunchRequested` e `DefeatActionRequested` para conectar seus modos.
+
+No mundo aberto, chame `OpenCampfire` ao descansar ou `OpenAnvil` ao usar a bigorna. Preencha os pinos em `OpenWorldPlayerController.Map` e indique os destinos correspondentes no campo **Camp Destinations** do Canvas para permitir a viagem rápida. O estoque da ferraria e a ficha compartilham `MenuCanvasController.Inventory`; os ganhos e as receitas entram por `Earn`, `AddMaterial` e `LearnRecipe`.
+
+A arte de título/menu e os retratos vêm do próprio `vatBattles` (marca em `src/ui/art/`, trio e retratos em `fighters/`). Os estênceis da versão Unity são máscaras de 32 × 32 em `Assets/_Project/Core/UI/StencilDrawings.cs`, adaptadas dos desenhos em `src/ui/items/` ou desenhadas para as entradas do catálogo Unity.
+
 ## Materiais
 
 - `VAT/AnimeCelLit`: duas ou três faixas com limiares, suavidade e tintas de sombra ajustáveis. A cor usa a luz direcional principal e o ambiente das sondas. Use o contorno apenas em malhas fechadas com normais suavizadas; a espessura é em unidades do mundo.
