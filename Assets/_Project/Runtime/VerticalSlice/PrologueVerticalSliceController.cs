@@ -166,8 +166,11 @@ namespace VAT.Runtime.VerticalSlice
                 if (fighter.IsInUltimate) cameraRig.SkipUltimateCloseUp();
                 else if (!fighter.TryUltimate()) partyArena.TryTriggerTrioCataclysm();
             }
-            if (keyboard?.uKey.wasPressedThisFrame == true || pad?.leftTrigger.wasPressedThisFrame == true)
-                partyArena.TryTriggerTrioCataclysm();
+            else if (keyboard?.uKey.wasPressedThisFrame == true || pad?.leftTrigger.wasPressedThisFrame == true)
+            {
+                if (fighter.IsInUltimate) cameraRig.SkipUltimateCloseUp();
+                else partyArena.TryTriggerTrioCataclysm();
+            }
             if (keyboard?.hKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
                 fighter.Combat.TryDrinkFlask();
 
