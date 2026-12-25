@@ -292,6 +292,17 @@ namespace VAT.Runtime.World
                 case WorldPoiKind.Inn:
                     if (!(poi.Kind == WorldPoiKind.Inn ? State.TryRestAtInn(poi) : State.TryRestAtCamp(poi.Id))) return false;
                     Rested?.Invoke(poi);
+                    if (poi.Kind == WorldPoiKind.Camp)
+                    {
+                        var waypoint = world.Database.PointsOfInterest.Values.FirstOrDefault(item =>
+                            item.Kind == WorldPoiKind.Waypoint && item.Position == poi.Position &&
+                            (!item.NightOnly || IsNight) && !State.IsTravelUnlocked(item.Id));
+                        if (waypoint != null && State.TryActivateDiscovery(waypoint))
+                        {
+                            ShowNotice("Marco ativado: " + waypoint.Name);
+                            return true;
+                        }
+                    }
                     break;
                 case WorldPoiKind.Waypoint:
                 case WorldPoiKind.Viewpoint:
