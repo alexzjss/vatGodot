@@ -178,6 +178,7 @@ namespace VAT.Editor
             {
                 "face" => "Face",
                 "iris" => "Iris",
+                "skin" => "Skin",
                 "hair-blue" or "hair-blue-light" or "hair-dark" or "hair-dark-light" or
                     "hair-white" or "hair-white-light" => "Hair",
                 "coal" or "coal-edge" or "shirt" or "shirt-shadow" or "navy" or "navy-edge" or
@@ -187,7 +188,7 @@ namespace VAT.Editor
             };
             var folder = $"Art/Textures/Characters/{hero}";
             var albedo = map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
-            if (albedo != null && (map == "Face" || map == "Iris")) color = Color.white;
+            if (albedo != null && (map == "Face" || map == "Iris" || map == "Skin")) color = Color.white;
             var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
             material.SetColor("_BaseColor", color);
             material.SetTexture("_BaseMap", albedo);
@@ -195,6 +196,13 @@ namespace VAT.Editor
             material.SetTexture("_BumpMap", normal);
             if (normal != null) material.EnableKeyword("_NORMALMAP");
             else material.DisableKeyword("_NORMALMAP");
+            var faceSdf = map == "Face" ? Load<Texture2D>($"{folder}/FaceSDF.png") : null;
+            material.SetTexture("_FaceSDFMap", faceSdf);
+            material.SetFloat("_UseFaceSDF", faceSdf != null ? 1f : 0f);
+            if (faceSdf != null) material.EnableKeyword("_FACESDF");
+            else material.DisableKeyword("_FACESDF");
+            material.SetFloat("_OutlineEnabled", 1f);
+            material.SetFloat("_OutlineWidth", 0.0026f);
             EditorUtility.SetDirty(material);
             return material;
         }
