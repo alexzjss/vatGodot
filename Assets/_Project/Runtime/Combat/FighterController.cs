@@ -40,6 +40,8 @@ namespace VAT.Runtime.Combat
         /// <summary>Resultado, dano e se a guarda quebrou neste golpe.</summary>
         public event Action<HitResult, float, bool> HitReceived;
 
+        public event Action UltimateLanded;
+
         public CombatStateMachine Combat { get; private set; }
         public ComboSystem Combo { get; private set; }
         public bool IsInUltimate => Combat?.State == CombatState.Ultimate;
@@ -196,6 +198,7 @@ namespace VAT.Runtime.Combat
             {
                 Combo.GainEnergy(chargePerHit);
                 if (!IsInUltimate) Combo.GainGauge(chargePerHit);
+                else UltimateLanded?.Invoke();
             }
         }
 

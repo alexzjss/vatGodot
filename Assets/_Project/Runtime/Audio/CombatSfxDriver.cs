@@ -10,8 +10,6 @@ namespace VAT.Runtime.Audio
     [RequireComponent(typeof(FighterController))]
     public sealed class CombatSfxDriver : MonoBehaviour
     {
-        private const float UltimateImpactDelay = 0.6f;
-
         [SerializeField] private string fighterId;
         [SerializeField] private bool bladed = true;
         [Tooltip("A arma de quem bate neste lutador corta.")]
@@ -41,12 +39,14 @@ namespace VAT.Runtime.Audio
         {
             fighter.StrikeStarted += OnStrike;
             fighter.HitReceived += OnHit;
+            fighter.UltimateLanded += OnUltimateLanded;
         }
 
         private void OnDisable()
         {
             fighter.StrikeStarted -= OnStrike;
             fighter.HitReceived -= OnHit;
+            fighter.UltimateLanded -= OnUltimateLanded;
         }
 
         private void LateUpdate()
@@ -77,6 +77,12 @@ namespace VAT.Runtime.Audio
             Flush();
         }
 
+        private void OnUltimateLanded()
+        {
+            cues.Add("ultimate.impact");
+            Flush();
+        }
+
         private void OnHit(HitResult result, float damage, bool guardBroken)
         {
             CombatAudioCues.Hit(result, damage, guardBroken, struckByBlade, cues);
@@ -94,7 +100,6 @@ namespace VAT.Runtime.Audio
                     audioManager.Play(cue, transform.position);
                     if (cue != "ultimate.cast") continue;
                     audioManager.Ducker.Pulse(DuckReason.Ultimate, 2);
-                    audioManager.Play("ultimate.impact", transform.position, UltimateImpactDelay);
                 }
             cues.Clear();
         }
