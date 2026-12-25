@@ -5,6 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using VAT.Core.Story;
+using VAT.Runtime.Animation;
 using VAT.Runtime.Combat;
 using VAT.Runtime.Story;
 using VAT.Runtime.VerticalSlice;
@@ -61,9 +62,10 @@ namespace VAT.Editor
             }
             var heroSpawn = Anchor("Entrada do trio", arena.transform, new Vector3(0, .02f, -3.4f));
             var enemySpawn = Anchor("Entrada de Ômega", arena.transform, new Vector3(0, .02f, 3.4f));
+            var animationController = Load<RuntimeAnimatorController>(HumanoidAnimatorBuilder.ControllerPath);
             var heroes = new PrologueVerticalSliceController.HeroActor[models.Length];
             for (int i = 0; i < models.Length; i++)
-                heroes[i] = CreateHero(HeroNames[i], models[i], shader, arena.transform, heroSpawn.position);
+                heroes[i] = CreateHero(HeroNames[i], models[i], shader, arena.transform, heroSpawn.position, animationController);
             var enemy = CreateFighter("Ômega", arena.transform, enemySpawn.position, out var enemyVisual);
             CreateBossVisual(enemyVisual, enemyMaterial, flameMaterial);
 
@@ -152,10 +154,18 @@ namespace VAT.Editor
         }
 
         private static PrologueVerticalSliceController.HeroActor CreateHero(string name, GameObject model,
-            Shader shader, Transform parent, Vector3 position)
+            Shader shader, Transform parent, Vector3 position, RuntimeAnimatorController animationController)
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
             var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+            var animator = skin.GetComponent<Animator>();
+            if (animator != null && animationController != null)
+            {
+                animator.runtimeAnimatorController = animationController;
+                animator.applyRootMotion = false;
+                skin.AddComponent<FighterAnimatorDriver>();
+                skin.AddComponent<FootIKController>();
+            }
             foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
             {
                 var palette = renderer.sharedMaterials.Select(source =>

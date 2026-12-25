@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.World;
+using VAT.Runtime.Animation;
 
 namespace VAT.Runtime.World
 {
@@ -10,6 +11,7 @@ namespace VAT.Runtime.World
     public sealed class OpenWorldPlayerController : MonoBehaviour
     {
         [SerializeField] private Transform cameraReference;
+        [SerializeField] private FighterAnimatorDriver animationDriver;
         [SerializeField] private LayerMask deepWaterLayers;
         [SerializeField, Min(0)] private float horseSpeed = 12;
         [SerializeField, Min(0)] private float swimSpeed = 3;
@@ -25,7 +27,11 @@ namespace VAT.Runtime.World
         public TacticalMapModel Map { get; } = new TacticalMapModel();
         public bool CanAttack => State.CanAttack;
 
-        private void Awake() => body = GetComponent<CharacterController>();
+        private void Awake()
+        {
+            body = GetComponent<CharacterController>();
+            if (animationDriver == null) animationDriver = GetComponentInChildren<FighterAnimatorDriver>(true);
+        }
 
         public void SetMove(Vector2 input, bool sprintHeld)
         {
@@ -74,8 +80,8 @@ namespace VAT.Runtime.World
             switch (State.Mode)
             {
                 case TravelMode.Sprint: speed = OpenWorldState.SprintSpeed; break;
-                case TravelMode.Horse: speed = horseSpeed; break;
-                case TravelMode.Swim: speed = swimSpeed; break;
+                case TravelMode.Horse: speed = horseSpeed * (sprint ? 1f : .6f); break;
+                case TravelMode.Swim: speed = swimSpeed * (sprint ? 1f : .6f); break;
                 default: speed = OpenWorldState.TrotSpeed; break;
             }
 
@@ -87,7 +93,16 @@ namespace VAT.Runtime.World
             }
 
             body.Move((direction * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
-            if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
+            if (direction.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(direction),
+                    900f * Time.deltaTime);
+            if (animationDriver != null)
+            {
+                var velocity = transform.InverseTransformDirection(body.velocity);
+                float maxPaceSpeed = State.Mode == TravelMode.Swim ? swimSpeed : horseSpeed;
+                float pace = maxPaceSpeed > 0 ? new Vector2(velocity.x, velocity.z).magnitude / maxPaceSpeed : 0;
+                animationDriver.Sample(velocity, body.isGrounded, verticalSpeed, Time.deltaTime, State.Mode, pace);
+            }
             var position = transform.position;
             Map.UpdatePlayer(new System.Numerics.Vector3(position.x, position.y, position.z), transform.eulerAngles.y);
         }

@@ -1,0 +1,20 @@
+# Mixamo → Unity Humanoid
+
+1. No Unity 6 LTS, confira **Rig → Humanoid → Create From This Model → Configure** nos FBXs de Mikhail, Shinkai e Thomas em `Assets/_Project/Art/Models/`. Valide o mapeamento e a T-pose de cada Avatar; cada herói usa o próprio Avatar.
+2. Baixe os movimentos do Mixamo como **FBX for Unity**, **Without Skin**, a 30 FPS e **In Place** quando disponível. Importe em `Assets/_Project/Art/Animations/Mixamo/`. Use **Rig → Humanoid → Create From This Model** para a origem Mixamo; só use **Copy From Other Avatar** entre arquivos Mixamo com o mesmo esqueleto, não com o Avatar do herói.
+3. Em **Animation**, dê ao **clipe** (não só ao arquivo) a chave da tabela; use uma chave única. Ligue **Loop Time** nas marchas, idles e poses contínuas (guarda, queda livre, nado, cavalo); desligue em ações. Ajuste fase e cadência: trote a 5,5 m/s, corrida a 9 m/s, strafe a 4/6,5 m/s e recuo a 3,5/5 m/s. Sincronize a passada dos loops, preserve peito voltado ao alvo no strafe e recuo curto na ponta dos pés. Bake **Root Transform** em pose ou use fontes sem deslocamento: a cápsula dirige a posição e a direção, sem root motion.
+4. Execute **VAT → Animation → Build Humanoid Animator**. O gerador monta os estados e Blend Trees em `Assets/_Project/Art/Animations/VAT Humanoid.controller`, mantendo a referência do asset entre rebuilds. Ele lista as chaves ausentes e usa `Idle` provisoriamente quando disponível. Sem clipes, a cena mantém a pose de protótipo. O repositório não inclui clipes do Mixamo.
+5. Execute **VAT → Bootstrap Vertical Slice Scene** depois de gerar o controller. O bootstrap o atribui aos heróis. Em outras cenas, atribua-o ao **Animator** do modelo com `FighterAnimatorDriver` e `FootIKController` no mesmo objeto; `FighterController` ou `OpenWorldPlayerController` no pai dirige a amostragem. Para nado use os volumes do controlador de exploração; para cavalo, alinhe o modelo à sela visual. O estado de cavalo anima o cavaleiro, não o cavalo.
+
+| Família | Chaves dos clipes |
+|---|---|
+| Solo | `Idle`, `Trot`, `Run`, `StrafeLeft`, `StrafeRight`, `Backpedal`, `RunStrafeLeft`, `RunStrafeRight`, `RunBackpedal` |
+| Ações | `Jump`, `Fall`, `Dash`, `Dodge`, `Guard`, `PerfectParry`, `Drink`, `Skill`, `Ultimate`, `Hitstun`, `Knockdown`, `Rise`, `Dead` |
+| Combos | `Light1`–`Light4`, `Heavy`, `GuardBreak`, `Launcher`, `Knockback`, `Finisher`, `AirLight1`–`AirLight3`, `AirSlam` |
+| Nado / montaria | `SwimIdle`, `SwimForward`, `SwimFast`, `HorseIdle`, `HorseTrot`, `HorseGallop` |
+
+O runtime escolhe os estados e aplica crossfades de 45–120 ms. Recorte os clipes de ataque para que o contato visual ocorra a **32%** do clipe: o relógio C# é a fonte de verdade do impacto, mesmo sem Animator. Dash/esquiva cancelam a partir de **48%**, o próximo golpe a partir de **58%**, e a última entrada pode esperar **180 ms**. Dois leves seguidos de pesado iniciam o launcher; leves no ar sustentam o combo, e o pesado encerra com a queda.
+
+- **Pés:** marque `LeftFootPlant` e `RightFootPlant` nas curvas dos clipes (1 no apoio, 0 no balanço), inclusive nos idles e na guarda. Habilite **Use Plant Curves** após incluir essas curvas. Sem elas, o IK ajusta somente a pose parada. Use **Ground Layers** para separar chão de outras cápsulas. No ar, no nado e na sela não há IK de chão.
+- **Arma:** use `WeaponGripSocket` no objeto do Animator com a malha equipada (não a bainha). Configure posição e rotação locais pelo centro do punho, com os dedos fechados no clipe; defina **Blade Axis** na direção local da ponta. Calibre em cada Avatar. O socket limita a rotação da mão em relação ao antebraço e impede que a ponta volte para trás do punho. Use `Equip`/`Sheathe` para trocar o ponto de fixação.
+- **Conferência no Play:** gire o alvo enquanto faz strafe e recuo, confira apoio em rampa, dash após o impacto e a sequência leve/leve/pesado → aéreos → queda. Entre e saia de água funda e alterne trote/galope na montaria. Refaça a cadência e a pegada se houver deslizamento ou torção no Avatar retargetado.

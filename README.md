@@ -13,7 +13,9 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 |---|---|---|
 | Avançar diálogo | Enter ou Espaço | A |
 | Mover | WASD | Analógico esquerdo |
+| Correr (segurar) | Ctrl esquerdo | L3 |
 | Golpes leve / pesado | J ou clique esquerdo / K | X / Y |
+| Dash / esquiva | Shift esquerdo / Espaço | B / R3 |
 | Guarda / aparo | Q | LB |
 | Trocar de herói | Tab | RB |
 | Supremo / frasco / levantar | R / H / F | RT / ↑ no direcional / A |
@@ -21,7 +23,7 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 
 O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo carrega acertando golpes. Tentar novamente reinicia a batalha sem repetir os prólogos.
 
-Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
+Para importar movimentos e gerar o Animator do trio, consulte o [pipeline Mixamo → Unity Humanoid](Docs/ANIMATION_MIXAMO_PIPELINE.md).
 
 ## Materiais
 

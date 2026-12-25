@@ -78,6 +78,7 @@ namespace VAT.Runtime.VerticalSlice
                 trio = flow.Trio.Select(kit => actors.Single(actor => actor.Id == kit.Id)).ToArray();
                 if (trio.Any(actor => actor.Fighter == null || actor.Visual == null))
                     throw new InvalidOperationException("Falta um lutador ou modelo do trio.");
+                enemy.Parried += OnEnemyParried;
                 arena.SetActive(false);
                 stage.SetActive(true);
                 cameraRig.SetTargets(null, null);
@@ -135,7 +136,7 @@ namespace VAT.Runtime.VerticalSlice
             if (keyboard?.fKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true)
                 Rise();
             var fighter = Active.Fighter;
-            fighter.SetMove(moves);
+            fighter.SetMove(moves, keyboard?.leftCtrlKey.isPressed == true || pad?.leftStickButton.isPressed == true);
             bool holdGuard = keyboard?.qKey.isPressed == true || pad?.leftShoulder.isPressed == true;
             if (holdGuard && !guardHeld) fighter.Combat.TryStartGuard();
             if (!holdGuard && guardHeld) fighter.Combat.ReleaseGuard();
@@ -145,13 +146,17 @@ namespace VAT.Runtime.VerticalSlice
                 pad?.buttonWest.wasPressedThisFrame == true) fighter.TryAttack(ComboInput.Light);
             if (keyboard?.kKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true)
                 fighter.TryAttack(ComboInput.Heavy);
+            if (keyboard?.leftShiftKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+                fighter.TryDash();
+            if (keyboard?.spaceKey.wasPressedThisFrame == true || pad?.rightStickButton.wasPressedThisFrame == true)
+                fighter.TryDash(true);
             if (keyboard?.rKey.wasPressedThisFrame == true || pad?.rightTrigger.wasPressedThisFrame == true)
                 fighter.TryUltimate();
             if (keyboard?.hKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
                 fighter.Combat.TryDrinkFlask();
 
             TickEnemy(fighter);
-            Pose(Active.Visual, fighter.Combat.State, false);
+            if (!fighter.HasHumanoidAnimation) Pose(Active.Visual, fighter.Combat.State, false);
             Pose(enemyVisual, enemy.Combat.State, true);
         }
 
@@ -167,7 +172,7 @@ namespace VAT.Runtime.VerticalSlice
                 actor.Fighter.BindCombat(flow.Party.Heroes[i].Combat, flow.Party.Heroes[i].Combo);
                 actor.Fighter.PlaceAt(heroStart.position);
                 actor.Fighter.Configure(enemy, cameraRig.transform, false);
-                Pose(actor.Visual, CombatState.Idle, false);
+                actor.Visual.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
             enemy.BindCombat(flow.Boss, new ComboSystem());
             enemy.enabled = true;
@@ -247,12 +252,18 @@ namespace VAT.Runtime.VerticalSlice
             {
                 enemyStrike++;
                 enemyCooldown = 1.05f;
-                if (target.Combat.State == CombatState.PerfectParry)
-                {
-                    enemy.ReceiveHit(12, 0);
-                    enemyCooldown = 1.5f;
-                }
             }
+        }
+
+        private void OnEnemyParried()
+        {
+            enemy.ReceiveHit(12, 0);
+            enemyCooldown = 1.5f;
+        }
+
+        private void OnDestroy()
+        {
+            if (enemy != null) enemy.Parried -= OnEnemyParried;
         }
 
         private static void Pose(Transform visual, CombatState state, bool boss)
@@ -310,7 +321,7 @@ namespace VAT.Runtime.VerticalSlice
                     "Tab / RB: trocar  •  F / A: levantar  •  Enter / Select: desistir se o trio cair");
             else
                 Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
-                    "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco");
+                    "Shift / B: dash  •  Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco");
         }
 
         private void Panel(string title, string message, string action)
