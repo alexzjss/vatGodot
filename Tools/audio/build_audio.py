@@ -135,6 +135,11 @@ def main():
             shutil.copyfile(source, staged)
             takes.setdefault(group, []).append(f"SFX/{group_folder[group]}/{source.stem}.wav")
         convert("sfx", work / "sfx", AUDIO / "SFX")
+        expected = {name for files in takes.values() for name in files}
+        for stale in (AUDIO / "SFX").rglob("*.wav"):
+            if stale.relative_to(AUDIO).as_posix() not in expected:
+                stale.unlink()
+                Path(f"{stale}.meta").unlink(missing_ok=True)
         compose_bgm.compose(args.soundfont, work, work / "bgm")
         convert("bgm", work / "bgm", AUDIO / "BGM")
 
