@@ -500,7 +500,8 @@ namespace VAT.Runtime.UI
                 }
                 Ui.Button(list, titleText, () =>
                 {
-                    Flow.Selection.Begin(BattleMode.Story, "omega", "bunker", chapter.Id);
+                    Flow.Selection.Begin(BattleMode.Story, "omega", "bunker", chapter.Id,
+                        fixedTrio: chapter.Id == PrologueSliceFlow.FirstChapterId);
                     Go(MenuScreen.CharacterSelect);
                 }, .008f, top - .92f / Mathf.Max(7, chapters.Count), .994f, top,
                     enabled: !act.IsPlanned && chapter.Dialogue.Count > 0, focus: Focus);
@@ -533,9 +534,13 @@ namespace VAT.Runtime.UI
                 var included = selection.Team.Contains(hero.Id);
                 var button = Ui.Button(root, (included ? "◆  " : "◇  ") + hero.Name, () =>
                 {
-                    selection.ToggleHero(hero.Id);
-                    Render();
-                }, .055f, top - .092f, .255f, top, included, focus: () => selection.FocusHero(hero.Id));
+                    if (selection.HasFixedTrio) selection.FocusHero(hero.Id);
+                    else
+                    {
+                        selection.ToggleHero(hero.Id);
+                        Render();
+                    }
+                }, .055f, top - .092f, .255f, top, included && !selection.HasFixedTrio, focus: () => selection.FocusHero(hero.Id));
                 button.name = hero.Id;
             }
             if (selection.CanPickFoeAndStage)
@@ -555,7 +560,8 @@ namespace VAT.Runtime.UI
                     Render();
                 }, .07f, .001f, .93f, .081f);
             }
-            Ui.Label(root, $"Formação   {selection.Team.Count}/{selection.TeamLimit}", 21, MenuUi.Ivory, .06f, .294f, .258f, .399f);
+            Ui.Label(root, selection.HasFixedTrio ? "Trio fixo • escolha quem começa" :
+                $"Formação   {selection.Team.Count}/{selection.TeamLimit}", 21, MenuUi.Ivory, .06f, .294f, .258f, .399f);
             Ui.Button(root, "Voltar", Back, .058f, .055f, .205f, .119f);
             Ui.Button(root, "Equipamentos", () =>
             {

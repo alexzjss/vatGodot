@@ -108,22 +108,27 @@ namespace VAT.Core.UI
         public string Foe { get; private set; }
         public string Stage { get; private set; }
         public bool CanPickFoeAndStage => Mode == BattleMode.Duel;
+        public bool HasFixedTrio { get; private set; }
         public int TeamLimit => Mode == BattleMode.Duel || Mode == BattleMode.Training ? 1 : 3;
         public event Action<string> PickGesture;
 
-        public void Begin(BattleMode mode, string foe, string stage, string chapterId = null)
+        public void Begin(BattleMode mode, string foe, string stage, string chapterId = null, bool fixedTrio = false)
         {
             if (!Enum.IsDefined(typeof(BattleMode), mode)) throw new ArgumentOutOfRangeException(nameof(mode));
             if (string.IsNullOrWhiteSpace(stage) ||
                 (mode != BattleMode.Training && mode != BattleMode.Exploration && string.IsNullOrWhiteSpace(foe)))
                 throw new ArgumentException("A seleção requer cenário e, quando aplicável, adversário.");
+            if (fixedTrio && mode != BattleMode.Story)
+                throw new ArgumentException("O trio fixo se aplica apenas à História.", nameof(fixedTrio));
             Mode = mode;
             ChapterId = chapterId;
+            HasFixedTrio = fixedTrio;
             Foe = mode == BattleMode.Training ? "dummy" : mode == BattleMode.Exploration ? null : foe;
             Stage = stage;
             team.Clear();
             HeroInFocus = MenuCatalog.Heroes[0].Id;
-            team.Add(HeroInFocus);
+            if (HasFixedTrio) team.AddRange(MenuCatalog.Heroes.Select(hero => hero.Id));
+            else team.Add(HeroInFocus);
         }
 
         public bool FocusHero(string id)
@@ -137,7 +142,7 @@ namespace VAT.Core.UI
 
         public bool ToggleHero(string id)
         {
-            if (!FocusHero(id)) return false;
+            if (HasFixedTrio || !FocusHero(id)) return false;
             if (team.Contains(id)) return team.Count > 1 && team.Remove(id);
             if (TeamLimit == 1) team.Clear();
             if (team.Count == TeamLimit) return false;

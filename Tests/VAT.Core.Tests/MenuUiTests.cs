@@ -115,6 +115,27 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void FixedStoryTrioAllowsFocusingAStarterButCannotDropHeroes()
+        {
+            var selection = new CharacterSelection();
+            selection.Begin(BattleMode.Story, "omega", "bunker", "prologo-a", fixedTrio: true);
+            Assert.True(selection.HasFixedTrio);
+            Assert.Equal(new[] { "shinkai", "thomas", "mikhail" }, selection.Team);
+            Assert.True(selection.FocusHero("mikhail"));
+            Assert.Equal("mikhail", selection.HeroInFocus);
+            Assert.False(selection.ToggleHero("shinkai"));
+            Assert.False(selection.ToggleHero("omega"));
+            Assert.Equal("mikhail", selection.HeroInFocus);
+            Assert.Equal(3, selection.Team.Count);
+
+            Assert.Throws<ArgumentException>(() => selection.Begin(BattleMode.Duel, "omega", "bunker", fixedTrio: true));
+            selection.Begin(BattleMode.Duel, "omega", "bunker");
+            Assert.False(selection.HasFixedTrio);
+            Assert.True(selection.ToggleHero("mikhail"));
+            Assert.Equal(new[] { "mikhail" }, selection.Team);
+        }
+
+        [Fact]
         public void SheetFocusDoesNotEquipAndInwardReturnsToTheSameTab()
         {
             var sheet = new CharacterSheetModel(new MenuInventory());

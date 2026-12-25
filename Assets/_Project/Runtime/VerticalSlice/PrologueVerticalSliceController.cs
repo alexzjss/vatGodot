@@ -96,8 +96,8 @@ namespace VAT.Runtime.VerticalSlice
 
         private bool LaunchFromMenu(CharacterSelection selection)
         {
-            if (startingFromMenu || selection.Mode != BattleMode.Story || selection.ChapterId != "prologo-a") return false;
-            startingHero = selection.Team[0];
+            if (startingFromMenu || selection.Mode != BattleMode.Story || selection.ChapterId != PrologueSliceFlow.FirstChapterId) return false;
+            startingHero = selection.HeroInFocus;
             StartCoroutine(LoadFromMenu(false));
             return true;
         }

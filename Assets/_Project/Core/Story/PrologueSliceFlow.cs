@@ -9,6 +9,8 @@ namespace VAT.Core.Story
 
     public sealed class PrologueSliceFlow
     {
+        public const string FirstChapterId = "prologo-a";
+
         private readonly (CampaignChapter Chapter, DialogueNode Node)[] intro;
         private int lineIndex;
 
