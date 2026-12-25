@@ -102,6 +102,7 @@ namespace VAT.Editor
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
             runtime.Configure(campaignSeed, trioSeed, battlesSeed, director, rig, stageView, stage, arena,
                 heroes, enemy, enemyVisual, heroSpawn, enemySpawn);
+            VatAudioBootstrap.Attach(runtime, heroes, enemy);
             arena.SetActive(false);
 
             var path = AssetDatabase.GenerateUniqueAssetPath($"{SceneFolder}/VerticalSlice.unity");

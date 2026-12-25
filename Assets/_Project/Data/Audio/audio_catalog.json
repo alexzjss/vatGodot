@@ -1,0 +1,874 @@
+{
+  "schemaVersion": 1,
+  "sampleRate": 48000,
+  "music": {
+    "bpm": 96,
+    "beatsPerBar": 4,
+    "bars": 32,
+    "loopSamples": 3840000,
+    "layers": [
+      {
+        "id": "exploration",
+        "file": "BGM/exploration.ogg"
+      },
+      {
+        "id": "tension",
+        "file": "BGM/tension.ogg"
+      },
+      {
+        "id": "combat",
+        "file": "BGM/combat.ogg"
+      },
+      {
+        "id": "boss",
+        "file": "BGM/boss.ogg"
+      }
+    ],
+    "stingers": [
+      {
+        "id": "victory",
+        "file": "BGM/victory.ogg"
+      },
+      {
+        "id": "defeat",
+        "file": "BGM/defeat.ogg"
+      }
+    ]
+  },
+  "cues": [
+    {
+      "id": "combat.swing.light",
+      "bus": "sfx",
+      "priority": 45,
+      "volume": 0.55,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.95,
+      "pitchMax": 1.12,
+      "maxVoices": 3,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/swish_0.wav",
+        "SFX/Combat/swish_1.wav",
+        "SFX/Combat/swish_2.wav",
+        "SFX/Combat/swish_3.wav",
+        "SFX/Combat/swish_4.wav",
+        "SFX/Combat/swish_5.wav"
+      ]
+    },
+    {
+      "id": "combat.swing.heavy",
+      "bus": "sfx",
+      "priority": 50,
+      "volume": 0.75,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.86,
+      "pitchMax": 1.0,
+      "maxVoices": 3,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/whoosh_0.wav",
+        "SFX/Combat/whoosh_1.wav",
+        "SFX/Combat/whoosh_2.wav",
+        "SFX/Combat/whoosh_3.wav",
+        "SFX/Combat/whoosh_4.wav",
+        "SFX/Combat/whoosh_5.wav"
+      ]
+    },
+    {
+      "id": "combat.swing.blade",
+      "bus": "sfx",
+      "priority": 48,
+      "volume": 0.6,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.95,
+      "pitchMax": 1.08,
+      "maxVoices": 3,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/blade_0.wav",
+        "SFX/Combat/blade_1.wav",
+        "SFX/Combat/blade_2.wav",
+        "SFX/Combat/blade_3.wav",
+        "SFX/Combat/blade_4.wav"
+      ]
+    },
+    {
+      "id": "combat.draw",
+      "bus": "sfx",
+      "priority": 40,
+      "volume": 0.7,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 2,
+      "cooldown": 0.3,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/unsheathe_0.wav",
+        "SFX/Combat/unsheathe_1.wav",
+        "SFX/Combat/unsheathe_2.wav",
+        "SFX/Combat/unsheathe_3.wav"
+      ]
+    },
+    {
+      "id": "combat.hit.blade",
+      "bus": "sfx",
+      "priority": 70,
+      "volume": 0.85,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.92,
+      "pitchMax": 1.08,
+      "maxVoices": 5,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/cut_0.wav",
+        "SFX/Combat/cut_1.wav",
+        "SFX/Combat/cut_2.wav",
+        "SFX/Combat/flesh_0.wav",
+        "SFX/Combat/flesh_1.wav",
+        "SFX/Combat/flesh_2.wav",
+        "SFX/Combat/flesh_3.wav"
+      ]
+    },
+    {
+      "id": "combat.hit.blunt",
+      "bus": "sfx",
+      "priority": 70,
+      "volume": 0.85,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.92,
+      "pitchMax": 1.08,
+      "maxVoices": 5,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/punch_0.wav",
+        "SFX/Combat/punch_1.wav",
+        "SFX/Combat/punch_2.wav",
+        "SFX/Combat/punch_3.wav",
+        "SFX/Combat/punch_4.wav",
+        "SFX/Combat/knock_0.wav",
+        "SFX/Combat/knock_1.wav",
+        "SFX/Combat/knock_2.wav",
+        "SFX/Combat/knock_3.wav",
+        "SFX/Combat/knock_4.wav",
+        "SFX/Combat/knock_5.wav"
+      ]
+    },
+    {
+      "id": "combat.hit.heavy",
+      "bus": "sfx",
+      "priority": 75,
+      "volume": 0.95,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.88,
+      "pitchMax": 1.0,
+      "maxVoices": 3,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/thud_0.wav",
+        "SFX/Combat/thud_1.wav",
+        "SFX/Combat/thud_2.wav",
+        "SFX/Combat/thud_3.wav",
+        "SFX/Combat/thud_4.wav",
+        "SFX/Combat/thud_5.wav"
+      ]
+    },
+    {
+      "id": "combat.guard.block",
+      "bus": "sfx",
+      "priority": 72,
+      "volume": 0.85,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 3,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/guard_0.wav",
+        "SFX/Combat/guard_1.wav",
+        "SFX/Combat/guard_2.wav",
+        "SFX/Combat/guard_3.wav"
+      ]
+    },
+    {
+      "id": "combat.guard.parry",
+      "bus": "sfx",
+      "priority": 95,
+      "volume": 1.0,
+      "volumeJitter": 0.08,
+      "pitchMin": 1.0,
+      "pitchMax": 1.08,
+      "maxVoices": 2,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": false,
+      "files": [
+        "SFX/Combat/clash_0.wav",
+        "SFX/Combat/clash_1.wav",
+        "SFX/Combat/clash_2.wav",
+        "SFX/Combat/clash_3.wav",
+        "SFX/Combat/clash_4.wav"
+      ]
+    },
+    {
+      "id": "combat.guard.break",
+      "bus": "sfx",
+      "priority": 85,
+      "volume": 1.0,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.85,
+      "pitchMax": 0.95,
+      "maxVoices": 2,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/clang_0.wav",
+        "SFX/Combat/clang_1.wav",
+        "SFX/Combat/clang_2.wav",
+        "SFX/Combat/clang_3.wav"
+      ]
+    },
+    {
+      "id": "combat.knockdown",
+      "bus": "sfx",
+      "priority": 80,
+      "volume": 1.0,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.75,
+      "pitchMax": 0.85,
+      "maxVoices": 2,
+      "cooldown": 0.1,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Combat/thud_0.wav",
+        "SFX/Combat/thud_1.wav",
+        "SFX/Combat/thud_2.wav",
+        "SFX/Combat/thud_3.wav",
+        "SFX/Combat/thud_4.wav",
+        "SFX/Combat/thud_5.wav"
+      ]
+    },
+    {
+      "id": "combat.dash",
+      "bus": "sfx",
+      "priority": 40,
+      "volume": 0.5,
+      "volumeJitter": 0.08,
+      "pitchMin": 1.05,
+      "pitchMax": 1.2,
+      "maxVoices": 2,
+      "cooldown": 0.1,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/gust_0.wav",
+        "SFX/Abilities/gust_1.wav",
+        "SFX/Abilities/gust_2.wav",
+        "SFX/Abilities/gust_3.wav",
+        "SFX/Abilities/gust_4.wav"
+      ]
+    },
+    {
+      "id": "combat.flask",
+      "bus": "sfx",
+      "priority": 60,
+      "volume": 0.7,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 1,
+      "cooldown": 0.5,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/bubble_0.wav",
+        "SFX/Abilities/bubble_1.wav",
+        "SFX/Abilities/bubble_2.wav",
+        "SFX/Abilities/bubble_3.wav"
+      ]
+    },
+    {
+      "id": "combat.rise",
+      "bus": "sfx",
+      "priority": 88,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 1,
+      "cooldown": 1,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/swell_0.wav",
+        "SFX/Abilities/swell_1.wav"
+      ]
+    },
+    {
+      "id": "combat.death",
+      "bus": "sfx",
+      "priority": 82,
+      "volume": 0.9,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.8,
+      "pitchMax": 0.9,
+      "maxVoices": 2,
+      "cooldown": 0.2,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Foley/breath_0.wav",
+        "SFX/Foley/breath_1.wav"
+      ]
+    },
+    {
+      "id": "skill.generic",
+      "bus": "sfx",
+      "priority": 65,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 3,
+      "cooldown": 0.1,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/magic_0.wav",
+        "SFX/Abilities/magic_1.wav",
+        "SFX/Abilities/magic_2.wav",
+        "SFX/Abilities/magic_3.wav"
+      ]
+    },
+    {
+      "id": "skill.lightning",
+      "bus": "sfx",
+      "priority": 66,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 3,
+      "cooldown": 0.08,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/volt_0.wav",
+        "SFX/Abilities/volt_1.wav",
+        "SFX/Abilities/volt_2.wav",
+        "SFX/Abilities/volt_3.wav",
+        "SFX/Abilities/spark_0.wav",
+        "SFX/Abilities/spark_1.wav",
+        "SFX/Abilities/spark_2.wav",
+        "SFX/Abilities/spark_3.wav"
+      ]
+    },
+    {
+      "id": "skill.fire",
+      "bus": "sfx",
+      "priority": 66,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 3,
+      "cooldown": 0.08,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/fire_0.wav",
+        "SFX/Abilities/fire_1.wav",
+        "SFX/Abilities/fire_2.wav",
+        "SFX/Abilities/fire_3.wav",
+        "SFX/Abilities/fire_4.wav",
+        "SFX/Abilities/fire_5.wav",
+        "SFX/Abilities/flame_0.wav",
+        "SFX/Abilities/flame_1.wav"
+      ]
+    },
+    {
+      "id": "skill.water",
+      "bus": "sfx",
+      "priority": 66,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 3,
+      "cooldown": 0.08,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/water_0.wav",
+        "SFX/Abilities/water_1.wav",
+        "SFX/Abilities/water_2.wav",
+        "SFX/Abilities/water_3.wav",
+        "SFX/Abilities/water_4.wav",
+        "SFX/Abilities/water_5.wav"
+      ]
+    },
+    {
+      "id": "skill.wind",
+      "bus": "sfx",
+      "priority": 66,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 3,
+      "cooldown": 0.08,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/gust_0.wav",
+        "SFX/Abilities/gust_1.wav",
+        "SFX/Abilities/gust_2.wav",
+        "SFX/Abilities/gust_3.wav",
+        "SFX/Abilities/gust_4.wav"
+      ]
+    },
+    {
+      "id": "skill.venom",
+      "bus": "sfx",
+      "priority": 66,
+      "volume": 0.7,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 2,
+      "cooldown": 0.08,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/hiss_0.wav",
+        "SFX/Abilities/hiss_1.wav"
+      ]
+    },
+    {
+      "id": "ultimate.cast",
+      "bus": "sfx",
+      "priority": 98,
+      "volume": 1.0,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.9,
+      "pitchMax": 1.0,
+      "maxVoices": 1,
+      "cooldown": 1,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/Abilities/swell_0.wav",
+        "SFX/Abilities/swell_1.wav"
+      ]
+    },
+    {
+      "id": "ultimate.impact",
+      "bus": "sfx",
+      "priority": 99,
+      "volume": 1.0,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.92,
+      "pitchMax": 1.02,
+      "maxVoices": 2,
+      "cooldown": 0.2,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/Abilities/thunder_0.wav",
+        "SFX/Abilities/thunder_1.wav",
+        "SFX/Abilities/boom_0.wav",
+        "SFX/Abilities/boom_1.wav",
+        "SFX/Abilities/boom_2.wav",
+        "SFX/Abilities/boom_3.wav",
+        "SFX/Abilities/boom_4.wav",
+        "SFX/Abilities/blast_0.wav",
+        "SFX/Abilities/blast_1.wav"
+      ]
+    },
+    {
+      "id": "boss.roar",
+      "bus": "sfx",
+      "priority": 92,
+      "volume": 1.0,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.9,
+      "pitchMax": 1.0,
+      "maxVoices": 1,
+      "cooldown": 2,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/roar_0.wav",
+        "SFX/Abilities/roar_1.wav",
+        "SFX/Abilities/roar_2.wav",
+        "SFX/Abilities/roar_3.wav"
+      ]
+    },
+    {
+      "id": "boss.growl",
+      "bus": "sfx",
+      "priority": 55,
+      "volume": 0.7,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 1,
+      "cooldown": 2,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/growl_0.wav",
+        "SFX/Abilities/growl_1.wav",
+        "SFX/Abilities/growl_2.wav",
+        "SFX/Abilities/growl_3.wav"
+      ]
+    },
+    {
+      "id": "foley.step",
+      "bus": "sfx",
+      "priority": 15,
+      "volume": 0.35,
+      "volumeJitter": 0.2,
+      "pitchMin": 0.9,
+      "pitchMax": 1.1,
+      "maxVoices": 4,
+      "cooldown": 0.12,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Foley/step_0.wav",
+        "SFX/Foley/step_1.wav",
+        "SFX/Foley/step_2.wav",
+        "SFX/Foley/step_3.wav",
+        "SFX/Foley/step_4.wav",
+        "SFX/Foley/step_5.wav"
+      ]
+    },
+    {
+      "id": "foley.step.water",
+      "bus": "sfx",
+      "priority": 15,
+      "volume": 0.25,
+      "volumeJitter": 0.08,
+      "pitchMin": 1.2,
+      "pitchMax": 1.5,
+      "maxVoices": 3,
+      "cooldown": 0.2,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Abilities/water_0.wav",
+        "SFX/Abilities/water_1.wav",
+        "SFX/Abilities/water_2.wav",
+        "SFX/Abilities/water_3.wav",
+        "SFX/Abilities/water_4.wav",
+        "SFX/Abilities/water_5.wav"
+      ]
+    },
+    {
+      "id": "foley.cloth",
+      "bus": "sfx",
+      "priority": 10,
+      "volume": 0.3,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.95,
+      "pitchMax": 1.1,
+      "maxVoices": 2,
+      "cooldown": 0.2,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Foley/cloth_0.wav",
+        "SFX/Foley/cloth_1.wav",
+        "SFX/Foley/cloth_2.wav"
+      ]
+    },
+    {
+      "id": "foley.heartbeat",
+      "bus": "sfx",
+      "priority": 86,
+      "volume": 0.7,
+      "volumeJitter": 0,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 1,
+      "cooldown": 0.8,
+      "loop": false,
+      "spatial": false,
+      "duckable": true,
+      "files": [
+        "SFX/Foley/heart_0.wav"
+      ]
+    },
+    {
+      "id": "world.rock",
+      "bus": "sfx",
+      "priority": 50,
+      "volume": 0.9,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 4,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/World/rock_0.wav",
+        "SFX/World/rock_1.wav",
+        "SFX/World/rock_2.wav",
+        "SFX/World/rock_3.wav",
+        "SFX/World/rock_4.wav",
+        "SFX/World/rock_5.wav"
+      ]
+    },
+    {
+      "id": "world.glass",
+      "bus": "sfx",
+      "priority": 45,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 4,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/World/glass_0.wav",
+        "SFX/World/glass_1.wav",
+        "SFX/World/glass_2.wav",
+        "SFX/World/glass_3.wav",
+        "SFX/World/glass_4.wav"
+      ]
+    },
+    {
+      "id": "world.wood",
+      "bus": "sfx",
+      "priority": 45,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 0.96,
+      "pitchMax": 1.04,
+      "maxVoices": 4,
+      "cooldown": 0.04,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/World/wood_0.wav",
+        "SFX/World/wood_1.wav",
+        "SFX/World/wood_2.wav",
+        "SFX/World/wood_3.wav"
+      ]
+    },
+    {
+      "id": "world.bell",
+      "bus": "sfx",
+      "priority": 60,
+      "volume": 0.8,
+      "volumeJitter": 0.08,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 2,
+      "cooldown": 0.5,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/World/bell_0.wav",
+        "SFX/World/bell_1.wav"
+      ]
+    },
+    {
+      "id": "world.gong",
+      "bus": "sfx",
+      "priority": 62,
+      "volume": 0.9,
+      "volumeJitter": 0.08,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 1,
+      "cooldown": 1,
+      "loop": false,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/World/gong_0.wav",
+        "SFX/World/gong_1.wav"
+      ]
+    },
+    {
+      "id": "ui.confirm",
+      "bus": "ui",
+      "priority": 90,
+      "volume": 0.6,
+      "volumeJitter": 0,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 2,
+      "cooldown": 0.05,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/UI/chime_0.wav",
+        "SFX/UI/chime_1.wav"
+      ]
+    },
+    {
+      "id": "ui.select",
+      "bus": "ui",
+      "priority": 90,
+      "volume": 0.5,
+      "volumeJitter": 0,
+      "pitchMin": 0.98,
+      "pitchMax": 1.02,
+      "maxVoices": 2,
+      "cooldown": 0.05,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/UI/tap_0.wav",
+        "SFX/UI/tap_1.wav",
+        "SFX/UI/tap_2.wav"
+      ]
+    },
+    {
+      "id": "ui.back",
+      "bus": "ui",
+      "priority": 90,
+      "volume": 0.5,
+      "volumeJitter": 0,
+      "pitchMin": 0.8,
+      "pitchMax": 0.84,
+      "maxVoices": 2,
+      "cooldown": 0.05,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/UI/tap_0.wav",
+        "SFX/UI/tap_1.wav",
+        "SFX/UI/tap_2.wav"
+      ]
+    },
+    {
+      "id": "ui.page",
+      "bus": "ui",
+      "priority": 90,
+      "volume": 0.55,
+      "volumeJitter": 0,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 2,
+      "cooldown": 0.05,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/UI/page_0.wav",
+        "SFX/UI/page_1.wav"
+      ]
+    },
+    {
+      "id": "ui.swap",
+      "bus": "ui",
+      "priority": 90,
+      "volume": 0.45,
+      "volumeJitter": 0,
+      "pitchMin": 1.25,
+      "pitchMax": 1.3,
+      "maxVoices": 2,
+      "cooldown": 0.05,
+      "loop": false,
+      "spatial": false,
+      "duckable": false,
+      "files": [
+        "SFX/UI/chime_0.wav",
+        "SFX/UI/chime_1.wav"
+      ]
+    },
+    {
+      "id": "ambient.wind",
+      "bus": "ambient",
+      "priority": 100,
+      "volume": 0.25,
+      "volumeJitter": 0,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 1,
+      "cooldown": 0,
+      "loop": true,
+      "spatial": false,
+      "duckable": true,
+      "files": [
+        "SFX/Ambient/wind_0.wav"
+      ]
+    },
+    {
+      "id": "ambient.fire",
+      "bus": "ambient",
+      "priority": 30,
+      "volume": 0.5,
+      "volumeJitter": 0,
+      "pitchMin": 1,
+      "pitchMax": 1,
+      "maxVoices": 3,
+      "cooldown": 0,
+      "loop": true,
+      "spatial": true,
+      "duckable": true,
+      "files": [
+        "SFX/Ambient/crackle_0.wav"
+      ]
+    }
+  ]
+}

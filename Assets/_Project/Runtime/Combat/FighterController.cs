@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.Combat;
@@ -34,6 +35,12 @@ namespace VAT.Runtime.Combat
         private static readonly int GroundedParameter = Animator.StringToHash("Grounded");
         private static readonly int StrikeParameter = Animator.StringToHash("Strike");
         private static readonly int ActionParameter = Animator.StringToHash("Action");
+
+        public event Action<ComboStrike> StrikeStarted;
+        /// <summary>Resultado, dano e se a guarda quebrou neste golpe.</summary>
+        public event Action<HitResult, float, bool> HitReceived;
+
+        public event Action UltimateLanded;
 
         public CombatStateMachine Combat { get; private set; }
         public ComboSystem Combo { get; private set; }
@@ -129,6 +136,7 @@ namespace VAT.Runtime.Combat
             if (strike == ComboStrike.AirSlam) verticalSpeed = -8;
             Combat.TryStartAction(strike == ComboStrike.AirLight || strike == ComboStrike.AirSlam
                 ? CombatState.AirCombo : state);
+            StrikeStarted?.Invoke(strike);
             BeginRecovery(recoverySeconds, strike, input == ComboInput.Light ? lightDamage : heavyDamage);
             return true;
         }
@@ -161,7 +169,9 @@ namespace VAT.Runtime.Combat
 
         public HitResult ReceiveHit(float damage, float guardDamage)
         {
+            var guard = Combat.Guard;
             var result = Combat.ReceiveHit(damage, guardDamage);
+            HitReceived?.Invoke(result, damage, guard > 0 && Combat.Guard == 0);
             if (result == HitResult.Hit || result == HitResult.PerfectParry || result == HitResult.Knockdown)
             {
                 Combo.ResetChain();
@@ -188,6 +198,7 @@ namespace VAT.Runtime.Combat
             {
                 Combo.GainEnergy(chargePerHit);
                 if (!IsInUltimate) Combo.GainGauge(chargePerHit);
+                else UltimateLanded?.Invoke();
             }
         }
 
