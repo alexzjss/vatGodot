@@ -125,6 +125,11 @@ def main():
     if not sources or unknown:
         parser.error(f"gravações ausentes ou grupos sem categoria: {sorted(unknown)}")
 
+    required = {group for entry in CUES for group in entry["groups"]}
+    groups = {p.stem.rsplit("_", 1)[0] for p in sources}
+    if required != groups:
+        parser.error(f"grupos sem gravação: {sorted(required - groups)}; sem nenhum cue: {sorted(groups - required)}")
+
     takes = {}
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
@@ -135,11 +140,6 @@ def main():
             shutil.copyfile(source, staged)
             takes.setdefault(group, []).append(f"SFX/{group_folder[group]}/{source.stem}.wav")
         convert("sfx", work / "sfx", AUDIO / "SFX")
-        expected = {name for files in takes.values() for name in files}
-        for stale in (AUDIO / "SFX").rglob("*.wav"):
-            if stale.relative_to(AUDIO).as_posix() not in expected:
-                stale.unlink()
-                Path(f"{stale}.meta").unlink(missing_ok=True)
         compose_bgm.compose(args.soundfont, work, work / "bgm")
         convert("bgm", work / "bgm", AUDIO / "BGM")
 
@@ -148,10 +148,6 @@ def main():
         entry = dict(entry)
         entry["files"] = [name for group in entry.pop("groups") for name in takes[group]]
         cues.append(entry)
-    unused = set(takes) - {group for entry in CUES for group in entry["groups"]}
-    if unused:
-        parser.error(f"grupos sem nenhum cue: {sorted(unused)}")
-
     catalog = {
         "schemaVersion": 1,
         "sampleRate": compose_bgm.RATE,
@@ -163,6 +159,12 @@ def main():
         },
         "cues": cues,
     }
+    expected = {name for files in takes.values() for name in files}
+    for stale in (AUDIO / "SFX").rglob("*.wav"):
+        if stale.relative_to(AUDIO).as_posix() not in expected:
+            stale.unlink()
+            Path(f"{stale}.meta").unlink(missing_ok=True)
+
     CATALOG.parent.mkdir(parents=True, exist_ok=True)
     CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")
     (AUDIO / "CREDITS.md").write_text(
