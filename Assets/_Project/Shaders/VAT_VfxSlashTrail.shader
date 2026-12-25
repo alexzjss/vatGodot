@@ -54,11 +54,15 @@ Shader "VAT/VFX/Slash Trail"
                 float edge = crossSection + (grain - 0.5) * 0.39 * _Paint;
                 float feather = max(fwidth(edge), lerp(0.35, 0.13, _Paint));
                 float stroke = 1.0 - smoothstep(0.99 - feather, 0.99, edge);
-                float mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, maskUV).r;
-                mask *= VfxFbm(maskUV * float2(18.0, 9.0));
-                float erosion = _DissolveAmount * _Paint * smoothstep(0.24, 1.0, crossSection)
-                    * lerp(1.3, 0.76, uv.x);
-                float dissolve = smoothstep(erosion - _DissolveEdge, erosion + _DissolveEdge, mask);
+                float dissolve = 1.0;
+                if (_DissolveAmount > 0.0 && _Paint > 0.0)
+                {
+                    float mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_MaskMap, maskUV).r;
+                    mask *= VfxFbm(maskUV * float2(18.0, 9.0));
+                    float erosion = _DissolveAmount * _Paint * smoothstep(0.24, 1.0, crossSection)
+                        * lerp(1.3, 0.76, uv.x);
+                    dissolve = smoothstep(erosion - _DissolveEdge, erosion + _DissolveEdge, mask);
+                }
                 float dryBrush = lerp(1.0, lerp(0.42, 1.0, smoothstep(0.26, 0.73, fibers)), _Paint * crossSection);
                 float coreWidth = lerp(0.14, 0.23, _Paint);
                 float coreAA = max(fwidth(crossSection), 0.025);
