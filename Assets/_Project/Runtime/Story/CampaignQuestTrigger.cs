@@ -17,6 +17,16 @@ namespace VAT.Runtime.Story
 
         private OpenWorldPlayerController playerInside;
         private string currentPrompt;
+        private bool ownsActionEnable;
+
+        private void OnEnable()
+        {
+            if (interaction?.action != null && !interaction.action.enabled)
+            {
+                interaction.action.Enable();
+                ownsActionEnable = true;
+            }
+        }
 
         private void OnTriggerStay(Collider other)
         {
@@ -52,6 +62,11 @@ namespace VAT.Runtime.Story
 
         private void OnDisable()
         {
+            if (ownsActionEnable)
+            {
+                interaction?.action?.Disable();
+                ownsActionEnable = false;
+            }
             playerInside = null;
             SetPrompt(string.Empty);
         }
