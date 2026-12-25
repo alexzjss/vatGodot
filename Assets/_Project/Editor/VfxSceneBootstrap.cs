@@ -39,48 +39,36 @@ namespace VAT.Editor
             foreach (var hero in heroes)
             {
                 var element = hero.Id == "mikhail" ? VfxElement.Wind : hero.Id == "thomas" ? VfxElement.Fire : VfxElement.Lightning;
-                ConfigureFighter(hero.Fighter, hero.Visual, element, pool, freeze, dimmer, slash, aura);
+                ConfigureFighter(hero.Fighter, hero.Visual, element, hero.Id != "thomas", pool, freeze, dimmer, slash, aura);
             }
-            ConfigureFighter(enemy, enemyVisual, VfxElement.Fire, pool, freeze, dimmer, slash, aura);
+            ConfigureFighter(enemy, enemyVisual, VfxElement.Fire, false, pool, freeze, dimmer, slash, aura);
         }
 
-        private static void ConfigureFighter(FighterController fighter, Transform visual, VfxElement element,
+        private static void ConfigureFighter(FighterController fighter, Transform visual, VfxElement element, bool usesBlade,
             VfxPoolManager pool, HitStopDriver freeze, ArenaDimmerDriver dimmer, Material slash, Material aura)
         {
-            var weapon = visual.GetComponentsInChildren<MeshFilter>(true)
-                .FirstOrDefault(mesh => mesh.name.EndsWith("_Katana", System.StringComparison.Ordinal) && mesh.sharedMesh != null);
+            var bones = visual.GetComponentsInChildren<Transform>(true);
+            var hand = bones.FirstOrDefault(node => node.name == "Hand.R" || node.name == "Hand_R");
+            var mount = hand == null ? null : bones.FirstOrDefault(node => node.parent == hand &&
+                (node.name == "WeaponMount.R" || node.name == "WeaponMount_R"));
             Transform root;
             Transform tip;
-            if (weapon != null)
+            if (mount != null && usesBlade)
             {
-                var bounds = weapon.sharedMesh.bounds;
-                var size = bounds.size;
-                var axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
-                var near = bounds.min[axis];
-                var far = bounds.max[axis];
-                if (Mathf.Abs(near) > Mathf.Abs(far)) (near, far) = (far, near);
-                var at = bounds.center;
-                at[axis] = Mathf.Lerp(near, far, .22f);
-                root = Child("Raiz da lâmina", weapon.transform, at);
-                at[axis] = far;
-                tip = Child("Ponta da lâmina", weapon.transform, at);
+                root = Child("Raiz do corte", mount, Vector3.zero);
+                tip = Child("Ponta do corte", mount, Vector3.zero);
+                tip.position = mount.position + visual.forward * .86f;
+            }
+            else if (hand != null)
+            {
+                root = Child("Raiz do golpe", hand, Vector3.zero);
+                tip = Child("Ponta do golpe", hand, Vector3.zero);
+                tip.position = hand.position + (hand.position - hand.parent.position).normalized * .31f;
             }
             else
             {
-                var hand = visual.GetComponentsInChildren<Transform>(true)
-                    .FirstOrDefault(node => node.name == "Hand.R" || node.name == "Hand_R");
-                if (hand != null)
-                {
-                    root = Child("Raiz do golpe", hand, Vector3.zero);
-                    tip = Child("Ponta do golpe", hand, Vector3.zero);
-                    var direction = (hand.position - hand.parent.position).normalized;
-                    tip.position = hand.position + direction * .31f;
-                }
-                else
-                {
-                    root = Child("Raiz do golpe", visual, new Vector3(.37f, 1f, .1f));
-                    tip = Child("Ponta do golpe", visual, new Vector3(.55f, 1f, .51f));
-                }
+                root = Child("Raiz do golpe", visual, new Vector3(.37f, 1f, .1f));
+                tip = Child("Ponta do golpe", visual, new Vector3(.55f, 1f, .51f));
             }
 
             var ribbon = Child("Trilha de golpe", fighter.transform, Vector3.zero).gameObject.AddComponent<SlashTrailRenderer>();
