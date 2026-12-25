@@ -7,6 +7,7 @@ Shader "VAT/VFX/Lit Smoke"
         _Intensity("Intensity", Range(0, 2)) = 1
         [Toggle] _VertexTint("Use Vertex Tint", Float) = 0
         _Speed("Flow Speed", Range(0, 6)) = 1
+        _SoftDepthDistance("Soft Smoke Intersection (World Units)", Range(0, 1)) = 0.2
     }
 
     SubShader
@@ -25,12 +26,13 @@ Shader "VAT/VFX/Lit Smoke"
             #pragma vertex VfxVertex
             #pragma fragment Fragment
             #pragma multi_compile_instancing
+            #define VAT_VFX_SOFT_DEPTH 1
             #include "VAT_VfxCommon.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _CoreColor;
-                float _Intensity, _Speed, _VertexTint;
+                float _Intensity, _Speed, _VertexTint, _SoftDepthDistance;
             CBUFFER_END
 
             half4 Fragment(VfxVaryings input) : SV_Target
@@ -57,8 +59,10 @@ Shader "VAT/VFX/Lit Smoke"
                 half3 ambient = max(SampleSH(normalWS), 0.09);
                 half3 color = _BaseColor.rgb * (ambient + diffuse * sun.color * (0.32 + density * 0.5)) +
                     _CoreColor.rgb * rim * _CoreColor.a * sun.color * 0.37;
+                float depthFade = VfxSoftDepth(input, _SoftDepthDistance);
                 return VfxPremultiply(color * input.color.rgb,
-                    profile * smoothstep(0.14, 0.77, density) * _BaseColor.a * VfxEdges(uv, 0.15) * input.color.a * _Intensity);
+                    profile * smoothstep(0.14, 0.77, density) * _BaseColor.a * VfxEdges(uv, 0.15) *
+                    input.color.a * _Intensity * depthFade);
             }
             ENDHLSL
         }

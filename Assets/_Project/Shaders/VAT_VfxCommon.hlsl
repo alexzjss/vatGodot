@@ -2,6 +2,9 @@
 #define VAT_VFX_COMMON
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#if defined(VAT_VFX_SOFT_DEPTH)
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+#endif
 
 struct VfxAttributes
 {
@@ -70,5 +73,33 @@ half4 VfxPremultiply(half3 color, half coverage)
     half alpha = saturate(coverage);
     return half4(color * alpha, alpha);
 }
+
+#if defined(VAT_VFX_SOFT_DEPTH)
+float VfxSoftDepth(VfxVaryings input, float fadeDistance)
+{
+    if (fadeDistance <= 0.0) return 1.0;
+    float rawDepth = SampleSceneDepth(GetNormalizedScreenSpaceUV(input.positionCS));
+    float eyeDepth = -TransformWorldToView(input.positionWS).z;
+    float sceneDepth = LinearEyeDepth(rawDepth, _ZBufferParams);
+    if (unity_OrthoParams.w > 0.5)
+    {
+        #if UNITY_REVERSED_Z
+        rawDepth = 1.0 - rawDepth;
+        #endif
+        sceneDepth = lerp(_ProjectionParams.y, _ProjectionParams.z, rawDepth);
+    }
+    return saturate((sceneDepth - eyeDepth) / fadeDistance);
+}
+
+float VfxSpark(float2 grid, float time, float threshold, float stretch)
+{
+    float2 cell = floor(grid);
+    float seed = VfxHash(cell + 19.8);
+    float2 center = 0.25 + 0.5 * float2(VfxHash(cell), VfxHash(cell + 11.6));
+    float distanceToSpark = length((frac(grid) - center) * float2(1.0, stretch));
+    float flicker = 0.32 + 0.68 * pow(saturate(0.5 + 0.5 * sin(time * 17.0 + seed * 67.0)), 2.0);
+    return (1.0 - smoothstep(0.04, 0.15, distanceToSpark)) * step(threshold, seed) * flicker;
+}
+#endif
 
 #endif

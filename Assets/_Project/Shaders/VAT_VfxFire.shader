@@ -7,6 +7,7 @@ Shader "VAT/VFX/Fire"
         _Intensity("Intensity", Range(0, 2)) = 1
         [Toggle] _VertexTint("Use Vertex Tint", Float) = 0
         _Speed("Flow Speed", Range(0, 6)) = 1
+        _SoftDepthDistance("Soft Spark Intersection (World Units)", Range(0, 1)) = 0.2
     }
 
     SubShader
@@ -25,11 +26,12 @@ Shader "VAT/VFX/Fire"
             #pragma vertex VfxVertex
             #pragma fragment Fragment
             #pragma multi_compile_instancing
+            #define VAT_VFX_SOFT_DEPTH 1
             #include "VAT_VfxCommon.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor, _CoreColor;
-                float _Intensity, _Speed, _VertexTint;
+                float _Intensity, _Speed, _VertexTint, _SoftDepthDistance;
             CBUFFER_END
 
             half4 Fragment(VfxVaryings input) : SV_Target
@@ -43,16 +45,19 @@ Shader "VAT/VFX/Fire"
                 float width = lerp(0.43, 0.07, uv.y);
                 float drift = (VfxNoise(float2(uv.y * 4.0, t * 1.3)) - 0.5) * uv.y * 0.31;
                 float field = 1.0 - abs(uv.x - 0.5 - drift) / width - uv.y * 0.88 + (flow - 0.5) * 1.25;
-                float flame = smoothstep(-0.19, 0.22, field);
-                float heat = smoothstep(0.25, 1.05, field) * (1.0 - uv.y * 0.65);
-                float2 embersUV = uv * float2(19, 14) - float2(drift * 11, t * 6);
-                float2 emberCell = floor(embersUV);
-                float2 emberPoint = lerp(0.22, 0.78, float2(VfxHash(emberCell), VfxHash(emberCell + 11.6)));
-                float ember = (1.0 - smoothstep(0.045, 0.19, length(frac(embersUV) - emberPoint))) *
-                    step(0.84, VfxHash(emberCell + 19.8)) * smoothstep(0.25, 0.8, uv.y);
-                half3 color = lerp(_BaseColor.rgb * lerp(0.43, 1.3, flow), _CoreColor.rgb, heat);
-                return VfxPremultiply(lerp(color, _CoreColor.rgb, ember) * input.color.rgb,
-                    max(flame * _BaseColor.a, ember * _CoreColor.a) * VfxEdges(uv, 0.10) * input.color.a * _Intensity);
+                float fibers = VfxNoise(p * float2(5.6, 0.74));
+                float hem = smoothstep(-0.22, 0.06, field + (fibers - 0.5) * 0.30);
+                float body = smoothstep(0.17, 0.33, field + (fibers - 0.5) * 0.18);
+                float heat = smoothstep(0.53, 0.69, field) * lerp(1.0, 0.44, uv.y);
+                float ember = VfxSpark(uv * float2(23, 16) - float2(drift * 13, t * 8.6), t, 0.77, 0.44);
+                ember *= smoothstep(0.17, 0.8, uv.y) * VfxSoftDepth(input, _SoftDepthDistance);
+                half3 paint = _BaseColor.rgb * lerp(0.42, 1.40, body);
+                paint = lerp(paint, lerp(_CoreColor.rgb, 3.2h, 0.33h), heat);
+                float coverage = input.color.a * _Intensity * VfxEdges(uv, 0.10);
+                half4 flame = VfxPremultiply(paint * input.color.rgb,
+                    hem * lerp(0.58, 1.0, body) * _BaseColor.a * coverage);
+                flame.rgb += _CoreColor.rgb * _CoreColor.a * input.color.rgb * ember * coverage;
+                return flame;
             }
             ENDHLSL
         }

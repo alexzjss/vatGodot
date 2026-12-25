@@ -192,6 +192,8 @@ namespace VAT.Editor
             var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
             material.SetColor("_BaseColor", color);
             material.SetTexture("_BaseMap", albedo);
+            material.SetFloat("_RimStrength", .88f);
+            material.SetFloat("_RimPower", 2.5f);
             var normal = map == "Cloth" ? Load<Texture2D>($"{folder}/ClothNormal.png") : null;
             material.SetTexture("_BumpMap", normal);
             if (normal != null) material.EnableKeyword("_NORMALMAP");
