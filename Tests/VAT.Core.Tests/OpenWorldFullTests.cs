@@ -275,6 +275,36 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void DominoTunnelDeckClearsTheStreamedTerrainAcrossTheDescent()
+        {
+            const int spacing = 4;
+            var road = Data.Roads["domino-glass-tunnel"];
+            for (var i = 1; i < road.Points.Count; i++)
+            {
+                var a = road.Points[i - 1].Position;
+                var b = road.Points[i].Position;
+                var across = Vector3.Normalize(Vector3.Cross(b - a, Vector3.UnitY));
+                for (var t = 0f; t <= 1; t += .125f)
+                {
+                    var center = Vector3.Lerp(a, b, t);
+                    Assert.Equal(0, Data.WaterDepth(center.X, center.Z));
+                    foreach (var offset in new[] { -road.HalfWidth, 0, road.HalfWidth })
+                    {
+                        var point = center + across * offset;
+                        var x = MathF.Floor(point.X / spacing) * spacing;
+                        var z = MathF.Floor(point.Z / spacing) * spacing;
+                        for (var dx = 0; dx <= spacing; dx += spacing)
+                        for (var dz = 0; dz <= spacing; dz += spacing)
+                            Assert.True(Data.Elevation(x + dx, z + dz) < point.Y,
+                                $"Terrain vertex ({x + dx}, {z + dz}) blocks tunnel segment {i} at {point}.");
+                    }
+                }
+            }
+            var descent = road.Points[16];
+            Assert.True(Data.Elevation(descent.X + 35, descent.Z) > descent.Y + 10);
+        }
+
+        [Fact]
         public void StreamingIsDeterministicAndHystereticForRegionsAndPois()
         {
             var region = Data.Regions["akademia"];

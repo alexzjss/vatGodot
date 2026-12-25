@@ -13,7 +13,14 @@ namespace VAT.Core.World
     public sealed class WorldDatabase
     {
         public const float WaterLevel = 12.6f;
+        // Keep the deck and the surrounding vertices of the 4 m terrain mesh clear.
+        private const float TunnelTerrainMargin = 6f;
+        private const float TunnelTerrainFeather = 8f;
         private readonly WorldRegion[] regionOrder;
+        private readonly IReadOnlyList<WorldPoint> tunnelPoints;
+        private readonly float tunnelHalfWidth;
+        private readonly Vector2 tunnelMin;
+        private readonly Vector2 tunnelMax;
         internal WorldDatabase(IReadOnlyDictionary<string, WorldRegion> regions, IReadOnlyDictionary<string, WorldRoad> roads,
             IReadOnlyList<WorldTerrainGrid> terrain, IReadOnlyDictionary<string, WorldDungeon> dungeons,
             IReadOnlyDictionary<string, WorldPoi> pois, IReadOnlyDictionary<string, WorldClimate> climates, IReadOnlyList<WorldTimePhase> phases)
@@ -21,6 +28,14 @@ namespace VAT.Core.World
             Regions = regions; Roads = roads; Terrain = terrain; Dungeons = dungeons; PointsOfInterest = pois;
             Climates = climates; Phases = phases;
             regionOrder = regions.Values.OrderByDescending(r => r.Priority).ThenBy(r => r.Id, StringComparer.Ordinal).ToArray();
+            if (roads.TryGetValue("domino-glass-tunnel", out var tunnel))
+            {
+                tunnelPoints = tunnel.Points;
+                tunnelHalfWidth = tunnel.HalfWidth;
+                var reach = new Vector2(tunnelHalfWidth + TunnelTerrainMargin + TunnelTerrainFeather);
+                tunnelMin = new Vector2(tunnelPoints.Min(p => p.X), tunnelPoints.Min(p => p.Z)) - reach;
+                tunnelMax = new Vector2(tunnelPoints.Max(p => p.X), tunnelPoints.Max(p => p.Z)) + reach;
+            }
         }
 
         public IReadOnlyDictionary<string, WorldRegion> Regions { get; }
@@ -56,14 +71,45 @@ namespace VAT.Core.World
                 var w = grid.Weight(x, z);
                 if (w > 0) h = WorldValidation.Lerp(h, grid.Sample(x, z), w);
             }
-            return h;
+            var inner = tunnelHalfWidth + TunnelTerrainMargin;
+            if (!TrySampleTunnel(x, z, inner + TunnelTerrainFeather, out var floor, out var distance)) return h;
+            var blend = 1 - Math.Clamp((distance - inner) / TunnelTerrainFeather, 0, 1);
+            return WorldValidation.Lerp(h, Math.Min(h, floor - 1.25f), blend * blend * (3 - 2 * blend));
         }
 
         public float WaterDepth(float x, float z)
         {
             var region = FindRegion(x, z);
-            if (region?.ClimateId == "submerso") return 0;
+            if (region?.ClimateId == "submerso" || TrySampleTunnel(x, z, tunnelHalfWidth, out _, out _)) return 0;
             return Math.Max(0, WaterLevel - Elevation(x, z));
+        }
+
+        private bool TrySampleTunnel(float x, float z, float radius, out float floor, out float distance)
+        {
+            floor = 0;
+            distance = 0;
+            if (tunnelPoints == null || x < tunnelMin.X || x > tunnelMax.X || z < tunnelMin.Y || z > tunnelMax.Y)
+                return false;
+            var point = new Vector2(x, z);
+            var nearest = radius * radius;
+            var found = false;
+            for (var i = 1; i < tunnelPoints.Count; i++)
+            {
+                var a = tunnelPoints[i - 1];
+                var b = tunnelPoints[i];
+                var start = new Vector2(a.X, a.Z);
+                var span = new Vector2(b.X, b.Z) - start;
+                var lengthSquared = span.LengthSquared();
+                if (lengthSquared == 0) continue;
+                var t = Math.Clamp(Vector2.Dot(point - start, span) / lengthSquared, 0, 1);
+                var offset = Vector2.DistanceSquared(point, start + span * t);
+                if (offset >= nearest) continue;
+                nearest = offset;
+                floor = WorldValidation.Lerp(a.Y, b.Y, t);
+                found = true;
+            }
+            if (found) distance = MathF.Sqrt(nearest);
+            return found;
         }
     }
 
