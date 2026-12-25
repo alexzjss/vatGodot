@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.World;
@@ -26,6 +27,7 @@ namespace VAT.Runtime.World
         private WorldDungeon nearbyDungeon;
         private bool mapOpen;
         private bool inTerrainWater;
+        private bool usingDefaultDungeon;
         private string notice;
         private float noticeUntil;
 
@@ -111,8 +113,14 @@ namespace VAT.Runtime.World
 
         private void Update()
         {
-            UpdateTerrainWater();
             var keyboard = readPlayerInput && !mapOpen ? Keyboard.current : null;
+            if (usingDefaultDungeon && State.ActiveDungeon != null)
+            {
+                if (keyboard?.eKey.wasPressedThisFrame == true) Interact();
+                return;
+            }
+            usingDefaultDungeon = false;
+            UpdateTerrainWater();
             if (keyboard != null)
             {
                 SetMove(new Vector2(Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed),
@@ -133,6 +141,7 @@ namespace VAT.Runtime.World
                 }
                 if (keyboard.eKey.wasPressedThisFrame) Interact();
             }
+            if (usingDefaultDungeon) return;
 
             var windCurrent = UpdateNearby();
             if (body.isGrounded && State.Mode == TravelMode.Glide) State.TrySetTravelMode(TravelMode.Trot);
@@ -243,16 +252,31 @@ namespace VAT.Runtime.World
 
         public bool Interact()
         {
+            if (usingDefaultDungeon && State.ActiveDungeon != null)
+            {
+                if (!State.TryLeaveDungeon()) return false;
+                usingDefaultDungeon = false;
+                return true;
+            }
             UpdateNearby();
             if (State.InCombat || State.InDeepWater) return false;
             if (nearbyDungeon != null)
             {
-                if (DungeonEntered == null || !State.TryEnterDungeon(nearbyDungeon))
+                var dungeon = nearbyDungeon;
+                if (!State.TryEnterDungeon(dungeon))
                 {
                     ShowNotice("A passagem não está disponível.");
                     return false;
                 }
-                DungeonEntered(nearbyDungeon);
+                var handler = DungeonEntered;
+                if (handler != null) handler(dungeon);
+                else
+                {
+                    foreach (var room in dungeon.Rooms.Values.OrderByDescending(room => room.Center.Z))
+                        if (State.TryEnterDungeonRoom(room.Id)) break;
+                    usingDefaultDungeon = true;
+                    verticalSpeed = 0;
+                }
                 return true;
             }
             if (nearbyPoi == null) return false;
@@ -290,6 +314,11 @@ namespace VAT.Runtime.World
         private void OnGUI()
         {
             if (mapOpen || world == null) return;
+            if (usingDefaultDungeon && State.ActiveDungeon != null)
+            {
+                GUI.Box(new Rect(16, Screen.height - 62, 390, 36), State.ActiveDungeon.Name + "   •   E para sair");
+                return;
+            }
             if (Time.unscaledTime < noticeUntil)
                 GUI.Box(new Rect(16, Screen.height - 80, Mathf.Min(730, Screen.width - 32), 54), notice);
             else if (nearbyDungeon != null || nearbyPoi != null)
