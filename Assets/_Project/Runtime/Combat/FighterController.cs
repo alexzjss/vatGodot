@@ -451,7 +451,7 @@ namespace VAT.Runtime.Combat
         internal bool TryBossStrike(float damage, float duration, float range, bool parryable, bool forceGuardBreak,
             FighterController[] burstTargets = null)
         {
-            if (!Combat.TryStartAction(CombatState.Skill)) return false;
+            if (!CanUseWeapon || !Combat.TryStartAction(CombatState.Skill)) return false;
             BeginAction(duration, () =>
             {
                 if (burstTargets == null)

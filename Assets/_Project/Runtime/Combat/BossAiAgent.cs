@@ -42,6 +42,11 @@ namespace VAT.Runtime.Combat
                 boss.SetMove(Vector2.zero);
                 return;
             }
+            if (!boss.CanUseWeapon)
+            {
+                boss.SetMove(Vector2.zero);
+                return;
+            }
             if (brain.BurstReady) boss.InterruptForBurst();
             if (canCancelOpening && boss.CanCancelOpening && boss.Opponent != null &&
                 brain.TryFeintOpening(Snapshot(boss.Opponent)))
