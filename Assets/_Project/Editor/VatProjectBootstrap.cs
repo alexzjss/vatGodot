@@ -99,6 +99,7 @@ namespace VAT.Editor
             lens.farClipPlane = 38;
             view.AddComponent<AudioListener>();
             var rig = view.AddComponent<ArenaCameraRig>();
+            VfxSceneBootstrap.Configure(lens, arena, heroes, enemy, enemyVisual);
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
             runtime.Configure(campaignSeed, trioSeed, battlesSeed, director, rig, stageView, stage, arena,
                 heroes, enemy, enemyVisual, heroSpawn, enemySpawn);
@@ -188,7 +189,7 @@ namespace VAT.Editor
             var folder = $"Art/Textures/Characters/{hero}";
             var albedo = map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
             if (albedo != null && (map == "Face" || map == "Iris")) color = Color.white;
-            var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
+            var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo, fighterRim: true);
             material.SetColor("_BaseColor", color);
             material.SetTexture("_BaseMap", albedo);
             var normal = map == "Cloth" ? Load<Texture2D>($"{folder}/ClothNormal.png") : null;
@@ -253,13 +254,18 @@ namespace VAT.Editor
             string.Concat(name.Select(character => char.IsLetterOrDigit(character) ? character : '-'));
 
         private static Material CreateMaterial(Shader shader, string name, Color color, Texture2D map = null,
-            Vector2? repeat = null)
+            Vector2? repeat = null, bool fighterRim = false)
         {
             var path = $"{SceneFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null) return material;
             material = new Material(shader) { name = name };
             material.SetColor("_BaseColor", color);
+            if (fighterRim)
+            {
+                material.SetFloat("_RimStrength", .88f);
+                material.SetFloat("_RimPower", 2.5f);
+            }
             if (map != null) material.SetTexture("_BaseMap", map);
             if (repeat.HasValue) material.SetTextureScale("_BaseMap", repeat.Value);
             AssetDatabase.CreateAsset(material, path);

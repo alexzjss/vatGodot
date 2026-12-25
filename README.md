@@ -25,8 +25,17 @@ Para ligar um Animator no mesmo objeto do `FighterController`, configure `Combat
 
 ## Materiais
 
-- `VAT/AnimeCelLit`: duas ou três faixas com limiares, suavidade e tintas de sombra ajustáveis. A cor usa a luz direcional principal e o ambiente das sondas. Use o contorno apenas em malhas fechadas com normais suavizadas; a espessura é em unidades do mundo.
+- `VAT/AnimeCelLit`: três faixas procedurais ou **Use Three-Tone Ramp Texture** (sombra profunda, meio-tom, luz, da esquerda para a direita). No material do rosto, ative **Use Face SDF** com um mapa linear no canal vermelho e indique frente e direita no espaço local do modelo. O shader espelha a amostra dependendo do lado da luz. Para o contorno, use malhas fechadas: grave normais suavizadas no quarto canal de UV (`TEXCOORD3`, XYZ em espaço local) e ative **Weight Ink by Vertex Alpha** se o alfa dos vértices tiver pesos de contorno. Sem esse canal de UV, o shader usa as normais da malha. **Ink Fade** define distâncias inicial e final e a fração de espessura que resta ao longe.
 - `VAT/Anime VFX Trail`: atribua a um Trail Renderer ou à malha de um golpe. UV.x percorre o traço, UV.y vai de uma borda à outra. Use **Additive** para energia ou **Alpha** para tinta; a textura modula cor e opacidade.
+- `VAT/VFX/*`: raio ramificado, fogo com brasas, fitas de vento, água com espuma, veneno, fumaça iluminada, trilha pintada, aura e vinheta. Nenhum efeito lê ou distorce a cor da câmera. Apenas fumaça e faíscas leem a textura de profundidade para suavizar interseções; se o renderer de outra cena não fornece essa textura antes das transparências, ajuste **Soft Intersection** para zero. Para usar as cores de vértice de partículas, ative **Use Vertex Tint** no material do elemento.
+
+### Configurar VFX de combate
+
+O bootstrap da vertical slice configura automaticamente os efeitos básicos, a trilha da arma (ou do golpe), o hit-stop no impacto confirmado e a aura e vinheta do supremo. **Esc / B** abrevia a vinheta; o combate e o escurecimento não dependem de uma cena de câmera. Os modelos provisórios ainda usam a pose do protótipo, não clipes de ataque dedicados.
+
+Em outra cena, adicione um `HitStopDriver` e um `VfxPoolManager` à arena e um `ArenaDimmerDriver` à câmera principal com material **VAT/VFX/Arena Dimmer**. Registre no pool os prefabs com material compatível; a chave padrão corresponde ao elemento (por exemplo, `Lightning`). UV.x segue o raio ou o fluxo de vento/água; UV.y sobe no fogo, na fumaça e na aura. Use superfícies cruzadas ou partículas para os elementos e uma malha fechada com normais para a casca de transformação.
+
+Adicione `SkillVfxDirector` ao lutador e vincule o pool, os drivers e a origem do efeito. No `SlashTrailRenderer`, use o material **VAT/VFX/Slash Trail** com dois pontos no socket da lâmina empunhada ou no membro que golpeia. O elemento seleciona a cor da tinta; o núcleo branco, o fluxo da pincelada e a dissolução das bordas têm controles separados. Em **Create → VAT → Skill VFX Profile**, configure as sequências de ativação e impacto confirmado e atribua o perfil ao `SkillDataSO`. O diretor usa o início da ação e o evento de animação `Strike` como gatilhos; um erro de alcance não gera VFX de impacto.
 
 ## Testes do Core
 
