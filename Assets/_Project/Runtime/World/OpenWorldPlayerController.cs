@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,8 +12,8 @@ namespace VAT.Runtime.World
     {
         [SerializeField] private Transform cameraReference;
         [SerializeField] private LayerMask deepWaterLayers;
-        [SerializeField, Min(0)] private float horseSpeed = 12;
-        [SerializeField, Min(0)] private float swimSpeed = 3;
+        [SerializeField, Min(0)] private float horseSpeed = 15.5f;
+        [SerializeField, Min(0)] private float swimSpeed = 2.4f;
         [SerializeField] private bool readPlayerInput = true;
 
         private readonly HashSet<Collider> waterVolumes = new HashSet<Collider>();
@@ -20,12 +21,45 @@ namespace VAT.Runtime.World
         private Vector2 movement;
         private bool sprint;
         private float verticalSpeed;
+        private WorldStreamingManager world;
+        private WorldPoi nearbyPoi;
+        private WorldDungeon nearbyDungeon;
+        private bool mapOpen;
+        private bool inTerrainWater;
+        private string notice;
+        private float noticeUntil;
 
         public OpenWorldState State { get; } = new OpenWorldState();
         public TacticalMapModel Map { get; } = new TacticalMapModel();
         public bool CanAttack => State.CanAttack;
+        public event Action<string> HeroChanged;
+        public event Action<WorldPoi> Rested;
+        public event Action<WorldPoi> SecretExamined;
+        public event Action<string> ChapterRequested;
+        public event Action<WorldDungeon> DungeonEntered;
 
         private void Awake() => body = GetComponent<CharacterController>();
+        public void SetCamera(Transform view) => cameraReference = view;
+        internal void AttachWorld(WorldStreamingManager manager)
+        {
+            world = manager;
+            Map.Populate(manager.Database);
+            Map.SetFocus(transform.position.x, transform.position.z);
+        }
+
+        internal void SetMapOpen(bool value)
+        {
+            mapOpen = value;
+            if (value) SetMove(Vector2.zero, false);
+        }
+
+        public bool TrySwitchHero(string id)
+        {
+            var previous = State.ActiveHeroId;
+            if (!State.TrySwitchHero(id)) return false;
+            if (id != previous) HeroChanged?.Invoke(id);
+            return true;
+        }
 
         public void SetMove(Vector2 input, bool sprintHeld)
         {
@@ -47,23 +81,63 @@ namespace VAT.Runtime.World
         public bool TryFastTravel(string campId, Transform destination)
         {
             if (destination == null || !State.TryFastTravel(campId)) return false;
+            Teleport(destination.position, destination.rotation);
+            return true;
+        }
+
+        public bool TryFastTravel(string id)
+        {
+            if (world == null || id == null || !world.Database.PointsOfInterest.TryGetValue(id, out var poi) ||
+                !State.TryFastTravel(id)) return false;
+            var location = WorldStreamingManager.ToUnity(poi.Position);
+            Teleport(location + Vector3.up * .2f, transform.rotation);
+            return true;
+        }
+
+        private void Teleport(Vector3 position, Quaternion rotation)
+        {
             var wasEnabled = body.enabled;
             body.enabled = false;
-            transform.SetPositionAndRotation(destination.position, destination.rotation);
+            transform.SetPositionAndRotation(position, rotation);
             body.enabled = wasEnabled;
+            waterVolumes.Clear();
+            inTerrainWater = false;
+            State.SetDeepWater(false);
             verticalSpeed = 0;
-            return true;
+            world?.Refresh(position);
+            Map.UpdatePlayer(WorldStreamingManager.ToCore(position), transform.eulerAngles.y);
         }
 
         private void Update()
         {
-            var keyboard = readPlayerInput ? Keyboard.current : null;
+            UpdateTerrainWater();
+            var keyboard = readPlayerInput && !mapOpen ? Keyboard.current : null;
             if (keyboard != null)
+            {
                 SetMove(new Vector2(Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed),
                     Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed)), keyboard.leftShiftKey.isPressed);
+                if (keyboard.digit1Key.wasPressedThisFrame) TrySwitchHero("shinkai");
+                if (keyboard.digit2Key.wasPressedThisFrame) TrySwitchHero("thomas");
+                if (keyboard.digit3Key.wasPressedThisFrame) TrySwitchHero("mikhail");
+                if (keyboard.hKey.wasPressedThisFrame)
+                {
+                    if (State.Mode == TravelMode.Horse) Dismount();
+                    else if (body.isGrounded) TryMount();
+                }
+                if (keyboard.spaceKey.wasPressedThisFrame)
+                {
+                    if (State.Mode == TravelMode.Glide) State.TrySetTravelMode(TravelMode.Trot);
+                    else if (!body.isGrounded) State.TrySetTravelMode(TravelMode.Glide);
+                    else if (!State.InDeepWater) verticalSpeed = 5;
+                }
+                if (keyboard.eKey.wasPressedThisFrame) Interact();
+            }
+
+            var windCurrent = UpdateNearby();
+            if (body.isGrounded && State.Mode == TravelMode.Glide) State.TrySetTravelMode(TravelMode.Trot);
 
             if (State.Mode == TravelMode.Trot || State.Mode == TravelMode.Sprint)
-                State.TrySetTravelMode(sprint ? TravelMode.Sprint : TravelMode.Trot);
+                State.TrySetTravelMode(sprint && !State.StaminaExhausted ? TravelMode.Sprint : TravelMode.Trot);
 
             var forward = cameraReference == null ? Vector3.forward :
                 Vector3.ProjectOnPlane(cameraReference.forward, Vector3.up).normalized;
@@ -75,21 +149,133 @@ namespace VAT.Runtime.World
             {
                 case TravelMode.Sprint: speed = OpenWorldState.SprintSpeed; break;
                 case TravelMode.Horse: speed = horseSpeed; break;
-                case TravelMode.Swim: speed = swimSpeed; break;
+                case TravelMode.Swim: speed = sprint && !State.StaminaExhausted ? swimSpeed * 1.5f : swimSpeed; break;
+                case TravelMode.Glide: speed = OpenWorldState.GlideSpeed; break;
                 default: speed = OpenWorldState.TrotSpeed; break;
             }
 
-            if (State.InDeepWater) verticalSpeed = 0;
+            if (State.InDeepWater)
+                verticalSpeed = inTerrainWater ? Mathf.Clamp((WorldDatabase.WaterLevel - .9f - transform.position.y) * 5, -4, 4) : 0;
+            else if (State.Mode == TravelMode.Glide) verticalSpeed = windCurrent ? 5 : -2.3f;
             else
             {
                 if (body.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
                 verticalSpeed += Physics.gravity.y * Time.deltaTime;
             }
 
-            body.Move((direction * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
+            if (body.enabled) body.Move((direction * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
+            State.UpdateStamina(Time.deltaTime, direction.sqrMagnitude > .001f, windCurrent);
             if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
             var position = transform.position;
-            Map.UpdatePlayer(new System.Numerics.Vector3(position.x, position.y, position.z), transform.eulerAngles.y);
+            Map.UpdatePlayer(WorldStreamingManager.ToCore(position), transform.eulerAngles.y);
+        }
+
+        private void UpdateTerrainWater()
+        {
+            var position = transform.position;
+            var depth = world?.Database.WaterDepth(position.x, position.z) ?? 0;
+            inTerrainWater = depth > (inTerrainWater ? 1f : 1.15f) &&
+                position.y <= WorldDatabase.WaterLevel - .8f;
+            State.SetDeepWater(inTerrainWater || waterVolumes.Count > 0);
+        }
+
+        private bool UpdateNearby()
+        {
+            nearbyPoi = null; nearbyDungeon = null;
+            if (world == null || State.ActiveDungeon != null) return false;
+            var best = 5f;
+            var current = false;
+            foreach (var item in world.Database.PointsOfInterest.Values)
+            {
+                if (!world.IsPoiActive(item.Id)) continue;
+                var position = WorldStreamingManager.ToUnity(item.Position);
+                var delta = position - transform.position;
+                if (item.Kind == WorldPoiKind.WindCurrent)
+                {
+                    current |= new Vector2(delta.x, delta.z).sqrMagnitude <= item.Radius * item.Radius && Mathf.Abs(delta.y) <= 80;
+                    continue;
+                }
+                if ((item.NightOnly && !IsNight) ||
+                    (item.Kind == WorldPoiKind.IronCrow && State.HasCollectedIronCrow(item.Id)) ||
+                    (item.Kind == WorldPoiKind.Secret && State.HasSolvedSecret(item.Id))) continue;
+                var distance = delta.magnitude;
+                if (item.Kind == WorldPoiKind.IronCrow && Mathf.Abs(delta.y) <= 6) distance = new Vector2(delta.x, delta.z).magnitude;
+                if (distance >= best) continue;
+                best = distance; nearbyPoi = item;
+            }
+            foreach (var item in world.Database.Dungeons.Values)
+            {
+                var distance = Vector3.Distance(transform.position, WorldStreamingManager.ToUnity(item.Entrance.Position));
+                if (distance >= best || (item.RequiredSecret != null && !State.HasSolvedSecret(item.RequiredSecret))) continue;
+                best = distance; nearbyDungeon = item;
+            }
+            return current;
+        }
+
+        private bool IsNight => world?.Clock.Phase == WorldPhase.Night;
+
+        public bool TrySolveNearbySecret(string interaction)
+        {
+            UpdateNearby();
+            if (nearbyDungeon != null || !State.TrySolveSecret(nearbyPoi, interaction, IsNight)) return false;
+            ShowNotice("Segredo descoberto: " + nearbyPoi.Name);
+            return true;
+        }
+
+        public bool Interact()
+        {
+            UpdateNearby();
+            if (State.InCombat || State.InDeepWater) return false;
+            if (nearbyDungeon != null)
+            {
+                if (DungeonEntered == null || !State.TryEnterDungeon(nearbyDungeon))
+                {
+                    ShowNotice("A passagem não está disponível.");
+                    return false;
+                }
+                DungeonEntered(nearbyDungeon);
+                return true;
+            }
+            if (nearbyPoi == null) return false;
+            var poi = nearbyPoi;
+            switch (poi.Kind)
+            {
+                case WorldPoiKind.Camp:
+                case WorldPoiKind.Inn:
+                    if (!(poi.Kind == WorldPoiKind.Inn ? State.TryRestAtInn(poi) : State.TryRestAtCamp(poi.Id))) return false;
+                    Rested?.Invoke(poi);
+                    break;
+                case WorldPoiKind.Waypoint:
+                case WorldPoiKind.Viewpoint:
+                case WorldPoiKind.Resonance: State.TryActivateDiscovery(poi); break;
+                case WorldPoiKind.IronCrow:
+                    if (!State.TryCollectIronCrow(poi, IsNight)) return false;
+                    ShowNotice("Corvos de ferro: " + State.IronCrowCount);
+                    return true;
+                case WorldPoiKind.Mission: ChapterRequested?.Invoke(poi.Interaction); break;
+                case WorldPoiKind.Secret:
+                    SecretExamined?.Invoke(poi);
+                    if (poi.Interaction == "cut") TrySolveNearbySecret("cut");
+                    break;
+            }
+            ShowNotice(State.ReadSignpost(poi) ?? poi.Description);
+            return true;
+        }
+
+        private void ShowNotice(string value)
+        {
+            notice = value;
+            noticeUntil = Time.unscaledTime + 5;
+        }
+
+        private void OnGUI()
+        {
+            if (mapOpen || world == null) return;
+            GUI.Box(new Rect(16, 16, 248, 30), $"{State.ActiveHeroId.ToUpperInvariant()}   Fôlego {State.Stamina:0}%   {world.Clock.Hour:00.0} h");
+            if (Time.unscaledTime < noticeUntil)
+                GUI.Box(new Rect(16, Screen.height - 80, Mathf.Min(730, Screen.width - 32), 54), notice);
+            else if (nearbyDungeon != null || nearbyPoi != null)
+                GUI.Box(new Rect(16, Screen.height - 62, 390, 36), "E  •  " + (nearbyDungeon?.Name ?? nearbyPoi.Name));
         }
 
         private void OnTriggerEnter(Collider other)
@@ -101,12 +287,13 @@ namespace VAT.Runtime.World
 
         private void OnTriggerExit(Collider other)
         {
-            if (waterVolumes.Remove(other) && waterVolumes.Count == 0) State.SetDeepWater(false);
+            if (waterVolumes.Remove(other) && waterVolumes.Count == 0 && !inTerrainWater) State.SetDeepWater(false);
         }
 
         private void OnDisable()
         {
             waterVolumes.Clear();
+            inTerrainWater = false;
             State.SetDeepWater(false);
         }
 
