@@ -3,7 +3,7 @@
 blender -b --python-exit-code 1 --python Tools/blender/generate_trio_models.py -- [--output DIR] [--preview DIR]
 """
 import argparse
-from math import cos, pi, sin
+from math import cos, exp, pi, sin
 from pathlib import Path
 import sys
 
@@ -22,6 +22,7 @@ PALETTE = {
     "wrap-shadow": "a8a9a0", "green": "263e36", "green-edge": "415750", "green-steel": "588a6a",
     "ivory": "e4e1d6", "ivory-shadow": "aaa99e", "hair-blue": "161d2c", "hair-blue-light": "2a374e",
     "hair-dark": "222020", "hair-dark-light": "403a3a", "hair-white": "d4dfef", "hair-white-light": "eef4ff",
+    "face": "ffffff", "iris": "ffffff",
 }
 PROFILES = {
     "Shinkai": (.175, .125, "gold", "hair-blue", "hair-blue-light"),
@@ -30,9 +31,15 @@ PROFILES = {
 }
 SEGMENTS = 20
 MATERIALS = {}
+CLOTH = {"coal", "coal-edge", "shirt", "shirt-shadow", "navy", "navy-edge", "dark-blue", "ivory",
+         "ivory-shadow", "green", "green-edge", "wrap", "wrap-shadow", "leather"}
+TEXTURES = Path(__file__).resolve().parents[2] / "Assets/_Project/Art/Textures/Characters"
+CHARACTER = None
 
 
-def reset():
+def reset(character=None):
+    global CHARACTER
+    CHARACTER = character
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = "METRIC"
     MATERIALS.clear()
@@ -42,12 +49,39 @@ def material(name):
     if name not in MATERIALS:
         values = bytes.fromhex(PALETTE[name])
         rgb = tuple((v / 255 / 12.92 if v < 11 else ((v / 255 + .055) / 1.055) ** 2.4) for v in values)
-        mat = bpy.data.materials.new("VAT/" + name)
+        mat = bpy.data.materials.new(("VAT_" if CHARACTER else "VAT/") + name)
         mat.diffuse_color = (*rgb, 1)
         mat.use_nodes = True
         shader = mat.node_tree.nodes.get("Principled BSDF")
         shader.inputs["Base Color"].default_value = mat.diffuse_color
         shader.inputs["Roughness"].default_value = .34 if name in {"steel", "silver", "brass", "green-steel", "steel-edge"} else .65
+        if CHARACTER:
+            texture = {"face": "Face", "iris": "Iris"}.get(name)
+            if name.startswith("hair-"):
+                texture = "Hair"
+            elif name in CLOTH:
+                texture = "Cloth"
+            if texture:
+                nodes, links = mat.node_tree.nodes, mat.node_tree.links
+                albedo = nodes.new("ShaderNodeTexImage")
+                albedo.image = bpy.data.images.load(str(TEXTURES / CHARACTER / (texture + ".png")), check_existing=True)
+                if texture in {"Face", "Iris"}:
+                    links.new(albedo.outputs["Color"], shader.inputs["Base Color"])
+                else:
+                    mix = nodes.new("ShaderNodeMixRGB")
+                    mix.blend_type = "MULTIPLY"
+                    mix.inputs[0].default_value = 1
+                    mix.inputs[2].default_value = mat.diffuse_color
+                    links.new(albedo.outputs["Color"], mix.inputs[1])
+                    links.new(mix.outputs[0], shader.inputs["Base Color"])
+                if texture == "Cloth":
+                    image = nodes.new("ShaderNodeTexImage")
+                    image.image = bpy.data.images.load(str(TEXTURES / CHARACTER / "ClothNormal.png"), check_existing=True)
+                    image.image.colorspace_settings.name = "Non-Color"
+                    bump = nodes.new("ShaderNodeNormalMap")
+                    bump.inputs["Strength"].default_value = .3
+                    links.new(image.outputs["Color"], bump.inputs["Color"])
+                    links.new(bump.outputs["Normal"], shader.inputs["Normal"])
         MATERIALS[name] = mat
     return MATERIALS[name]
 
@@ -96,15 +130,40 @@ def mesh(name, vertices, faces, color, rig=None, weights=None, smooth=True, uv_f
     return obj
 
 
+def cubic(a, b, c, d, t):
+    return b + .5*t*(c-a + t*(2*a-5*b+4*c-d + t*(3*b-a-3*c+d)))
+
+
+def refine(rows, weights, cuts):
+    if cuts == 1:
+        return rows, weights
+    rows = [tuple(Vector(v) if i < 3 else v for i, v in enumerate(row)) for row in rows]
+    dense, skin = [], []
+    for i in range(len(rows)-1):
+        a, b, c, d = rows[max(0,i-1)], rows[i], rows[i+1], rows[min(len(rows)-1,i+2)]
+        for j in range(cuts):
+            t = j/cuts
+            row = [cubic(*values, t) for values in zip(a,b,c,d)]
+            dense.append((*row[:3], max(.00012,row[3]), max(.00012,row[4])))
+            if isinstance(weights, list):
+                lo, hi = weights[i], weights[i+1]
+                skin.append({bone: value for bone in lo.keys() | hi.keys()
+                             if (value := lo.get(bone,0)*(1-t)+hi.get(bone,0)*t) > .00001})
+    return dense + [rows[-1]], (skin+[weights[-1]] if isinstance(weights, list) else weights)
+
+
 def rings(name, rows, color, rig=None, weights=None, segments=SEGMENTS, angular=(0, 2*pi),
-          cap=True, wave=0, smooth=True):
+          cap=True, wave=0, smooth=True, cuts=1, relief=None):
+    rows, weights = refine(rows, weights, cuts)
     full = angular == (0, 2*pi)
     vertices, faces, uvs = [], [], []
-    for center, a, b, rx, ry in rows:
+    for row, (center, a, b, rx, ry) in enumerate(rows):
+        t = row/(len(rows)-1)
         for i in range(segments):
             angle = angular[0] + (angular[1] - angular[0]) * i / (segments if full else segments - 1)
-            r = 1 + wave * (cos(5*angle) + .43*cos(9*angle))
-            vertices.append(Vector(center) + Vector(a)*(r*rx*cos(angle)) + Vector(b)*(r*ry*sin(angle)))
+            r = 1 + wave * (cos(5*angle + 2.1*t) + .43*cos(9*angle - 3.3*t))
+            point = Vector(center) + Vector(a)*(r*rx*cos(angle)) + Vector(b)*(r*ry*sin(angle))
+            vertices.append(point if relief is None else relief(point, angle, t))
     for row in range(len(rows)-1):
         for i in range(segments if full else segments-1):
             j = (i+1) % segments
@@ -129,7 +188,23 @@ def horizontal(name, profile, color, rig, weights, **options):
     return rings(name, rows, color, rig, weights, **options)
 
 
-def tube(name, path, color, rig=None, weights=None, segments=12, wave=0):
+def hem(obj, thickness):
+    modifier = obj.modifiers.new("Espessura do tecido", "SOLIDIFY")
+    modifier.thickness = thickness
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_move_up(modifier=modifier.name)
+    surface_faces = len(obj.data.polygons)
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    uv = obj.data.uv_layers.active.data
+    for polygon in list(obj.data.polygons)[2*surface_faces:]:
+        loops = polygon.loop_indices
+        length = max(.008, min(.45, polygon.area / thickness))
+        for loop, coordinate in zip(loops, ((0,.95),(length,.95),(length,.966),(0,.966))):
+            uv[loop].uv = coordinate
+    return obj
+
+
+def tube(name, path, color, rig=None, weights=None, segments=12, wave=0, cuts=1):
     points = [Vector(row[0]) for row in path]
     rows = []
     for i, (_, rx, ry) in enumerate(path):
@@ -139,7 +214,7 @@ def tube(name, path, color, rig=None, weights=None, segments=12, wave=0):
             cross = Vector((1,0,0)).cross(axis)
         cross.normalize()
         rows.append((points[i], cross, axis.cross(cross), rx, ry))
-    return rings(name, rows, color, rig, weights, segments=segments, wave=wave)
+    return rings(name, rows, color, rig, weights, segments=segments, wave=wave, cuts=cuts)
 
 
 def line(name, pts, width, color, rig=None, bone=None):
@@ -222,7 +297,7 @@ def torso(name, width, depth, rig):
                (1.445,.62,.67),(1.463,.36,.49)]
     profile = [(z,0,.008,width*w,depth*d) for z,w,d in outline]
     def layer(label, pr, color, **options):
-        return horizontal(label, pr, color, rig, [body_weights(row[0]) for row in pr], **options)
+        return horizontal(label, pr, color, rig, [body_weights(row[0]) for row in pr], cuts=2, segments=28, **options)
     if thomas:
         layer("Casaca de academia",profile[1:],"navy",wave=.026)
         layer("Bascos da casaca",[(z,0,0,width*w,depth*d) for z,w,d in
@@ -246,8 +321,9 @@ def torso(name, width, depth, rig):
         open_angle = (-.99, pi+.99) if green else (-1.15,pi+1.15)
         layer("Pele e tronco" if green else "Camisa branca",[(z,x,y,rx*.935,ry*.956) for z,x,y,rx,ry in profile[1:]],
               "skin" if green else "shirt",wave=.025)
-        layer("Uniforme verde" if green else "Casaco preto aberto",[(z,x,y,rx*1.027,ry*1.04) for z,x,y,rx,ry in profile[1:]],
-              "green" if green else "coal",angular=open_angle,cap=False,wave=.043)
+        hem(layer("Uniforme verde" if green else "Casaco preto aberto",
+            [(z,x,y,rx*1.027,ry*1.04) for z,x,y,rx,ry in profile[1:]],
+            "green" if green else "coal",angular=open_angle,cap=False,wave=.053), .0025)
         for s in (-1,1):
             if green:
                 line("Vivo da lapela verde",[(s*.041,-.064,1.492),(s*.051,-.097,1.414),
@@ -313,11 +389,17 @@ def arm_and_hand(name, rig, side, points):
         shape = [(p, r*(1+.85*i/7), t*(1+.85*i/7)) for i,(p,r,t) in enumerate(shape)]
     tube("Manga "+side,shape,"ivory" if green else ("navy" if thomas else "coal"),rig,
          [blend("Chest",upper,.34),blend("Chest",upper,.83),{upper:1},{upper:1},
-          blend(upper,lower,.5),{lower:1},{lower:1},{lower:1}],segments=24,wave=.048)
-    p=cuff.lerp(elbow,.14)
+          blend(upper,lower,.5),{lower:1},{lower:1},{lower:1}],segments=28,wave=.064,cuts=2)
     edge=shape[-1][1:]
-    tube("Punho da manga "+side,[(p,edge[0]*1.03,edge[1]*1.04),(cuff,edge[0]*1.02,edge[1]*1.02)],
-         "ivory-shadow" if green else ("silver" if thomas else "shirt-shadow"),rig,lower,segments=20)
+    cuff_color = "ivory-shadow" if green else "navy-edge" if thomas else "coal-edge"
+    cuff_edge = cuff.lerp(wrist,.08)
+    tube("Punho da manga "+side,[(cuff.lerp(elbow,.11),edge[0]*1.12,edge[1]*1.12),
+         (cuff,edge[0]*1.12,edge[1]*1.12),(cuff_edge,edge[0]*1.02,edge[1]*1.02)],
+         cuff_color,rig,lower,segments=28)
+    if not green:
+        end=cuff.lerp(wrist,.29)
+        tube("Friso do punho "+side,[(cuff_edge,edge[0]*.86,edge[1]*.86),(end,.033,.032)],
+             "silver" if thomas else "shirt",rig,lower,segments=24)
     tube("Antebraço "+side,[(cuff.lerp(elbow,.1),.030,.029),(cuff.lerp(wrist,.45),.027,.023),
          (wrist,.024,.018)],"skin",rig,[{lower:1},{lower:1},blend(lower,hand,.50)])
     line("Costura da manga "+side,[(p.x,p.y-r*.9,p.z) for p,r,_ in shape[2:]],.0026,
@@ -354,7 +436,7 @@ def legs_and_boots(name, rig, side, points):
     horizontal("Pernas com pregas "+side,shape,cloth,rig,[{lower:1} if z<.5 else
         blend(lower,upper,max(0,min(1,(z-.50)/.13))) if z<.63 else
         blend(upper,"Hips",.40 if z>.90 else .12 if z>.81 else 0)
-        for z,*_ in shape],segments=32,wave=.085 if green else .047)
+        for z,*_ in shape],segments=36,wave=.103 if green else .065,cuts=2)
     for off in (-1,1):
         crease=[(x+off*rx*.46,y-ry*.91,z) for z,x,y,rx,ry in shape[1:5]]
         line("Prega frontal "+side,crease,.0028,"green-edge" if green else ("navy-edge" if thomas else "rubber"),rig,lower)
@@ -400,17 +482,28 @@ def legs_and_boots(name, rig, side, points):
 
 
 def face(name, rig):
-    _,_, iris, _,_ = PROFILES[name]
     horizontal("Pescoço",[(1.425,0,.001,.053,.053),(1.482,0,.001,.048,.047),
         (1.545,0,.004,.053,.047)],"skin",rig,[{"Chest":1},{"Neck":1},{"Head":1}])
     profile = [(1.508,0,-.041,.019,.024),(1.518,0,-.032,.040,.034),(1.540,0,-.010,.063,.047),
         (1.565,0,.000,.084,.064),(1.588,0,.004,.093,.075),(1.620,0,.007,.095,.084),
         (1.651,0,.011,.096,.091),(1.684,0,.020,.093,.091),(1.717,0,.027,.082,.080),
         (1.745,0,.026,.048,.054),(1.755,0,.024,.012,.016)]
-    horizontal("Cabeça com maxilar esculpido",profile,"skin",rig,"Head",segments=44)
-    tube("Ponte do nariz",[((0,-.069,1.623),.008,.007),((0,-.080,1.604),.009,.010),
-         ((0,-.093,1.578),.012,.015),((0,-.086,1.568),.009,.008),((0,-.073,1.566),.003,.004)],
-         "skin",rig,"Head",segments=16)
+    def expression(p, angle, _):
+        if sin(angle) >= 0:
+            return p
+        x, z = abs(p.x), p.z
+        socket = .008*exp(-((x-.042)/.029)**2 - ((z-1.616)/.018)**2)
+        brow = .007*exp(-((x-.043)/.031)**2 - ((z-1.642)/.011)**2)
+        cheek = .006*exp(-((x-.056)/.028)**2 - ((z-1.584)/.022)**2)
+        bridge = .023*exp(-(x/.014)**2 - ((z-1.601)/.026)**2)
+        nose_tip = .021*exp(-(x/.017)**2 - ((z-1.578)/.009)**2)
+        p.y += socket - brow - cheek - bridge - nose_tip
+        if name == "Thomas":
+            p.x *= 1.035
+        elif name == "Mikhail":
+            p.x *= 1 + .060*exp(-((z-1.55)/.042)**2)
+        return p
+    horizontal("Cabeça com maxilar esculpido",profile,"face",rig,"Head",segments=80,cuts=3,relief=expression)
     line("Boca",[(-.021,-.068,1.547),(-.009,-.074,1.546),(0,-.076,1.546),
          (.010,-.073,1.546),(.020,-.068,1.548)],.0017,"lip",rig,"Head")
     for s in (-1,1):
@@ -420,64 +513,97 @@ def face(name, rig):
                  (s*.078,-.053,1.623),(s*.062,-.069,1.609),(s*.038,-.082,1.607)]
         plate("Olho branco",outline,"eye-white",rig,"Head",.013)
         ellipsoid("Íris",(s*.041,-.080,1.616),(.012,.007,.010),"ink",rig,"Head",20,10)
-        ellipsoid("Cor da íris",(s*.041,-.085,1.616),(.0095,.0042,.0085),iris,rig,"Head",20,10)
-        ellipsoid("Pupila",(s*.041,-.089,1.616),(.0043,.0019,.0058),"ink",rig,"Head",14,8)
+        lens = ellipsoid("Íris pintada",(s*.041,-.085,1.616),(.0103,.0052,.0091),"iris",rig,"Head",24,14)
+        uv = lens.data.uv_layers.active
+        for polygon in lens.data.polygons:
+            if polygon.loop_total != 4:
+                continue
+            for index in polygon.loop_indices:
+                x, _, z = lens.data.vertices[lens.data.loops[index].vertex_index].co
+                uv.data[index].uv = (.5+(x-s*.041)/.0206, .5+(z-1.616)/.0182)
         ellipsoid("Brilho ocular",(s*.037,-.0918,1.621),(.003,.0011,.003),"eye-light",rig,"Head",12,6)
         line("Pálpebra superior",outline[:4],.0026,"ink",rig,"Head")
         line("Pálpebra inferior",outline[3:]+outline[:1],.0010,"skin-shadow",rig,"Head")
         plate("Sobrancelha",[(s*.017,-.081,1.637),(s*.050,-.078,1.647),(s*.077,-.060,1.644),
               (s*.058,-.073,1.639),(s*.029,-.080,1.634)],"ink",rig,"Head")
-        if name=="Mikhail":
-            line("Marca na bochecha",[(s*.066,-.067,1.603),(s*.059,-.072,1.595),
-                 (s*.069,-.059,1.585)],.002,"skin-shadow",rig,"Head")
+
+
+def lock(label, root, bend, tip, width, color, rig):
+    root, bend, tip = map(Vector, (root, bend, tip))
+    path = []
+    for i in range(10):
+        t = i/9
+        center = (1-t)**2*root + 2*(1-t)*t*bend + t*t*tip
+        taper = max(.016, (1-t)**.74 * (.68 + .60*sin(pi*t)))
+        path.append((center, width*taper, width*(.61-.12*t)*taper))
+    tube(label, path, color, rig, "Head", segments=18, wave=.098)
 
 
 def hair(name, rig):
     from random import Random
-    rng=Random(412+list(PROFILES).index(name))
-    _,_,_,base,light=PROFILES[name]
-    horizontal("Raiz da cabeleira",[(1.618,0,.038,.090,.055),(1.655,0,.021,.101,.083),
-        (1.698,0,.015,.109,.099),(1.734,0,.016,.095,.084),
-        (1.775,0,.019,.057,.057),(1.789,0,.021,.012,.012)],base,rig,"Head",segments=34,wave=.055)
-    for tier,count in enumerate((12,13,9)):
+    rng = Random(412+list(PROFILES).index(name))
+    _, _, _, base, light = PROFILES[name]
+    silver = name == "Thomas"
+    green = name == "Mikhail"
+    horizontal("Raiz da cabeleira",[(1.605,0,.057,.075,.041),(1.639,0,.039,.098,.073),
+        (1.681,0,.022,.104,.097),(1.719,0,.019,.102,.096),(1.751,0,.020,.081,.079),
+        (1.780,0,.021,.048,.049),(1.797,0,.025,.012,.013)],base,rig,"Head",segments=48,cuts=2,wave=.038)
+    for tier, count in enumerate((14, 19, 15, 10)):
         for i in range(count):
-            a=2*pi*(i+.30*tier)/count
-            if tier==0 and sin(a)<-.42:
+            a = 2*pi*(i+.41*tier)/count
+            if tier < 2 and sin(a) < -.33:
                 continue
-            outward=Vector((cos(a),sin(a),0))
-            side=Vector((-sin(a),cos(a),0))
-            z=(1.665,1.691,1.753)[tier]+rng.uniform(-.010,.014)
-            radius=(.075,.068,.034)[tier]
-            root=outward*radius+Vector((0,.018,z))
-            short=(.066,.088,.068)[tier]*rng.uniform(.68,1.24)
-            curl=.040 if name=="Thomas" else -.024 if name=="Mikhail" else .017
-            lift=(-.019,.038,.050)[tier]*rng.uniform(.55,1.40)
-            tip=root+outward*short+side*curl+Vector((-.020 if tier==2 else 0,
-                .023 if tier==2 else 0,lift))
-            arc=(tip-root)
-            tube("Mecha em camadas",[(root,.023,.015),(root+arc*.32+Vector((0,0,.021)),.023,.014),
-                 (root+arc*.67+side*curl*.34+Vector((0,0,.018)),.013,.009),
-                 (root+arc*.88+side*curl*.24+Vector((0,0,.011)),.005,.005),(tip,.0003,.0004)],
-                 light if i%4==0 and tier>0 else base,rig,"Head",segments=10)
-    for i,(start,end) in enumerate([
-            ((-.063,-.060,1.747),(-.086,-.051,1.584)),
-            ((-.040,-.073,1.754),(-.045,-.092,1.632)),
-            ((-.020,-.077,1.765),(-.007,-.100,1.609)),
-            ((.005,-.077,1.755),(.026,-.103,1.640)),
-            ((.031,-.068,1.758),(.059,-.091,1.627)),
-            ((.059,-.057,1.746),(.091,-.052,1.586)),
-            ((.077,-.035,1.730),(.102,-.041,1.620)),
-            ((-.083,-.022,1.719),(-.111,-.026,1.614)),
-    ]):
-        root,tip=Vector(start),Vector(end)
-        if name=="Thomas" and i==2:
-            tip.x += .026
-        if name=="Mikhail" and i==2:
-            tip.z -= .014
-        mid=root.lerp(tip,.42)+Vector((.014 if name=="Thomas" else -.008,-.031,.012))
-        tube("Franja",[(root,.022,.017),(mid,.022,.014),(mid.lerp(tip,.53),.015,.008),
-              (tip,.0007,.001)],"hair-dark" if name=="Thomas" and i==2 else light if i in (1,4) else base,
-              rig,"Head",segments=11)
+            outward = Vector((cos(a),sin(a),0))
+            side = Vector((-sin(a),cos(a),0))
+            z = (1.674,1.705,1.742,1.773)[tier]+rng.uniform(-.008,.010)
+            radius = (.089,.089,.065,.037)[tier]
+            root = outward*radius+Vector((0,.022,z))
+            reach = (.049,.074,.081,.061)[tier]*rng.uniform(.75,1.15)
+            turn = (.047 if silver else -.031 if green else .020)*rng.uniform(.60,1.15)
+            lift = (-.059,-.011,.037,.059)[tier]*rng.uniform(.54,1.20)
+            tip = root + outward*reach + side*turn + Vector((0,0,lift))
+            bend = root + outward*(reach*.45) - side*(turn*.43) + Vector((0,0,.035+tier*.004))
+            lock("Mecha da nuca e coroa",root,bend,tip,rng.uniform(.014,.025),
+                 light if i%5==3 and tier>0 else base,rig)
+
+    fringes = {
+        "Shinkai": [
+            ((-.080,-.030,1.718),(-.109,-.087,1.667),(-.104,-.057,1.593)),
+            ((-.063,-.056,1.746),(-.082,-.108,1.694),(-.066,-.088,1.618)),
+            ((-.043,-.073,1.763),(-.061,-.124,1.712),(-.026,-.100,1.631)),
+            ((-.024,-.071,1.763),(.003,-.127,1.734),(-.011,-.100,1.607)),
+            ((.010,-.074,1.768),(.042,-.120,1.730),(.030,-.101,1.632)),
+            ((.036,-.061,1.755),(.070,-.112,1.713),(.064,-.087,1.626)),
+            ((.057,-.050,1.742),(.102,-.101,1.690),(.084,-.068,1.609)),
+            ((.082,-.035,1.712),(.115,-.072,1.681),(.107,-.047,1.607)),
+        ],
+        "Thomas": [
+            ((-.076,-.029,1.721),(-.129,-.079,1.678),(-.097,-.061,1.603)),
+            ((-.057,-.058,1.747),(-.111,-.111,1.702),(-.066,-.082,1.630)),
+            ((-.020,-.066,1.780),(-.080,-.126,1.734),(-.017,-.098,1.655)),
+            ((.004,-.060,1.776),(-.050,-.128,1.753),(.018,-.105,1.624)),
+            ((.020,-.066,1.773),(.091,-.123,1.739),(.043,-.100,1.637)),
+            ((.044,-.052,1.760),(.121,-.103,1.719),(.070,-.078,1.631)),
+            ((.066,-.038,1.739),(.123,-.077,1.693),(.086,-.066,1.608)),
+        ],
+        "Mikhail": [
+            ((-.081,-.038,1.721),(-.126,-.080,1.677),(-.094,-.052,1.596)),
+            ((-.061,-.056,1.753),(-.110,-.123,1.711),(-.073,-.078,1.625)),
+            ((-.038,-.050,1.775),(-.090,-.126,1.733),(-.044,-.101,1.613)),
+            ((-.012,-.052,1.779),(-.063,-.128,1.761),(-.021,-.103,1.601)),
+            ((.025,-.059,1.775),(.069,-.121,1.743),(.029,-.102,1.626)),
+            ((.042,-.050,1.760),(.114,-.111,1.726),(.066,-.084,1.628)),
+            ((.073,-.036,1.735),(.122,-.083,1.699),(.100,-.055,1.605)),
+        ],
+    }
+    for i, (root, bend, tip) in enumerate(fringes[name]):
+        color = "hair-dark" if silver and i == 3 else light if i in (2,4) else base
+        lock("Franja esculpida", root, bend, tip, .023 if i else .018, color, rig)
+    for s in (-1,1):
+        for i in range(4):
+            z = 1.689+i*.019
+            lock("Camada da têmpora", (s*.082,-.015,z), (s*(.127+.003*i),-.038,z+.012),
+                 (s*(.105+.004*i),-.006,z-.050), .0145, base, rig)
 
 def sword(green):
     steel, wrap = ("green-steel","green") if green else ("steel","leather")
@@ -570,7 +696,7 @@ def accessory(name, generate, green, rig=None):
 
 
 def make_character(name):
-    reset()
+    reset(name)
     width,depth,*_=PROFILES[name]
     rig, landmarks=rig_for(name,width)
     torso(name,width,depth,rig)
@@ -594,33 +720,44 @@ def export(path):
     print(f"Exportado: {path.name}",flush=True)
 
 
-def preview(path, detail=False):
+def preview(path, detail=False, three_quarter=False):
     scene=bpy.context.scene
-    scene.render.engine="BLENDER_WORKBENCH"
-    shading=scene.display.shading
-    shading.light="STUDIO"
-    shading.show_specular_highlight=False
-    shading.color_type="MATERIAL"
-    shading.show_shadows=True
-    shading.show_cavity=True
-    shading.cavity_type="BOTH"
-    shading.background_type="WORLD"
+    scene.render.engine="BLENDER_EEVEE"
+    scene.eevee.taa_render_samples=16
     scene.world=bpy.data.worlds.new("VAT Preview")
-    scene.world.color=(.34,.34,.34)
+    scene.world.use_nodes=True
+    scene.world.node_tree.nodes["Background"].inputs["Color"].default_value=(.19,.22,.26,1)
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value=.6
     scene.view_settings.view_transform="Standard"
+    subject=Vector((0,0,1.20))
+    lights=[]
+    for location,power,color,size in [
+        ((-2.5,-3,3.7),355,(1,.85,.73),2.8),
+        ((2.4,-2.4,2.6),240,(.73,.85,1),2.5),
+        ((.7,1.9,2.8),310,(.79,.88,1),2.0),
+    ]:
+        lamp=bpy.data.lights.new("VAT Softbox", "AREA")
+        lamp.energy, lamp.color, lamp.size = power, color, size
+        obj=bpy.data.objects.new(lamp.name, lamp)
+        scene.collection.objects.link(obj)
+        obj.location=location
+        obj.rotation_euler=(subject-obj.location).to_track_quat("-Z","Y").to_euler()
+        lights.append(obj)
     cam=bpy.data.objects.new("VAT Preview",bpy.data.cameras.new("VAT Preview"))
     scene.collection.objects.link(cam)
     scene.camera=cam
-    cam.location=(.28,-3.8,1.62) if detail else (.72,-4.8,1.43)
-    focus=Vector((0,0,1.61 if detail else .94))
+    cam.location=((2.55 if three_quarter else 0),-3.8,1.65 if detail else 1.15)
+    focus=Vector((0,0,1.63 if detail else .94))
     cam.rotation_euler=(focus-cam.location).to_track_quat("-Z","Y").to_euler()
     cam.data.type="ORTHO"
-    cam.data.ortho_scale=.44 if detail else 2.06
+    cam.data.ortho_scale=.49 if detail else 2.06
     scene.render.resolution_x=620 if detail else 720
     scene.render.resolution_y=620 if detail else 1000
     scene.render.resolution_percentage=100
     scene.render.filepath=str(path)
     bpy.ops.render.render(write_still=True)
+    for light in lights:
+        bpy.data.objects.remove(light,do_unlink=True)
     bpy.data.objects.remove(cam,do_unlink=True)
 
 
@@ -629,6 +766,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,default=repo/"Assets/_Project/Art/Models")
     parser.add_argument("--preview",type=Path)
+    parser.add_argument("--characters-only",action="store_true")
     args=parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
     args.output.mkdir(exist_ok=True,parents=True)
     if args.preview:
@@ -638,7 +776,10 @@ def main():
         export(args.output/(name+".fbx"))
         if args.preview:
             preview(args.preview/(name+".png"))
-            preview(args.preview/(name+"_Face.png"),detail=True)
+            preview(args.preview/(name+"_ThreeQuarter.png"),three_quarter=True)
+            preview(args.preview/(name+"_Face.png"),detail=True,three_quarter=True)
+    if args.characters_only:
+        return
     for name in ("Shinkai","Mikhail"):
         reset()
         accessory(name+"_Katana",sword,name=="Mikhail")

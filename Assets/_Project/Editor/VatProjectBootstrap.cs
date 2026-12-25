@@ -163,12 +163,40 @@ namespace VAT.Editor
                     var slot = source != null ? source.name : "Default";
                     var color = source != null && source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor")
                         : source != null && source.HasProperty("_Color") ? source.color : Color.gray;
-                    return CreateMaterial(shader, $"Fighter {SafeName(slot)}", color);
+                    return CreateFighterMaterial(name, shader, slot, color);
                 }).ToArray();
                 renderer.sharedMaterials = palette;
             }
             return new PrologueVerticalSliceController.HeroActor
                 { Id = name.ToLowerInvariant(), Fighter = fighter, Visual = visual };
+        }
+
+        private static Material CreateFighterMaterial(string hero, Shader shader, string slot, Color color)
+        {
+            var part = slot.StartsWith("VAT_", StringComparison.Ordinal) ? slot.Substring(4) : slot;
+            var map = part switch
+            {
+                "face" => "Face",
+                "iris" => "Iris",
+                "hair-blue" or "hair-blue-light" or "hair-dark" or "hair-dark-light" or
+                    "hair-white" or "hair-white-light" => "Hair",
+                "coal" or "coal-edge" or "shirt" or "shirt-shadow" or "navy" or "navy-edge" or
+                    "dark-blue" or "ivory" or "ivory-shadow" or "green" or "green-edge" or
+                    "wrap" or "wrap-shadow" or "leather" => "Cloth",
+                _ => null
+            };
+            var folder = $"Art/Textures/Characters/{hero}";
+            var albedo = map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
+            if (albedo != null && (map == "Face" || map == "Iris")) color = Color.white;
+            var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
+            material.SetColor("_BaseColor", color);
+            material.SetTexture("_BaseMap", albedo);
+            var normal = map == "Cloth" ? Load<Texture2D>($"{folder}/ClothNormal.png") : null;
+            material.SetTexture("_BumpMap", normal);
+            if (normal != null) material.EnableKeyword("_NORMALMAP");
+            else material.DisableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         private static FighterController CreateFighter(string name, Transform parent, Vector3 worldPosition,

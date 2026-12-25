@@ -4,6 +4,8 @@ Shader "VAT/AnimeCelLit"
     {
         [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        [Normal] _BumpMap("Fabric Normal", 2D) = "bump" {}
+        _BumpScale("Fabric Relief", Range(0, 1)) = 0.3
         _ShadowColor("Warm Shadow Tint", Color) = (0.52, 0.29, 0.31, 1)
         _MidColor("Midtone Tint", Color) = (0.86, 0.69, 0.62, 1)
         [Toggle] _UseMidTone("Use Midtone (Three Bands)", Float) = 1
@@ -32,12 +34,14 @@ Shader "VAT/AnimeCelLit"
             half _UseMidTone, _ShadowThreshold, _LightThreshold, _BandSoftness;
             half _AmbientStrength, _RimStrength, _RimPower, _OutlineEnabled;
             float _OutlineWidth;
+            half _BumpScale;
         CBUFFER_END
 
         struct Attributes
         {
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
+            float4 tangentOS : TANGENT;
             float2 uv : TEXCOORD0;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
@@ -75,6 +79,7 @@ Shader "VAT/AnimeCelLit"
             #pragma fragment CelFragment
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
+            #pragma shader_feature_local _NORMALMAP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
@@ -82,6 +87,10 @@ Shader "VAT/AnimeCelLit"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            #if defined(_NORMALMAP)
+            TEXTURE2D(_BumpMap);
+            SAMPLER(sampler_BumpMap);
+            #endif
 
             struct CelVaryings
             {
@@ -90,6 +99,9 @@ Shader "VAT/AnimeCelLit"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 half fog : TEXCOORD3;
+                #if defined(_NORMALMAP)
+                half4 tangentWS : TEXCOORD5;
+                #endif
                 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
                 float4 shadowCoord : TEXCOORD4;
                 #endif
@@ -105,6 +117,10 @@ Shader "VAT/AnimeCelLit"
                 output.positionCS = position.positionCS;
                 output.positionWS = position.positionWS;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                #if defined(_NORMALMAP)
+                output.tangentWS = half4(TransformObjectToWorldDir(input.tangentOS.xyz),
+                    input.tangentOS.w * GetOddNegativeScale());
+                #endif
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.fog = ComputeFogFactor(position.positionCS.z);
                 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
@@ -130,6 +146,12 @@ Shader "VAT/AnimeCelLit"
                 #endif
                 Light key = GetMainLight(shadowCoord);
                 half3 normal = normalize(input.normalWS);
+                #if defined(_NORMALMAP)
+                half3 tangent = normalize(input.tangentWS.xyz);
+                half3 bitangent = cross(normal, tangent) * input.tangentWS.w;
+                half3 detail = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
+                normal = normalize(TransformTangentToWorld(detail, half3x3(tangent, bitangent, normal)));
+                #endif
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half facing = saturate(dot(normal, key.direction)) * key.shadowAttenuation;
                 half shadow = CelBand(facing, _ShadowThreshold);
