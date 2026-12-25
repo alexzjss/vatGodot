@@ -10,7 +10,7 @@ namespace VAT.Runtime.Story
     public sealed class DialogueStageDirector : MonoBehaviour
     {
         [Serializable]
-        private sealed class StageLocation
+        public sealed class StageLocation
         {
             public string Id;
             public GameObject Backdrop;
@@ -18,7 +18,16 @@ namespace VAT.Runtime.Story
             public Transform RightAnchor;
         }
 
+        [Serializable]
+        public sealed class ActorTemplate
+        {
+            public string Id;
+            public GameObject Visual;
+        }
+
         [SerializeField] private FighterDataSO[] cast = Array.Empty<FighterDataSO>();
+        [SerializeField] private ActorTemplate[] templates = Array.Empty<ActorTemplate>();
+        [SerializeField] private GameObject fallbackVisual;
         [SerializeField] private StageLocation[] locations = Array.Empty<StageLocation>();
         [SerializeField] private Transform leftAnchor;
         [SerializeField] private Transform rightAnchor;
@@ -33,6 +42,16 @@ namespace VAT.Runtime.Story
         private int nextLine;
 
         public DialogueNode Current { get; private set; }
+
+        public void ConfigureStage(Transform left, Transform right, ActorTemplate[] actorTemplates,
+            StageLocation[] stageLocations, GameObject npcPlaceholder)
+        {
+            leftAnchor = left;
+            rightAnchor = right;
+            templates = actorTemplates;
+            locations = stageLocations;
+            fallbackVisual = npcPlaceholder;
+        }
 
         public void Play(ChapterDataSO data)
         {
@@ -50,23 +69,33 @@ namespace VAT.Runtime.Story
         public void Advance()
         {
             if (chapter == null) return;
-            ClearActors();
             if (nextLine >= chapter.Dialogue.Count)
             {
                 chapter = null;
-                ClearStage();
-                narrationChanged.Invoke(false);
-                subtitleChanged.Invoke(string.Empty);
+                EndStage();
                 dialogueFinished.Invoke();
                 return;
             }
 
-            Current = chapter.Dialogue[nextLine++];
+            Present(chapter.Dialogue[nextLine++]);
+        }
+
+        public void Present(DialogueNode dialogue)
+        {
+            ClearActors();
+            Current = dialogue;
             if (!string.IsNullOrEmpty(Current.LocationId)) SetLocation(Current.LocationId);
             Place(Current.LeftSpeakers, stage?.LeftAnchor ?? leftAnchor, -1);
             Place(Current.RightSpeakers, stage?.RightAnchor ?? rightAnchor, 1);
             narrationChanged.Invoke(Current.IsNarration);
             subtitleChanged.Invoke(Current.Text);
+        }
+
+        public void EndStage()
+        {
+            ClearStage();
+            narrationChanged.Invoke(false);
+            subtitleChanged.Invoke(string.Empty);
         }
 
         private void SetLocation(string location)
@@ -75,7 +104,7 @@ namespace VAT.Runtime.Story
                 ? null
                 : Array.Find(locations, item => item != null && item.Id == location);
             foreach (var item in locations)
-                if (item?.Backdrop != null) item.Backdrop.SetActive(item == stage);
+                if (item?.Backdrop != null) item.Backdrop.SetActive(item.Backdrop == stage?.Backdrop);
         }
 
         private void Place(IReadOnlyList<string> ids, Transform anchor, int side)
@@ -84,10 +113,13 @@ namespace VAT.Runtime.Story
             for (var i = 0; i < ids.Count; i++)
             {
                 var fighter = Array.Find(cast, item => item != null && item.FighterId == ids[i]);
-                if (fighter == null || fighter.StagePrefab == null) continue;
-                var actor = Instantiate(fighter.StagePrefab, anchor, false);
+                var visual = fighter?.StagePrefab
+                    ?? Array.Find(templates, item => item != null && item.Id == ids[i])?.Visual ?? fallbackVisual;
+                if (visual == null) continue;
+                var actor = Instantiate(visual, anchor, false);
                 actor.transform.localPosition = Vector3.right * (side * i * castSpacing);
-                actor.transform.localRotation = Quaternion.identity;
+                actor.transform.localRotation = fighter == null ? Quaternion.Euler(0, 180 + side * 30, 0) : Quaternion.identity;
+                actor.SetActive(true);
                 actors.Add(actor);
             }
         }

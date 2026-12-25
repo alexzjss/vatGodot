@@ -28,6 +28,7 @@ namespace VAT.Runtime.Combat
         private float verticalSpeed;
         private float recovery;
         private float pendingDamage;
+        private bool tickCombat = true;
 
         private static readonly int StateParameter = Animator.StringToHash("CombatState");
         private static readonly int GroundedParameter = Animator.StringToHash("Grounded");
@@ -42,9 +43,9 @@ namespace VAT.Runtime.Combat
         {
             body = GetComponent<CharacterController>();
             if (animator == null) animator = GetComponent<Animator>();
-            Combat = new CombatStateMachine(data == null ? 100 : data.MaxHealth,
+            Combat ??= new CombatStateMachine(data == null ? 100 : data.MaxHealth,
                 data == null ? 30 : data.MaxGuard, data == null ? 0 : data.ExtraFlaskCharges);
-            Combo = new ComboSystem();
+            Combo ??= new ComboSystem();
         }
 
         public void Configure(FighterController target, Transform view, bool playerControlled)
@@ -54,10 +55,29 @@ namespace VAT.Runtime.Combat
             readPlayerInput = playerControlled;
         }
 
+        public void BindCombat(CombatStateMachine combat, ComboSystem combo)
+        {
+            Combat = combat;
+            Combo = combo;
+            tickCombat = false;
+            moveDirection = dashDirection = Vector3.zero;
+            verticalSpeed = recovery = pendingDamage = 0;
+        }
+
+        public void PlaceAt(Vector3 position)
+        {
+            var controller = body == null ? GetComponent<CharacterController>() : body;
+            var wasEnabled = controller.enabled;
+            controller.enabled = false;
+            transform.position = position;
+            controller.enabled = wasEnabled;
+            verticalSpeed = 0;
+        }
+
         private void Update()
         {
             var delta = Time.deltaTime;
-            Combat.Tick(delta);
+            if (tickCombat) Combat.Tick(delta);
             if (recovery > 0)
             {
                 recovery -= delta;

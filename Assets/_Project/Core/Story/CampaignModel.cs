@@ -11,13 +11,16 @@ namespace VAT.Core.Story
     public sealed class DialogueNode
     {
         public DialogueNode(IEnumerable<string> leftSpeakers, IEnumerable<string> rightSpeakers,
-            string locationId, string text, bool isNarration)
+            string locationId, string text, bool isNarration, string sourceChannel = null,
+            string sourceTimestamp = null)
         {
             LeftSpeakers = Array.AsReadOnly((leftSpeakers ?? Array.Empty<string>()).ToArray());
             RightSpeakers = Array.AsReadOnly((rightSpeakers ?? Array.Empty<string>()).ToArray());
             LocationId = locationId;
             Text = text ?? throw new ArgumentNullException(nameof(text));
             IsNarration = isNarration;
+            SourceChannel = sourceChannel;
+            SourceTimestamp = sourceTimestamp;
         }
 
         public IReadOnlyList<string> LeftSpeakers { get; }
@@ -25,6 +28,8 @@ namespace VAT.Core.Story
         public string LocationId { get; }
         public string Text { get; }
         public bool IsNarration { get; }
+        public string SourceChannel { get; }
+        public string SourceTimestamp { get; }
     }
 
     public sealed class CampaignChapter
@@ -43,16 +48,18 @@ namespace VAT.Core.Story
 
     public sealed class CampaignAct
     {
-        public CampaignAct(string id, string title, IEnumerable<CampaignChapter> chapters)
+        public CampaignAct(string id, string title, IEnumerable<CampaignChapter> chapters, bool isPlanned = false)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             Title = title ?? throw new ArgumentNullException(nameof(title));
             Chapters = Array.AsReadOnly((chapters ?? Array.Empty<CampaignChapter>()).ToArray());
+            IsPlanned = isPlanned;
         }
 
         public string Id { get; }
         public string Title { get; }
         public IReadOnlyList<CampaignChapter> Chapters { get; }
+        public bool IsPlanned { get; }
     }
 
     public sealed class CampaignModel

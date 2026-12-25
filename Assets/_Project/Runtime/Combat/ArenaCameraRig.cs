@@ -17,13 +17,15 @@ namespace VAT.Runtime.Combat
         private Vector3 axis = Vector3.forward;
         private bool framed;
         private bool skipCloseUp;
+        private float focusHeight = 0.45f;
 
         private void Awake() => view = GetComponent<Camera>();
 
-        public void SetTargets(FighterController player, Transform lockTarget)
+        public void SetTargets(FighterController player, Transform lockTarget, float actorFocusHeight = 0.45f)
         {
             fighter = player;
             target = lockTarget;
+            focusHeight = actorFocusHeight;
             framed = false;
         }
 
@@ -39,8 +41,9 @@ namespace VAT.Runtime.Combat
 
             if (!fighter.IsInUltimate) skipCloseUp = false;
             bool close = fighter.IsInUltimate && !skipCloseUp;
-            var chest = source.position + Vector3.up * 0.45f;
-            var focus = close || target == null ? chest : Vector3.Lerp(chest, target.position + Vector3.up * 0.55f, 0.4f);
+            var chest = source.position + Vector3.up * focusHeight;
+            var focus = close || target == null ? chest :
+                Vector3.Lerp(chest, target.position + Vector3.up * (focusHeight + 0.10f), 0.4f);
             var right = Vector3.Cross(Vector3.up, axis);
             var position = close
                 ? chest + axis * 2.2f + right * 1.2f + Vector3.up * 0.35f

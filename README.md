@@ -1,15 +1,25 @@
 # Vínculos Além do Tempo — Unity
 
-Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32f1)** com a **Universal Render Pipeline (URP)**. A proposta é um jogo de ação em 3D com visual de anime, combate em trio e uma campanha ligada pela exploração em mundo aberto. Este repositório contém a base técnica e uma arena de teste, não a campanha jogável. A versão web em `vatBattles` é referência de conteúdo e fonte para as ferramentas de migração, não uma dependência para jogar.
+Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32f1)** com a **Universal Render Pipeline (URP)**. A proposta é um jogo de ação em 3D com visual de anime, combate em trio e uma campanha ligada pela exploração em mundo aberto. A vertical slice cobre os três prólogos e o primeiro confronto, **Ataque ao Bunker**. A versão web em `vatBattles` é referência de conteúdo e fonte para as ferramentas de migração, não uma dependência para jogar.
 
 ## Abrir e testar no Unity
 
 1. Instale o editor **6000.0.32f1** pelo [Unity Hub](https://unity.com/download). No Hub, em **Projects → Add → Add project from disk**, selecione a raiz deste repositório (a pasta que contém `Assets`, `Packages` e `ProjectSettings`).
 2. Abra o projeto e aguarde a importação. O pipeline padrão em **Project Settings → Graphics** é `Assets/_Project/URP.asset`, com o **Universal Renderer** em modo **Forward**.
 3. Em **Edit → Project Settings → Player → Active Input Handling**, selecione **Input System Package (New)**. Reinicie o editor se solicitado. O UGUI 2.0 inclui TextMesh Pro; se for usá-lo, importe os recursos essenciais em **Window → TextMeshPro → Import TMP Essential Resources**.
-4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu salva uma cena em `Assets/_Project/Scenes/` com chão, luz direcional, câmera e personagens provisórios. Pressione **Play**; o chefe é um alvo passivo.
+4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio usa os FBXs próprios; Ômega, os NPCs e a cenografia ainda são provisórios.
 
-Na arena: **WASD** move, **J/clique esquerdo** dá golpe leve, **K** pesado, **Q** segura a guarda, **Shift** executa dash, **Espaço** esquiva, **H** usa o frasco, **E** usa a primeira habilidade equipada, **R** usa o supremo e **F** aciona Levante-se.
+| Ação | Teclado / mouse | Controle (nomes Xbox) |
+|---|---|---|
+| Avançar diálogo | Enter ou Espaço | A |
+| Mover | WASD | Analógico esquerdo |
+| Golpes leve / pesado | J ou clique esquerdo / K | X / Y |
+| Guarda / aparo | Q | LB |
+| Trocar de herói | Tab | RB |
+| Supremo / frasco / levantar | R / H / F | RT / ↑ no direcional / A |
+| Desistir com o trio caído / tentar novamente após derrota | Enter / Enter | Select / A |
+
+O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo carrega acertando golpes. Tentar novamente reinicia a batalha sem repetir os prólogos.
 
 Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
 
