@@ -407,8 +407,9 @@ namespace VAT.Runtime.UI
                     case MenuScreen.Epilogue: DrawEpilogue(root); break;
                 }
                 notice = Ui.Label(root, "", 19, MenuUi.Gold, .052f, .006f, .947f, .044f, TextAnchor.MiddleCenter);
-                var focus = previousFocus == null ? null : root.GetComponentsInChildren<Button>()
-                    .FirstOrDefault(button => button.interactable && button.name == previousFocus);
+                var focusName = previousFocus ?? (current == MenuScreen.CharacterSelect ? Flow.Selection.HeroInFocus : null);
+                var focus = focusName == null ? null : root.GetComponentsInChildren<Button>()
+                    .FirstOrDefault(button => button.interactable && button.name == focusName);
                 focus ??= Ui.FirstButton;
                 if (EventSystem.current != null && focus != null && focus.gameObject.activeInHierarchy)
                     EventSystem.current.SetSelectedGameObject(focus.gameObject);
