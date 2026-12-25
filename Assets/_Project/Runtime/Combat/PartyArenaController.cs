@@ -145,7 +145,7 @@ namespace VAT.Runtime.Combat
                 fighter.Combat.SetAllyGuard(!active);
                 fighter.Configure(opponent, active ? cameraRig.transform : null, false);
             }
-            opponent.Configure(Active, null, false);
+            if (!opponent.HasPendingAttack) opponent.Configure(Active, null, false);
             cameraRig.SetTargets(Active, opponent.transform, focusHeight);
         }
 
