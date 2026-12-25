@@ -36,9 +36,10 @@ namespace VAT.Core.Story
             ValidateIds(acts, act => act.Id);
             foreach (var act in acts) ValidateIds(act.Chapters, chapter => chapter.Id);
             ValidateIds(acts.SelectMany(act => act.Chapters).ToArray(), chapter => chapter.Id);
+            ValidateIds(acts.SelectMany(act => act.Chapters)
+                .SelectMany(chapter => chapter.Decisions ?? Array.Empty<DecisionDocument>()).ToArray(), decision => decision.Id);
             return new CampaignModel(acts.Select(act => new CampaignAct(act.Id, Required(act.Title),
-                act.Chapters.Select(chapter => new CampaignChapter(chapter.Id, Required(chapter.Title),
-                    Items(chapter.Dialogue).Select(line => line.ToModel()))), act.Planned)));
+                act.Chapters.Select(chapter => chapter.ToModel()), act.Planned)));
         }
 
         internal static T[] Items<T>(T[] items) where T : class
@@ -59,6 +60,13 @@ namespace VAT.Core.Story
             var ids = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in Items(items))
                 if (!ids.Add(Required(selectId(item)))) throw new SerializationException("Duplicate lore seed ID.");
+        }
+
+        private static T ReadName<T>(string name) where T : struct, Enum
+        {
+            if (!Enum.TryParse<T>(name, out var value) || Enum.GetName(typeof(T), value) != name)
+                throw new SerializationException("Unknown " + typeof(T).Name + ": " + name);
+            return value;
         }
 
         private static T Read<T>(string json) where T : SeedDocument
@@ -112,6 +120,104 @@ namespace VAT.Core.Story
             [DataMember(Name = "id", IsRequired = true)] public string Id { get; set; }
             [DataMember(Name = "title", IsRequired = true)] public string Title { get; set; }
             [DataMember(Name = "dialogue", IsRequired = true)] public DialogueDocument[] Dialogue { get; set; }
+            [DataMember(Name = "entryCutsceneId")] public string EntryCutsceneId { get; set; }
+            [DataMember(Name = "entryLocationId")] public string EntryLocationId { get; set; }
+            [DataMember(Name = "entryRequiresArrival")] public bool EntryRequiresArrival { get; set; }
+            [DataMember(Name = "battleId")] public string BattleId { get; set; }
+            [DataMember(Name = "playableHeroes")] public string[] PlayableHeroes { get; set; }
+            [DataMember(Name = "objectives")] public ObjectiveDocument[] Objectives { get; set; }
+            [DataMember(Name = "transitions")] public TransitionDocument[] Transitions { get; set; }
+            [DataMember(Name = "decisions")] public DecisionDocument[] Decisions { get; set; }
+
+            public CampaignChapter ToModel()
+            {
+                var heroes = PlayableHeroes ?? Array.Empty<string>();
+                var objectives = Objectives ?? Array.Empty<ObjectiveDocument>();
+                ValidateIds(heroes, id => id);
+                ValidateIds(objectives, objective => objective.Id);
+                var transitions = Items(Transitions ?? Array.Empty<TransitionDocument>()).Select(item =>
+                    new ChapterTransition(ReadName<StoryFlowPhase>(item.From), ReadName<StoryFlowPhase>(item.To),
+                        item.WorldAnchorId, item.SeamlessInWorld, item.RequiresArrival)).ToArray();
+                var chapter = new CampaignChapter(Id, Required(Title), Items(Dialogue).Select(line => line.ToModel()),
+                    EntryCutsceneId, EntryLocationId, BattleId, heroes, objectives.Select(item =>
+                        new ChapterObjective(item.Id, Required(item.Description), ReadName<ChapterObjectiveKind>(item.Kind),
+                            Required(item.TargetId), item.WorldAnchorId)), transitions,
+                    (Decisions ?? Array.Empty<DecisionDocument>()).Select(item => item.ToModel()), EntryRequiresArrival);
+
+                var phases = new HashSet<StoryFlowPhase>();
+                if (transitions.Length == 0) phases.Add(StoryFlowPhase.Dialogue);
+                var expected = chapter.EntryPhase;
+                foreach (var transition in transitions)
+                {
+                    if (transition.From != expected || expected == StoryFlowPhase.Complete || !phases.Add(expected) ||
+                        ((transition.SeamlessInWorld || transition.RequiresArrival) &&
+                            string.IsNullOrWhiteSpace(transition.WorldAnchorId)) ||
+                        (transition.RequiresArrival && transition.To != StoryFlowPhase.Battle &&
+                            transition.To != StoryFlowPhase.PostBattle))
+                        throw new SerializationException("Invalid transition chain in chapter " + Id);
+                    expected = transition.To;
+                }
+                if ((transitions.Length != 0 && expected != StoryFlowPhase.Complete) ||
+                    (phases.Contains(StoryFlowPhase.Cutscene) && chapter.EntryPhase != StoryFlowPhase.Cutscene) ||
+                    phases.Contains(StoryFlowPhase.Cutscene) != !string.IsNullOrWhiteSpace(EntryCutsceneId) ||
+                    phases.Contains(StoryFlowPhase.Battle) != !string.IsNullOrWhiteSpace(BattleId) ||
+                    (EntryRequiresArrival && (chapter.EntryPhase != StoryFlowPhase.Cutscene ||
+                        string.IsNullOrWhiteSpace(EntryLocationId))) ||
+                    (phases.Contains(StoryFlowPhase.Exploration) && string.IsNullOrWhiteSpace(EntryLocationId)) ||
+                    chapter.Dialogue.Any(line => !phases.Contains(line.Phase)) ||
+                    chapter.Decisions.Any(decision => !phases.Contains(decision.Phase)) ||
+                    chapter.Objectives.Any(objective => !phases.Contains(objective.Phase) ||
+                        (objective.Kind == ChapterObjectiveKind.Battle && objective.TargetId != BattleId)))
+                    throw new SerializationException("Inconsistent story phases or targets in chapter " + Id);
+                return chapter;
+            }
+        }
+
+        [DataContract]
+        private sealed class ObjectiveDocument
+        {
+            [DataMember(Name = "id", IsRequired = true)] public string Id { get; set; }
+            [DataMember(Name = "description", IsRequired = true)] public string Description { get; set; }
+            [DataMember(Name = "kind", IsRequired = true)] public string Kind { get; set; }
+            [DataMember(Name = "targetId", IsRequired = true)] public string TargetId { get; set; }
+            [DataMember(Name = "worldAnchorId")] public string WorldAnchorId { get; set; }
+        }
+
+        [DataContract]
+        private sealed class TransitionDocument
+        {
+            [DataMember(Name = "from", IsRequired = true)] public string From { get; set; }
+            [DataMember(Name = "to", IsRequired = true)] public string To { get; set; }
+            [DataMember(Name = "worldAnchorId")] public string WorldAnchorId { get; set; }
+            [DataMember(Name = "seamlessInWorld")] public bool SeamlessInWorld { get; set; }
+            [DataMember(Name = "requiresArrival")] public bool RequiresArrival { get; set; }
+        }
+
+        [DataContract]
+        private sealed class DecisionDocument
+        {
+            [DataMember(Name = "id", IsRequired = true)] public string Id { get; set; }
+            [DataMember(Name = "prompt", IsRequired = true)] public string Prompt { get; set; }
+            [DataMember(Name = "phase")] public string Phase { get; set; }
+            [DataMember(Name = "options", IsRequired = true)] public OptionDocument[] Options { get; set; }
+
+            public StoryDecision ToModel()
+            {
+                ValidateIds(Options, option => option.Id);
+                var phase = Phase == null ? StoryFlowPhase.Dialogue : ReadName<StoryFlowPhase>(Phase);
+                if (Options.Length < 2 || (phase != StoryFlowPhase.Dialogue && phase != StoryFlowPhase.PostBattle))
+                    throw new SerializationException("Invalid decision " + Id);
+                return new StoryDecision(Id, Required(Prompt), Options.Select(option =>
+                    new StoryDecisionOption(option.Id, Required(option.Label), Required(option.Flag))), phase);
+            }
+        }
+
+        [DataContract]
+        private sealed class OptionDocument
+        {
+            [DataMember(Name = "id", IsRequired = true)] public string Id { get; set; }
+            [DataMember(Name = "label", IsRequired = true)] public string Label { get; set; }
+            [DataMember(Name = "flag", IsRequired = true)] public string Flag { get; set; }
         }
 
         [DataContract]
@@ -124,13 +230,22 @@ namespace VAT.Core.Story
             [DataMember(IsRequired = true)] public bool IsNarration { get; set; }
             [DataMember(IsRequired = true)] public string SourceChannel { get; set; }
             [DataMember] public string SourceTimestamp { get; set; }
+            [DataMember] public string ActiveSpeaker { get; set; }
+            [DataMember] public string CameraCue { get; set; }
+            [DataMember] public string Phase { get; set; }
+            [DataMember] public string WorldAnchorId { get; set; }
 
             public DialogueNode ToModel()
             {
                 ValidateIds(LeftSpeakers, id => id);
                 ValidateIds(RightSpeakers, id => id);
+                var phase = Phase == null ? StoryFlowPhase.Dialogue : ReadName<StoryFlowPhase>(Phase);
+                if ((phase != StoryFlowPhase.Dialogue && phase != StoryFlowPhase.PostBattle) ||
+                    (ActiveSpeaker != null && (IsNarration ||
+                        !(LeftSpeakers.Contains(ActiveSpeaker) || RightSpeakers.Contains(ActiveSpeaker)))))
+                    throw new SerializationException("Invalid dialogue stage direction.");
                 return new DialogueNode(LeftSpeakers, RightSpeakers, Required(LocationId), Required(Text),
-                    IsNarration, Required(SourceChannel), SourceTimestamp);
+                    IsNarration, Required(SourceChannel), SourceTimestamp, ActiveSpeaker, CameraCue, phase, WorldAnchorId);
             }
         }
     }

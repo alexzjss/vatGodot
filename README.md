@@ -23,6 +23,20 @@ O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo 
 
 Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
 
+## Campanha no mapa contínuo
+
+`campaign_full.json` contém os Prólogos A–C e os Atos I–III com missões encadeadas, diálogos situados no mapa e decisões que registram a postura do grupo sem reescrever o desfecho canônico. Os capítulos seguintes continuam no catálogo com os dados anteriores. A cena de demonstração gerada acima continua sendo uma vertical slice independente.
+
+Para integrar a campanha numa cena do mundo:
+
+1. Adicione `CampaignRuntimeController` a um objeto sempre ativo e atribua o seed e o `DialogueStageDirector`. Use `chapterChanged` para ler `CurrentChapter.PlayableHeroes` e selecionar o grupo. `worldAnchorChanged` indica o marcador atual: é o destino do objetivo ativo ou, na falta dele, a âncora da fase. Deixe o jogador percorrer o mundo até esse marcador, em vez de carregar uma cena de diálogo.
+2. No próprio mapa, ligue um `CampaignQuestTrigger` a cada `worldAnchorId` com o `targetId` do objetivo, usando um collider marcado como **Is Trigger** e um jogador com `OpenWorldPlayerController`. Use **Complete On Arrival** para marcos de percurso; para NPCs e objetos investigáveis, ligue `promptChanged` à interface e configure uma ação de interação (**E** por padrão). Para etapas com `requiresArrival` ou `entryRequiresArrival`, basta um trigger com o ID da âncora, sem alvo. Ligue `objectiveChanged` à interface da missão e leia `ActiveObjective.Description` para mostrar o próximo passo.
+3. Configure os registros **Locations** do `DialogueStageDirector` com os mesmos IDs de âncora, dois pontos de elenco (heróis à esquerda, NPCs à direita), enquadramento e, se necessário, planos por `CameraCue`. Ligue a câmera e os componentes que a dirigem na exploração: o palco assume a câmera durante a conversa e devolve o controle com uma mistura gradual, sem trocar o cenário. O evento `narrationChanged` permite centralizar a narração; `speakerChanged` identifica quem fala. Ligue `AdvanceDialogue()` à ação de avançar. Ao receber `decisionRequested`, leia `PendingDecision` e envie o ID da opção escolhida a `Choose`.
+4. Atribua um `ChapterCutsceneDirector` com um `PlayableDirector` e vincule os `TimelineAsset` e suas trilhas aos objetos da cena pelo ID de capítulo ou de cutscene. Desmarque **Play On Awake** no `PlayableDirector`. Sem um Timeline associado, o fluxo segue para a próxima fase; `SkipEntryCutscene()` pula a entrada. Use `playerControlChanged` para suspender a movimentação durante cenas e conversas.
+5. Ligue `battleRequested` ao controlador de encontros no mapa e devolva o resultado com `ReportBattleResult`. **Sucesso** significa cumprir o objetivo do encontro (inclusive fuga/sobrevivência, quando especificado); a derrota mantém o capítulo disponível para `RetryBattle()`. Alguns IDs do roteiro ainda precisam de um encontro implementado no Unity e não estão em `battles_full.json`.
+
+O runtime salva automaticamente em `Application.persistentDataPath/campaign-story.json` a cada avanço, objetivo e decisão. A retomada reabre a fase atual, com os passos e escolhas já registrados, mas não restaura o instante exato de uma fala ou de um combate. O sistema de mundo deve restaurar as coordenadas do avatar quando necessário. Âncoras, atores, câmera, inimigos, HUD e Timelines são vinculados nas cenas do mundo pelo Inspector; o seed não cria geometria, arenas ou clipes.
+
 ## Materiais
 
 - `VAT/AnimeCelLit`: duas ou três faixas com limiares, suavidade e tintas de sombra ajustáveis. A cor usa a luz direcional principal e o ambiente das sondas. Use o contorno apenas em malhas fechadas com normais suavizadas; a espessura é em unidades do mundo.

@@ -18,7 +18,9 @@
               "LocationId": "domino-city",
               "Text": "A cidade sob a cúpula desperta para mais um turno, sem imaginar o que espera Shinkai além da ponte.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "WorldAnchorId": "domino-city",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -29,7 +31,9 @@
               "Text": "Sob a cúpula de Domino City, a rua ainda está cheia. A saída leva à floresta de cogumelos luminosos.",
               "IsNarration": true,
               "SourceChannel": "rpg-antigo-2",
-              "SourceTimestamp": "2022-01-04T19:34:44"
+              "SourceTimestamp": "2022-01-04T19:34:44",
+              "WorldAnchorId": "domino-city",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -42,7 +46,54 @@
               "Text": "Nem me apresentei. Podem me chamar de Ekklai.",
               "IsNarration": false,
               "SourceChannel": "rpg-antigo-2",
-              "SourceTimestamp": "2022-01-04T22:27:18"
+              "SourceTimestamp": "2022-01-04T22:27:18",
+              "WorldAnchorId": "domino-city",
+              "ActiveSpeaker": "ekklai",
+              "CameraCue": "speaker"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "ekklai"
+              ],
+              "LocationId": "domino-city",
+              "Text": "O Sino de Sete Além atravessa as ruas e o vidro da cúpula.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "domino-city"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "ekklai"
+              ],
+              "LocationId": "domino-city",
+              "Text": "Você também ouviu? Parece que vem da floresta.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "domino-city"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "ekklai"
+              ],
+              "LocationId": "domino-city",
+              "Text": "A ponte fica logo adiante. Depois dela, siga os cogumelos.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "ekklai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "domino-city"
             },
             {
               "LeftSpeakers": [
@@ -56,7 +107,10 @@
               "Text": "O Nightslasher saca a espada, salta na direção de Ekklai e arrasta uma corrente de chamas.",
               "IsNarration": true,
               "SourceChannel": "rpg-antigo-4",
-              "SourceTimestamp": "2022-01-08T18:24:42"
+              "SourceTimestamp": "2022-01-08T18:24:42",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -70,7 +124,10 @@
               "Text": "A própria espada de Ekklai o detém. As chamas negras o consomem diante de Shinkai.",
               "IsNarration": true,
               "SourceChannel": "rpg-antigo-4",
-              "SourceTimestamp": "2022-01-08T20:57:11"
+              "SourceTimestamp": "2022-01-08T20:57:11",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -82,7 +139,10 @@
               "LocationId": "ravina-domino",
               "Text": "O Yaksha das Chamas entrega o mapa e a senha. Quando salta na ravina, asas negras se abrem sob ele.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -92,7 +152,170 @@
               "LocationId": "domino-city",
               "Text": "Shinkai leva a Denkirehai e o Raijin. Acima da cidade, o filhote de dragão rompe a cúpula e voa para sudeste.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "redcloak",
+                "musashi"
+              ],
+              "LocationId": "arvore-da-floresta",
+              "Text": "O vulto de manto vermelho some tão depressa quanto veio. Ficam Musashi Museigen, sem memória, e uma katana igual à de Shinkai.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "kaizer"
+              ],
+              "LocationId": "arvore-da-floresta",
+              "Text": "O Yaksha das Chamas, guardião do abismo flamejante, explica o que era a criatura, entrega um mapa e uma senha e se lança na ravina.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "lilian"
+              ],
+              "LocationId": "arvore-da-floresta",
+              "Text": "Lilian, a Yaksha das Borboletas, aparece com chá e portais. Depois, os corvos passam a guiar e a marcar os garotos.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "caim",
+                "ekklai"
+              ],
+              "LocationId": "arvore-da-floresta",
+              "Text": "Na cozinha de Caim há gás, luta e uma explosão. Então o filhote de dragão acorda, rompe a cúpula e voa para o sudeste.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "arvore-da-floresta",
+              "Text": "O Ekklai não volta. Mas a gente vai atrás desse dragão.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "arvore-da-floresta"
+            }
+          ],
+          "entryCutsceneId": "entrada-prologo-a",
+          "entryLocationId": "domino-city",
+          "battleId": "nightslasher",
+          "playableHeroes": [
+            "shinkai"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Atravesse a ponte sob a cúpula.",
+              "kind": "Investigate",
+              "targetId": "ponte-domino",
+              "worldAnchorId": "domino-city"
+            },
+            {
+              "id": "interagir",
+              "description": "Siga Ekklai até a árvore oca na floresta de cogumelos.",
+              "kind": "Explore",
+              "targetId": "entrada-arvore",
+              "worldAnchorId": "arvore-da-floresta"
+            },
+            {
+              "id": "conversa",
+              "description": "Converse com Ekklai sob a cúpula.",
+              "kind": "Dialogue",
+              "targetId": "prologo-a",
+              "worldAnchorId": "domino-city"
+            },
+            {
+              "id": "confronto",
+              "description": "Enfrente o Nightslasher na árvore.",
+              "kind": "Battle",
+              "targetId": "nightslasher",
+              "worldAnchorId": "arvore-da-floresta"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Dialogue",
+              "worldAnchorId": "domino-city",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Exploration",
+              "worldAnchorId": "domino-city",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Battle",
+              "worldAnchorId": "arvore-da-floresta",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "arvore-da-floresta",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "seguir-o-sino",
+              "prompt": "O que Shinkai quer descobrir seguindo o sino?",
+              "options": [
+                {
+                  "id": "investigar-o-sino",
+                  "label": "Descobrir quem está chamando.",
+                  "flag": "investigar-o-sino"
+                },
+                {
+                  "id": "proteger-domino",
+                  "label": "Ter certeza de que a cidade está segura.",
+                  "flag": "proteger-domino"
+                }
+              ]
             }
           ]
         },
@@ -108,7 +331,9 @@
               "LocationId": "saint-mundus",
               "Text": "Na cidade sem cor, Mikhail encontra uma katana na cratera e segue o sino rumo à Fazenda Snape.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "WorldAnchorId": "fazenda-snape",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -119,7 +344,9 @@
               "Text": "Ao toque de Mikhail, a arma toma a forma de uma katana. Sua lâmina de energia segue a vontade dele: Eakatta.",
               "IsNarration": true,
               "SourceChannel": "rpg-antigo-1",
-              "SourceTimestamp": "2022-01-08T21:22:24"
+              "SourceTimestamp": "2022-01-08T21:22:24",
+              "WorldAnchorId": "fazenda-snape",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -130,7 +357,68 @@
               "Text": "Ao badalar do sino, uma seta gira sobre o folheto. Aponta para o norte: Fazenda Snape.",
               "IsNarration": true,
               "SourceChannel": "rpg-antigo-1",
-              "SourceTimestamp": "2022-01-08T22:16:31"
+              "SourceTimestamp": "2022-01-08T22:16:31",
+              "WorldAnchorId": "fazenda-snape",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "fazenda-snape",
+              "Text": "A seta no folheto parou de girar quando Mikhail chegou à fazenda.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "fazenda-snape"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "fazenda-snape",
+              "Text": "O sino apontou para cá. O senhor sabe por quê?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "fazenda-snape"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "fazenda-snape",
+              "Text": "Você trouxe uma espada até a minha porta.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "snape",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "fazenda-snape"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "fazenda-snape",
+              "Text": "Então vou ter de descobrir a resposta sozinho.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "fazenda-snape"
             },
             {
               "LeftSpeakers": [
@@ -142,7 +430,10 @@
               "LocationId": "fazenda-snape",
               "Text": "Quando Snape fere Mikhail, o pequeno dragão traz uma poção azul. Vencer o duelo já não importa: é preciso sair da fazenda.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "fazenda-snape",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -155,7 +446,141 @@
               "LocationId": "saint-mundus",
               "Text": "Cronos exige o filhote. Azrael chega com a esfera azul e abre passagem pelas raízes da árvore.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "fazenda-snape",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "fazenda-snape",
+              "Text": "A poção azul faz Mikhail recuperar o fôlego. Não é hora de terminar o duelo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "fazenda-snape"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "fazenda-snape",
+              "Text": "Vem, pequeno. A gente precisa sair daqui.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "fazenda-snape"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "cronos",
+                "azrael"
+              ],
+              "LocationId": "saint-mundus",
+              "Text": "Entregue o filhote.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "cronos",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "fazenda-snape"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "cronos",
+                "azrael"
+              ],
+              "LocationId": "saint-mundus",
+              "Text": "Por aqui. Pelas raízes, depressa.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "azrael",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "fazenda-snape"
+            }
+          ],
+          "entryCutsceneId": "entrada-prologo-b",
+          "entryLocationId": "saint-mundus",
+          "battleId": "duelo-na-fazenda-snape",
+          "playableHeroes": [
+            "mikhail"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Examine a arma no fundo da cratera.",
+              "kind": "Investigate",
+              "targetId": "eakatta",
+              "worldAnchorId": "cratera-de-saint-mundus"
+            },
+            {
+              "id": "interagir",
+              "description": "Siga a seta do folheto até a Fazenda Snape e fale com Snape.",
+              "kind": "Explore",
+              "targetId": "snape",
+              "worldAnchorId": "fazenda-snape"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Prólogo B: Mikhail, \"A cidade sem cor\"».",
+              "kind": "Dialogue",
+              "targetId": "prologo-b",
+              "worldAnchorId": "fazenda-snape"
+            },
+            {
+              "id": "confronto",
+              "description": "Sobreviva ao duelo de Snape e saia da fazenda.",
+              "kind": "Battle",
+              "targetId": "duelo-na-fazenda-snape",
+              "worldAnchorId": "fazenda-snape"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "saint-mundus",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "fazenda-snape",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "fazenda-snape",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "fazenda-snape",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -171,7 +596,9 @@
               "LocationId": "battoran-sexto-andar",
               "Text": "As ruas do sexto andar de Battoran estão vazias. Ao longe, um sino chama Thomas para junto de um elevador.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "WorldAnchorId": "battoran-decisao",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -182,7 +609,9 @@
               "Text": "Seis andares abaixo, as ruas de Battoran estão iluminadas, mas estranhamente vazias.",
               "IsNarration": true,
               "SourceChannel": "main",
-              "SourceTimestamp": "2022-01-11T12:51:26"
+              "SourceTimestamp": "2022-01-11T12:51:26",
+              "WorldAnchorId": "battoran-decisao",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -193,7 +622,9 @@
               "Text": "O sino volta a tocar. Desta vez, o som vem do elevador atrás de Thomas.",
               "IsNarration": true,
               "SourceChannel": "main",
-              "SourceTimestamp": "2022-01-11T18:16:50"
+              "SourceTimestamp": "2022-01-11T18:16:50",
+              "WorldAnchorId": "battoran-decisao",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -205,7 +636,9 @@
               "LocationId": "battoran-decisao",
               "Text": "O viajante de cabelo branco conta o Conto de Kansas e entrega a Thomas um livro verde. Para abrir o portão do 17º andar, uma palavra: Azazel.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "WorldAnchorId": "battoran-decisao",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -216,7 +649,145 @@
               "LocationId": "floresta-de-cinzas",
               "Text": "Thomas cruza com Mikhail na trilha de cinzas. As rotas se separam, levando o livro, o cubo de dragão e o primeiro Raijin adiante.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/01_PROLOGOS.md"
+              "SourceChannel": "roteiro/01_PROLOGOS.md",
+              "WorldAnchorId": "battoran-decisao",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas"
+              ],
+              "RightSpeakers": [
+                "viajante-de-manto-azul"
+              ],
+              "LocationId": "battoran-decisao",
+              "Text": "O elevador despenca. Thomas chega ao viajante de manto azul, que lhe conta o Conto de Kansas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "battoran-decisao"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas"
+              ],
+              "RightSpeakers": [
+                "viajante-de-manto-azul"
+              ],
+              "LocationId": "battoran-decisao",
+              "Text": "O sino me trouxe até aqui. O que abre o portão?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "battoran-decisao"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas"
+              ],
+              "RightSpeakers": [
+                "viajante-de-manto-azul"
+              ],
+              "LocationId": "battoran-decisao",
+              "Text": "No décimo sétimo andar, diga Azazel.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "viajante-de-manto-azul",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "battoran-decisao"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas"
+              ],
+              "RightSpeakers": [
+                "viajante-de-manto-azul"
+              ],
+              "LocationId": "battoran-decisao",
+              "Text": "Um livro, uma palavra... certo. Eu vou lembrar.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "battoran-decisao"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "floresta-de-cinzas",
+              "Text": "Já na trilha de cinzas, Thomas cruza com Mikhail. Cada um segue seu caminho.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/l1-prologos.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "battoran-decisao"
+            }
+          ],
+          "entryCutsceneId": "entrada-prologo-c",
+          "entryLocationId": "battoran-sexto-andar",
+          "playableHeroes": [
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Investigue de onde vem o sino no elevador.",
+              "kind": "Investigate",
+              "targetId": "elevador",
+              "worldAnchorId": "battoran-elevador"
+            },
+            {
+              "id": "interagir",
+              "description": "Encontre o viajante de manto azul.",
+              "kind": "Explore",
+              "targetId": "viajante-de-manto-azul",
+              "worldAnchorId": "battoran-decisao"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Prólogo C: Thomas, \"O descendente\"».",
+              "kind": "Dialogue",
+              "targetId": "prologo-c",
+              "worldAnchorId": "battoran-decisao"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "battoran-sexto-andar",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "battoran-decisao",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Complete"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "conto-de-kansas",
+              "prompt": "Qual detalhe do encontro Thomas anota?",
+              "options": [
+                {
+                  "id": "senha-de-battoran",
+                  "label": "A palavra que abre o portão.",
+                  "flag": "senha-de-battoran"
+                },
+                {
+                  "id": "livro-de-battoran",
+                  "label": "O livro verde e a história do viajante.",
+                  "flag": "livro-de-battoran"
+                }
+              ]
             }
           ]
         }
@@ -244,7 +815,9 @@
               "LocationId": "bunker-do-esquadrao",
               "Text": "O Esquadrão renasce sob a árvore. Os Onis cercam suas presas em triângulo; as crianças ainda não sabem se o bunker é o alvo ou a isca.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/02_ATO1_CACADORES.md"
+              "SourceChannel": "roteiro/02_ATO1_CACADORES.md",
+              "WorldAnchorId": "bunker-do-esquadrao",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -259,7 +832,10 @@
               "Text": "Os Onis podem ter entrado. Por sorte, os dragões estão a salvo.",
               "IsNarration": false,
               "SourceChannel": "rpg-antigo-6",
-              "SourceTimestamp": "2022-01-13T19:16:56"
+              "SourceTimestamp": "2022-01-13T19:16:56",
+              "WorldAnchorId": "bunker-do-esquadrao",
+              "ActiveSpeaker": "newt",
+              "CameraCue": "speaker"
             },
             {
               "LeftSpeakers": [
@@ -274,7 +850,214 @@
               "Text": "Dominik nos ajudou a montar a simulação. Queríamos que os Onis caíssem na armadilha.",
               "IsNarration": false,
               "SourceChannel": "rpg-antigo-6",
-              "SourceTimestamp": "2022-01-14T01:02:38"
+              "SourceTimestamp": "2022-01-14T01:02:38",
+              "WorldAnchorId": "bunker-do-esquadrao",
+              "ActiveSpeaker": "newt",
+              "CameraCue": "speaker"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "O Sino de Sete Além badala só para jovens de certa idade. Mikhail, Shinkai e Thomas ouviram.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Os Onis agora atacam em padrão: cercam em triângulo, roubam algo precioso e somem.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Para detê-los, os Yakshas reviveram o Esquadrão de Caçadores. O trio treina num bunker subterrâneo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Treino encerrado, armas na mão. Mas alguém deixou a porta aberta.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Quem foi o último a passar por ali?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega"
+              ],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "O Ômega recua, mas os Onis continuam à solta.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Se aquilo entrou aqui, nenhum lugar é seguro.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Então a gente não fica esperando.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Montados nos dragões de fogo e de gelo, os caçadores partem para uma cidade a nordeste.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "bunker-do-esquadrao"
+            }
+          ],
+          "entryCutsceneId": "entrada-1.1",
+          "entryLocationId": "bunker-do-esquadrao",
+          "entryRequiresArrival": true,
+          "battleId": "ataque-ao-bunker",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Verifique a porta que ficou aberta.",
+              "kind": "Investigate",
+              "targetId": "porta-do-bunker",
+              "worldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "id": "interagir",
+              "description": "Fale com Newt sobre os dragões e a armadilha.",
+              "kind": "Explore",
+              "targetId": "newt",
+              "worldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «O Bunker».",
+              "kind": "Dialogue",
+              "targetId": "1.1",
+              "worldAnchorId": "bunker-do-esquadrao"
+            },
+            {
+              "id": "confronto",
+              "description": "Defenda o bunker do Ômega.",
+              "kind": "Battle",
+              "targetId": "ataque-ao-bunker",
+              "worldAnchorId": "bunker-do-esquadrao"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "bunker-do-esquadrao",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "bunker-do-esquadrao",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "bunker-do-esquadrao",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "bunker-do-esquadrao",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -295,7 +1078,188 @@
               "LocationId": "cidade-do-norte",
               "Text": "Sete batidas. Depois duas. Atrás da porta preta, o bar esconde o treino que põe o trio à prova.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/02_ATO1_CACADORES.md"
+              "SourceChannel": "roteiro/02_ATO1_CACADORES.md",
+              "WorldAnchorId": "cidade-do-norte",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-do-norte",
+              "Text": "Com o bunker para trás, o esquadrão monta nos dragões e voa para uma cidade a nordeste.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-do-norte"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "gangred",
+                "gangblue",
+                "ganggreen"
+              ],
+              "LocationId": "cidade-do-norte",
+              "Text": "Lá embaixo, quatro gangues de cores brigam pelas ruas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-do-norte"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-do-norte",
+              "Text": "O abrigo fica atrás de uma porta preta de ferro, que só se abre com a senha: sete batidas, depois duas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-do-norte"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-do-norte",
+              "Text": "Sem matar ninguém. Eles são gente.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "cidade-do-norte"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "yamanaka",
+                "seraphine"
+              ],
+              "LocationId": "templo-do-ar",
+              "Text": "No Templo do Ar, os caçadores ficam diante da Rainha Yamanaka e de Seraphine.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-do-ar"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-do-ar",
+              "Text": "Lá fora, a guerra entre duas nações tem hora marcada: 76 horas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-do-ar"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-do-ar",
+              "Text": "O próximo caminho leva ao Castelo do Sol Primordial.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-do-ar"
+            }
+          ],
+          "entryCutsceneId": "entrada-1.2",
+          "entryLocationId": "cidade-do-norte",
+          "entryRequiresArrival": true,
+          "battleId": "gangues-da-cidade-do-norte",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Atravesse as ruas disputadas pelas quatro gangues.",
+              "kind": "Investigate",
+              "targetId": "ruas-das-gangues",
+              "worldAnchorId": "cidade-do-norte"
+            },
+            {
+              "id": "interagir",
+              "description": "Bata na porta de ferro: sete batidas e depois duas.",
+              "kind": "Explore",
+              "targetId": "porta-de-ferro",
+              "worldAnchorId": "cidade-do-norte"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Cidade do Norte».",
+              "kind": "Dialogue",
+              "targetId": "1.2",
+              "worldAnchorId": "cidade-do-norte"
+            },
+            {
+              "id": "confronto",
+              "description": "Abra caminho pelas gangues sem matar ninguém.",
+              "kind": "Battle",
+              "targetId": "gangues-da-cidade-do-norte",
+              "worldAnchorId": "cidade-do-norte"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "cidade-do-norte",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "cidade-do-norte",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "cidade-do-norte",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "templo-do-ar",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -315,7 +1279,272 @@
               "LocationId": "camara-de-jade",
               "Text": "O Mestre da Lua explica a troca equivalente. Do lado de fora, a neve guarda um elemental e um lobo que se aproxima de Mikhail.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/02_ATO1_CACADORES.md"
+              "SourceChannel": "roteiro/02_ATO1_CACADORES.md",
+              "WorldAnchorId": "camara-de-jade",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azrael",
+                "newt"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "Da Cidade do Norte, Azrael e Newt levaram o grupo ao Templo do Ar, diante da Rainha Yamanaka e de Seraphine, a Yaksha do Gelo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "camara-de-jade",
+              "Text": "Dali, o caminho sobe até o Castelo do Sol Primordial.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega-humano"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "No alto, na Câmara de Jade, um homem de cabelos brancos, manto azul e rapier espera por eles.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega-humano"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "Sou o Alfa e o Ômega, o último Mestre da Lua. Este corpo já foi tomado por um demônio.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "omega-humano",
+              "CameraCue": "mestre",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega-humano"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "Primeira lição. A Aura é a energia branca: tudo flui dela. Há também a energia negra.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "omega-humano",
+              "CameraCue": "alunos",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega-humano"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "A alquimia transmuta, mas a troca é sempre equivalente. Nada sai de graça.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "omega-humano",
+              "CameraCue": "mestre",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega-humano"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "Quem força a Aura além do que aguenta entra em sobrecarga.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "omega-humano",
+              "CameraCue": "alunos",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega-humano"
+              ],
+              "LocationId": "camara-de-jade",
+              "Text": "E a Pedra Filosofal só se faz com sacrifício humano.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "omega-humano",
+              "CameraCue": "mestre",
+              "WorldAnchorId": "camara-de-jade"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "planicie-nevada",
+              "Text": "O Elemental de Neve tinha vinte e cinco metros e ainda era um filhote.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "planicie-nevada"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail",
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "planicie-nevada",
+              "Text": "Na planície, o lobo de neve Fubuki adotou Mikhail.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "planicie-nevada"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail",
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "planicie-nevada",
+              "Text": "Então você vem com a gente.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "planicie-nevada"
+            },
+            {
+              "LeftSpeakers": [
+                "mikhail",
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "planicie-nevada",
+              "Text": "Pouco depois, um sinal falso atrai o grupo ao Vale do Amanhecer.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "planicie-nevada"
+            }
+          ],
+          "entryCutsceneId": "entrada-1.3",
+          "entryLocationId": "castelo-do-sol-primordial",
+          "entryRequiresArrival": true,
+          "battleId": "elemental-de-neve",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Suba até o Castelo do Sol Primordial.",
+              "kind": "Investigate",
+              "targetId": "trilha-do-castelo",
+              "worldAnchorId": "castelo-do-sol-primordial"
+            },
+            {
+              "id": "interagir",
+              "description": "Encontre o Mestre da Lua na Câmara de Jade.",
+              "kind": "Explore",
+              "targetId": "mestre-da-lua",
+              "worldAnchorId": "camara-de-jade"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Castelo do Sol Primordial».",
+              "kind": "Dialogue",
+              "targetId": "1.3",
+              "worldAnchorId": "camara-de-jade"
+            },
+            {
+              "id": "confronto",
+              "description": "Sobreviva ao encontro com o Elemental de Neve na planície.",
+              "kind": "Battle",
+              "targetId": "elemental-de-neve",
+              "worldAnchorId": "planicie-nevada"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "castelo-do-sol-primordial",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "camara-de-jade",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "planicie-nevada",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "planicie-nevada",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -333,7 +1562,153 @@
               "LocationId": "vale-do-amanhecer",
               "Text": "O caminho atravessa o Vale do Amanhecer e termina num cemitério que não é o que parece.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/02_ATO1_CACADORES.md"
+              "SourceChannel": "roteiro/02_ATO1_CACADORES.md",
+              "WorldAnchorId": "cemiterio-falso",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cemiterio-falso",
+              "Text": "Um sinal falso atrai o grupo ao Vale do Amanhecer.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cemiterio-falso"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cemiterio-falso",
+              "Text": "Foi ali que o Yaksha do Sol cresceu, e ali os demônios não entram.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cemiterio-falso"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cemiterio-falso",
+              "Text": "Se não entra demônio, quem foi que mandou o sinal?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "cemiterio-falso"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cemiterio-falso",
+              "Text": "O grupo atravessa a noite dos Cento e Um Mistérios.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cemiterio-falso"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "akira"
+              ],
+              "LocationId": "cemiterio-falso",
+              "Text": "Akira leva todos ao Distrito do Pecado.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cemiterio-falso"
+            }
+          ],
+          "entryCutsceneId": "entrada-1.4",
+          "entryLocationId": "vale-do-amanhecer",
+          "entryRequiresArrival": true,
+          "battleId": "cento-e-um-misterios",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Procure a origem do sinal no vale.",
+              "kind": "Investigate",
+              "targetId": "sinal-falso",
+              "worldAnchorId": "vale-do-amanhecer"
+            },
+            {
+              "id": "interagir",
+              "description": "Examine a entrada do cemitério falso.",
+              "kind": "Explore",
+              "targetId": "entrada-do-cemiterio",
+              "worldAnchorId": "cemiterio-falso"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Vale do Amanhecer e o Cemitério Falso».",
+              "kind": "Dialogue",
+              "targetId": "1.4",
+              "worldAnchorId": "cemiterio-falso"
+            },
+            {
+              "id": "confronto",
+              "description": "Atravesse a noite dos Cento e Um Mistérios.",
+              "kind": "Battle",
+              "targetId": "cento-e-um-misterios",
+              "worldAnchorId": "cemiterio-falso"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "vale-do-amanhecer",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "cemiterio-falso",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "cemiterio-falso",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "cemiterio-falso",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -353,7 +1728,186 @@
               "LocationId": "mansao-da-yae",
               "Text": "O trio chega ao Distrito do Pecado, onde a Mansão da Yae guarda o próximo passo da jornada.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/02_ATO1_CACADORES.md"
+              "SourceChannel": "roteiro/02_ATO1_CACADORES.md",
+              "WorldAnchorId": "mansao-da-yae",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "akira"
+              ],
+              "LocationId": "mansao-da-yae",
+              "Text": "Akira leva o grupo até o Distrito do Pecado.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "mansao-da-yae"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "oni"
+              ],
+              "LocationId": "mansao-da-yae",
+              "Text": "Um descendente de Salazar, o Antigo, fez um ritual, e o povo invocou a besta da morte, Fukutha.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "mansao-da-yae"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "oni"
+              ],
+              "LocationId": "mansao-da-yae",
+              "Text": "A cidade encheu de Onis recém-nascidos.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "mansao-da-yae"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas",
+                "shinkai"
+              ],
+              "RightSpeakers": [
+                "oni"
+              ],
+              "LocationId": "mansao-da-yae",
+              "Text": "Então é por aqui que a gente começa. Abram caminho.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "mansao-da-yae"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas",
+                "shinkai",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "trovao-branco"
+              ],
+              "LocationId": "mansao-da-yae",
+              "Text": "Na forja, o Trovão Branco solta Mikhail. A Lança da Criação agora é de Thomas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "mansao-da-yae"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "mansao-da-yae",
+              "Text": "Mikhail está de volta. Agora, o Kenny.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "mansao-da-yae"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "mansao-da-yae",
+              "Text": "O rastro de Kenny leva o grupo até uma estátua que abre com \"abre-te sésamo\".",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "mansao-da-yae"
+            }
+          ],
+          "entryCutsceneId": "entrada-1.5",
+          "entryLocationId": "distrito-do-pecado",
+          "entryRequiresArrival": true,
+          "battleId": "onis-do-distrito-do-pecado",
+          "playableHeroes": [
+            "thomas",
+            "shinkai"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Siga Akira pelas ruas tomadas pelos Onis.",
+              "kind": "Investigate",
+              "targetId": "ruas-do-distrito",
+              "worldAnchorId": "distrito-do-pecado"
+            },
+            {
+              "id": "interagir",
+              "description": "Reúna-se com Akira perto da Mansão da Yae.",
+              "kind": "Explore",
+              "targetId": "akira",
+              "worldAnchorId": "mansao-da-yae"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Distrito do Pecado e a Mansão da Yae».",
+              "kind": "Dialogue",
+              "targetId": "1.5",
+              "worldAnchorId": "mansao-da-yae"
+            },
+            {
+              "id": "confronto",
+              "description": "Enfrente os Onis do Distrito do Pecado.",
+              "kind": "Battle",
+              "targetId": "onis-do-distrito-do-pecado",
+              "worldAnchorId": "mansao-da-yae"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "distrito-do-pecado",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "mansao-da-yae",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "mansao-da-yae",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "mansao-da-yae",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         }
@@ -371,6 +1925,94 @@
             {
               "LeftSpeakers": [
                 "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "akashi",
+                "kamui"
+              ],
+              "LocationId": "serraria",
+              "Text": "O rastro de Kenny leva o grupo até uma estátua. Ela se abre com um \"abre-te sésamo\".",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "akashi",
+                "kamui"
+              ],
+              "LocationId": "serraria",
+              "Text": "Do outro lado há uma vila abandonada: casas sem telhado, um poço seco e neblina baixa.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "akashi",
+                "kamui"
+              ],
+              "LocationId": "serraria",
+              "Text": "Vila vazia e porta rangendo. Não gostei.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "morto",
+                "mortoa",
+                "mortob"
+              ],
+              "LocationId": "serraria",
+              "Text": "No fim da rua há uma serraria parada. Antes dela, os mortos estão de pé.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "akashi",
+                "kamui"
+              ],
+              "LocationId": "serraria",
+              "Text": "Juntos. Ninguém se afasta.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
                 "mikhail",
                 "thomas"
               ],
@@ -380,7 +2022,204 @@
               "LocationId": "serraria",
               "Text": "A serraria da aldeia fantasma esconde um inimigo com um único ponto fraco: a nuca. Akashi e Kamui não voltam.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "serraria",
+              "Text": "O Renegado das Sombras se desfaz, e a serraria fica quieta.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [],
+              "RightSpeakers": [
+                "akashi",
+                "kamui"
+              ],
+              "LocationId": "vila-fantasma",
+              "Text": "Lá fora, Akashi Kodama e Kamui ainda seguram a rua.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [],
+              "RightSpeakers": [
+                "akashi",
+                "kamui",
+                "azazel"
+              ],
+              "LocationId": "vila-fantasma",
+              "Text": "Um homem de chapéu branco os espera na neblina.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azazel"
+              ],
+              "LocationId": "vila-fantasma",
+              "Text": "Quando o grupo chega, é tarde: ele matou os dois.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azazel"
+              ],
+              "LocationId": "vila-fantasma",
+              "Text": "A gente entrou junto. Era para sair junto.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vila-fantasma",
+              "Text": "San Venganza fica a 1.700 quilômetros. Não há o que esperar.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vila-fantasma",
+              "Text": "São dias de estrada e noites em acampamento, com pouca conversa em volta do fogo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vila-fantasma",
+              "Text": "Um dia de cada vez. A gente chega lá.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "serraria"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.1",
+          "entryLocationId": "vila-fantasma",
+          "entryRequiresArrival": true,
+          "battleId": "renegado-das-sombras",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Siga a pista de Kenny até a passagem na estátua.",
+              "kind": "Investigate",
+              "targetId": "estatua-de-kenny",
+              "worldAnchorId": "vila-fantasma"
+            },
+            {
+              "id": "interagir",
+              "description": "Alcance a serraria atravessando a vila fantasma.",
+              "kind": "Explore",
+              "targetId": "entrada-da-serraria",
+              "worldAnchorId": "serraria"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Vila Fantasma e Serraria».",
+              "kind": "Dialogue",
+              "targetId": "2.1",
+              "worldAnchorId": "serraria"
+            },
+            {
+              "id": "confronto",
+              "description": "Atraia o Renegado para a luz e atinja a nuca.",
+              "kind": "Battle",
+              "targetId": "renegado-das-sombras",
+              "worldAnchorId": "serraria"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "vila-fantasma",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "serraria",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "serraria",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "serraria",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -388,6 +2227,70 @@
           "id": "2.2",
           "title": "San Venganza",
           "dialogue": [
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "travessia-do-rio",
+              "Text": "Foram 1.700 km de jornada até San Venganza, depois da vila dos mortos e da serraria.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "travessia-do-rio"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "suna"
+              ],
+              "LocationId": "travessia-do-rio",
+              "Text": "No caminho há um rio que some na mata densa, e uma estrada do outro lado.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "travessia-do-rio"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "suna"
+              ],
+              "LocationId": "travessia-do-rio",
+              "Text": "Não gosto desse rio. A água está se mexendo contra o vento.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "suna",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "travessia-do-rio"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "suna"
+              ],
+              "LocationId": "travessia-do-rio",
+              "Text": "Então vamos pela margem. Ninguém cruza sozinho.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "travessia-do-rio"
+            },
             {
               "LeftSpeakers": [
                 "mikhail"
@@ -398,7 +2301,10 @@
               "LocationId": "san-venganza",
               "Text": "Entre os túmulos de Flamel e Trent, uma figura oferece a Mikhail uma lâmina branca e o manda buscar o contrato verdadeiro.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "floresta-de-gunnyrld",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -411,7 +2317,11 @@
               "Text": "Sou a luz do corredor da morte: o Trovão Branco da destruição.",
               "IsNarration": false,
               "SourceChannel": "mikhail",
-              "SourceTimestamp": "2022-01-30T22:47:52"
+              "SourceTimestamp": "2022-01-30T22:47:52",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "floresta-de-gunnyrld",
+              "ActiveSpeaker": "trovao-branco",
+              "CameraCue": "speaker"
             },
             {
               "LeftSpeakers": [
@@ -422,7 +2332,126 @@
               "Text": "O primeiro volume guarda os segredos da Criação e de suas entidades.",
               "IsNarration": true,
               "SourceChannel": "shinkai",
-              "SourceTimestamp": "2022-02-06T17:30:12"
+              "SourceTimestamp": "2022-02-06T17:30:12",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "floresta-de-gunnyrld",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "floresta-de-gunnyrld",
+              "Text": "Suna ficou no rio. Fubuki segue com o grupo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "floresta-de-gunnyrld"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "floresta-de-gunnyrld",
+              "Text": "Em San Venganza, Kenny virou cavaleiro de Mephisto, e os cinco Selos do Diabo formam um pentagrama.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "floresta-de-gunnyrld"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "floresta-de-gunnyrld",
+              "Text": "No templo, a Mão do Destino despertou. O ritual começa.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "floresta-de-gunnyrld"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.2",
+          "entryLocationId": "travessia-do-rio",
+          "entryRequiresArrival": true,
+          "battleId": "guardioes-de-san-venganza",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Procure uma travessia no rio que desaparece na mata.",
+              "kind": "Investigate",
+              "targetId": "passagem-do-rio",
+              "worldAnchorId": "travessia-do-rio"
+            },
+            {
+              "id": "interagir",
+              "description": "Fale com Suna antes de cruzar.",
+              "kind": "Explore",
+              "targetId": "suna",
+              "worldAnchorId": "travessia-do-rio"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «San Venganza».",
+              "kind": "Dialogue",
+              "targetId": "2.2",
+              "worldAnchorId": "travessia-do-rio"
+            },
+            {
+              "id": "confronto",
+              "description": "Passe pelo Guardião do rio e pelo Cavaleiro das Chamas.",
+              "kind": "Battle",
+              "targetId": "guardioes-de-san-venganza",
+              "worldAnchorId": "san-venganza"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "travessia-do-rio",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "travessia-do-rio",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "san-venganza",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "floresta-de-gunnyrld",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -443,7 +2472,85 @@
               "LocationId": "torre-ouroboros",
               "Text": "No centro da torre flutuante estão o Colt, o corpo de Kenny e o livro esmeralda. Azrael prepara a fuga.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "WorldAnchorId": "torre-ouroboros",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-ouroboros",
+              "Text": "Desde o bunker, o esquadrão perdeu companheiros, cruzou uma vila de mortos e chegou a San Venganza.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-ouroboros"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-ouroboros",
+              "Text": "Lá descobriram os cinco Selos do Diabo e um contrato que vale seis milhões de almas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-ouroboros"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-ouroboros",
+              "Text": "A Mão do Destino ativou um ritual. Agora há uma torre no céu, com um círculo de invocação.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-ouroboros"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega",
+                "salazar"
+              ],
+              "LocationId": "torre-ouroboros",
+              "Text": "No centro dele: o revólver Colt, o corpo de Kenny e o livro esmeralda de Thomas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-ouroboros"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "omega",
+                "salazar"
+              ],
+              "LocationId": "torre-ouroboros",
+              "Text": "O demônio Ômega e Salazar chamam por Ouroboros. Não deixem o ritual terminar.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-ouroboros"
             },
             {
               "LeftSpeakers": [
@@ -456,7 +2563,11 @@
               "Text": "Me prometa... que vai alcançar... a...",
               "IsNarration": false,
               "SourceChannel": "rpg-antigo-3",
-              "SourceTimestamp": "2022-02-10T15:37:27"
+              "SourceTimestamp": "2022-02-10T15:37:27",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "refugio-de-azrael",
+              "ActiveSpeaker": "azrael",
+              "CameraCue": "speaker"
             },
             {
               "LeftSpeakers": [
@@ -467,7 +2578,10 @@
               "Text": "No quarto, Thomas larga as armas e o cubo ao lado da cama. Enxuga uma lágrima e se senta para ler.",
               "IsNarration": true,
               "SourceChannel": "thomas",
-              "SourceTimestamp": "2022-02-10T16:09:36"
+              "SourceTimestamp": "2022-02-10T16:09:36",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "refugio-de-azrael",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -478,7 +2592,148 @@
               "Text": "Sem contrato, só um verdadeiro descendente de Salazar poderá abrir este livro.",
               "IsNarration": true,
               "SourceChannel": "thomas",
-              "SourceTimestamp": "2022-02-15T21:49:12"
+              "SourceTimestamp": "2022-02-15T21:49:12",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "refugio-de-azrael",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "dominik",
+                "lilian"
+              ],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "O esquadrão se despede de Azrael no refúgio. A guerra contra os demônios começou.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "refugio-de-azrael"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "O livro de Salazar guarda a próxima pista: Midgard.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "refugio-de-azrael"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "bunker-do-esquadrao",
+              "Text": "Então é para lá que a gente vai.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "refugio-de-azrael"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.3",
+          "entryLocationId": "torre-ouroboros",
+          "entryRequiresArrival": true,
+          "battleId": "ritual-de-ouroboros",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Localize o círculo de invocação na torre flutuante.",
+              "kind": "Investigate",
+              "targetId": "circulo-de-invocacao",
+              "worldAnchorId": "torre-ouroboros"
+            },
+            {
+              "id": "interagir",
+              "description": "Identifique o Colt, o corpo de Kenny e o livro no círculo.",
+              "kind": "Explore",
+              "targetId": "colt",
+              "worldAnchorId": "torre-ouroboros"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «O Ritual de Ouroboros».",
+              "kind": "Dialogue",
+              "targetId": "2.3",
+              "worldAnchorId": "torre-ouroboros"
+            },
+            {
+              "id": "confronto",
+              "description": "Impeça Ômega e Salazar de concluir o ritual.",
+              "kind": "Battle",
+              "targetId": "ritual-de-ouroboros",
+              "worldAnchorId": "torre-ouroboros"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "torre-ouroboros",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "torre-ouroboros",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "torre-ouroboros",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "refugio-de-azrael",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "memoria-de-azrael",
+              "prompt": "Que lembrança do refúgio Shinkai leva consigo?",
+              "options": [
+                {
+                  "id": "guardar-a-promessa",
+                  "label": "Guardar a promessa feita a Azrael.",
+                  "flag": "guardar-a-promessa"
+                },
+                {
+                  "id": "honrar-o-esquadrao",
+                  "label": "Lembrar o que Azrael fez pelo Esquadrão.",
+                  "flag": "honrar-o-esquadrao"
+                }
+              ],
+              "phase": "PostBattle"
             }
           ]
         },
@@ -486,6 +2741,83 @@
           "id": "2.4",
           "title": "Vanagard / Midgard",
           "dialogue": [
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vanagard",
+              "Text": "A pista do livro de Salazar leva o grupo a Midgard, uma ilha.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "vanagard"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vanagard",
+              "Text": "No alto do porto fica Vanagard, uma academia gigante.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "vanagard"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "garikl"
+              ],
+              "LocationId": "vanagard",
+              "Text": "Aqui o esquadrão ganha um aliado: Garikl.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "vanagard"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "garras"
+              ],
+              "LocationId": "vanagard",
+              "Text": "No cais, um samurai de armadura, com garras nas mãos, barra o caminho.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "vanagard"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "garras"
+              ],
+              "LocationId": "vanagard",
+              "Text": "Ele não vai sair da frente. Então a gente passa por ele.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "vanagard"
+            },
             {
               "LeftSpeakers": [
                 "shinkai",
@@ -498,7 +2830,109 @@
               "LocationId": "vanagard",
               "Text": "O livro de Salazar e o encontro com Garikl marcam a passagem por Vanagard. A viagem que parte do porto termina em naufrágio.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "vanagard",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vanagard",
+              "Text": "O samurai ficou no cais de Vanagard.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "vanagard"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "vanagard",
+              "Text": "Os vinte mil quilômetros de mar acabaram em naufrágio.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "vanagard"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.4",
+          "entryLocationId": "vanagard",
+          "entryRequiresArrival": true,
+          "battleId": "samurai-do-cais",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Siga a pista do livro de Salazar ao porto de Midgard.",
+              "kind": "Investigate",
+              "targetId": "porto-de-midgard",
+              "worldAnchorId": "vanagard"
+            },
+            {
+              "id": "interagir",
+              "description": "Fale com Garikl sobre a saída pelo cais.",
+              "kind": "Explore",
+              "targetId": "garikl",
+              "worldAnchorId": "vanagard"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Vanagard / Midgard».",
+              "kind": "Dialogue",
+              "targetId": "2.4",
+              "worldAnchorId": "vanagard"
+            },
+            {
+              "id": "confronto",
+              "description": "Passe pelo samurai de armadura e garras.",
+              "kind": "Battle",
+              "targetId": "samurai-do-cais",
+              "worldAnchorId": "vanagard"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "vanagard",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "vanagard",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "vanagard",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "vanagard",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -518,7 +2952,196 @@
               "LocationId": "whitechapel",
               "Text": "O caminho por Whitechapel cruza o de Harry, longe do refúgio onde o Esquadrão perdeu Azrael.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "WorldAnchorId": "casa-de-harry",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "kenny"
+              ],
+              "LocationId": "praia-do-naufragio",
+              "Text": "O navio ficou na tempestade. O grupo acorda agarrado em tábuas, numa praia de lua rosada, com um cheiro que ninguém conhece.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "casa-de-harry"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "kenny"
+              ],
+              "LocationId": "whitechapel",
+              "Text": "Adiante há uma cidade de becos, névoa e lampiões: Whitechapel.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "casa-de-harry"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "harry",
+                "kenny"
+              ],
+              "LocationId": "casa-de-harry",
+              "Text": "Sou Harry, caçador daqui. De dia se investiga, à noite se caça.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "harry",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "casa-de-harry"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "asmodeus",
+                "harry"
+              ],
+              "LocationId": "casa-de-harry",
+              "Text": "Há um assassino solto nestes becos. Chamam de Jack.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "asmodeus",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "casa-de-harry"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "asmodeus",
+                "harry"
+              ],
+              "LocationId": "casa-de-harry",
+              "Text": "Essa voz... parece a do Dominik.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "casa-de-harry"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "kenny",
+                "asmodeus",
+                "harry"
+              ],
+              "LocationId": "casa-de-harry",
+              "Text": "Então a caçada é nossa. Vou junto.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "kenny",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "casa-de-harry"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "kenny",
+                "asmodeus",
+                "harry"
+              ],
+              "LocationId": "casa-de-harry",
+              "Text": "Vão. O sino bate à meia-noite.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "harry",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "casa-de-harry"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.5",
+          "entryLocationId": "praia-do-naufragio",
+          "entryRequiresArrival": true,
+          "battleId": "jack-de-whitechapel",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Investigue os rastros nos becos de Whitechapel.",
+              "kind": "Investigate",
+              "targetId": "rastro-de-jack",
+              "worldAnchorId": "whitechapel"
+            },
+            {
+              "id": "interagir",
+              "description": "Fale com Harry sobre o assassino antes da meia-noite.",
+              "kind": "Explore",
+              "targetId": "harry",
+              "worldAnchorId": "casa-de-harry"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Whyteyard / Whitechapel».",
+              "kind": "Dialogue",
+              "targetId": "2.5",
+              "worldAnchorId": "casa-de-harry"
+            },
+            {
+              "id": "confronto",
+              "description": "Persiga Jack na névoa e derrote-o.",
+              "kind": "Battle",
+              "targetId": "jack-de-whitechapel",
+              "worldAnchorId": "casa-de-harry"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "praia-do-naufragio",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "casa-de-harry",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "casa-de-harry",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "Complete"
             }
           ]
         },
@@ -529,6 +3152,61 @@
             {
               "LeftSpeakers": [
                 "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "harry",
+                "andromeda",
+                "kenny"
+              ],
+              "LocationId": "castelo-infinito",
+              "Text": "Em Whitechapel, depois da caçada a Jack, Harry leva o grupo até a casa dele.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "castelo-infinito"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "harry",
+                "andromeda",
+                "kenny"
+              ],
+              "LocationId": "castelo-infinito",
+              "Text": "Dali, há um caminho para o Castelo Infinito, o reino dos Onis.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "castelo-infinito"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "harry",
+                "andromeda",
+                "kenny"
+              ],
+              "LocationId": "castelo-infinito",
+              "Text": "Um reino inteiro de Onis. Então vamos.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "castelo-infinito"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
                 "mikhail",
                 "thomas"
               ],
@@ -536,7 +3214,138 @@
               "LocationId": "castelo-infinito",
               "Text": "Do Castelo Infinito ao sanatório, o grupo segue os rastros dos selos.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "casebre-de-arquimedes",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "andromeda",
+                "kenny",
+                "dean"
+              ],
+              "LocationId": "casebre-de-arquimedes",
+              "Text": "Brok tombou no Domínio de Arquimedes.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "casebre-de-arquimedes"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "andromeda",
+                "kenny",
+                "dean"
+              ],
+              "LocationId": "casebre-de-arquimedes",
+              "Text": "O casebre fica para trás, coberto de cinzas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "casebre-de-arquimedes"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "andromeda",
+                "kenny",
+                "dean"
+              ],
+              "LocationId": "casebre-de-arquimedes",
+              "Text": "O caminho agora leva às raízes da árvore do mundo, a Yggdrasil.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "casebre-de-arquimedes"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.6",
+          "entryLocationId": "casa-de-harry",
+          "entryRequiresArrival": true,
+          "battleId": "brok-no-dominio-de-arquimedes",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Encontre o catalisador que abre caminho para o Castelo.",
+              "kind": "Investigate",
+              "targetId": "catalisador-de-harry",
+              "worldAnchorId": "casa-de-harry"
+            },
+            {
+              "id": "interagir",
+              "description": "Descubra a passagem entre as salas do Castelo Infinito.",
+              "kind": "Explore",
+              "targetId": "entrada-do-castelo",
+              "worldAnchorId": "castelo-infinito"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Castelo Infinito e o Sanatório».",
+              "kind": "Dialogue",
+              "targetId": "2.6",
+              "worldAnchorId": "castelo-infinito"
+            },
+            {
+              "id": "confronto",
+              "description": "Atravesse o sanatório e enfrente Brok no Domínio de Arquimedes.",
+              "kind": "Battle",
+              "targetId": "brok-no-dominio-de-arquimedes",
+              "worldAnchorId": "dominio-de-arquimedes"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "casa-de-harry",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "castelo-infinito",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "dominio-de-arquimedes",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "casebre-de-arquimedes",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -544,6 +3353,64 @@
           "id": "2.7",
           "title": "Yggdrasil e o Templo de Tyr",
           "dialogue": [
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "Do Castelo Infinito ao sanatório e ao gigante de gelo, o caminho acaba sobre o vazio.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "O que parecia galho é raiz: a árvore do mundo, larga como uma estrada.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "Se isso é a raiz, não quero nem ver o tronco.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "Anda. Alguma coisa aqui embaixo está se mexendo.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "templo-de-tyr"
+            },
             {
               "LeftSpeakers": [
                 "shinkai",
@@ -556,7 +3423,158 @@
               "LocationId": "templo-de-tyr",
               "Text": "Yggdrasil e o Templo de Tyr marcam a travessia que leva os caçadores à torre.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-de-tyr",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "A serpente fica para trás, e a visão de Svartalfheim se apaga.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "A lança está diferente. Dá pra sentir o calor daqui.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "Numa igreja em ruínas, um corredor dourado se abre.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "E pra onde isso leva?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-de-tyr"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-de-tyr",
+              "Text": "Para uma torre que alcançou o céu: Babel.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-de-tyr"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.7",
+          "entryLocationId": "raizes-de-yggdrasil",
+          "entryRequiresArrival": true,
+          "battleId": "jormungandr",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Atravesse as raízes largas como estradas.",
+              "kind": "Investigate",
+              "targetId": "trilha-nas-raizes",
+              "worldAnchorId": "raizes-de-yggdrasil"
+            },
+            {
+              "id": "interagir",
+              "description": "Encontre Sindri junto à forja do Templo de Týr.",
+              "kind": "Explore",
+              "targetId": "sindri",
+              "worldAnchorId": "templo-de-tyr"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Yggdrasil e o Templo de Tyr».",
+              "kind": "Dialogue",
+              "targetId": "2.7",
+              "worldAnchorId": "templo-de-tyr"
+            },
+            {
+              "id": "confronto",
+              "description": "Escape de Jörmungandr.",
+              "kind": "Battle",
+              "targetId": "jormungandr",
+              "worldAnchorId": "raizes-de-yggdrasil"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "raizes-de-yggdrasil",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "templo-de-tyr",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "raizes-de-yggdrasil",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "templo-de-tyr",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -564,6 +3582,81 @@
           "id": "2.8",
           "title": "Torre de Babel",
           "dialogue": [
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-de-babel",
+              "Text": "Desde a guerra declarada, o grupo foi a Midgard, naufragou na travessia e caçou um assassino em Whitechapel.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-de-babel",
+              "Text": "Vieram depois o Castelo Infinito, um gigante de gelo, as raízes da Yggdrasil e o Templo de Tyr.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-de-babel",
+              "Text": "Numa igreja em ruínas, um corredor dourado leva a uma torre que alcançou o céu.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "trovao-branco"
+              ],
+              "LocationId": "torre-de-babel",
+              "Text": "No topo espera o Trovão Branco, aquele que já tomou o corpo de Mikhail, montado num dragão celeste.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "trovao-branco"
+              ],
+              "LocationId": "torre-de-babel",
+              "Text": "É ele. Desta vez eu quero uma resposta.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "torre-de-babel"
+            },
             {
               "LeftSpeakers": [
                 "shinkai",
@@ -576,7 +3669,145 @@
               "LocationId": "torre-de-babel",
               "Text": "Acima do corredor dourado, a torre termina na Cidade Dourada. No caminho, o Trovão Branco não recua.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md"
+              "SourceChannel": "roteiro/03_ATO2_MARCADOS.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "torre-de-babel",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "trovao-branco"
+              ],
+              "LocationId": "torre-de-babel",
+              "Text": "Não existem lados, apenas objetivos.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "trovao-branco",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "trovao-branco"
+              ],
+              "LocationId": "torre-de-babel",
+              "Text": "Falou bonito. Continuo sem gostar dele.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-de-babel",
+              "Text": "A Cidade Dourada fica em silêncio no alto da torre.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "torre-de-babel"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "torre-de-babel",
+              "Text": "O próximo caminho desce. No mundo de baixo, o Rio Styx espera.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "torre-de-babel"
+            }
+          ],
+          "entryCutsceneId": "entrada-2.8",
+          "entryLocationId": "igreja-do-corredor-dourado",
+          "entryRequiresArrival": true,
+          "battleId": "torre-de-babel",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Examine o corredor dourado na igreja em ruínas.",
+              "kind": "Investigate",
+              "targetId": "corredor-dourado",
+              "worldAnchorId": "igreja-do-corredor-dourado"
+            },
+            {
+              "id": "interagir",
+              "description": "Suba até onde o Trovão Branco espera.",
+              "kind": "Explore",
+              "targetId": "topo-de-babel",
+              "worldAnchorId": "torre-de-babel"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Torre de Babel».",
+              "kind": "Dialogue",
+              "targetId": "2.8",
+              "worldAnchorId": "torre-de-babel"
+            },
+            {
+              "id": "confronto",
+              "description": "Enfrente o Trovão Branco e seu dragão celeste.",
+              "kind": "Battle",
+              "targetId": "torre-de-babel",
+              "worldAnchorId": "torre-de-babel"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "igreja-do-corredor-dourado",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "torre-de-babel",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "torre-de-babel",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "torre-de-babel",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         }
@@ -603,7 +3834,186 @@
               "LocationId": "rio-styx",
               "Text": "As Garras de Hades estão presas ao gigante por correntes elementais. O Styx espera quem conseguir soltá-las.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "rio-styx",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "rio-styx",
+              "Text": "Depois da Torre de Babel, a estrada desceu até um rio negro. Quem toca a água do Styx, morre.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "rio-styx"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "rio-styx",
+              "Text": "O barqueiro cobrou um lampião pela travessia e anotou uma dívida que vence em 28.105 dias.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "rio-styx"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "guardiao-acorrentado"
+              ],
+              "LocationId": "rio-styx",
+              "Text": "A caverna cheira a sangue e enxofre. No fundo, um gigante está preso por quatro correntes.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "rio-styx"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "guardiao-acorrentado"
+              ],
+              "LocationId": "rio-styx",
+              "Text": "Nos braços dele estão as Garras de Hades. Para levá-las, é preciso puxar as correntes.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "rio-styx"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "guardiao-acorrentado"
+              ],
+              "LocationId": "rio-styx",
+              "Text": "As correntes arrancam os braços do gigante, e a alma dele passa para as Garras.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "rio-styx"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "rio-styx",
+              "Text": "Funcionou. Só não sei se gostei de como funcionou.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "rio-styx"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "rio-styx",
+              "Text": "O rio segue e desemboca no Cinzeiro dos Arautos, um campo de cinzas sob a lua vermelha.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "rio-styx"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.1",
+          "entryLocationId": "rio-styx",
+          "entryRequiresArrival": true,
+          "battleId": "garras-de-hades",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Encontre o barqueiro sem tocar a água.",
+              "kind": "Investigate",
+              "targetId": "barqueiro-do-styx",
+              "worldAnchorId": "rio-styx"
+            },
+            {
+              "id": "interagir",
+              "description": "Examine as quatro correntes na caverna do gigante.",
+              "kind": "Explore",
+              "targetId": "correntes-elementais",
+              "worldAnchorId": "rio-styx"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Satan, a Ira e o Rio Styx».",
+              "kind": "Dialogue",
+              "targetId": "3.1",
+              "worldAnchorId": "rio-styx"
+            },
+            {
+              "id": "confronto",
+              "description": "Enfrente a Ira e tome as Garras de Hades do gigante.",
+              "kind": "Battle",
+              "targetId": "garras-de-hades",
+              "worldAnchorId": "rio-styx"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "rio-styx",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "rio-styx",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "rio-styx",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "rio-styx",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -623,7 +4033,199 @@
               "LocationId": "cinzeiro-dos-rangers",
               "Text": "A cinza cobre as estátuas. Na caverna de memórias, Thomas enfrenta um Trovão Branco de preto e branco.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "caverna-de-memorias",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "caverna-de-memorias",
+              "Text": "Sob a lua vermelha, as estátuas mal se distinguem do campo de cinzas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "caverna-de-memorias"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "caverna-de-memorias",
+              "Text": "A cinza está cobrindo tudo. Vamos perder a trilha.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "caverna-de-memorias"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "caverna-de-memorias",
+              "Text": "Eu vou olhar a caverna. Se ouvirem a flauta, fiquem atentos.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "caverna-de-memorias"
+            },
+            {
+              "LeftSpeakers": [
+                "thomas"
+              ],
+              "RightSpeakers": [
+                "trovao-branco"
+              ],
+              "LocationId": "caverna-de-memorias",
+              "Text": "A caverna devolve a Thomas a figura do Trovão Branco em preto e branco.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "caverna-de-memorias"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cinzeiro-dos-rangers",
+              "Text": "O grupo ganha armaduras de Pedra Primeva e encontra um navio que não precisa do mar.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cinzeiro-dos-rangers"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cinzeiro-dos-rangers",
+              "Text": "É um navio pirata. Só não está na água.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cinzeiro-dos-rangers"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cinzeiro-dos-rangers",
+              "Text": "Desde que nos tire daqui.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cinzeiro-dos-rangers"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cinzeiro-dos-rangers",
+              "Text": "O navio levanta voo em direção ao Templo dos Deuses.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-32.md",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cinzeiro-dos-rangers"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.2",
+          "entryLocationId": "cinzeiro-dos-rangers",
+          "entryRequiresArrival": true,
+          "battleId": "besta-da-flauta",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Atravesse o campo de cinzas sob a lua vermelha.",
+              "kind": "Investigate",
+              "targetId": "estatuas-do-cinzeiro",
+              "worldAnchorId": "cinzeiro-dos-rangers"
+            },
+            {
+              "id": "interagir",
+              "description": "Investigue a caverna de memórias.",
+              "kind": "Explore",
+              "targetId": "caverna-de-memorias",
+              "worldAnchorId": "caverna-de-memorias"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Cinzeiro dos Rangers».",
+              "kind": "Dialogue",
+              "targetId": "3.2",
+              "worldAnchorId": "caverna-de-memorias"
+            },
+            {
+              "id": "confronto",
+              "description": "Enfrente a besta da flauta e alcance o navio.",
+              "kind": "Battle",
+              "targetId": "besta-da-flauta",
+              "worldAnchorId": "cinzeiro-dos-rangers"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "cinzeiro-dos-rangers",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "caverna-de-memorias",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "cinzeiro-dos-rangers",
+              "seamlessInWorld": true,
+              "requiresArrival": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "cinzeiro-dos-rangers",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -637,13 +4239,218 @@
                 "mikhail",
                 "thomas"
               ],
+              "RightSpeakers": [],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Seis estátuas de dragão guardam a roleta de cores.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Uma cor para cada um. E o que as estátuas querem da gente?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "ventarok"
+              ],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Não tire os olhos de Ventarok.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "elemental-trevas",
+                "elemental-tempestade"
+              ],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Trevas e Tempestade aguardam no templo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
               "RightSpeakers": [
                 "azrael"
               ],
               "LocationId": "templo-dos-deuses",
               "Text": "O Templo dos Deuses muda o rumo da descida. Azrael volta.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-dos-deuses",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azrael"
+              ],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Quando o templo sossega, Azrael está diante deles.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azrael"
+              ],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Azrael?",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azrael"
+              ],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Nós nos despedimos de você no refúgio...",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azrael"
+              ],
+              "LocationId": "templo-dos-deuses",
+              "Text": "Ninguém explica a volta. O templo aponta para as torres da Estrela Cadente.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-33.md",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "templo-dos-deuses"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.3",
+          "entryLocationId": "templo-dos-deuses",
+          "entryRequiresArrival": true,
+          "battleId": "elementais-do-templo-dos-deuses",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Examine as seis estátuas de dragão.",
+              "kind": "Investigate",
+              "targetId": "seis-estatuas",
+              "worldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "id": "interagir",
+              "description": "Interaja com a roleta e descubra sua cor.",
+              "kind": "Explore",
+              "targetId": "roleta-das-cores",
+              "worldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Templo dos Deuses».",
+              "kind": "Dialogue",
+              "targetId": "3.3",
+              "worldAnchorId": "templo-dos-deuses"
+            },
+            {
+              "id": "confronto",
+              "description": "Enfrente Ventarok e os elementais de Trevas e Tempestade.",
+              "kind": "Battle",
+              "targetId": "elementais-do-templo-dos-deuses",
+              "worldAnchorId": "templo-dos-deuses"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "templo-dos-deuses",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "templo-dos-deuses",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "templo-dos-deuses",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "templo-dos-deuses",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -664,7 +4471,199 @@
               "LocationId": "cidade-da-estrela-cadente",
               "Text": "Seis torres cercam a cidade. O céu se rasga em vermelho acima do confronto com Cronos e Mamon.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "cidade-da-estrela-cadente",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "No Cinzeiro, o grupo ganhou armaduras de Pedra Primeva e um navio pirata voador.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azrael"
+              ],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "No Templo dos Deuses, cada um recebeu uma cor, e Azrael, que todos choraram, voltou.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "O templo apontou para a Cidade da Estrela Cadente: seis torres coloridas sob um céu rachado.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "cronos"
+              ],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "Com as Garras de Hades e as torres, há uma chance de sair deste reino. Cronos está no caminho.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "Ninguém saiu vencedor desta noite. Kenny foi lançado no Tártaro.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "A gente volta por ele.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "Na fuga, o navio é abatido.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-da-estrela-cadente",
+              "Text": "O grupo acorda num país sob um regime, onde um homem chamado The One manda em tudo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "cidade-da-estrela-cadente"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.4",
+          "entryLocationId": "cidade-da-estrela-cadente",
+          "entryRequiresArrival": true,
+          "battleId": "cronos-na-estrela-cadente",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Reconheça as seis torres sob o céu rachado.",
+              "kind": "Investigate",
+              "targetId": "torres-coloridas",
+              "worldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "id": "interagir",
+              "description": "Encontre um caminho usando as Garras de Hades.",
+              "kind": "Explore",
+              "targetId": "garras-junto-as-torres",
+              "worldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Cidade da Estrela Cadente».",
+              "kind": "Dialogue",
+              "targetId": "3.4",
+              "worldAnchorId": "cidade-da-estrela-cadente"
+            },
+            {
+              "id": "confronto",
+              "description": "Atravesse as torres e sobreviva ao confronto com Cronos e Mamon.",
+              "kind": "Battle",
+              "targetId": "cronos-na-estrela-cadente",
+              "worldAnchorId": "cidade-da-estrela-cadente"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "cidade-da-estrela-cadente",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "cidade-da-estrela-cadente",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "cidade-da-estrela-cadente",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "cidade-da-estrela-cadente",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -684,7 +4683,132 @@
               "LocationId": "cidade-the-one",
               "Text": "Na Nação da Água a cidade está sob o regime de The One, o herói de capa azul.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "cidade-the-one",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-the-one",
+              "Text": "Na Nação da Água, a polícia tomou as espadas. A cidade de The One vigia até as saídas da prisão.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-35.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-the-one"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-the-one",
+              "Text": "Sem armas, a primeira regra é passar sem fazer barulho.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-35.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "cidade-the-one"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-the-one",
+              "Text": "O gelo e a biblioteca do fantasma ficam para trás. O grupo recupera o que lhe tomaram.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-35.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-the-one"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "cidade-the-one",
+              "Text": "Peguem as espadas. A rua ainda não é nossa.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-35.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "cidade-the-one"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "the-one"
+              ],
+              "LocationId": "cidade-the-one",
+              "Text": "Acima das ruas, o herói de capa azul ainda governa a cidade.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-35.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "cidade-the-one"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.5",
+          "entryLocationId": "cidade-the-one",
+          "entryRequiresArrival": true,
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Encontre uma passagem na prisão sem chamar a atenção.",
+              "kind": "Investigate",
+              "targetId": "passagem-da-prisao",
+              "worldAnchorId": "cidade-the-one"
+            },
+            {
+              "id": "interagir",
+              "description": "Recupere furtivamente as armas confiscadas.",
+              "kind": "Explore",
+              "targetId": "armas-confiscadas",
+              "worldAnchorId": "cidade-the-one"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Nação da Água: a cidade do The One».",
+              "kind": "Dialogue",
+              "targetId": "3.5",
+              "worldAnchorId": "cidade-the-one"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "cidade-the-one",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "cidade-the-one",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Complete"
             }
           ]
         },
@@ -704,7 +4828,157 @@
               "LocationId": "dojo-yamaji",
               "Text": "Na véspera de Natal, o velho Yamaji ensina o Punho do Dragão. A viagem ainda passa pela funerária de Freya e pelo túmulo que solta Snape.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "floresta-obscura",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "yamaji"
+              ],
+              "LocationId": "dojo-yamaji",
+              "Text": "Na véspera de Natal, os visitantes chegam. O velho Yamaji recebe o grupo no dojo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-36.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "floresta-obscura"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "yamaji"
+              ],
+              "LocationId": "dojo-yamaji",
+              "Text": "O Punho do Dragão não começa na mão. Acerte a postura primeiro.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-36.md",
+              "ActiveSpeaker": "yamaji",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "floresta-obscura"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "yamaji"
+              ],
+              "LocationId": "dojo-yamaji",
+              "Text": "De novo, então. Até sair direito.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-36.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "floresta-obscura"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "freya"
+              ],
+              "LocationId": "floresta-obscura",
+              "Text": "Depois da funerária de Freya, o caminho entra na floresta Obscura.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-36.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "floresta-obscura"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "floresta-obscura",
+              "Text": "O túmulo se abre, e Snape sai.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-36.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "floresta-obscura"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "snape"
+              ],
+              "LocationId": "floresta-obscura",
+              "Text": "Eu conheço esse rosto. Da fazenda.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-36.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "floresta-obscura"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.6",
+          "entryLocationId": "dojo-yamaji",
+          "entryRequiresArrival": true,
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Procure Yamaji para aprender o Punho do Dragão.",
+              "kind": "Investigate",
+              "targetId": "yamaji",
+              "worldAnchorId": "dojo-yamaji"
+            },
+            {
+              "id": "interagir",
+              "description": "Examine o túmulo e descubra o que há na floresta Obscura.",
+              "kind": "Explore",
+              "targetId": "tumulo-de-snape",
+              "worldAnchorId": "floresta-obscura"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Os visitantes, o Monstro do Oceano e a floresta Obscura».",
+              "kind": "Dialogue",
+              "targetId": "3.6",
+              "worldAnchorId": "floresta-obscura"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "dojo-yamaji",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "floresta-obscura",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Complete"
             }
           ]
         },
@@ -722,7 +4996,200 @@
               "LocationId": "lago-sentinela",
               "Text": "O frio extremo cala a Aura e os selos. Quando Thomas toca o Núcleo Grisório, a caverna desaba.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "lago-sentinela",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "No gelo do Monte da Sabedoria, não respondem nem a Aura nem os selos.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "Não sinto nada. É como se o frio tivesse apagado tudo.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "ActiveSpeaker": "shinkai",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "lobisomem"
+              ],
+              "LocationId": "lago-sentinela",
+              "Text": "O Lobisomem ainda segue nosso rastro. Não contem com os selos.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "O Núcleo Grisório está aqui. Esperem.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "Thomas toca o núcleo. A caverna começa a desabar.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "CameraCue": "wide",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "O Lago Sentinela fica para trás. A cidade ainda está sob o regime de The One.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "A gente desce junto, como subiu.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "ActiveSpeaker": "mikhail",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "lago-sentinela"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "mikhail",
+                "thomas"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "lago-sentinela",
+              "Text": "E desta vez voltamos à praça.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:docs/trechos/a3-cap-37.md",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "lago-sentinela"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.7",
+          "entryLocationId": "lago-sentinela",
+          "entryRequiresArrival": true,
+          "battleId": "lobisomem-do-monte",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Atravesse o frio do Monte da Sabedoria sem recorrer à Aura.",
+              "kind": "Investigate",
+              "targetId": "trilha-sem-aura",
+              "worldAnchorId": "lago-sentinela"
+            },
+            {
+              "id": "interagir",
+              "description": "Investigue o Núcleo Grisório na caverna.",
+              "kind": "Explore",
+              "targetId": "nucleo-grisorio",
+              "worldAnchorId": "lago-sentinela"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Monte da Sabedoria e Lago Sentinela».",
+              "kind": "Dialogue",
+              "targetId": "3.7",
+              "worldAnchorId": "lago-sentinela"
+            },
+            {
+              "id": "confronto",
+              "description": "Sobreviva aos dois encontros com o Lobisomem.",
+              "kind": "Battle",
+              "targetId": "lobisomem-do-monte",
+              "worldAnchorId": "lago-sentinela"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "lago-sentinela",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "lago-sentinela",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "lago-sentinela",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "lago-sentinela",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
             }
           ]
         },
@@ -743,7 +5210,9 @@
               "LocationId": "praca-cataclismo",
               "Text": "The One mira a multidão. O grupo reúne seus elementos no Cataclismo antes do amanhecer.",
               "IsNarration": true,
-              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md"
+              "SourceChannel": "roteiro/04_ATO3_ESTRELA_E_AGUA.md",
+              "WorldAnchorId": "praca-cataclismo",
+              "CameraCue": "wide"
             },
             {
               "LeftSpeakers": [
@@ -754,7 +5223,218 @@
               "Text": "A energia verde se desfaz. Kaiser sente a força voltar aos músculos antes do Cataclismo.",
               "IsNarration": true,
               "SourceChannel": "kaiser",
-              "SourceTimestamp": "2022-07-21T21:39:16"
+              "SourceTimestamp": "2022-07-21T21:39:16",
+              "WorldAnchorId": "praca-cataclismo",
+              "CameraCue": "wide"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "praca-cataclismo",
+              "Text": "Na Nação da Água, a polícia confiscou as espadas. O grupo passou pela prisão e recuperou as armas.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "praca-cataclismo",
+              "Text": "Fizeram aliados, treinaram no dojo do velho Yamaji e viram o demônio Azazel de perto.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "azazel"
+              ],
+              "LocationId": "praca-cataclismo",
+              "Text": "Então The One atacou a funerária de Freya, onde o grupo treinava.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "praca-cataclismo",
+              "Text": "Depois do treino no Monte da Sabedoria, eles voltam para enfrentá-lo.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "the-one"
+              ],
+              "LocationId": "praca-cataclismo",
+              "Text": "Ele usa capa de herói. E a rua está cheia de civis.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "praca-cataclismo",
+              "Text": "The One morre ao amanhecer.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [],
+              "LocationId": "praca-cataclismo",
+              "Text": "Uma cidade inteira de joelhos por causa de um homem.",
+              "IsNarration": false,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "ActiveSpeaker": "thomas",
+              "CameraCue": "speaker",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "praca-cataclismo"
+            },
+            {
+              "LeftSpeakers": [
+                "shinkai",
+                "thomas",
+                "mikhail"
+              ],
+              "RightSpeakers": [
+                "jack"
+              ],
+              "LocationId": "praca-cataclismo",
+              "Text": "O navio de Jack Ward recolhe o grupo e aponta para o Continente do Vento.",
+              "IsNarration": true,
+              "SourceChannel": "vatBattles:src/story/scenes.js",
+              "CameraCue": "wide",
+              "Phase": "PostBattle",
+              "WorldAnchorId": "praca-cataclismo"
+            }
+          ],
+          "entryCutsceneId": "entrada-3.8",
+          "entryLocationId": "praca-cataclismo",
+          "entryRequiresArrival": true,
+          "battleId": "the-one",
+          "playableHeroes": [
+            "shinkai",
+            "mikhail",
+            "thomas"
+          ],
+          "objectives": [
+            {
+              "id": "investigar",
+              "description": "Localize a multidão antes que The One ataque.",
+              "kind": "Investigate",
+              "targetId": "civis-na-praca",
+              "worldAnchorId": "praca-cataclismo"
+            },
+            {
+              "id": "interagir",
+              "description": "Reúna os aliados na praça para o Cataclismo.",
+              "kind": "Explore",
+              "targetId": "aliados-do-cataclismo",
+              "worldAnchorId": "praca-cataclismo"
+            },
+            {
+              "id": "conversa",
+              "description": "Acompanhe a conversa em «Batalha final contra o The One».",
+              "kind": "Dialogue",
+              "targetId": "3.8",
+              "worldAnchorId": "praca-cataclismo"
+            },
+            {
+              "id": "confronto",
+              "description": "Detenha The One antes do amanhecer.",
+              "kind": "Battle",
+              "targetId": "the-one",
+              "worldAnchorId": "praca-cataclismo"
+            }
+          ],
+          "transitions": [
+            {
+              "from": "Cutscene",
+              "to": "Exploration",
+              "worldAnchorId": "praca-cataclismo",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Exploration",
+              "to": "Dialogue",
+              "worldAnchorId": "praca-cataclismo",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Dialogue",
+              "to": "Battle",
+              "worldAnchorId": "praca-cataclismo",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "Battle",
+              "to": "PostBattle",
+              "worldAnchorId": "praca-cataclismo",
+              "seamlessInWorld": true
+            },
+            {
+              "from": "PostBattle",
+              "to": "Complete"
+            }
+          ],
+          "decisions": [
+            {
+              "id": "diante-da-multidao",
+              "prompt": "O que o grupo deve dizer a quem está na praça?",
+              "options": [
+                {
+                  "id": "pedir-abrigo",
+                  "label": "Peçam que todos procurem abrigo.",
+                  "flag": "pedir-abrigo"
+                },
+                {
+                  "id": "pedir-calma",
+                  "label": "Peçam calma e digam que não estão sozinhos.",
+                  "flag": "pedir-calma"
+                }
+              ]
             }
           ]
         }
