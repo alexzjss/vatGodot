@@ -178,6 +178,7 @@ namespace VAT.Core.Combat
             if (!IsStanding || IsInvulnerable || (damage == 0 && guardDamage == 0 && !forceGuardBreak))
                 return HitResult.Ignored;
 
+            guardBreakRemaining = 0;
             if (State == CombatState.Guard && parryable)
             {
                 if (guardAge <= DifficultyTuning.PerfectParryWindowSeconds)

@@ -52,6 +52,28 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void AFollowUpHitOutlastsTheOldGuardBreakTimer()
+        {
+            var fighter = Fighter();
+            Assert.True(fighter.TryStartGuard());
+            fighter.Tick(.2f);
+            Assert.Equal(HitResult.Hit, fighter.ReceiveHit(10, fighter.MaxGuard));
+            fighter.Tick(DifficultyTuning.GuardBreakStunSeconds - .05f);
+            Assert.Equal(CombatState.GuardBroken, fighter.State);
+
+            Assert.Equal(HitResult.Hit, fighter.ReceiveHit(10, 0));
+            fighter.SetMoving(true);
+            fighter.Tick(.1f);
+            Assert.Equal(CombatState.Hitstun, fighter.State);
+            Assert.Equal(0, fighter.Guard);
+            Assert.False(fighter.TryStartAction(CombatState.Dodge));
+
+            fighter.FinishAction();
+            Assert.Equal(CombatState.Move, fighter.State);
+            Assert.True(fighter.TryStartAction(CombatState.Dodge));
+        }
+
+        [Fact]
         public void AirChaseCarriesDamageScalingAndDashResetsChainAfterSlam()
         {
             var combo = new ComboSystem();
