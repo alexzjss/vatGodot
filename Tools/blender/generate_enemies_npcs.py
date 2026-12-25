@@ -268,9 +268,21 @@ class Character:
                 continue
             if obj.name.startswith("Pescoço"):
                 continue
+            eye = obj.name.startswith(("Olho branco","Íris","Brilho ocular","Pálpebra"))
+            brow = obj.name.startswith("Sobrancelha")
             for v in obj.data.vertices:
+                if eye:
+                    center = .043 if v.co.x>0 else -.043
+                    v.co.x = center+(v.co.x-center)*1.11
+                    v.co.z = 1.612+(v.co.z-1.616)*1.34
+                    v.co.y -= .005
+                elif brow:
+                    v.co.y -= .003
+                if self.hair_style and obj.name.startswith("Cabeça"):
+                    jaw = max(0,1-abs(v.co.z-1.547)/.067)
+                    v.co.x *= 1-.090*jaw
                 v.co.z = 1.54+(v.co.z-1.54)*self.head_scale
-                v.co.x *= self.head_scale
+                v.co.x *= self.head_scale*(.965 if self.hair_style else 1)
                 if self.name == "Andromeda":
                     v.co.x *= .94
                 if self.name in {"OniComum","OniEspadaFogo"}:
@@ -289,9 +301,9 @@ class Character:
             t=i/13
             q=(1-t)**3*p0+3*t*(1-t)**2*p1+3*t*t*(1-t)*p2+t**3*p3
             q.x += curl*sin(TAU*t)*sin(pi*t)
-            taper=max(.018,(1-t)**.68*(.64+.65*sin(pi*t)))
-            rows.append((q,width*taper,width*taper*.56))
-        return self.tube("Mecha esculpida",rows,"hair","Head",segments=16,wave=.095,cuts=1)
+            taper=max(.018,(1-t)**.78*(.66+.73*sin(pi*t)))
+            rows.append((q,width*taper,width*taper*(.76-.20*t)))
+        return self.tube("Mecha esculpida",rows,"hair","Head",segments=20,wave=.12,cuts=1)
 
     def hair(self):
         style = self.hair_style
@@ -323,6 +335,10 @@ class Character:
                 self.lock(((x,y,z),(x*.90,y-reach*.30,z+lift),
                            (x+drift,y+back*.40,z+lift*1.2),(x+drift*1.3,y+back,z+lift*.44)),
                           w*rng.uniform(.70,1.12),.021 if style=="mohawk" else .004)
+            for i in range(5):
+                x=(i-2)*span*.40
+                self.lock(((x,.018,1.747),(x,.053,1.814),(x*1.22,.105,1.807),
+                           (x*1.39,.118,1.726)),w*.78,.013)
         if style in {"long","waves","tied","fringe","ragged","flare","crop"}:
             long = {"long":.48,"waves":.17,"tied":.26,"fringe":.14,"ragged":.22,"flare":.14,"crop":.073}[style]
             for i in range(18):
@@ -459,6 +475,7 @@ class Character:
     def cuff(self, side, color, broad=.90):
         self.arm_layer(side,broad-.14,1.015,color,.017)
         self.arm_layer(side,broad-.16,broad-.12,"metal",.018)
+        self.arm_layer(side,.96,.982,"trim",.020)
 
     def wrap_arms(self, slot, edge, count=7):
         for side,(_,_,elbow,wrist,*_) in self.limbs.items():
@@ -916,17 +933,29 @@ def fbx_material(kind, textures):
     return mat
 
 
-def unity_mat(name, directory, kind, shader):
+def texture_guid(textures, name, kind):
+    meta = textures / f"{kind}.png.meta"
+    try:
+        content = meta.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return guid(f"textures/{name}/{kind}")
+    match = re.search(r"(?m)^guid:[ \t]*([0-9a-fA-F]{32})[ \t]*$", content)
+    if not match:
+        raise ValueError(f"GUID Unity inválido: {meta}")
+    return match[1].lower()
+
+
+def unity_mat(name, textures, directory, kind, shader):
     mat_name=unity_material(kind)
     asset=f"materials/{name}/{kind}"
     path=directory/f"{mat_name}.mat"
-    albedo=guid(f"textures/{name}/{kind}")
-    normal=guid(f"textures/{name}/ClothNormal")
+    albedo=texture_guid(textures,name,kind)
     cloth=kind=="Cloth"
     shadow, mid = ("{r: .49, g: .37, b: .46, a: 1}", "{r: .80, g: .71, b: .78, a: 1}")
     if kind == "Face":
         shadow, mid = ("{r: .64, g: .43, b: .49, a: 1}", "{r: .91, g: .75, b: .73, a: 1}")
-    normal_ref=f"fileID: 2800000, guid: {normal}, type: 3" if cloth else "fileID: 0"
+    normal_ref=(f"fileID: 2800000, guid: {texture_guid(textures,name,'ClothNormal')}, type: 3"
+                if cloth else "fileID: 0")
     keywords="\n  - _NORMALMAP" if cloth else " []"
     path.write_text(f"""%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
@@ -964,17 +993,19 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientStrength: 0.31
-    - _BandSoftness: 0.016
+    - _BandSoftness: 0.007
     - _BumpScale: 0.24
-    - _LightThreshold: 0.62
-    - _OutlineEnabled: 0
-    - _RimPower: 6
-    - _RimStrength: 0.09
-    - _ShadowThreshold: 0.34
-    - _UseMidTone: 1
+    - _LightThreshold: 0.65
+    - _OutlineEnabled: 1
+    - _OutlineWidth: 0.004
+    - _RimPower: 5
+    - _RimStrength: 0.15
+    - _ShadowThreshold: 0.43
+    - _UseMidTone: 0
     m_Colors:
     - _BaseColor: {{r: 1, g: 1, b: 1, a: 1}}
     - _MidColor: {mid}
+    - _OutlineColor: {{r: .024, g: .016, b: .028, a: 1}}
     - _ShadowColor: {shadow}
   m_BuildTextureStacks: []
 """, encoding="utf-8")
@@ -990,7 +1021,7 @@ def importer_meta(path, name, kinds, textures):
     directory=textures/"Materials"
     directory.mkdir(exist_ok=True)
     folder_meta(directory,f"materials/{name}")
-    refs=[unity_mat(name,directory,kind,shader) for kind in kinds]
+    refs=[unity_mat(name,textures,directory,kind,shader) for kind in kinds]
     template=TEMPLATE.read_text(encoding="utf-8")
     template=re.sub(r"(?m)^guid: [0-9a-f]+$",f"guid: {guid('models/'+name)}",template,count=1)
     remap="\n".join(f"  - first:\n      type: UnityEngine:Material\n      assembly: UnityEngine.CoreModule\n"
@@ -1082,10 +1113,8 @@ def cel_preview_material(mat):
     ramp=nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.interpolation="CONSTANT"
     is_face=mat.name==unity_material("Face")
-    shade=("b88c99","eac6bf","fff3e2") if is_face else ("8c799a","c3b0ca","fff3e4")
-    levels=(.0,.27,.53)
-    ramp.color_ramp.elements[1].position=levels[1]
-    ramp.color_ramp.elements.new(levels[2])
+    shade=("bc8e97","fff2e8") if is_face else ("9082a4","fff7ee")
+    ramp.color_ramp.elements[1].position=.42
     for node,value in zip(ramp.color_ramp.elements,shade):
         node.color=(*rgb(value),1)
     links.new(capture.outputs["Color"],ramp.inputs["Fac"])
@@ -1111,6 +1140,15 @@ def render_preview(path, lo, hi, name):
     scene.render.resolution_x=530
     scene.render.resolution_y=630
     scene.render.resolution_percentage=100
+    scene.render.use_freestyle=True
+    ink=bpy.context.view_layer.freestyle_settings.linesets[0]
+    ink.select_silhouette=False
+    ink.select_crease=False
+    ink.select_border=False
+    ink.select_external_contour=True
+    ink.linestyle=bpy.data.linestyles.new("Nanquim")
+    ink.linestyle.color=(.018,.011,.026)
+    ink.linestyle.thickness=2.2
     scene.render.image_settings.file_format="PNG"
     scene.render.image_settings.color_mode="RGB"
     scene.render.filepath=str(path)

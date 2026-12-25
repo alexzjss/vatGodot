@@ -36,7 +36,7 @@ def guid(asset):
 
 
 def folder_meta(path, key):
-    path.with_suffix(".meta").write_text(
+    (path.parent / f"{path.name}.meta").write_text(
         f"fileFormatVersion: 2\nguid: {guid(key)}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n",
         encoding="utf-8",
     )
@@ -77,7 +77,11 @@ def painted_maps(name, mesh_texture):
         chin = np.exp(-((u-.75)/.18)**2 - ((v-.19)/.14)**2)
         forehead = np.exp(-((u-.75)/.16)**2 - ((v-.56)/.12)**2)
         image = color(skin) + cheek[..., None]*color("100409") - chin[..., None]*color("141820")
+        hairline = np.clip((v-(.59+.035*np.cos(tau*(u-.75))))*24,0,1)
+        jaw = np.clip((.20+.59*(u-.75)**2-v)*28,0,1)
+        temple = .5+.5*np.cos(tau*(u+.25))
         image += forehead[..., None]*color("0c0c0d")
+        image -= (hairline*(.56+.44*temple)+jaw*.70)[..., None]*color("382c38")
         if name == "Cronos":
             ink = (np.abs(v-(.30 + 1.75*(u-.82))) < .008) & (abs(u-.836) < .028)
             ink |= (np.abs(v-(.35 - .60*(u-.82))) < .006) & (abs(u-.846) < .028)
@@ -102,9 +106,16 @@ def painted_maps(name, mesh_texture):
         return rgb(tint)
     if mesh_texture == "Hair":
         flow = u + .025*np.sin(tau*v+seed*.23) + .009*np.sin(2*tau*v)
-        fibers = .062*np.cos(31*tau*flow) + .029*np.sin(53*tau*flow)
-        rim = np.exp(-((v-.40-.08*np.cos(tau*u))/.135)**2)
-        return rgb((.69+.27*rim+fibers)[..., None]*color(hair) + (.10*rim)[..., None]*255)
+        fibers = .060*np.cos(13*tau*flow) + .024*np.sin(37*tau*flow)
+        root = np.clip((.18-v)*5,0,1)
+        saw = 2*np.abs((flow*11)%1-.5)
+        center = .41+.09*np.cos(tau*u)+.066*saw
+        distance = np.abs(v-center)
+        shine = np.clip((.071-distance)*72,0,1) * (.45+.55*saw)
+        secondary = np.clip((.024-np.abs(v-center+.14))*85,0,1) * .48
+        gloss = shine+secondary
+        return rgb((.79-.33*root+.23*gloss+fibers)[..., None]*color(hair)
+                   + gloss[..., None]*color("403b49"))
 
     side = SIZE // 4
     yy, xx = np.mgrid[:side, :side].astype(np.float32) / side
@@ -113,14 +124,28 @@ def painted_maps(name, mesh_texture):
     height = .44*weave+.41*fold
     if mesh_texture == "ClothNormal":
         dx = (np.roll(height, 1, 1) - np.roll(height, -1, 1))*.22
-        dy = (np.roll(height, 1, 0) - np.roll(height, -1, 0))*.22
+        dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0))*.22
         n = np.stack((dx, dy, np.ones_like(dx)), -1)
         pixels = rgb(127.5 + 127.5*n/np.linalg.norm(n, axis=-1, keepdims=True))
         return np.tile(pixels, (4, 4, 1))
     atlas = np.empty((SIZE, SIZE, 3), np.uint8)
     for index, value in enumerate(palette(name).values()):
         row, col = divmod(index, 4)
-        factor = .95+.024*weave+.065*fold if index not in (5, 11, 12, 15) else .96+.017*fold
+        if index in (5, 9, 11, 12, 13, 15):
+            factor = .97+.024*fold
+        else:
+            contact = .21*np.exp(-(yy/.16)**2)+.16*np.exp(-((1-yy)/.11)**2)
+            fabric = .97+.012*weave+.071*fold-contact
+            for start, slope, length in ((.23,.28,.52),(.66,-.21,.73),(.84,.09,.37)):
+                phase = (start+index*.047+seed*.018)%1
+                stroke = (xx-phase-slope*yy-.11*np.sin(np.pi*yy)+.5)%1-.5
+                taper = np.clip((length-yy)*2,0,1)*np.clip(yy*12,0,1)
+                width = .004+.022*taper
+                fabric -= .32*taper*np.clip((width-abs(stroke))*190,0,1)
+                fabric += .14*taper*np.exp(-((stroke-width-.012)/.016)**2)
+            seam = np.clip((.004-abs(yy-.907))*270,0,1)
+            fabric -= .17*seam
+            factor = fabric
         atlas[row*side:(row+1)*side, col*side:(col+1)*side] = rgb(factor[..., None]*color(value))
     return atlas
 

@@ -35,16 +35,18 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientStrength: 0.31
-    - _BandSoftness: 0.016
+    - _BandSoftness: 0.007
     - _BumpScale: 0.24
-    - _LightThreshold: 0.62
-    - _OutlineEnabled: 0
-    - _RimPower: 6
-    - _RimStrength: 0.09
-    - _ShadowThreshold: 0.34
-    - _UseMidTone: 1
+    - _LightThreshold: 0.65
+    - _OutlineEnabled: 1
+    - _OutlineWidth: 0.004
+    - _RimPower: 5
+    - _RimStrength: 0.15
+    - _ShadowThreshold: 0.43
+    - _UseMidTone: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _MidColor: {r: .80, g: .71, b: .78, a: 1}
+    - _OutlineColor: {r: .024, g: .016, b: .028, a: 1}
     - _ShadowColor: {r: .49, g: .37, b: .46, a: 1}
   m_BuildTextureStacks: []
