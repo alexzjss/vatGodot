@@ -89,7 +89,7 @@ namespace VAT.Runtime.World
 
             var root = new GameObject(poi.Name).transform;
             root.SetParent(transform, false);
-            root.position = WorldStreamingManager.ToUnity(poi.Position);
+            root.position = world.GroundPosition(poi.Point);
             markers.Add(id, root.gameObject);
 
             switch (poi.Kind)

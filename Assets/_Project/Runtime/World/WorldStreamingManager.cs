@@ -94,6 +94,9 @@ namespace VAT.Runtime.World
 
         public bool IsPoiActive(string id) => streamer != null && streamer.IsPoiActive(id);
 
+        internal Vector3 GroundPosition(WorldPoint point) =>
+            new Vector3(point.X, Mathf.Max(point.Y, Database.Elevation(point.X, point.Z)), point.Z);
+
         public void Refresh(Vector3 position)
         {
             if (streamer == null) return;

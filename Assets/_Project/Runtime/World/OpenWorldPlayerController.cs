@@ -92,7 +92,7 @@ namespace VAT.Runtime.World
         {
             if (world == null || id == null || !world.Database.PointsOfInterest.TryGetValue(id, out var poi) ||
                 !State.TryFastTravel(id)) return false;
-            var location = WorldStreamingManager.ToUnity(poi.Position);
+            var location = world.GroundPosition(poi.Point);
             Teleport(location + Vector3.up * .2f, transform.rotation);
             return true;
         }
@@ -216,16 +216,16 @@ namespace VAT.Runtime.World
             foreach (var item in world.Database.PointsOfInterest.Values)
             {
                 if (!world.IsPoiActive(item.Id)) continue;
-                var position = WorldStreamingManager.ToUnity(item.Position);
-                var delta = position - transform.position;
                 if (item.Kind == WorldPoiKind.WindCurrent)
                 {
-                    current |= new Vector2(delta.x, delta.z).sqrMagnitude <= item.Radius * item.Radius && Mathf.Abs(delta.y) <= 80;
+                    var windDelta = WorldStreamingManager.ToUnity(item.Position) - transform.position;
+                    current |= new Vector2(windDelta.x, windDelta.z).sqrMagnitude <= item.Radius * item.Radius && Mathf.Abs(windDelta.y) <= 80;
                     continue;
                 }
                 if ((item.NightOnly && !IsNight) ||
                     (item.Kind == WorldPoiKind.IronCrow && State.HasCollectedIronCrow(item.Id)) ||
                     (item.Kind == WorldPoiKind.Secret && State.HasSolvedSecret(item.Id))) continue;
+                var delta = world.GroundPosition(item.Point) - transform.position;
                 var distance = delta.magnitude;
                 if (item.Kind == WorldPoiKind.IronCrow && Mathf.Abs(delta.y) <= 6) distance = new Vector2(delta.x, delta.z).magnitude;
                 if (distance >= best) continue;
@@ -233,7 +233,7 @@ namespace VAT.Runtime.World
             }
             foreach (var item in world.Database.Dungeons.Values)
             {
-                var distance = Vector3.Distance(transform.position, WorldStreamingManager.ToUnity(item.Entrance.Position));
+                var distance = Vector3.Distance(transform.position, world.GroundPosition(item.Entrance));
                 if (distance >= best || (item.RequiredSecret != null && !State.HasSolvedSecret(item.RequiredSecret))) continue;
                 best = distance; nearbyDungeon = item;
             }
