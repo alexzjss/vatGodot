@@ -91,7 +91,8 @@ namespace VAT.Core.Audio
         private void UpdateState(float seconds, MusicContext context)
         {
             var desired = Desired(context);
-            if (desired == MusicState.Silence || State == MusicState.Silence)
+            // sair do silêncio para uma luta também espera o tempo da música
+            if (desired == MusicState.Silence || (State == MusicState.Silence && desired < MusicState.Combat))
             {
                 State = desired;
                 entryAt = -1;

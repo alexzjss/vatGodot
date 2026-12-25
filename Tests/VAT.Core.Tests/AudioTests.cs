@@ -111,6 +111,18 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void RetryingFromSilenceAlsoEntersOnTheBeat()
+        {
+            var director = new MusicDirector(96);
+            director.Tick(.1f, new MusicContext { Silenced = true });
+            var boss = new MusicContext { InCombat = true, BossFight = true };
+            director.Tick(.1f, boss);
+            Assert.Equal(MusicState.Silence, director.State);
+            director.Tick(.5f, boss);
+            Assert.Equal(MusicState.Boss, director.State);
+        }
+
+        [Fact]
         public void CombatLingersThenRestsInTensionBeforeExploration()
         {
             var director = new MusicDirector();
