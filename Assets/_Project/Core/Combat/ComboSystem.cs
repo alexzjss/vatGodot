@@ -30,6 +30,7 @@ namespace VAT.Core.Combat
         public int HitCount { get; private set; }
         public float ComboDamageMultiplier => Math.Max(0.45f, 1f - 0.10f * Math.Max(0, HitCount - 1));
         public bool IsAirborne => airChain || launchPending;
+        public bool IsLaunchPending => launchPending;
         public bool CanDashCancel => hasStrike || launchPending;
         public bool CanUseUltimate => Gauge >= MaxGauge;
 

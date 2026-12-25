@@ -198,12 +198,19 @@ namespace VAT.Runtime.Combat
             float damage = (input == ComboInput.Light ? lightDamage : heavyDamage) * Combo.ComboDamageMultiplier * Power;
             BeginAction(recoverySeconds / Speed, () =>
             {
-                if (strike == ComboStrike.Launcher) verticalSpeed = 6.2f;
                 if (strike == ComboStrike.AirSlam) verticalSpeed = -8;
                 var result = DealHit(opponent, damage, strikeRange, Loadout?.ActiveTransformation?.Element ?? ElementType.None,
                     forceGuardBreak: strike == ComboStrike.GuardBreak);
+                if (strike == ComboStrike.Launcher)
+                {
+                    if (result != HitResult.Hit) Combo.ResetChain();
+                    else
+                    {
+                        verticalSpeed = 6.2f;
+                        opponent.verticalSpeed = 6.8f;
+                    }
+                }
                 if (result != HitResult.Hit || opponent == null) return;
-                if (strike == ComboStrike.Launcher) opponent.verticalSpeed = 6.8f;
                 if (strike == ComboStrike.AirLight && !body.isGrounded)
                 {
                     verticalSpeed = Mathf.Max(verticalSpeed, 2.35f);
@@ -217,6 +224,7 @@ namespace VAT.Runtime.Combat
 
         public bool TryDash(bool dodge = false)
         {
+            if (!dodge && Combo.IsLaunchPending && pendingImpact != null) return false;
             if (!Combat.TryStartAction(dodge ? CombatState.Dodge : CombatState.Dash)) return false;
             bool chase = !dodge && Combo.IsAirborne && Combo.TryAirChase();
             if (!chase) Combo.ResetChain();
