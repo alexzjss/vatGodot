@@ -6,6 +6,9 @@ Shader "VAT/AnimeCelLit"
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
         [Normal] _BumpMap("Fabric Normal", 2D) = "bump" {}
         _BumpScale("Fabric Relief", Range(0, 1)) = 0.3
+        [Toggle(_FACESDF)] _UseFaceSDF("Use Face SDF Shadow Map", Float) = 0
+        _FaceSDFMap("Face SDF Shadow Map", 2D) = "gray" {}
+        _FaceSDFSoftness("Face SDF Softness", Range(0, 0.15)) = 0.025
         _ShadowColor("Warm Shadow Tint", Color) = (0.52, 0.29, 0.31, 1)
         _MidColor("Midtone Tint", Color) = (0.86, 0.69, 0.62, 1)
         [Toggle] _UseMidTone("Use Midtone (Three Bands)", Float) = 1
@@ -34,7 +37,7 @@ Shader "VAT/AnimeCelLit"
             half _UseMidTone, _ShadowThreshold, _LightThreshold, _BandSoftness;
             half _AmbientStrength, _RimStrength, _RimPower, _OutlineEnabled;
             float _OutlineWidth;
-            half _BumpScale;
+            half _BumpScale, _UseFaceSDF, _FaceSDFSoftness;
         CBUFFER_END
 
         struct Attributes
@@ -43,6 +46,7 @@ Shader "VAT/AnimeCelLit"
             float3 normalOS : NORMAL;
             float4 tangentOS : TANGENT;
             float2 uv : TEXCOORD0;
+            half4 color : COLOR;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
@@ -80,6 +84,7 @@ Shader "VAT/AnimeCelLit"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local _FACESDF
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
@@ -90,6 +95,10 @@ Shader "VAT/AnimeCelLit"
             #if defined(_NORMALMAP)
             TEXTURE2D(_BumpMap);
             SAMPLER(sampler_BumpMap);
+            #endif
+            #if defined(_FACESDF)
+            TEXTURE2D(_FaceSDFMap);
+            SAMPLER(sampler_FaceSDFMap);
             #endif
 
             struct CelVaryings
@@ -154,8 +163,23 @@ Shader "VAT/AnimeCelLit"
                 #endif
                 half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half facing = saturate(dot(normal, key.direction)) * key.shadowAttenuation;
+                #if defined(_FACESDF)
+                // Genshin Impact / Honkai Star Rail Face SDF shadow map (0-180 deg clean anime face shadow)
+                half3 headForward = normalize(TransformObjectToWorldDir(float3(0, 0, 1)));
+                half3 headRight = normalize(TransformObjectToWorldDir(float3(1, 0, 0)));
+                half3 lightXZ = normalize(half3(key.direction.x, 0.0h, key.direction.z) + half3(0.0h, 0.0h, 1e-4h));
+                half fDotL = dot(normalize(half3(headForward.x, 0.0h, headForward.z)), lightXZ);
+                half rDotL = dot(normalize(half3(headRight.x, 0.0h, headRight.z)), lightXZ);
+                float2 sdfUV = rDotL >= 0.0h ? float2(1.0 - input.uv.x, input.uv.y) : input.uv;
+                half sdf = SAMPLE_TEXTURE2D(_FaceSDFMap, sampler_FaceSDFMap, sdfUV).r;
+                half threshold = (-fDotL + 1.0h) * 0.5h;
+                half sdfLit = smoothstep(threshold - _FaceSDFSoftness, threshold + _FaceSDFSoftness, sdf) * key.shadowAttenuation;
+                half shadow = sdfLit;
+                half light = sdfLit;
+                #else
                 half shadow = CelBand(facing, _ShadowThreshold);
                 half light = CelBand(facing, max(_LightThreshold, _ShadowThreshold + 0.001h));
+                #endif
                 half3 tones = lerp(_ShadowColor.rgb, 1.0h, shadow);
                 half3 threeTones = lerp(lerp(_ShadowColor.rgb, _MidColor.rgb, shadow), 1.0h, light);
                 tones = lerp(tones, threeTones, _UseMidTone);
@@ -196,7 +220,8 @@ Shader "VAT/AnimeCelLit"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 float3 position = TransformObjectToWorld(input.positionOS.xyz);
                 float3 normal = TransformObjectToWorldNormal(input.normalOS);
-                output.positionCS = TransformWorldToHClip(position + normal * _OutlineWidth * _OutlineEnabled);
+                float weight = saturate(input.color.g);
+                output.positionCS = TransformWorldToHClip(position + normal * (_OutlineWidth * weight * _OutlineEnabled));
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
