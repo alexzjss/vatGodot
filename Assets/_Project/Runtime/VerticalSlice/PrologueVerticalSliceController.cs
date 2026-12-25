@@ -4,8 +4,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.Combat;
 using VAT.Core.Story;
+using VAT.Core.UI;
 using VAT.Runtime.Combat;
 using VAT.Runtime.Story;
+using VAT.Runtime.UI;
 
 namespace VAT.Runtime.VerticalSlice
 {
@@ -33,6 +35,7 @@ namespace VAT.Runtime.VerticalSlice
         [SerializeField] private Transform enemyVisual;
         [SerializeField] private Transform heroStart;
         [SerializeField] private Transform enemyStart;
+        [SerializeField] private MenuCanvasController menus;
 
         private PrologueSliceFlow flow;
         private HeroActor[] trio;
@@ -40,9 +43,14 @@ namespace VAT.Runtime.VerticalSlice
         private float enemyCooldown;
         private int enemyStrike;
         private bool guardHeld;
+        private bool startingFromMenu;
+        private bool suppressArenaInput;
+        private string startingHero;
         private GUIStyle wrapped;
 
         private HeroActor Active => trio[flow.Party.ActiveIndex];
+
+        public void ConfigureMenus(MenuCanvasController controller) => menus = controller;
 
         public void Configure(TextAsset campaign, TextAsset kits, TextAsset battles,
             DialogueStageDirector stageDirector, ArenaCameraRig camera, Transform stageView, GameObject stageRoot,
@@ -66,6 +74,88 @@ namespace VAT.Runtime.VerticalSlice
 
         private void Start()
         {
+            if (menus == null)
+            {
+                InitializeSlice();
+                return;
+            }
+            stage.SetActive(false);
+            arena.SetActive(false);
+            menus.LaunchRequested += LaunchFromMenu;
+            menus.DefeatActionRequested += RetryFromMenu;
+            menus.ScreenChanged += ApplyMenuScreen;
+        }
+
+        private void OnDestroy()
+        {
+            if (menus == null) return;
+            menus.LaunchRequested -= LaunchFromMenu;
+            menus.DefeatActionRequested -= RetryFromMenu;
+            menus.ScreenChanged -= ApplyMenuScreen;
+        }
+
+        private bool LaunchFromMenu(CharacterSelection selection)
+        {
+            if (startingFromMenu || selection.Mode != BattleMode.Story || selection.ChapterId != PrologueSliceFlow.FirstChapterId) return false;
+            startingHero = selection.HeroInFocus;
+            StartCoroutine(LoadFromMenu(false));
+            return true;
+        }
+
+        private bool RetryFromMenu(DefeatAction action)
+        {
+            if (startingFromMenu || action != DefeatAction.Retry || flow?.State != PrologueSliceState.Defeat) return false;
+            StartCoroutine(LoadFromMenu(true));
+            return true;
+        }
+
+        private System.Collections.IEnumerator LoadFromMenu(bool retry)
+        {
+            startingFromMenu = true;
+            var oldHero = retry ? flow.Party.ActiveHero.Combat : null;
+            var snapshot = new PartyStatusSnapshot(oldHero?.FlaskCharges ?? 1, oldHero?.MaxFlaskCharges ?? 1,
+                menus.Sheet.Level, menus.Inventory.Points, menus.Inventory.Souls);
+            menus.OpenLoading(LoadingKind.Battle, snapshot);
+            menus.StepLoading(.25, "Preparando o bunker");
+            yield return null;
+            if (retry)
+            {
+                flow.Retry();
+                StartArena();
+            }
+            else InitializeSlice();
+            if (flow == null) menus.FailLoading(error);
+            else
+            {
+                menus.StepLoading(1, "Pronto");
+                yield return new WaitForSecondsRealtime(.6f);
+                suppressArenaInput = true;
+                menus.FinishLoading(enterGameplay: true);
+            }
+            startingFromMenu = false;
+        }
+
+        private void ApplyMenuScreen(MenuScreen screen)
+        {
+            if (flow == null) return;
+            if (flow.State == PrologueSliceState.BattleActive)
+            {
+                bool playing = screen == MenuScreen.Gameplay;
+                Active.Fighter.enabled = playing;
+                enemy.enabled = playing;
+                if (playing) suppressArenaInput = true;
+            }
+            if (screen == MenuScreen.MainMenu)
+            {
+                dialogue.EndStage();
+                stage.SetActive(false);
+                arena.SetActive(false);
+                flow = null;
+            }
+        }
+
+        private void InitializeSlice()
+        {
             try
             {
                 if (campaignSeed == null || trioSeed == null || battlesSeed == null || dialogue == null ||
@@ -79,6 +169,7 @@ namespace VAT.Runtime.VerticalSlice
                 if (trio.Any(actor => actor.Fighter == null || actor.Visual == null))
                     throw new InvalidOperationException("Falta um lutador ou modelo do trio.");
                 arena.SetActive(false);
+                error = null;
                 stage.SetActive(true);
                 cameraRig.SetTargets(null, null);
                 cameraRig.transform.SetPositionAndRotation(introView.position, introView.rotation);
@@ -94,7 +185,12 @@ namespace VAT.Runtime.VerticalSlice
 
         private void Update()
         {
-            if (flow == null) return;
+            if (flow == null || (menus != null && menus.Flow.Current != MenuScreen.Gameplay)) return;
+            if (suppressArenaInput)
+            {
+                suppressArenaInput = false;
+                return;
+            }
             var keyboard = Keyboard.current;
             var pad = Gamepad.current;
             bool confirm = keyboard?.enterKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true;
@@ -116,14 +212,14 @@ namespace VAT.Runtime.VerticalSlice
             flow.Tick(Time.deltaTime);
             if (flow.State != PrologueSliceState.BattleActive)
             {
-                StopArena();
+                EndBattle();
                 return;
             }
 
             bool forfeit = keyboard?.enterKey.wasPressedThisFrame == true || pad?.selectButton.wasPressedThisFrame == true;
             if (forfeit && flow.ForfeitKnockedDownParty())
             {
-                StopArena();
+                EndBattle();
                 return;
             }
 
@@ -159,6 +255,11 @@ namespace VAT.Runtime.VerticalSlice
         {
             dialogue.EndStage();
             stage.SetActive(false);
+            if (startingHero != null)
+            {
+                int index = Array.FindIndex(trio, actor => actor.Id == startingHero);
+                if (index > 0) flow.Party.TrySwap(index);
+            }
             for (int i = 0; i < trio.Length; i++)
             {
                 var actor = trio[i];
@@ -184,6 +285,12 @@ namespace VAT.Runtime.VerticalSlice
         {
             Active.Fighter.enabled = false;
             enemy.enabled = false;
+        }
+
+        private void EndBattle()
+        {
+            StopArena();
+            if (menus != null) menus.ShowResult(flow.State == PrologueSliceState.Victory, Active.Id, flow.Opponent.Name);
         }
 
         private void SwapHero()
@@ -274,6 +381,7 @@ namespace VAT.Runtime.VerticalSlice
 
         private void OnGUI()
         {
+            if (menus != null && menus.Flow.Current != MenuScreen.Gameplay) return;
             if (flow == null && string.IsNullOrEmpty(error)) return;
             wrapped ??= new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 17 };
             if (flow == null)
@@ -302,7 +410,8 @@ namespace VAT.Runtime.VerticalSlice
             }
 
             if (flow.State == PrologueSliceState.Victory)
-                Panel("Vitória", "O trio sobreviveu ao Ataque ao Bunker.", "Fim da vertical slice");
+                Panel("Vitória", "O trio sobreviveu ao Ataque ao Bunker.",
+                    menus == null ? "Fim da vertical slice" : "Esc / B  —  Pausa → Menu principal");
             else if (flow.State == PrologueSliceState.Defeat)
                 Panel("Derrota", "O Esquadrão caiu nesta tentativa.", "Enter · A (controle)  —  tentar a batalha novamente");
             else if (!flow.Party.ActiveHero.Combat.IsStanding)

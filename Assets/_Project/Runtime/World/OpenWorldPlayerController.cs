@@ -19,6 +19,7 @@ namespace VAT.Runtime.World
         private CharacterController body;
         private Vector2 movement;
         private bool sprint;
+        private bool menuInputBlocked;
         private float verticalSpeed;
 
         public OpenWorldState State { get; } = new OpenWorldState();
@@ -44,6 +45,12 @@ namespace VAT.Runtime.World
 
         public bool TryRestAtCamp(string campId) => State.TryRestAtCamp(campId);
 
+        public void SetMenuInputBlocked(bool blocked)
+        {
+            menuInputBlocked = blocked;
+            if (blocked) SetMove(Vector2.zero, false);
+        }
+
         public bool TryFastTravel(string campId, Transform destination)
         {
             if (destination == null || !State.TryFastTravel(campId)) return false;
@@ -57,6 +64,7 @@ namespace VAT.Runtime.World
 
         private void Update()
         {
+            if (menuInputBlocked) return;
             var keyboard = readPlayerInput ? Keyboard.current : null;
             if (keyboard != null)
                 SetMove(new Vector2(Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed),
