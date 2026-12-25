@@ -245,8 +245,13 @@ namespace VAT.Runtime.World
         public bool TrySolveNearbySecret(string interaction)
         {
             UpdateNearby();
-            if (nearbyDungeon != null || !State.TrySolveSecret(nearbyPoi, interaction, IsNight)) return false;
-            ShowNotice("Segredo descoberto: " + nearbyPoi.Name);
+            return nearbyDungeon == null && TrySolveSecret(nearbyPoi, interaction);
+        }
+
+        private bool TrySolveSecret(WorldPoi poi, string interaction)
+        {
+            if (!State.TrySolveSecret(poi, interaction, IsNight)) return false;
+            ShowNotice("Segredo descoberto: " + poi.Name);
             return true;
         }
 
@@ -297,8 +302,10 @@ namespace VAT.Runtime.World
                     return true;
                 case WorldPoiKind.Mission: ChapterRequested?.Invoke(poi.Interaction); break;
                 case WorldPoiKind.Secret:
-                    SecretExamined?.Invoke(poi);
-                    if (poi.Interaction == "cut") TrySolveNearbySecret("cut");
+                    var handler = SecretExamined;
+                    handler?.Invoke(poi);
+                    if ((handler == null || poi.Interaction == "cut") && TrySolveSecret(poi, poi.Interaction))
+                        return true;
                     break;
             }
             ShowNotice(State.ReadSignpost(poi) ?? poi.Description);
