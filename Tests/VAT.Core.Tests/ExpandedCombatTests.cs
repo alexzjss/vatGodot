@@ -78,6 +78,20 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void LandingAfterAirSlamAllowsAnImmediateGroundAttack()
+        {
+            var combo = new ComboSystem();
+            Assert.Equal(ComboStrike.AirLight, combo.Attack(ComboInput.Light, airborne: true));
+            Assert.Equal(ComboStrike.AirSlam, combo.Attack(ComboInput.Heavy, airborne: true));
+            Assert.Equal(ComboStrike.None, combo.Attack(ComboInput.Light, airborne: true));
+
+            combo.Land();
+            Assert.False(combo.IsAirborne);
+            Assert.Equal(ComboStrike.Light, combo.Attack(ComboInput.Light));
+            Assert.Equal(1, combo.HitCount);
+        }
+
+        [Fact]
         public void BetweenFightsRevivesBothTypesOfFallenAndDoesNotRefillFlasks()
         {
             var party = Trio();

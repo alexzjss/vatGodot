@@ -99,6 +99,11 @@ namespace VAT.Core.Combat
             hasStrike = true;
         }
 
+        public void Land()
+        {
+            if (airChain && chainEnded) ResetChain();
+        }
+
         public void ResetChain()
         {
             lightCount = 0;

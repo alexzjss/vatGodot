@@ -183,15 +183,16 @@ namespace VAT.Runtime.Combat
 
         public bool TryAttack(ComboInput input)
         {
-            bool airborne = Combo.IsAirborne || !body.isGrounded && verticalSpeed > 0;
-            var state = airborne ? CombatState.AirCombo : CombatState.GroundCombo;
-            if (disarm > 0 || !Combat.CanStartAction(state)) return false;
+            if (disarm > 0 || !Combat.CanStartAction(CombatState.GroundCombo)) return false;
             if (recovery > 0)
             {
                 bufferedAttack = input;
                 return true;
             }
 
+            if (body.isGrounded) Combo.Land();
+            bool airborne = Combo.IsAirborne || !body.isGrounded && verticalSpeed > 0;
+            var state = airborne ? CombatState.AirCombo : CombatState.GroundCombo;
             var strike = Combo.Attack(input, airborne);
             if (strike == ComboStrike.None) return false;
             Combat.TryStartAction(state);
