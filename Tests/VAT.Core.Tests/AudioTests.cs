@@ -111,6 +111,18 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void RevivalOnTheBenchIsHeardWhenTheHeroReturns()
+        {
+            var observer = new FighterAudioObserver("thomas");
+            observer.Reset(new FighterSnapshot { State = CombatState.Knockdown });
+            var back = new FighterSnapshot { State = CombatState.Idle, HealthFraction = .5f, HasRisen = true };
+            var cues = new List<string>();
+            observer.Observe(back, .1f, true, cues);
+            observer.Observe(back, .1f, true, cues);
+            Assert.Equal(new[] { "combat.rise" }, cues);
+        }
+
+        [Fact]
         public void RetryingFromSilenceAlsoEntersOnTheBeat()
         {
             var director = new MusicDirector(96);

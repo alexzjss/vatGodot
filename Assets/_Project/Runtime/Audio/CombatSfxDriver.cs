@@ -57,7 +57,8 @@ namespace VAT.Runtime.Audio
             {
                 State = combat.State,
                 HealthFraction = combat.Health / combat.MaxHealth,
-                Drinking = combat.IsDrinking
+                Drinking = combat.IsDrinking,
+                HasRisen = combat.HasRisen
             };
             // luta nova: o estado inicial não faz som
             if (observed != combat)

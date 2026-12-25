@@ -9,6 +9,7 @@ namespace VAT.Core.Audio
         public CombatState State;
         public float HealthFraction;
         public bool Drinking;
+        public bool HasRisen;
     }
 
     /// <summary>Traduz o que acontece no combate em IDs de cue do catálogo.</summary>
@@ -95,14 +96,13 @@ namespace VAT.Core.Audio
                     case CombatState.Ultimate:
                         cues.Add("ultimate.cast");
                         break;
-                    case CombatState.RiseOnce:
-                        cues.Add("combat.rise");
-                        break;
                     case CombatState.Dead:
                         cues.Add("combat.death");
                         break;
                 }
             }
+            // no banco o herói levanta e sai de RiseOnce antes de voltar à cena
+            if (now.HasRisen && !last.HasRisen) cues.Add("combat.rise");
             if (now.Drinking && !last.Drinking) cues.Add("combat.flask");
 
             if (playerControlled && now.HealthFraction > 0 && now.HealthFraction < LowHealthFraction)
