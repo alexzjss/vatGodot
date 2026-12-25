@@ -52,6 +52,31 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void ShortFollowUpHitstunReturnsToGuardBreakUntilItExpires()
+        {
+            var fighter = Fighter();
+            Assert.True(fighter.TryStartGuard());
+            fighter.Tick(.2f);
+            Assert.Equal(HitResult.Hit, fighter.ReceiveHit(10, fighter.MaxGuard));
+            fighter.Tick(.25f);
+            Assert.Equal(CombatState.GuardBroken, fighter.State);
+
+            Assert.Equal(HitResult.Hit, fighter.ReceiveHit(10, 0));
+            fighter.Tick(.25f);
+            Assert.Equal(CombatState.Hitstun, fighter.State);
+            fighter.FinishAction();
+            Assert.Equal(CombatState.GuardBroken, fighter.State);
+            Assert.True(fighter.IsGuardBroken);
+            Assert.False(fighter.TryStartAction(CombatState.Dodge));
+
+            fighter.Tick(.5f);
+            Assert.Equal(CombatState.GuardBroken, fighter.State);
+            fighter.Tick(.25f);
+            Assert.Equal(CombatState.Idle, fighter.State);
+            Assert.True(fighter.TryStartAction(CombatState.Dodge));
+        }
+
+        [Fact]
         public void AFollowUpHitOutlastsTheOldGuardBreakTimer()
         {
             var fighter = Fighter();
@@ -62,9 +87,11 @@ namespace VAT.Core.Tests
             Assert.Equal(CombatState.GuardBroken, fighter.State);
 
             Assert.Equal(HitResult.Hit, fighter.ReceiveHit(10, 0));
+            Assert.True(fighter.IsGuardBroken);
             fighter.SetMoving(true);
             fighter.Tick(.1f);
             Assert.Equal(CombatState.Hitstun, fighter.State);
+            Assert.False(fighter.IsGuardBroken);
             Assert.Equal(0, fighter.Guard);
             Assert.False(fighter.TryStartAction(CombatState.Dodge));
 

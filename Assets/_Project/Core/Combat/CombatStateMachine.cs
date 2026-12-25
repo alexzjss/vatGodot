@@ -17,6 +17,7 @@ namespace VAT.Core.Combat
         private float drinkRemaining;
         private float dodgeRemaining;
         private float guardBreakRemaining;
+        private bool startingGuardBreak;
         private bool moving;
 
         public CombatStateMachine(float maxHealth, float maxGuard, int extraFlaskCharges = 0)
@@ -48,7 +49,7 @@ namespace VAT.Core.Combat
 
         public void StartFight()
         {
-            moving = false;
+            moving = startingGuardBreak = false;
             guardAge = drinkRemaining = dodgeRemaining = guardBreakRemaining = 0;
             Health = MaxHealth;
             GuardLimit = MaxGuard;
@@ -67,10 +68,14 @@ namespace VAT.Core.Combat
             float regenSeconds = seconds;
             if (IsGuardBroken)
             {
+                if (startingGuardBreak)
+                {
+                    startingGuardBreak = false;
+                    State = CombatState.GuardBroken;
+                }
                 regenSeconds = Math.Max(0, seconds - guardBreakRemaining);
                 guardBreakRemaining = Math.Max(0, guardBreakRemaining - seconds);
-                if (guardBreakRemaining > 0) State = CombatState.GuardBroken;
-                else ReturnToMovement();
+                if (guardBreakRemaining == 0 && State == CombatState.GuardBroken) ReturnToMovement();
             }
             if (State == CombatState.Guard) guardAge += seconds;
             else if (regenerateGuard && IsStanding && State != CombatState.Hitstun && State != CombatState.GuardBroken)
@@ -148,9 +153,12 @@ namespace VAT.Core.Combat
 
         public void FinishAction()
         {
-            if (IsGuardBroken) return;
             switch (State)
             {
+                case CombatState.Hitstun when IsGuardBroken:
+                    startingGuardBreak = false;
+                    State = CombatState.GuardBroken;
+                    break;
                 case CombatState.Dash:
                 case CombatState.Dodge:
                 case CombatState.PerfectParry:
@@ -178,7 +186,7 @@ namespace VAT.Core.Combat
             if (!IsStanding || IsInvulnerable || (damage == 0 && guardDamage == 0 && !forceGuardBreak))
                 return HitResult.Ignored;
 
-            guardBreakRemaining = 0;
+            startingGuardBreak = false;
             if (State == CombatState.Guard && parryable)
             {
                 if (guardAge <= DifficultyTuning.PerfectParryWindowSeconds)
@@ -190,6 +198,7 @@ namespace VAT.Core.Combat
                 Guard = forceGuardBreak ? 0 : Math.Max(0, Guard - guardDamage);
                 if (Guard > 0) return HitResult.Blocked;
                 guardBreakRemaining = DifficultyTuning.GuardBreakStunSeconds;
+                startingGuardBreak = true;
             }
 
             drinkRemaining = 0;
@@ -201,6 +210,7 @@ namespace VAT.Core.Combat
             }
 
             guardBreakRemaining = 0;
+            startingGuardBreak = false;
             State = HasRisen ? CombatState.Dead : CombatState.Knockdown;
             return HitResult.Knockdown;
         }
@@ -208,7 +218,7 @@ namespace VAT.Core.Combat
         public bool ReviveBetweenFights()
         {
             bool fallen = State == CombatState.Knockdown || State == CombatState.Dead;
-            moving = false;
+            moving = startingGuardBreak = false;
             guardAge = drinkRemaining = dodgeRemaining = guardBreakRemaining = 0;
             HasRisen = false;
             State = CombatState.Idle;
