@@ -305,7 +305,7 @@ namespace VAT.Runtime.UI
 
         private void ReturnToMainMenu()
         {
-            Flow.Reset(MenuScreen.MainMenu);
+            Flow.ReturnToMainMenu();
             Render();
         }
 

@@ -46,6 +46,12 @@ namespace VAT.Core.UI
             return true;
         }
 
+        public void ReturnToMainMenu()
+        {
+            Reset(MenuScreen.Title);
+            Go(MenuScreen.MainMenu);
+        }
+
         public void Lend(MenuScreen screen)
         {
             if (!Enum.IsDefined(typeof(MenuScreen), screen)) throw new ArgumentOutOfRangeException(nameof(screen));

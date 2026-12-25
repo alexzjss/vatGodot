@@ -29,6 +29,25 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void ReturningToMainMenuFromGameplayOrDefeatRestoresOnlyTitle()
+        {
+            var flow = new MenuFlowController();
+            foreach (var screen in new[] { MenuScreen.Pause, MenuScreen.GameOver })
+            {
+                flow.Reset(MenuScreen.Gameplay);
+                flow.Lend(screen);
+
+                flow.ReturnToMainMenu();
+
+                Assert.Equal(MenuScreen.MainMenu, flow.Current);
+                Assert.False(flow.IsLent);
+                Assert.True(flow.Back());
+                Assert.Equal(MenuScreen.Title, flow.Current);
+                Assert.False(flow.Back());
+            }
+        }
+
+        [Fact]
         public void NestedLoansRestoreTheirReturnTargetsWithoutLeakingHistory()
         {
             var flow = new MenuFlowController();
