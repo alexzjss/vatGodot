@@ -5,7 +5,8 @@ namespace VAT.Core.Combat
     public enum CombatState
     {
         Idle, Move, Dash, GroundCombo, AirCombo, Guard, PerfectParry, Dodge,
-        Skill, Ultimate, Hitstun, Knockdown, RiseOnce, Dead
+        Skill, Ultimate, Hitstun, Knockdown, RiseOnce, Dead,
+        GuardBroken, Grab, PowerClash, Transforming
     }
 
     public enum HitResult { Ignored, PerfectParry, Blocked, Hit, Knockdown }
@@ -14,6 +15,8 @@ namespace VAT.Core.Combat
     {
         private float guardAge;
         private float drinkRemaining;
+        private float dodgeRemaining;
+        private float guardBreakRemaining;
         private bool moving;
 
         public CombatStateMachine(float maxHealth, float maxGuard, int extraFlaskCharges = 0)
@@ -29,12 +32,16 @@ namespace VAT.Core.Combat
 
         public float MaxHealth { get; }
         public float MaxGuard { get; }
+        public float GuardLimit { get; private set; }
         public int MaxFlaskCharges { get; }
         public float Health { get; private set; }
         public float Guard { get; private set; }
         public int FlaskCharges { get; private set; }
         public bool HasRisen { get; private set; }
         public bool IsDrinking => drinkRemaining > 0;
+        public bool IsInvulnerable => State == CombatState.Dodge && dodgeRemaining > 0;
+        public bool IsGuardBroken => guardBreakRemaining > 0 && IsStanding;
+        public float GuardAgeSeconds => State == CombatState.Guard ? guardAge : 0;
         public CombatState State { get; private set; }
         public bool IsStanding => Health > 0 && State != CombatState.RiseOnce;
         public bool IsFree => !IsDrinking && (State == CombatState.Idle || State == CombatState.Move);
@@ -42,23 +49,43 @@ namespace VAT.Core.Combat
         public void StartFight()
         {
             moving = false;
-            guardAge = drinkRemaining = 0;
+            guardAge = drinkRemaining = dodgeRemaining = guardBreakRemaining = 0;
             Health = MaxHealth;
+            GuardLimit = MaxGuard;
             Guard = MaxGuard;
             FlaskCharges = MaxFlaskCharges;
             HasRisen = false;
             State = CombatState.Idle;
         }
 
-        public void Tick(float seconds)
+        public void Tick(float seconds) => Tick(seconds, true);
+
+        internal void Tick(float seconds, bool regenerateGuard)
         {
             DifficultyTuning.CheckAmount(seconds, nameof(seconds));
+            dodgeRemaining = Math.Max(0, dodgeRemaining - seconds);
+            float regenSeconds = seconds;
+            if (IsGuardBroken)
+            {
+                regenSeconds = Math.Max(0, seconds - guardBreakRemaining);
+                guardBreakRemaining = Math.Max(0, guardBreakRemaining - seconds);
+                if (guardBreakRemaining > 0) State = CombatState.GuardBroken;
+                else ReturnToMovement();
+            }
             if (State == CombatState.Guard) guardAge += seconds;
+            else if (regenerateGuard && IsStanding && State != CombatState.Hitstun && State != CombatState.GuardBroken)
+                Guard = Math.Min(GuardLimit, Guard + regenSeconds * DifficultyTuning.GuardRegenPerSecond);
             if (!IsDrinking) return;
 
             drinkRemaining = Math.Max(0, drinkRemaining - seconds);
             if (!IsDrinking)
                 Health = Math.Min(MaxHealth, Health + MaxHealth * DifficultyTuning.FlaskHealFraction);
+        }
+
+        public void SetAllyGuard(bool ally)
+        {
+            GuardLimit = MaxGuard * (ally ? DifficultyTuning.AllyGuardFraction : 1);
+            Guard = Math.Min(Guard, GuardLimit);
         }
 
         public void SetMoving(bool value)
@@ -88,6 +115,9 @@ namespace VAT.Core.Combat
                 case CombatState.Dodge:
                 case CombatState.Skill:
                 case CombatState.Ultimate:
+                case CombatState.Grab:
+                case CombatState.PowerClash:
+                case CombatState.Transforming:
                 case CombatState.GroundCombo:
                 case CombatState.AirCombo:
                     return IsFree || State == CombatState.GroundCombo || State == CombatState.AirCombo;
@@ -100,11 +130,25 @@ namespace VAT.Core.Combat
         {
             if (!CanStartAction(action)) return false;
             State = action;
+            dodgeRemaining = action == CombatState.Dodge ? DifficultyTuning.DodgeInvulnerabilitySeconds : 0;
+            return true;
+        }
+
+        public bool CanEnterContest => IsStanding && !IsInvulnerable && !IsGuardBroken &&
+            State != CombatState.Hitstun && State != CombatState.Grab && State != CombatState.PowerClash &&
+            State != CombatState.Ultimate;
+
+        public bool TryEnterContest(CombatState action)
+        {
+            if (action != CombatState.Grab && action != CombatState.PowerClash || !CanEnterContest) return false;
+            drinkRemaining = 0;
+            State = action;
             return true;
         }
 
         public void FinishAction()
         {
+            if (IsGuardBroken) return;
             switch (State)
             {
                 case CombatState.Dash:
@@ -116,16 +160,23 @@ namespace VAT.Core.Combat
                 case CombatState.Ultimate:
                 case CombatState.Hitstun:
                 case CombatState.RiseOnce:
+                case CombatState.Grab:
+                case CombatState.PowerClash:
+                case CombatState.Transforming:
                     ReturnToMovement();
                     break;
             }
         }
 
         public HitResult ReceiveHit(float damage, float guardDamage, bool parryable = true)
+            => ReceiveHit(damage, guardDamage, parryable, false);
+
+        public HitResult ReceiveHit(float damage, float guardDamage, bool parryable, bool forceGuardBreak)
         {
             DifficultyTuning.CheckAmount(damage, nameof(damage));
             DifficultyTuning.CheckAmount(guardDamage, nameof(guardDamage));
-            if (!IsStanding || (damage == 0 && guardDamage == 0)) return HitResult.Ignored;
+            if (!IsStanding || IsInvulnerable || (damage == 0 && guardDamage == 0 && !forceGuardBreak))
+                return HitResult.Ignored;
 
             if (State == CombatState.Guard && parryable)
             {
@@ -135,8 +186,9 @@ namespace VAT.Core.Combat
                     return HitResult.PerfectParry;
                 }
 
-                Guard = Math.Max(0, Guard - guardDamage);
+                Guard = forceGuardBreak ? 0 : Math.Max(0, Guard - guardDamage);
                 if (Guard > 0) return HitResult.Blocked;
+                guardBreakRemaining = DifficultyTuning.GuardBreakStunSeconds;
             }
 
             drinkRemaining = 0;
@@ -147,8 +199,20 @@ namespace VAT.Core.Combat
                 return HitResult.Hit;
             }
 
+            guardBreakRemaining = 0;
             State = HasRisen ? CombatState.Dead : CombatState.Knockdown;
             return HitResult.Knockdown;
+        }
+
+        public bool ReviveBetweenFights()
+        {
+            bool fallen = State == CombatState.Knockdown || State == CombatState.Dead;
+            moving = false;
+            guardAge = drinkRemaining = dodgeRemaining = guardBreakRemaining = 0;
+            HasRisen = false;
+            State = CombatState.Idle;
+            if (fallen) Health = MaxHealth * DifficultyTuning.BetweenFightsReviveHealthFraction;
+            return fallen;
         }
 
         public bool TryRise()

@@ -50,7 +50,8 @@ namespace VAT.Core.Combat
         {
             DifficultyTuning.CheckAmount(seconds, nameof(seconds));
             SwapCooldownRemaining = Math.Max(0, SwapCooldownRemaining - seconds);
-            foreach (var hero in Heroes) hero.Combat.Tick(seconds);
+            foreach (var hero in Heroes)
+                hero.Combat.Tick(seconds, hero == ActiveHero || hero == AssistingHero);
             if (AssistingHero != null && !AssistingHero.Combat.IsStanding) AssistingHero = null;
         }
 
@@ -60,11 +61,78 @@ namespace VAT.Core.Combat
             var active = ActiveHero.Combat;
             if (active.State == CombatState.RiseOnce) return false;
             if (active.IsStanding && (SwapCooldownRemaining > 0 || active.IsDrinking ||
-                active.State == CombatState.Hitstun || active.State == CombatState.Ultimate)) return false;
+                active.State == CombatState.Hitstun || active.IsGuardBroken ||
+                active.State == CombatState.Ultimate || active.State == CombatState.Grab ||
+                active.State == CombatState.PowerClash)) return false;
             ActiveIndex = index;
             SwapCooldownRemaining = DifficultyTuning.HeroSwapCooldownSeconds;
             return true;
         }
+
+        public bool TryQuickSwapIntoSkill(int index, SkillLoadoutRuntime loadout, string id, out SkillDefinition skill)
+        {
+            skill = null;
+            if (!CanUseLoadout(index, loadout, CombatState.Skill) || !loadout.CanUseSkill(id) || !TrySwap(index))
+                return false;
+            loadout.TryUseSkill(id, out skill);
+            ActiveHero.Combat.TryStartAction(CombatState.Skill);
+            return true;
+        }
+
+        public bool TryQuickSwapIntoUltimate(int index, SkillLoadoutRuntime loadout, string id, out UltimateDefinition ultimate)
+        {
+            ultimate = null;
+            if (!CanUseLoadout(index, loadout, CombatState.Ultimate) || !loadout.CanUseUltimate(id) || !TrySwap(index))
+                return false;
+            loadout.TryUseUltimate(id, out ultimate);
+            ActiveHero.Combat.TryStartAction(CombatState.Ultimate);
+            return true;
+        }
+
+        private bool CanUseLoadout(int index, SkillLoadoutRuntime loadout, CombatState action) =>
+            CanSend(index) && loadout != null && loadout.Combo == Heroes[index].Combo &&
+            Heroes[index].Combat.CanStartAction(action);
+
+        public int ReviveFallenBetweenFights()
+        {
+            AssistingHero = null;
+            SwapCooldownRemaining = 0;
+            var revived = 0;
+            foreach (var hero in Heroes)
+            {
+                if (hero.Combat.ReviveBetweenFights()) revived++;
+                hero.Combo.ResetChain();
+            }
+            return revived;
+        }
+
+        public bool CanTriggerTrioCataclysm()
+        {
+            if (AssistingHero != null || !ActiveHero.Combat.CanStartAction(CombatState.Ultimate)) return false;
+            foreach (var hero in Heroes)
+                if (!hero.Combat.IsStanding || hero.Combat.IsDrinking || !hero.Combo.CanUseUltimate) return false;
+            return true;
+        }
+
+        public bool TryTriggerTrioCataclysm()
+        {
+            if (!CanTriggerTrioCataclysm()) return false;
+            foreach (var hero in Heroes) hero.Combo.TryUltimate();
+            ActiveHero.Combat.TryStartAction(CombatState.Ultimate);
+            return true;
+        }
+
+        public bool TryTriggerTrioCataclysm(SkillLoadoutRuntime loadout, out UltimateDefinition ultimate)
+        {
+            ultimate = null;
+            const string id = "cataclismo";
+            if (loadout == null || loadout.Combo != ActiveHero.Combo || loadout.ActiveUltimate != null ||
+                loadout.FindUltimate(id)?.IsTeamResonance != true || !TryTriggerTrioCataclysm()) return false;
+            ultimate = loadout.StartUltimate(id);
+            return true;
+        }
+
+        public void CancelAssist() => AssistingHero = null;
 
         public bool TryCallAssist(int index)
         {

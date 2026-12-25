@@ -11,6 +11,15 @@ namespace VAT.Core.Combat
         public const bool ShowAttackTells = false;
         public const float RiseHealthFraction = 0.30f;
         public const float HeroSwapCooldownSeconds = 6f;
+        public const float UltimateCutsceneSeconds = 1.2f;
+        public const int BossBurstAfterHits = 4;
+        public const float BossPauseMultiplier = 0.65f;
+        public const float BossAttackSpeedMultiplier = 1.10f;
+        public const float DodgeInvulnerabilitySeconds = 0.22f;
+        public const float GuardRegenPerSecond = 6f;
+        public const float GuardBreakStunSeconds = 1.25f;
+        public const float AllyGuardFraction = 0.25f;
+        public const float BetweenFightsReviveHealthFraction = 0.30f;
 
         internal static void CheckAmount(float amount, string name, bool positive = false)
         {
