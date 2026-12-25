@@ -410,7 +410,8 @@ namespace VAT.Runtime.VerticalSlice
             }
 
             if (flow.State == PrologueSliceState.Victory)
-                Panel("Vitória", "O trio sobreviveu ao Ataque ao Bunker.", "Fim da vertical slice");
+                Panel("Vitória", "O trio sobreviveu ao Ataque ao Bunker.",
+                    menus == null ? "Fim da vertical slice" : "Esc / B  —  Pausa → Menu principal");
             else if (flow.State == PrologueSliceState.Defeat)
                 Panel("Derrota", "O Esquadrão caiu nesta tentativa.", "Enter · A (controle)  —  tentar a batalha novamente");
             else if (!flow.Party.ActiveHero.Combat.IsStanding)

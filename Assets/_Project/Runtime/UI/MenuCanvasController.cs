@@ -294,14 +294,19 @@ namespace VAT.Runtime.UI
             if (choice == DefeatAction.MainMenu)
             {
                 GameOver.Close();
-                Flow.Reset(MenuScreen.MainMenu);
-                Render();
+                ReturnToMainMenu();
                 return;
             }
             bool accepted = DefeatActionRequested?.GetInvocationList().Cast<Func<DefeatAction, bool>>()
                 .Any(handler => handler(choice)) == true;
             if (accepted) GameOver.Close();
             else if (notice != null) notice.text = "A ação não está disponível nesta cena.";
+        }
+
+        private void ReturnToMainMenu()
+        {
+            Flow.Reset(MenuScreen.MainMenu);
+            Render();
         }
 
         internal Texture2D Art(string id) => id != null && textures.TryGetValue(id, out var texture) ? texture : null;
@@ -582,6 +587,7 @@ namespace VAT.Runtime.UI
             Ui.Button(root, "Mochila", () => OpenPauseCamp(CampTab.Bag), .07f, .321f, .41f, .414f);
             Ui.Button(root, "Controles", () => Lend(MenuScreen.Controls), .07f, .214f, .41f, .307f);
             Ui.Button(root, "Opções", () => Lend(MenuScreen.Options), .07f, .108f, .41f, .201f);
+            Ui.Button(root, "Menu principal", ReturnToMainMenu, .59f, .108f, .93f, .201f);
         }
 
         private void OpenPauseCamp(CampTab page)
