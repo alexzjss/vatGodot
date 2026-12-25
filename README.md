@@ -16,10 +16,16 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 | Golpes leve / pesado | J ou clique esquerdo / K | X / Y |
 | Guarda / aparo | Q | LB |
 | Trocar de herói | Tab | RB |
+| Dash / esquiva | Shift / Espaço | Clique no analógico esquerdo / B |
+| Habilidades / formas | 1–5 / Z, X, B | ← / ↓ no direcional (primeira opção) |
+| Trocar já usando habilidade / supremo pessoal | Alt + 1–3 / Alt + Shift + 1–3 | — |
+| Assistência / Cataclismo | T / U | → no direcional / LT |
+| Agarrar / chocar com uma abertura inimiga | G / C | — |
+| Impulso em disputa | J, K ou Espaço | X ou Y |
 | Supremo / frasco / levantar | R / H / F | RT / ↑ no direcional / A |
 | Desistir com o trio caído / tentar novamente após derrota | Enter / Enter | Select / A |
 
-O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo carrega acertando golpes. Tentar novamente reinicia a batalha sem repetir os prólogos.
+O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. Dois golpes leves seguidos de um pesado abrem o combo aéreo; dash persegue o alvo lançado. Golpes que acertam carregam energia e a barra do supremo. Pressione o comando de supremo outra vez para pular a cena sem perder o golpe. Cataclismo exige o trio de pé e as três barras cheias. Combinar elementos de heróis diferentes pode provocar Sobrecarga, Redemoinho ou Eclipse. Tentar novamente reinicia a batalha sem repetir os prólogos.
 
 Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
 

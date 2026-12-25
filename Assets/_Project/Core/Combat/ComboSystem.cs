@@ -3,7 +3,7 @@ using System;
 namespace VAT.Core.Combat
 {
     public enum ComboInput { Light, Heavy }
-    public enum ComboStrike { None, Light, Heavy, GuardBreak, Launcher, Knockback, Finisher, AirLight, AirSlam }
+    public enum ComboStrike { None, Light, Heavy, GuardBreak, Launcher, Knockback, Finisher, AirLight, AirSlam, AirChase }
 
     public sealed class ComboSystem
     {
@@ -27,13 +27,20 @@ namespace VAT.Core.Combat
         public float Energy { get; private set; }
         public float Gauge { get; private set; }
         public int LightCount => lightCount;
+        public int HitCount { get; private set; }
+        public float ComboDamageMultiplier => Math.Max(0.45f, 1f - 0.10f * Math.Max(0, HitCount - 1));
+        public bool IsAirborne => airChain || launchPending;
+        public bool IsLaunchPending => launchPending;
+        public bool CanDashCancel => hasStrike || launchPending;
+        public bool CanUseUltimate => Gauge >= MaxGauge;
 
         public ComboStrike Attack(ComboInput input, bool airborne = false)
         {
             if (input != ComboInput.Light && input != ComboInput.Heavy)
                 throw new ArgumentOutOfRangeException(nameof(input));
 
-            bool useAir = airborne || launchPending;
+            bool useAir = airborne || launchPending || airChain;
+            if (launchPending) TryAirChase();
             if (useAir != airChain)
             {
                 ResetChain();
@@ -41,10 +48,10 @@ namespace VAT.Core.Combat
             }
 
             if (chainEnded) return ComboStrike.None;
-            hasStrike = true;
             if (input == ComboInput.Light)
             {
                 if (lightCount == MaxLights) return ComboStrike.None;
+                CountStrike();
                 lightCount++;
                 if (airChain && lightCount == MaxLights)
                 {
@@ -54,6 +61,7 @@ namespace VAT.Core.Combat
                 return airChain ? ComboStrike.AirLight : ComboStrike.Light;
             }
 
+            CountStrike();
             chainEnded = true;
             if (airChain) return ComboStrike.AirSlam;
             switch (lightCount)
@@ -70,14 +78,36 @@ namespace VAT.Core.Combat
 
         public bool TryDashCancel()
         {
+            if (launchPending) return TryAirChase();
             if (!hasStrike) return false;
             ResetChain();
             return true;
         }
 
+        public bool TryAirChase()
+        {
+            if (!launchPending) return false;
+            lightCount = 0;
+            airChain = true;
+            launchPending = chainEnded = hasStrike = false;
+            return true;
+        }
+
+        private void CountStrike()
+        {
+            HitCount++;
+            hasStrike = true;
+        }
+
+        public void Land()
+        {
+            if (airChain && chainEnded) ResetChain();
+        }
+
         public void ResetChain()
         {
             lightCount = 0;
+            HitCount = 0;
             airChain = launchPending = chainEnded = hasStrike = false;
         }
 
@@ -89,10 +119,16 @@ namespace VAT.Core.Combat
 
         public bool TrySpendEnergy(float amount)
         {
+            if (!TryDrainEnergy(amount)) return false;
+            ResetChain();
+            return true;
+        }
+
+        internal bool TryDrainEnergy(float amount)
+        {
             DifficultyTuning.CheckAmount(amount, nameof(amount));
             if (Energy < amount) return false;
             Energy -= amount;
-            ResetChain();
             return true;
         }
 
@@ -104,7 +140,7 @@ namespace VAT.Core.Combat
 
         public bool TryUltimate()
         {
-            if (Gauge < MaxGauge) return false;
+            if (!CanUseUltimate) return false;
             Gauge = 0;
             ResetChain();
             return true;

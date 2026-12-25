@@ -37,8 +37,8 @@ namespace VAT.Runtime.VerticalSlice
         private PrologueSliceFlow flow;
         private HeroActor[] trio;
         private string error;
-        private float enemyCooldown;
-        private int enemyStrike;
+        private PartyArenaController partyArena;
+        private BossAiAgent bossAgent;
         private bool guardHeld;
         private GUIStyle wrapped;
 
@@ -136,6 +136,15 @@ namespace VAT.Runtime.VerticalSlice
                 Rise();
             var fighter = Active.Fighter;
             fighter.SetMove(moves);
+            if (fighter.IsInContest)
+            {
+                if (keyboard?.jKey.wasPressedThisFrame == true || keyboard?.kKey.wasPressedThisFrame == true ||
+                    keyboard?.spaceKey.wasPressedThisFrame == true || pad?.buttonWest.wasPressedThisFrame == true ||
+                    pad?.buttonNorth.wasPressedThisFrame == true)
+                    fighter.PushContest();
+                TickArena();
+                return;
+            }
             bool holdGuard = keyboard?.qKey.isPressed == true || pad?.leftShoulder.isPressed == true;
             if (holdGuard && !guardHeld) fighter.Combat.TryStartGuard();
             if (!holdGuard && guardHeld) fighter.Combat.ReleaseGuard();
@@ -145,13 +154,63 @@ namespace VAT.Runtime.VerticalSlice
                 pad?.buttonWest.wasPressedThisFrame == true) fighter.TryAttack(ComboInput.Light);
             if (keyboard?.kKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true)
                 fighter.TryAttack(ComboInput.Heavy);
+            if (keyboard?.leftShiftKey.wasPressedThisFrame == true && keyboard.leftAltKey.isPressed == false ||
+                pad?.leftStickButton.wasPressedThisFrame == true) fighter.TryDash();
+            if (keyboard?.spaceKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+                fighter.TryDash(true);
+            if (keyboard?.gKey.wasPressedThisFrame == true) fighter.TryStartContest(enemy, false, throwing: true);
+            if (keyboard?.cKey.wasPressedThisFrame == true && enemy.HasPendingAttack)
+                fighter.TryStartContest(enemy, true);
             if (keyboard?.rKey.wasPressedThisFrame == true || pad?.rightTrigger.wasPressedThisFrame == true)
-                fighter.TryUltimate();
+            {
+                if (fighter.IsInUltimate) cameraRig.SkipUltimateCloseUp();
+                else if (!fighter.TryUltimate()) partyArena.TryTriggerTrioCataclysm();
+            }
+            else if (keyboard?.uKey.wasPressedThisFrame == true || pad?.leftTrigger.wasPressedThisFrame == true)
+            {
+                if (fighter.IsInUltimate) cameraRig.SkipUltimateCloseUp();
+                else partyArena.TryTriggerTrioCataclysm();
+            }
             if (keyboard?.hKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
                 fighter.Combat.TryDrinkFlask();
 
-            TickEnemy(fighter);
-            Pose(Active.Visual, fighter.Combat.State, false);
+            if (keyboard != null) ReadLoadoutInput(keyboard, fighter);
+            if (pad?.dpad.left.wasPressedThisFrame == true) fighter.TrySkillAt(0);
+            if (pad?.dpad.down.wasPressedThisFrame == true) fighter.TryTransformAt(0);
+            if (keyboard?.tKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true)
+                for (int offset = 1; offset < trio.Length; offset++)
+                    if (partyArena.TryCallAssist((flow.Party.ActiveIndex + offset) % trio.Length)) break;
+            TickArena();
+        }
+
+        private void ReadLoadoutInput(Keyboard keyboard, FighterController fighter)
+        {
+            int slot = keyboard.digit1Key.wasPressedThisFrame ? 0 : keyboard.digit2Key.wasPressedThisFrame ? 1 :
+                keyboard.digit3Key.wasPressedThisFrame ? 2 : keyboard.digit4Key.wasPressedThisFrame ? 3 :
+                keyboard.digit5Key.wasPressedThisFrame ? 4 : -1;
+            if (slot >= 0)
+            {
+                if (!keyboard.leftAltKey.isPressed) fighter.TrySkillAt(slot);
+                else if (slot < trio.Length)
+                {
+                    var kit = trio[slot].Fighter.Loadout.Kit;
+                    bool swapped = keyboard.leftShiftKey.isPressed
+                        ? partyArena.TryQuickSwapIntoUltimate(slot, kit.Ultimates.FirstOrDefault(item => !item.IsTeamResonance)?.Id)
+                        : partyArena.TryQuickSwapIntoSkill(slot, kit.Skills[0].Id);
+                    if (swapped) guardHeld = false;
+                }
+            }
+            int form = keyboard.zKey.wasPressedThisFrame ? 0 : keyboard.xKey.wasPressedThisFrame ? 1 :
+                keyboard.bKey.wasPressedThisFrame ? 2 : -1;
+            if (form >= 0) fighter.TryTransformAt(form);
+        }
+
+        private void TickArena()
+        {
+            partyArena.Tick(Time.deltaTime);
+            enemy.TickLoadout(Time.deltaTime);
+            bossAgent.Tick(Time.deltaTime);
+            foreach (var actor in trio) Pose(actor.Visual, actor.Fighter.Combat.State, false);
             Pose(enemyVisual, enemy.Combat.State, true);
         }
 
@@ -162,52 +221,42 @@ namespace VAT.Runtime.VerticalSlice
             for (int i = 0; i < trio.Length; i++)
             {
                 var actor = trio[i];
-                actor.Fighter.gameObject.SetActive(i == flow.Party.ActiveIndex);
+                actor.Fighter.gameObject.SetActive(true);
                 actor.Fighter.enabled = true;
-                actor.Fighter.BindCombat(flow.Party.Heroes[i].Combat, flow.Party.Heroes[i].Combo);
-                actor.Fighter.PlaceAt(heroStart.position);
-                actor.Fighter.Configure(enemy, cameraRig.transform, false);
+                actor.Fighter.BindCombat(flow.Party.Heroes[i].Combat, flow.Party.Heroes[i].Combo, actor.Id);
+                var offset = i == 0 ? Vector3.zero : heroStart.right * (i == 1 ? 4 : -4);
+                actor.Fighter.PlaceAt(heroStart.position + offset);
                 Pose(actor.Visual, CombatState.Idle, false);
             }
             enemy.BindCombat(flow.Boss, new ComboSystem());
             enemy.enabled = true;
             enemy.PlaceAt(enemyStart.position);
             Pose(enemyVisual, CombatState.Idle, true);
-            enemyCooldown = 0.8f;
-            enemyStrike = 0;
             guardHeld = false;
             arena.SetActive(true);
-            FocusOnActive();
+            partyArena ??= gameObject.AddComponent<PartyArenaController>();
+            bossAgent ??= gameObject.AddComponent<BossAiAgent>();
+            partyArena.Bind(flow.Party, trio.Select(actor => actor.Fighter).ToArray(), enemy, cameraRig);
+            bossAgent.Bind(enemy, partyArena, cameraRig, flow.Battle.PhaseCount);
         }
 
         private void StopArena()
         {
-            Active.Fighter.enabled = false;
+            partyArena.Stop();
+            bossAgent.Stop();
+            enemy.ExitArenaSlot();
             enemy.enabled = false;
         }
 
         private void SwapHero()
         {
-            var old = Active.Fighter;
             int index = flow.Party.ActiveIndex;
             for (int offset = 1; offset < trio.Length; offset++)
-                if (flow.Party.TrySwap((index + offset) % trio.Length))
+                if (partyArena.TrySwap((index + offset) % trio.Length))
                 {
-                    ApplySwap(old);
+                    guardHeld = false;
                     return;
                 }
-        }
-
-        private void ApplySwap(FighterController old)
-        {
-            old.Combat.ReleaseGuard();
-            old.SetMove(Vector2.zero);
-            Active.Fighter.PlaceAt(old.transform.position);
-            Active.Fighter.transform.rotation = old.transform.rotation;
-            old.gameObject.SetActive(false);
-            Active.Fighter.gameObject.SetActive(true);
-            guardHeld = false;
-            FocusOnActive();
         }
 
         private void Rise()
@@ -219,39 +268,8 @@ namespace VAT.Runtime.VerticalSlice
                 var combat = flow.Party.Heroes[index].Combat;
                 if (!combat.TryRise()) continue;
                 combat.FinishAction();
-                if (flow.Party.TrySwap(index)) ApplySwap(old);
+                if (partyArena.TrySwap(index)) guardHeld = false;
                 return;
-            }
-        }
-
-        private void FocusOnActive()
-        {
-            enemy.Configure(Active.Fighter, null, false);
-            cameraRig.SetTargets(Active.Fighter, enemy.transform, 1.1f);
-        }
-
-        private void TickEnemy(FighterController target)
-        {
-            if (enemy.Combat.Health <= 0 || !target.Combat.IsStanding)
-            {
-                enemy.SetMove(Vector2.zero);
-                return;
-            }
-
-            enemyCooldown -= Time.deltaTime;
-            var delta = target.transform.position - enemy.transform.position;
-            var plane = new Vector2(delta.x, delta.z);
-            enemy.SetMove(plane.sqrMagnitude > 2.05f * 2.05f ? plane.normalized : Vector2.zero);
-            if (enemyCooldown > 0 || plane.sqrMagnitude > 2.25f * 2.25f || !enemy.Combat.IsFree) return;
-            if (enemy.TryAttack(enemyStrike % 3 == 2 ? ComboInput.Heavy : ComboInput.Light))
-            {
-                enemyStrike++;
-                enemyCooldown = 1.05f;
-                if (target.Combat.State == CombatState.PerfectParry)
-                {
-                    enemy.ReceiveHit(12, 0);
-                    enemyCooldown = 1.5f;
-                }
             }
         }
 
@@ -263,7 +281,10 @@ namespace VAT.Runtime.VerticalSlice
                 CombatState.Move => Quaternion.Euler(8, 0, walking * 4),
                 CombatState.GroundCombo or CombatState.AirCombo => Quaternion.Euler(15, walking * 22, -walking * 8),
                 CombatState.Ultimate => Quaternion.Euler(-8, walking * 32, 0),
-                CombatState.Hitstun => Quaternion.Euler(-17, 0, 8),
+                CombatState.Hitstun or CombatState.GuardBroken => Quaternion.Euler(-17, 0, 8),
+                CombatState.Skill => Quaternion.Euler(18, walking * 16, -5),
+                CombatState.Grab or CombatState.PowerClash => Quaternion.Euler(20, walking * 5, 0),
+                CombatState.Transforming => Quaternion.Euler(-15, 0, 0),
                 CombatState.Knockdown or CombatState.Dead => Quaternion.Euler(0, 0, 82),
                 CombatState.Guard or CombatState.PerfectParry => Quaternion.Euler(7, 20, 0),
                 _ => Quaternion.identity
@@ -308,9 +329,11 @@ namespace VAT.Runtime.VerticalSlice
             else if (!flow.Party.ActiveHero.Combat.IsStanding)
                 Panel("O herói caiu", "Troque para um aliado de pé ou use Levante-se, uma vez por luta.",
                     "Tab / RB: trocar  •  F / A: levantar  •  Enter / Select: desistir se o trio cair");
+            else if (Active.Fighter.IsInContest)
+                Panel("Disputa", $"Impulso: {Active.Fighter.ContestProgress:P0}", "Pressione J, K, Espaço, X ou Y repetidamente.");
             else
                 Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
-                    "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco");
+                    "Tab / RB: trocar  •  1–5: habilidades  •  R / RT: supremo / pular  •  T / →: assistência");
         }
 
         private void Panel(string title, string message, string action)
