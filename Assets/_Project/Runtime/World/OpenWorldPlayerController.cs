@@ -32,6 +32,7 @@ namespace VAT.Runtime.World
         public OpenWorldState State { get; } = new OpenWorldState();
         public TacticalMapModel Map { get; } = new TacticalMapModel();
         public bool CanAttack => State.CanAttack;
+        internal bool IsMapOpen => mapOpen;
         public event Action<string> HeroChanged;
         public event Action<WorldPoi> Rested;
         public event Action<WorldPoi> SecretExamined;
@@ -143,6 +144,20 @@ namespace VAT.Runtime.World
                 Vector3.ProjectOnPlane(cameraReference.forward, Vector3.up).normalized;
             if (forward.sqrMagnitude < 0.001f) forward = Vector3.forward;
             var direction = Vector3.Cross(Vector3.up, forward) * movement.x + forward * movement.y;
+            var climbHeld = keyboard != null && keyboard.leftCtrlKey.isPressed && State.Mode != TravelMode.Glide && State.Mode != TravelMode.Horse;
+            if (climbHeld && direction.sqrMagnitude > .001f &&
+                Physics.Raycast(transform.position + Vector3.up * (State.Mode == TravelMode.Climb ? .15f : .55f),
+                    direction.normalized, out var wall, body.radius + .55f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                wall.collider != body && wall.normal.y >= -.1f && wall.normal.y < .64f && State.TrySetTravelMode(TravelMode.Climb))
+            {
+                direction = -Vector3.ProjectOnPlane(wall.normal, Vector3.up).normalized * .3f;
+            }
+            else if (State.Mode == TravelMode.Climb)
+            {
+                verticalSpeed = climbHeld ? OpenWorldState.ClimbSpeed : 0;
+                State.TrySetTravelMode(TravelMode.Trot);
+            }
 
             float speed;
             switch (State.Mode)
@@ -151,12 +166,14 @@ namespace VAT.Runtime.World
                 case TravelMode.Horse: speed = horseSpeed; break;
                 case TravelMode.Swim: speed = sprint && !State.StaminaExhausted ? swimSpeed * 1.5f : swimSpeed; break;
                 case TravelMode.Glide: speed = OpenWorldState.GlideSpeed; break;
+                case TravelMode.Climb: speed = OpenWorldState.ClimbSpeed; break;
                 default: speed = OpenWorldState.TrotSpeed; break;
             }
 
             if (State.InDeepWater)
                 verticalSpeed = inTerrainWater ? Mathf.Clamp((WorldDatabase.WaterLevel - .9f - transform.position.y) * 5, -4, 4) : 0;
             else if (State.Mode == TravelMode.Glide) verticalSpeed = windCurrent ? 5 : -2.3f;
+            else if (State.Mode == TravelMode.Climb) verticalSpeed = OpenWorldState.ClimbSpeed;
             else
             {
                 if (body.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
@@ -164,7 +181,9 @@ namespace VAT.Runtime.World
             }
 
             if (body.enabled) body.Move((direction * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
-            State.UpdateStamina(Time.deltaTime, direction.sqrMagnitude > .001f, windCurrent);
+            var climbing = State.Mode == TravelMode.Climb;
+            State.UpdateStamina(Time.deltaTime, direction.sqrMagnitude > .001f, windCurrent, body.isGrounded);
+            if (climbing && State.Mode != TravelMode.Climb) verticalSpeed = 0;
             if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
             var position = transform.position;
             Map.UpdatePlayer(WorldStreamingManager.ToCore(position), transform.eulerAngles.y);
@@ -271,7 +290,6 @@ namespace VAT.Runtime.World
         private void OnGUI()
         {
             if (mapOpen || world == null) return;
-            GUI.Box(new Rect(16, 16, 248, 30), $"{State.ActiveHeroId.ToUpperInvariant()}   Fôlego {State.Stamina:0}%   {world.Clock.Hour:00.0} h");
             if (Time.unscaledTime < noticeUntil)
                 GUI.Box(new Rect(16, Screen.height - 80, Mathf.Min(730, Screen.width - 32), 54), notice);
             else if (nearbyDungeon != null || nearbyPoi != null)

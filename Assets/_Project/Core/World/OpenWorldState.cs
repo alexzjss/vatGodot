@@ -4,13 +4,14 @@ using System.Linq;
 
 namespace VAT.Core.World
 {
-    public enum TravelMode { Trot, Sprint, Horse, Swim, Glide }
+    public enum TravelMode { Trot, Sprint, Horse, Swim, Glide, Climb }
 
     public sealed class OpenWorldState
     {
         public const float TrotSpeed = 5.5f;
         public const float SprintSpeed = 9f;
         public const float GlideSpeed = 11f;
+        public const float ClimbSpeed = 3f;
         public const float MaxStamina = 100f;
 
         private readonly HashSet<string> regions = new HashSet<string>(StringComparer.Ordinal);
@@ -49,7 +50,7 @@ namespace VAT.Core.World
         public void SetInCombat(bool value)
         {
             InCombat = value;
-            if (value && (Mode == TravelMode.Horse || Mode == TravelMode.Glide)) Mode = TravelMode.Trot;
+            if (value && (Mode == TravelMode.Horse || Mode == TravelMode.Glide || Mode == TravelMode.Climb)) Mode = TravelMode.Trot;
         }
 
         public bool TrySetTravelMode(TravelMode mode)
@@ -69,6 +70,7 @@ namespace VAT.Core.World
                     if (!InDeepWater) return false;
                     break;
                 case TravelMode.Glide:
+                case TravelMode.Climb:
                     if (InDeepWater || InCombat || StaminaExhausted) return false;
                     break;
                 default:
@@ -218,17 +220,21 @@ namespace VAT.Core.World
             return true;
         }
 
-        public void UpdateStamina(float seconds, bool moving, bool inWindCurrent = false)
+        public void UpdateStamina(float seconds, bool moving, bool inWindCurrent = false) =>
+            UpdateStamina(seconds, moving, inWindCurrent, true);
+
+        public void UpdateStamina(float seconds, bool moving, bool inWindCurrent, bool grounded)
         {
             if (seconds < 0 || float.IsNaN(seconds) || float.IsInfinity(seconds))
                 throw new ArgumentOutOfRangeException(nameof(seconds));
             var rate = Mode == TravelMode.Glide ? (inWindCurrent ? 8 : -12) :
-                moving && Mode == TravelMode.Sprint ? -16 : moving && Mode == TravelMode.Swim ? -9 : 22;
+                Mode == TravelMode.Climb ? -14 : Mode == TravelMode.Swim ? (moving ? -9 : 0) :
+                moving && Mode == TravelMode.Sprint ? -16 : grounded ? 22 : 0;
             Stamina = Math.Clamp(Stamina + seconds * rate, 0, MaxStamina);
             if (Stamina == 0)
             {
                 StaminaExhausted = true;
-                if (Mode == TravelMode.Sprint || Mode == TravelMode.Glide) Mode = TravelMode.Trot;
+                if (Mode == TravelMode.Sprint || Mode == TravelMode.Glide || Mode == TravelMode.Climb) Mode = TravelMode.Trot;
             }
             else if (Stamina >= 20) StaminaExhausted = false;
         }

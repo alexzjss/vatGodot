@@ -23,16 +23,21 @@ namespace VAT.Runtime.World
         [SerializeField] private AreaRoot[] regionRoots = Array.Empty<AreaRoot>();
         [SerializeField] private AreaRoot[] poiRoots = Array.Empty<AreaRoot>();
         [SerializeField] private Material terrainMaterial;
+        [SerializeField] private Material grassMaterial;
         [SerializeField] private bool generateTerrain = true;
 
         private readonly Dictionary<Vector2Int, MeshFilter> chunks = new Dictionary<Vector2Int, MeshFilter>();
         private readonly List<Vector2Int> stale = new List<Vector2Int>();
+        private readonly Dictionary<Vector2Int, MeshFilter> grass = new Dictionary<Vector2Int, MeshFilter>();
+        private readonly List<MeshFilter> vista = new List<MeshFilter>();
         private readonly Dictionary<string, GameObject> regionObjects = new Dictionary<string, GameObject>();
         private readonly Dictionary<string, GameObject> poiObjects = new Dictionary<string, GameObject>();
         private WorldAreaStreamer streamer;
         private Material fallbackMaterial;
         private Vector2Int? lastCell;
+        private Vector2Int? grassCell;
         private const int ChunkSize = 192;
+        private const int GrassTile = 20;
 
         public WorldDatabase Database { get; private set; }
         public WorldClimateClock Clock { get; private set; }
@@ -46,6 +51,7 @@ namespace VAT.Runtime.World
         }
 
         public void SetTerrainMaterial(Material material) => terrainMaterial = material;
+        public void SetGrassMaterial(Material material) => grassMaterial = material;
 
         public void RegisterRegionRoot(string id, GameObject root)
         {
@@ -97,7 +103,11 @@ namespace VAT.Runtime.World
             if (ActiveRegion != null) player.State.DiscoverRegion(ActiveRegion.Id);
             Apply(regionObjects, delta.Loaded, true); Apply(regionObjects, delta.Unloaded, false);
             Apply(poiObjects, delta.ActivatedPois, true); Apply(poiObjects, delta.DeactivatedPois, false);
-            if (generateTerrain) RefreshTerrain(position);
+            if (generateTerrain)
+            {
+                RefreshTerrain(position);
+                if (grassMaterial) RefreshGrass(position);
+            }
             if (previousRegion != ActiveRegion || delta.Loaded.Count + delta.Unloaded.Count + delta.ActivatedPois.Count + delta.DeactivatedPois.Count > 0)
                 StreamChanged?.Invoke(delta);
         }
@@ -114,11 +124,11 @@ namespace VAT.Runtime.World
             lastCell = cell;
             stale.Clear();
             foreach (var entry in chunks)
-                if (Mathf.Abs(entry.Key.x - cell.x) > 2 || Mathf.Abs(entry.Key.y - cell.y) > 2) stale.Add(entry.Key);
+                if (Mathf.Abs(entry.Key.x - cell.x) > 1 || Mathf.Abs(entry.Key.y - cell.y) > 1) stale.Add(entry.Key);
             foreach (var key in stale)
             {
-                var item = chunks[key];
-                Destroy(item.gameObject); Destroy(item.sharedMesh); chunks.Remove(key);
+                Release(chunks[key]);
+                chunks.Remove(key);
             }
             for (var y = -1; y <= 1; y++)
             for (var x = -1; x <= 1; x++)
@@ -126,32 +136,86 @@ namespace VAT.Runtime.World
                 var key = cell + new Vector2Int(x, y);
                 if (!chunks.ContainsKey(key)) AddChunk(key);
             }
+            foreach (var patch in vista) Release(patch);
+            vista.Clear();
+            for (var scale = 3; scale <= 9; scale *= 3)
+            {
+                var size = ChunkSize * scale;
+                for (var j = -1; j <= 1; j++)
+                for (var i = -1; i <= 1; i++)
+                {
+                    if (i == 0 && j == 0) continue;
+                    var x = cell.x * ChunkSize + ChunkSize / 2 + i * size - size / 2;
+                    var z = cell.y * ChunkSize + ChunkSize / 2 + j * size - size / 2;
+                    var mesh = WorldSurfaceMesh.Build(Database, x, z, size, size, 36);
+                    vista.Add(AddSurface("Relevo distante", x, z, mesh, terrainMaterial ? terrainMaterial : fallbackMaterial));
+                }
+            }
         }
 
         private void AddChunk(Vector2Int key)
         {
             var x = key.x * ChunkSize;
             var z = key.y * ChunkSize;
-            var root = new GameObject($"Terreno {key.x}, {key.y}");
-            root.transform.SetParent(transform, false);
-            root.transform.position = new Vector3(x, 0, z);
-            var mesh = WorldSurfaceMesh.Build(Database, x, z, ChunkSize, ChunkSize, 48);
-            var filter = root.AddComponent<MeshFilter>();
-            filter.sharedMesh = mesh;
-            var renderer = root.AddComponent<MeshRenderer>();
             if (!terrainMaterial && !fallbackMaterial)
             {
                 var shader = Shader.Find("Universal Render Pipeline/Lit");
                 if (shader) fallbackMaterial = new Material(shader) { color = new Color(.31f, .35f, .23f) };
             }
-            renderer.sharedMaterial = terrainMaterial ? terrainMaterial : fallbackMaterial;
-            root.AddComponent<MeshCollider>().sharedMesh = mesh;
+            var mesh = WorldSurfaceMesh.Build(Database, x, z, ChunkSize, ChunkSize, 48);
+            var filter = AddSurface($"Terreno {key.x}, {key.y}", x, z, mesh, terrainMaterial ? terrainMaterial : fallbackMaterial);
+            filter.gameObject.AddComponent<MeshCollider>().sharedMesh = mesh;
             chunks.Add(key, filter);
+        }
+
+        private void RefreshGrass(Vector3 position)
+        {
+            var cell = new Vector2Int(Mathf.FloorToInt(position.x / GrassTile), Mathf.FloorToInt(position.z / GrassTile));
+            if (grassCell == cell) return;
+            grassCell = cell;
+            stale.Clear();
+            foreach (var item in grass)
+                if (Mathf.Abs(item.Key.x - cell.x) > 2 || Mathf.Abs(item.Key.y - cell.y) > 2) stale.Add(item.Key);
+            foreach (var key in stale) { Release(grass[key]); grass.Remove(key); }
+            for (var j = -2; j <= 2; j++)
+            for (var i = -2; i <= 2; i++)
+            {
+                var key = cell + new Vector2Int(i, j);
+                if (grass.ContainsKey(key)) continue;
+                var x = key.x * GrassTile;
+                var z = key.y * GrassTile;
+                var mesh = WorldSurfaceMesh.BuildGrass(Database, x, z, GrassTile);
+                if (mesh.vertexCount == 0) { Destroy(mesh); grass.Add(key, null); continue; }
+                var filter = AddSurface("Capim", x, z, mesh, grassMaterial);
+                filter.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                grass.Add(key, filter);
+            }
+        }
+
+        private MeshFilter AddSurface(string label, int x, int z, Mesh mesh, Material material)
+        {
+            var root = new GameObject(label);
+            root.transform.SetParent(transform, false);
+            root.transform.position = new Vector3(x, 0, z);
+            var filter = root.AddComponent<MeshFilter>();
+            filter.sharedMesh = mesh;
+            root.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return filter;
+        }
+
+        private static void Release(MeshFilter filter)
+        {
+            if (!filter) return;
+            filter.gameObject.SetActive(false);
+            Destroy(filter.sharedMesh);
+            Destroy(filter.gameObject);
         }
 
         private void OnDestroy()
         {
             foreach (var chunk in chunks.Values) if (chunk) Destroy(chunk.sharedMesh);
+            foreach (var patch in vista) if (patch) Destroy(patch.sharedMesh);
+            foreach (var patch in grass.Values) if (patch) Destroy(patch.sharedMesh);
             if (fallbackMaterial) Destroy(fallbackMaterial);
         }
 

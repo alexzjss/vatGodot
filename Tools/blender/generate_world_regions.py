@@ -24,7 +24,7 @@ def reset():
     MATERIALS.clear()
 
 
-def material(key, color, roughness=.8, glow=0):
+def material(key, color, roughness=.8, glow=0, texture=None):
     if key in MATERIALS:
         return MATERIALS[key]
     mat = bpy.data.materials.new("VAT/" + key)
@@ -33,6 +33,15 @@ def material(key, color, roughness=.8, glow=0):
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = mat.diffuse_color
     bsdf.inputs["Roughness"].default_value = roughness
+    if texture:
+        image = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        image.image = bpy.data.images.load(str(ROOT / "Assets/_Project/Art/Textures" / texture), check_existing=True)
+        tint = mat.node_tree.nodes.new("ShaderNodeMixRGB")
+        tint.blend_type = "MULTIPLY"
+        tint.inputs[0].default_value = 1
+        tint.inputs[2].default_value = mat.diffuse_color
+        mat.node_tree.links.new(image.outputs["Color"], tint.inputs[1])
+        mat.node_tree.links.new(tint.outputs["Color"], bsdf.inputs["Base Color"])
     if glow:
         emission = bsdf.inputs.get("Emission Color") or bsdf.inputs.get("Emission")
         emission.default_value = mat.diffuse_color
@@ -43,8 +52,9 @@ def material(key, color, roughness=.8, glow=0):
 
 def palette():
     return {
-        "loam": material("meadow_loam", (.22, .27, .13)),
-        "stone": material("weathered_slate", (.29, .27, .25)),
+        "loam": material("meadow_loam", (.47, .59, .30), texture="Ground037_1K-JPG_Color.jpg"),
+        "stone": material("weathered_slate", (.68, .61, .54), texture="aerial_rocks_02_diff_1k.jpg"),
+        "grass": material("grass_canopy", (.32, .47, .19), texture="Ground037_1K-JPG_Color.jpg"),
         "sand": material("river_sand", (.38, .32, .21)),
         "wood": material("carved_oak", (.15, .08, .045)),
         "bark": material("ancient_bark", (.23, .15, .092)),
@@ -176,6 +186,51 @@ def arch(name, x, z, floor, radius, depth, mat):
     return mesh(name, vertices, faces, mat)
 
 
+def cliff(relief, x, z, width, depth, rise, turn, mats):
+    profile = ((-.49, -.37), (-.26, -.55), (.29, -.51), (.51, -.27),
+               (.46, .36), (.26, .52), (-.35, .46), (-.53, .23))
+    c, s = math.cos(turn), math.sin(turn)
+    floor = relief.height(x, z)
+    bands = ((1.12, -8), (1, 0), (.88, rise * .37), (.64, rise * .42),
+             (.53, rise * .77), (.31, rise * .81), (.25, rise))
+    vertices = []
+    for j, (scale, y) in enumerate(bands):
+        for i, (u, v) in enumerate(profile):
+            a, b = u * width * scale, v * depth * scale
+            h = floor + y + math.sin(i * 2.3 + j * .7) * min(1.2, rise * .035)
+            vertices.append((x + a*c - b*s, -(z + a*s + b*c), h))
+    n = len(profile)
+    faces = []
+    for j in range(len(bands) - 1):
+        for i in range(n):
+            a, b = j*n+i, j*n+(i+1)%n
+            faces.extend(((b, a, a+n), (b, a+n, b+n)))
+    faces.append(tuple(range(n)))
+    top = (len(bands)-1)*n
+    faces.extend((top+i+1, top+i, top) for i in range(1, n-1))
+    return mesh("Penhasco em patamares", vertices, faces, mats["stone"])
+
+
+def foliage(relief, patches, mats, seed):
+    rng = random.Random(seed)
+    vertices, faces = [], []
+    for x, z, spread in patches:
+        for _ in range(90):
+            angle, distance = rng.random() * math.tau, spread * math.sqrt(rng.random())
+            a, b = x + math.cos(angle)*distance, z + math.sin(angle)*distance
+            h = relief.height(a, b)
+            if h + relief.y < 13 or abs(relief.height(a+.5, b)-h) > .35 or abs(relief.height(a, b+.5)-h) > .35:
+                continue
+            for _ in range(5):
+                w, tall = rng.uniform(.035, .10), rng.uniform(.25, .73)
+                angle = rng.random() * math.tau
+                dx, dz = math.cos(angle), math.sin(angle)
+                k = len(vertices)
+                vertices.extend(((a-dx*w, -b-dz*w, h), (a+dx*w, -b+dz*w, h), (a+dz*.2, -b-dx*.2, h+tall)))
+                faces.extend(((k, k+1, k+2), (k+2, k+1, k)))
+    return mesh("Capim em moitas", vertices, faces, mats["grass"]) if faces else None
+
+
 def nature(relief, maps, pois, mats):
     terrain(relief, 1260, 157, mats, "loam")
     for road in maps["roads"]:
@@ -210,20 +265,23 @@ def nature(relief, maps, pois, mats):
         a = i*math.tau/9
         block("Círculo da fogueira", relief.at(x+math.cos(a)*1.5, z+math.sin(a)*1.5, .25),
               (1, .8, .52), mats["stone"])
+    cliff(relief, 120, 395, 94, 68, 49, .21, mats)
+    cliff(relief, 176, 442, 83, 65, 72, -.41, mats)
+    foliage(relief, [(-90, 88, 27), (80, 204, 31), (-138, 343, 43), (67, 350, 45)], mats, 139)
 
 
 def tree(relief, maps, pois, mats):
     terrain(relief, 360, 90, mats, "loam")
     y = relief.height(0, 0)
     rng = random.Random(2704)
-    branch("Tronco da Árvore de Luz", (0, 0, y-.8), (1, -1, y+58), 10, 5, mats["bark"], 17)
+    branch("Tronco da Árvore de Luz", (0, 0, y-.8), (1, -1, y+80), 10, 5, mats["bark"], 17)
     for i in range(11):
         a = i*math.tau/11 + rng.random()*.2
         c, s = math.cos(a), math.sin(a)
         d = 25 + rng.random()*15
         branch("Raiz antiga", (0, 0, y+5), relief.at(d*c, d*s, .65), 3.6, .4, mats["bark"])
-        top = (c*24, -s*24, y+50+rng.random()*19)
-        branch("Galho primevo", (0, 0, y+22+rng.random()*24), top, 4, 1.2, mats["bark"])
+        top = (c*28, -s*28, y+66+rng.random()*24)
+        branch("Galho primevo", (0, 0, y+37+rng.random()*28), top, 4, 1.2, mats["bark"])
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1, location=top)
         obj = bpy.context.object
         obj.name = "Copa dourada"
@@ -236,6 +294,8 @@ def tree(relief, maps, pois, mats):
     p = next(p["position"] for p in pois if p["id"] == "ressonancia-arvore-de-luz")
     x, z = p["x"]-relief.x, p["z"]-relief.z
     branch("Marco de ressonância", relief.at(x, z), relief.at(x, z, 3.4), 1.1, .28, mats["light"], 6)
+    cliff(relief, -77, -58, 39, 52, 22, .37, mats)
+    foliage(relief, [(59, -15, 17), (-37, 50, 18), (13, -62, 21)], mats, 2704)
 
 
 def academy(relief, maps, pois, mats):
@@ -253,11 +313,16 @@ def academy(relief, maps, pois, mats):
     for i in range(25):
         block("Degrau da escadaria", (0, -28-i*.65, y-i*.23), (9, .74, .32), mats["stone"], .05)
     for x in (-17, 17):
-        branch("Torre principal", (x, 13, y), (x, 13, y+29), 6.5, 5.9, mats["stone"], 12)
-        branch("Telhado da torre", (x, 13, y+28), (x, 13, y+38), 7, .25, mats["roof"], 12)
+        branch("Torre principal", (x, 13, y), (x, 13, y+44), 6.5, 5.9, mats["stone"], 12)
+        branch("Telhado da torre", (x, 13, y+43), (x, 13, y+59), 7, .25, mats["roof"], 12)
+    branch("Torre alta da Akademia", (0, 31, y), (0, 31, y+60), 9, 5, mats["stone"], 12)
+    branch("Agulha da Akademia", (0, 31, y+59), (0, 31, y+77), 6, .15, mats["roof"], 12)
     arch("Portal sobre a escadaria", 0, -8, y+2.8, 5, 3, mats["stone"])
     for x in (-6, 6):
         block("Pilar do portal", (x, 8, y+1.4), (1.6, 3, 2.8), mats["stone"])
+    cliff(relief, -97, -32, 63, 48, 40, -.28, mats)
+    cliff(relief, 100, 55, 79, 59, 35, .3, mats)
+    foliage(relief, [(-44, 51, 24), (-59, -81, 26), (50, 34, 26), (62, -47, 21)], mats, 509)
 
 
 def main():

@@ -16,6 +16,72 @@ namespace VAT.Core.Tests
         private static WorldDatabase Data => World.Value;
 
         [Fact]
+        public void ClimbAndGlideSpendStaminaAndOnlyGroundAllowsRecovery()
+        {
+            var state = new OpenWorldState();
+            Assert.True(state.TrySetTravelMode(TravelMode.Climb));
+            state.UpdateStamina(1, false);
+            Assert.Equal(86, state.Stamina);
+            Assert.True(state.TrySetTravelMode(TravelMode.Glide));
+            state.UpdateStamina(1, true, false, false);
+            Assert.Equal(74, state.Stamina);
+            Assert.True(state.TrySetTravelMode(TravelMode.Climb));
+            state.UpdateStamina(10, true);
+            Assert.Equal(TravelMode.Trot, state.Mode);
+            state.UpdateStamina(1, false, false, false);
+            Assert.Equal(0, state.Stamina);
+            Assert.False(state.TrySetTravelMode(TravelMode.Climb));
+            Assert.False(state.TrySetTravelMode(TravelMode.Glide));
+            state.UpdateStamina(1, false, false, true);
+            Assert.Equal(22, state.Stamina);
+            state.SetDeepWater(true);
+            Assert.False(state.TrySetTravelMode(TravelMode.Climb));
+            Assert.False(state.TrySetTravelMode(TravelMode.Glide));
+            state.UpdateStamina(1, false);
+            Assert.Equal(22, state.Stamina);
+            state.UpdateStamina(1, true);
+            Assert.Equal(13, state.Stamina);
+            state.SetDeepWater(false);
+            Assert.True(state.TrySetTravelMode(TravelMode.Climb));
+            state.SetInCombat(true);
+            Assert.Equal(TravelMode.Trot, state.Mode);
+            Assert.False(state.TrySetTravelMode(TravelMode.Climb));
+        }
+
+        [Fact]
+        public void ExplorationHudTracksQuestDistanceMinimapAndTrioIndependentlyOfTacticalTab()
+        {
+            var state = new OpenWorldState();
+            var map = new TacticalMapModel();
+            var hud = new OpenWorldHudState(map, state);
+            Assert.Null(hud.QuestLabel);
+            Assert.Null(hud.QuestDistance);
+            Assert.Empty(hud.NearbyPins(20));
+            Assert.False(hud.Navigate());
+            Assert.Throws<ArgumentOutOfRangeException>(() => hud.NearbyPins(float.NaN));
+            map.UpdatePlayer(new Vector3(10, 30, 10), 90);
+            map.AddPin(new MapPin("near", "A Árvore de Luz", new Vector3(13, 42, 14), MapPinKind.Quest));
+            map.AddPin(new MapPin("far", "Akademia", new Vector3(110, 30, 10), MapPinKind.Quest));
+            map.AddPin(new MapPin("secret", "Segredo", new Vector3(11, 30, 10), MapPinKind.Secret));
+            map.SetTab(MapTab.Dungeons);
+            Assert.True(hud.Navigate());
+            Assert.Equal("A Árvore de Luz", hud.QuestLabel);
+            Assert.Equal(13f, hud.QuestDistance);
+            var item = Assert.Single(hud.NearbyPins(5));
+            Assert.Equal("near", item.Pin.Id);
+            Assert.Equal(new Vector2(3, 4), item.Offset);
+            Assert.Empty(hud.NearbyPins(4));
+            Assert.False(hud.Navigate());
+            Assert.Null(hud.QuestDistance);
+            Assert.Equal(new[] { "Shinkai", "Thomas", "Mikhail" }, OpenWorldHudState.Party);
+            Assert.Equal(1, hud.ActiveSlot);
+            Assert.True(state.TrySwitchHero("thomas"));
+            Assert.Equal(2, hud.ActiveSlot);
+            Assert.True(state.TrySwitchHero("mikhail"));
+            Assert.Equal(3, hud.ActiveSlot);
+        }
+
+        [Fact]
         public void ReferenceDataCoversTheContinuousWorldAndExploration()
         {
             foreach (var nation in new[] { "vento", "metal", "agua", "terra", "natureza", "fogo", "gelo" })
