@@ -62,7 +62,8 @@ namespace VAT.Editor
             }
             var heroSpawn = Anchor("Entrada do trio", arena.transform, new Vector3(0, .02f, -3.4f));
             var enemySpawn = Anchor("Entrada de Ômega", arena.transform, new Vector3(0, .02f, 3.4f));
-            var animationController = Load<RuntimeAnimatorController>(HumanoidAnimatorBuilder.ControllerPath);
+            var animationController =
+                AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(HumanoidAnimatorBuilder.ControllerPath);
             var heroes = new PrologueVerticalSliceController.HeroActor[models.Length];
             for (int i = 0; i < models.Length; i++)
                 heroes[i] = CreateHero(HeroNames[i], models[i], shader, arena.transform, heroSpawn.position, animationController);
