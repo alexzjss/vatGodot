@@ -27,6 +27,15 @@ Para ligar um Animator no mesmo objeto do `FighterController`, configure `Combat
 
 - `VAT/AnimeCelLit`: duas ou três faixas com limiares, suavidade e tintas de sombra ajustáveis. A cor usa a luz direcional principal e o ambiente das sondas. Use o contorno apenas em malhas fechadas com normais suavizadas; a espessura é em unidades do mundo.
 - `VAT/Anime VFX Trail`: atribua a um Trail Renderer ou à malha de um golpe. UV.x percorre o traço, UV.y vai de uma borda à outra. Use **Additive** para energia ou **Alpha** para tinta; a textura modula cor e opacidade.
+- `VAT/VFX/*`: raio ramificado, fogo com brasas, fitas de vento, água com espuma, veneno, fumaça iluminada, trilha pintada, aura e vinheta. As coordenadas UV fazem o desenho do efeito, sem leitura nem distorção da imagem da câmera. Para usar as cores de vértice de partículas, ative **Use Vertex Tint** no material do elemento.
+
+### Configurar VFX de combate
+
+O bootstrap da vertical slice configura automaticamente os efeitos básicos, a trilha da arma (ou do golpe), o hit-stop no impacto confirmado e a aura e vinheta do supremo. **Esc / B** abrevia a vinheta; o combate e o escurecimento não dependem de uma cena de câmera. Os modelos provisórios ainda usam a pose do protótipo, não clipes de ataque dedicados.
+
+Em outra cena, adicione um `HitStopDriver` e um `VfxPoolManager` à arena e um `ArenaDimmerDriver` à câmera principal com material **VAT/VFX/Arena Dimmer**. Registre no pool os prefabs com material compatível; a chave padrão corresponde ao elemento (por exemplo, `Lightning`). UV.x segue o raio ou o fluxo de vento/água; UV.y sobe no fogo, na fumaça e na aura. Use superfícies cruzadas ou partículas para os elementos e uma malha fechada com normais para a casca de transformação.
+
+Adicione `SkillVfxDirector` ao lutador e vincule o pool, os drivers e a origem do efeito. No `SlashTrailRenderer`, selecione o material **VAT/VFX/Slash Trail** e dois pontos de referência na arma, na mão ou no pé. Em **Create → VAT → Skill VFX Profile**, configure as sequências separadas para ativação e impacto confirmado e atribua o perfil ao `SkillDataSO`. O diretor reproduz as sequências a partir do início de cada ação e do evento de animação `Strike` quando o golpe acerta; um erro de alcance não gera VFX de impacto.
 
 ## Testes do Core
 

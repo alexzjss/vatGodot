@@ -99,6 +99,7 @@ namespace VAT.Editor
             lens.farClipPlane = 38;
             view.AddComponent<AudioListener>();
             var rig = view.AddComponent<ArenaCameraRig>();
+            VfxSceneBootstrap.Configure(lens, arena, heroes, enemy, enemyVisual);
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
             runtime.Configure(campaignSeed, trioSeed, battlesSeed, director, rig, stageView, stage, arena,
                 heroes, enemy, enemyVisual, heroSpawn, enemySpawn);

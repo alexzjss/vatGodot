@@ -135,6 +135,8 @@ namespace VAT.Runtime.VerticalSlice
             if (keyboard?.fKey.wasPressedThisFrame == true || pad?.buttonSouth.wasPressedThisFrame == true)
                 Rise();
             var fighter = Active.Fighter;
+            if (keyboard?.escapeKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+                fighter.SkipVfxCloseUp();
             fighter.SetMove(moves);
             bool holdGuard = keyboard?.qKey.isPressed == true || pad?.leftShoulder.isPressed == true;
             if (holdGuard && !guardHeld) fighter.Combat.TryStartGuard();

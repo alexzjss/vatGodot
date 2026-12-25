@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.Combat;
+using VAT.Core.VFX;
 using VAT.Runtime.Data;
+using VAT.Runtime.VFX;
 
 namespace VAT.Runtime.Combat
 {
@@ -14,6 +16,7 @@ namespace VAT.Runtime.Combat
         [SerializeField] private bool readPlayerInput;
         [SerializeField] private FighterController opponent;
         [SerializeField] private Transform cameraReference;
+        [SerializeField] private SkillVfxDirector vfx;
         [SerializeField, Min(0)] private float moveSpeed = 5;
         [SerializeField, Min(0)] private float dashSpeed = 11;
         [SerializeField, Min(0)] private float strikeRange = 3;
@@ -28,6 +31,8 @@ namespace VAT.Runtime.Combat
         private float verticalSpeed;
         private float recovery;
         private float pendingDamage;
+        private HitStopImpact pendingImpact;
+        private SkillVfxProfile pendingVfxProfile;
         private bool tickCombat = true;
 
         private static readonly int StateParameter = Animator.StringToHash("CombatState");
@@ -43,6 +48,7 @@ namespace VAT.Runtime.Combat
         {
             body = GetComponent<CharacterController>();
             if (animator == null) animator = GetComponent<Animator>();
+            if (vfx == null) vfx = GetComponent<SkillVfxDirector>();
             Combat ??= new CombatStateMachine(data == null ? 100 : data.MaxHealth,
                 data == null ? 30 : data.MaxGuard, data == null ? 0 : data.ExtraFlaskCharges);
             Combo ??= new ComboSystem();
@@ -62,6 +68,8 @@ namespace VAT.Runtime.Combat
             tickCombat = false;
             moveDirection = dashDirection = Vector3.zero;
             verticalSpeed = recovery = pendingDamage = 0;
+            pendingVfxProfile = null;
+            if (vfx != null) vfx.CancelActivation();
         }
 
         public void PlaceAt(Vector3 position)
@@ -129,7 +137,8 @@ namespace VAT.Runtime.Combat
             if (strike == ComboStrike.AirSlam) verticalSpeed = -8;
             Combat.TryStartAction(strike == ComboStrike.AirLight || strike == ComboStrike.AirSlam
                 ? CombatState.AirCombo : state);
-            BeginRecovery(recoverySeconds, strike, input == ComboInput.Light ? lightDamage : heavyDamage);
+            BeginRecovery(recoverySeconds, strike, input == ComboInput.Light ? lightDamage : heavyDamage,
+                input == ComboInput.Light ? HitStopImpact.Light : HitStopImpact.Heavy);
             return true;
         }
 
@@ -147,7 +156,7 @@ namespace VAT.Runtime.Combat
             if (skill == null || !Combat.CanStartAction(CombatState.Skill) || !Combo.TrySpendEnergy(skill.EnergyCost))
                 return false;
             Combat.TryStartAction(CombatState.Skill);
-            BeginRecovery(skill.RecoverySeconds, damage: skill.Damage);
+            BeginRecovery(skill.RecoverySeconds, damage: skill.Damage, impact: HitStopImpact.Special, profile: skill.VfxProfile);
             return true;
         }
 
@@ -155,7 +164,7 @@ namespace VAT.Runtime.Combat
         {
             if (!Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
             Combat.TryStartAction(CombatState.Ultimate);
-            BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2);
+            BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2, impact: HitStopImpact.Ultimate);
             return true;
         }
 
@@ -180,30 +189,51 @@ namespace VAT.Runtime.Combat
         public void Strike()
         {
             var damage = pendingDamage;
+            var impact = pendingImpact;
+            var profile = pendingVfxProfile;
             pendingDamage = 0;
+            pendingVfxProfile = null;
             if (damage <= 0 || opponent == null || opponent.Combat == null ||
                 (opponent.transform.position - transform.position).sqrMagnitude > strikeRange * strikeRange) return;
             var result = opponent.ReceiveHit(damage, damage);
             if (result == HitResult.Hit || result == HitResult.Knockdown)
             {
+                if (vfx != null) vfx.ConfirmImpact(impact, opponent.transform.position + Vector3.up, profile);
                 Combo.GainEnergy(chargePerHit);
                 if (!IsInUltimate) Combo.GainGauge(chargePerHit);
             }
+            else if (result == HitResult.PerfectParry && vfx != null)
+                vfx.ConfirmImpact(HitStopImpact.Parry, opponent.transform.position + Vector3.up);
+        }
+
+        public void SkipVfxCloseUp()
+        {
+            if (vfx != null) vfx.SkipCloseUp();
         }
 
         public void EndRecovery()
         {
             recovery = pendingDamage = 0;
+            pendingVfxProfile = null;
+            if (vfx != null) vfx.CancelActivation();
             Combat.FinishAction();
             Combo.ResetChain();
         }
 
         private bool HasAnimator => animator != null && animator.runtimeAnimatorController != null;
 
-        private void BeginRecovery(float seconds, ComboStrike strike = ComboStrike.None, float damage = 0)
+        private void BeginRecovery(float seconds, ComboStrike strike = ComboStrike.None, float damage = 0,
+            HitStopImpact? impact = null, SkillVfxProfile profile = null)
         {
             recovery = seconds;
             pendingDamage = damage;
+            pendingImpact = impact.GetValueOrDefault();
+            pendingVfxProfile = profile;
+            if (vfx != null)
+            {
+                if (impact.HasValue) vfx.Play(impact.Value, profile);
+                else vfx.CancelActivation();
+            }
             if (HasAnimator)
             {
                 animator.SetInteger(StrikeParameter, (int)strike);
