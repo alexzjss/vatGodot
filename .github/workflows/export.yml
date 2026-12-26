@@ -1,0 +1,92 @@
+name: Exportação Windows e Linux
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Plataforma para exportar
+        type: choice
+        required: true
+        default: all
+        options: [all, linux, windows]
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_RELEASE: 4.8-stable
+      EXPORT_TARGET: ${{ inputs.target || 'all' }}
+    steps:
+      - name: Checkout do vatGodot
+        uses: actions/checkout@v4
+        with:
+          path: vatGodot
+          persist-credentials: false
+
+      - name: Checkout do vatBattles
+        uses: actions/checkout@v4
+        with:
+          repository: alexzjss/vatBattles
+          ref: 0d488df27261ab7819b9e170372f1e2eaa8a766b
+          path: vatBattles
+          token: ${{ secrets.VATBATTLES_TOKEN || github.token }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: vatBattles/package-lock.json
+
+      - name: Cache do Godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/godot-bin
+          key: godot-${{ env.GODOT_RELEASE }}-linux-x86_64
+
+      - name: Preparar Godot oficial
+        run: |
+          bin="$RUNNER_TEMP/godot-bin"
+          archive="Godot_v${GODOT_RELEASE}_linux.x86_64"
+          if [[ ! -x "$bin/godot" ]]; then
+            curl --fail --location --retry 3 \
+              "https://github.com/godotengine/godot-builds/releases/download/$GODOT_RELEASE/$archive.zip" \
+              --output "$RUNNER_TEMP/$archive.zip"
+            unzip -q "$RUNNER_TEMP/$archive.zip" -d "$RUNNER_TEMP"
+            install -D -m 755 "$RUNNER_TEMP/$archive" "$bin/godot"
+          fi
+          "$bin/godot" --version
+          printf '%s\n' "$bin" >> "$GITHUB_PATH"
+
+      - name: Cache dos templates de exportação
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-templates-${{ env.GODOT_RELEASE }}-${{ env.EXPORT_TARGET }}
+          restore-keys: |
+            godot-templates-${{ env.GODOT_RELEASE }}-all
+
+      - name: Converter assets, importar e exportar
+        working-directory: vatGodot
+        run: ./tools/export_release.sh "$EXPORT_TARGET" --install-templates
+
+      - name: Publicar build Linux
+        if: ${{ env.EXPORT_TARGET != 'windows' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: VinculosAlemDoTempo-linux
+          path: vatGodot/build/linux/
+          if-no-files-found: error
+
+      - name: Publicar build Windows
+        if: ${{ env.EXPORT_TARGET != 'linux' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: VinculosAlemDoTempo-windows
+          path: vatGodot/build/windows/
+          if-no-files-found: error
