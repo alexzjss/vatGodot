@@ -10,22 +10,22 @@ Shader "VAT/AnimeCelLit"
         [Normal] _BumpMap("Fabric Normal", 2D) = "bump" {}
         _BumpScale("Fabric Relief", Range(0, 1)) = 0.3
         _ShadowColor("Warm Shadow Tint", Color) = (0.81, 0.76, 0.82, 1)
-        _SkinShadowColor("Skin Shadow Tint", Color) = (1, 0.73, 0.68, 1)
-        _MidColor("Midtone Tint", Color) = (0.94, 0.89, 0.91, 1)
-        _DeepShadowColor("Deep Shadow Tint", Color) = (0.68, 0.65, 0.76, 1)
+        _SkinShadowColor("Skin Shadow Tint", Color) = (0.96, 0.60, 0.53, 1)
+        _MidColor("Midtone Tint", Color) = (0.84, 0.79, 0.86, 1)
+        _DeepShadowColor("Deep Shadow Tint", Color) = (0.66, 0.57, 0.67, 1)
         [Toggle] _UseMidTone("Use Midtone (Three Bands)", Float) = 1
         _ShadowThreshold("Shadow Threshold", Range(0, 1)) = 0.16
-        _LightThreshold("Light Threshold", Range(0, 1)) = 0.32
+        _LightThreshold("Light Threshold", Range(0, 1)) = 0.48
         _BandSoftness("Band Softness", Range(0, 0.15)) = 0.01
-        _AmbientStrength("Probe Ambient", Range(0, 1)) = 0.46
+        _AmbientStrength("Probe Ambient", Range(0, 1)) = 0.24
         [Toggle] _FaceMode("Clean Face Shadow", Float) = 0
         _FaceShadowSoftness("Face Terminator Softness", Range(0.005, 0.3)) = 0.026
-        _FaceNormalFlatten("Face Vertical Normal Reduction", Range(0, 1)) = 0.85
+        _FaceNormalFlatten("Face Vertical Normal Reduction", Range(0, 1)) = 0.72
         [Enum(Cloth,0,Skin,1,Hair,3,Metal,4,Emissive,7,Iris,9,Leather,17)] _SurfaceStyle("Surface Style", Float) = 0
         [HideInInspector] _UseSurfaceIds("Use Mesh Surface IDs (UV1)", Float) = 0
         [Toggle] _HairSpecularEnabled("Anime Hair Highlight", Float) = 0
         [HDR] _HairSpecColor("Hair Sheen Color", Color) = (0.78, 0.87, 1, 1)
-        _HairSpecStrength("Hair Sheen Strength", Range(0, 1)) = 0.46
+        _HairSpecStrength("Hair Sheen Strength", Range(0, 1)) = 0.52
         _HairSpecWidth("Hair Sheen Width", Range(0.01, 0.4)) = 0.10
         _HairSpecOffset("Hair Sheen Offset", Range(-1, 1)) = 0.17
         [HDR] _EmissionColor("Emission Tint", Color) = (1, 1, 1, 1)
@@ -151,6 +151,7 @@ Shader "VAT/AnimeCelLit"
                 half fog : TEXCOORD3;
                 half4 vertexColor : TEXCOORD6;
                 nointerpolation half surface : TEXCOORD7;
+                float3 drape : TEXCOORD8;
                 #if defined(_NORMALMAP)
                 half4 tangentWS : TEXCOORD5;
                 #endif
@@ -169,6 +170,9 @@ Shader "VAT/AnimeCelLit"
                 output.positionCS = position.positionCS;
                 output.positionWS = position.positionWS;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.drape = input.positionOS.xyz * float3(length(TransformObjectToWorldDir(float3(1, 0, 0), false)),
+                    length(TransformObjectToWorldDir(float3(0, 1, 0), false)),
+                    length(TransformObjectToWorldDir(float3(0, 0, 1), false)));
                 #if defined(_NORMALMAP)
                 output.tangentWS = half4(TransformObjectToWorldDir(input.tangentOS.xyz),
                     input.tangentOS.w * GetOddNegativeScale());
@@ -187,6 +191,24 @@ Shader "VAT/AnimeCelLit"
             {
                 half width = max(max(softness, fwidth(value) * 0.7h), 0.001h);
                 return smoothstep(threshold - width, threshold + width, value);
+            }
+
+            half2 FabricMarks(float3 p, float3 positionWS, float3 normalWS, half light, half leather)
+            {
+                float3 dx = ddx(positionWS), dy = ddy(positionWS);
+                float bendX = dot(ddx(normalWS), dx) / max(dot(dx, dx), 1e-8);
+                float bendY = dot(ddy(normalWS), dy) / max(dot(dy, dy), 1e-8);
+                half hollow = smoothstep(0.5, 6.0, max(-bendX, -bendY));
+                half terminator = smoothstep(-0.45h, 0.12h, light) * (1.0h - smoothstep(0.32h, 0.72h, light));
+                float sections = sin(dot(p, float3(13.0, -4.0, 9.0))) * cos(dot(p, float3(5.0, 8.0, -13.0)));
+                half creaseZone = max(hollow * (1.0h - smoothstep(0.38h, 0.8h, light)),
+                    terminator * smoothstep(0.05, 0.62, sections) * 0.57h);
+                float phase = dot(p, float3(8.0, 17.0, 6.0)) + 0.24 * sin(dot(p, float3(11.0, 6.0, -14.0)));
+                float line = abs(frac(phase) - 0.5);
+                float taper = 0.18 + 0.82 * abs(sin(dot(p, float3(17.0, -5.0, 13.0))));
+                half wedge = (1.0h - CelBand(line, 0.23 * taper, 0.02h)) * creaseZone;
+                half ink = (1.0h - CelBand(line, 0.052 * taper, 0.012h)) * creaseZone;
+                return half2(wedge, ink) * lerp(1.0h, 0.7h, leather);
             }
 
             half4 CelFragment(CelVaryings input) : SV_Target
@@ -227,7 +249,7 @@ Shader "VAT/AnimeCelLit"
                 half litSignal = ndl - (1.0h - key.shadowAttenuation) * 0.78h;
                 half middle = CelBand(litSignal, _ShadowThreshold, _BandSoftness);
                 half lit = CelBand(litSignal, max(_ShadowThreshold, _LightThreshold), _BandSoftness);
-                half faceLit = CelBand(faceFacing, -0.04h, _FaceShadowSoftness) * lerp(0.82h, 1.0h, key.shadowAttenuation);
+                half faceLit = CelBand(faceFacing, 0.22h, _FaceShadowSoftness) * lerp(0.78h, 1.0h, key.shadowAttenuation);
                 half skinRegion = max(skin, _FaceMode);
                 half3 warm = lerp(_ShadowColor.rgb, _SkinShadowColor.rgb, skinRegion);
                 half3 shade = lerp(_DeepShadowColor.rgb, _MidColor.rgb, middle);
@@ -242,15 +264,23 @@ Shader "VAT/AnimeCelLit"
                 half3 lifted = albedo + half3(0.045h, 0.053h, 0.069h) * darkSurface;
                 lifted = lerp(lifted, pow(max(lifted, 0.0h), 0.86h), skinRegion * (1.0h - eye));
                 half3 color = lifted * (tones * key.color * key.distanceAttenuation + ambient);
+                half2 folds = FabricMarks(input.drape, input.positionWS, geometricNormal, litSignal, leather);
+                color *= 1.0h - (fabric ? 1.0h - skinRegion : 0.0h) * dot(folds, half2(0.30h, 0.37h));
 
                 half3 halfDir = SafeNormalize(key.direction + view);
                 half3 strand = up - geometricNormal * dot(up, geometricNormal);
                 half strandLen = length(strand);
                 half hairAngle = dot(strand / max(strandLen, 0.01h), halfDir);
-                half hairEdge = abs(hairAngle - _HairSpecOffset);
+                float crossLock = dot(input.drape, float3(48.0, 7.0, 31.0)) + dot(geometricNormal, half3(0.72h, 0.0h, 0.46h));
+                half strandEdge = abs(frac(crossLock) - 0.5);
+                half streak = 1.0h - CelBand(strandEdge, 0.115h, 0.02h);
+                half jag = lerp(-0.035h, 0.048h, 1.0h - CelBand(strandEdge, 0.26h, 0.02h));
+                half hairEdge = abs(hairAngle - _HairSpecOffset - jag);
                 half hairBand = (1.0h - CelBand(hairEdge, _HairSpecWidth, 0.012h))
                     * CelBand(dot(geometricNormal, halfDir), 0.42h, 0.02h) * smoothstep(0.15h, 0.45h, strandLen);
-                half sheen = hair * _HairSpecularEnabled * hairBand * _HairSpecStrength;
+                color *= 1.0h - hair * (0.14h * (1.0h - smoothstep(-0.7h, 0.15h, dot(geometricNormal, up)))
+                    + 0.12h * streak);
+                half sheen = hair * _HairSpecularEnabled * hairBand * _HairSpecStrength * lerp(0.55h, 1.0h, streak);
                 half glint = metal * CelBand(dot(normal, halfDir), 0.88h, 0.018h) * 0.42h;
                 half leatherSheen = leather * CelBand(dot(normal, halfDir), 0.91h, 0.035h) * 0.055h;
                 color += (sheen * _HairSpecColor.rgb * (0.34h + albedo * 0.66h) + glint + leatherSheen)
@@ -259,7 +289,8 @@ Shader "VAT/AnimeCelLit"
                 half fresnel = pow(1.0h - saturate(dot(geometricNormal, view)), _RimPower);
                 half rim = CelBand(fresnel, _RimThreshold, _RimSoftness);
                 half rimFacing = dot(geometricNormal, key.direction);
-                half sunSide = CelBand(rimFacing, 0.24h, 0.018h) * key.shadowAttenuation;
+                half sunSide = CelBand(rimFacing, 0.24h, 0.018h)
+                    * lerp(0.65h, 1.0h, CelBand(rimFacing, 0.56h, 0.02h)) * key.shadowAttenuation;
                 half backSide = CelBand(-rimFacing, 0.36h, 0.035h);
                 color += rim * lerp(1.0h, 0.06h, _FaceMode) * (0.30h + lifted * 0.70h)
                     * (_RimColor.rgb * _RimStrength * sunSide + _CoolRimColor.rgb * _CoolRimStrength * backSide);
