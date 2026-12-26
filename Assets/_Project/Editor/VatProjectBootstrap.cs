@@ -22,7 +22,8 @@ namespace VAT.Editor
         private static void Bootstrap()
         {
             var shader = Shader.Find(ShaderName);
-            var models = HeroNames.Select(name => Load<GameObject>($"Art/Models/{name}.fbx")).ToArray();
+            var models = HeroNames.Select(name =>
+                Load<GameObject>($"Art/Models/Trio/{name}.fbx") ?? Load<GameObject>($"Art/Models/{name}.fbx")).ToArray();
             var campaignSeed = Load<TextAsset>("Data/Seed/campaign_full.json");
             var trioSeed = Load<TextAsset>("Data/Seed/trio_kit.json");
             var battlesSeed = Load<TextAsset>("Data/Seed/battles_full.json");
@@ -173,21 +174,23 @@ namespace VAT.Editor
 
         private static Material CreateFighterMaterial(string hero, Shader shader, string slot, Color color)
         {
+            var prebuilt = Load<Material>($"Art/Models/Trio/Materials/{slot}.mat");
+            if (prebuilt != null) return prebuilt;
+
             var part = slot.StartsWith("VAT_", StringComparison.Ordinal) ? slot.Substring(4) : slot;
-            var map = part switch
-            {
-                "face" => "Face",
-                "iris" => "Iris",
-                "hair-blue" or "hair-blue-light" or "hair-dark" or "hair-dark-light" or
-                    "hair-white" or "hair-white-light" => "Hair",
-                "coal" or "coal-edge" or "shirt" or "shirt-shadow" or "navy" or "navy-edge" or
-                    "dark-blue" or "ivory" or "ivory-shadow" or "green" or "green-edge" or
-                    "wrap" or "wrap-shadow" or "leather" => "Cloth",
-                _ => null
-            };
+            var lower = part.ToLowerInvariant();
+            string map = null;
+            if (lower.Contains("face")) map = "Face";
+            else if (lower.Contains("body") || lower.Contains("skin")) map = "Body";
+            else if (lower.Contains("iris") || lower.Contains("eyeiris")) map = "Iris";
+            else if (lower.Contains("brow")) map = "Brow";
+            else if (lower.Contains("hair")) map = "Hair";
+            else if (lower.Contains("cloth") || lower is "coal" or "coal-edge" or "shirt" or "shirt-shadow" or
+                     "navy" or "navy-edge" or "dark-blue" or "ivory" or "ivory-shadow" or "green" or
+                     "green-edge" or "wrap" or "wrap-shadow" or "leather") map = "Cloth";
             var folder = $"Art/Textures/Characters/{hero}";
             var albedo = map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
-            if (albedo != null && (map == "Face" || map == "Iris")) color = Color.white;
+            if (albedo != null && (map == "Face" || map == "Body" || map == "Iris" || map == "Brow")) color = Color.white;
             var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
             material.SetColor("_BaseColor", color);
             material.SetTexture("_BaseMap", albedo);
