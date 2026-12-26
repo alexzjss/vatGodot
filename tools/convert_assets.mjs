@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bakeDuel } from './bake_duel.mjs';
+import { actorData } from './export_actor_data.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const source = resolve(process.argv[2] ?? join(root, '../vatBattles'));
@@ -63,6 +64,62 @@ async function writeData(name, value) {
   counts.data++;
 }
 
+function withoutCallbacks(value) {
+  if (Array.isArray(value)) return value.filter(v => typeof v !== 'function').map(withoutCallbacks);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)
+    .filter(([, v]) => typeof v !== 'function').map(([k, v]) => [k, withoutCallbacks(v)]));
+  return value;
+}
+
+async function readTeam(parseAst) {
+  // trio.js imports the browser UI; TEAM is a literal independent of it.
+  const tree = parseAst(await readFile(join(source, 'src/combat/trio.js'), 'utf8'));
+  const team = tree.body.filter(n => n.type === 'ExportNamedDeclaration')
+    .flatMap(n => n.declaration?.declarations ?? []).find(n => n.id.name === 'TEAM')?.init;
+  if (team?.type !== 'ArrayExpression' || !team.elements.every(n => n?.type === 'Literal' && typeof n.value === 'string')) {
+    throw new Error('src/combat/trio.js: esperado um array literal de IDs em TEAM');
+  }
+  return team.elements.map(n => n.value);
+}
+
+async function readSceneData(SCENES, team) {
+  const { Scene, Vector3 } = await dep('three');
+  class Partner {
+    constructor(_game, id) {
+      Object.assign(this, { id, pos: new Vector3(), clips: {}, an: { play() {} } });
+    }
+  }
+  return Object.fromEntries(Object.entries(SCENES).map(([id, build]) => {
+    const scene = new Scene(), boss = { pos: new Vector3(0, 0, 2), C: {} };
+    const game = { scene, boss, figs: {}, fx: {} };
+    const player = Object.assign(new Partner(game, team[0]), { pal: {}, kit: { ult: id }, orb: {} });
+    const { actors, ...data } = build(null, game, player, boss, new Vector3(0, 0, 1), Partner);
+    scene.traverse(node => { node.geometry?.dispose(); node.material?.dispose(); });
+    return [id, withoutCallbacks(actors ? { ...data, actors: actors.map(a => a.id) } : data)];
+  }));
+}
+
+async function readRoster({ MOVES, ATTRS, attrOf }, { RULES, SHAPE, artsOf }) {
+  const [{ TRAITS, STATS }, { FORMS, ILL, SKILLS }, { SIGNATURE }, { SCENES }, { GEAR, ITEMS }, { parseAst }] = await Promise.all([
+    web('src/combat/weapons.js'), web('src/combat/skillset.js'), web('src/combat/signature.js'),
+    web('src/combat/ultimates.js'), web('src/combat/gear.js'), dep('vite'),
+  ]);
+  const { heroes, guests = [] } = JSON.parse(await readFile(join(source, 'fighters/roster.json'), 'utf8'));
+  const fighters = {}, arts = {}, skillIds = {};
+  const skills = { ...Object.fromEntries(Object.entries(ITEMS).filter(([, item]) => item.kind === 'skills')), ...SKILLS };
+  for (const id of [...heroes, ...guests]) {
+    const o = JSON.parse(await readFile(join(source, 'fighters', id, 'fighter.json'), 'utf8'));
+    if (!MOVES[o.moves]) throw new Error(`${id}: movimentos desconhecidos "${o.moves}"`);
+    fighters[id] = { ...o, tune: o.tune ?? {}, points: o.attr, attr: attrOf(o.attr), guest: guests.includes(id) ? 1 : 0 };
+    arts[id] = Object.fromEntries(Object.keys(MOVES).map(moves => [moves, artsOf(id, moves)]));
+    skillIds[id] = [...new Set([...GEAR[id].items.filter(k => ITEMS[k]?.kind === 'skills'), ...(FORMS[o.form]?.slots ?? [])])];
+  }
+  const team = await readTeam(parseAst);
+  return withoutCallbacks({ heroes, guests, fighters, team, rules: RULES, shape: SHAPE, arts, attrs: ATTRS,
+    traits: TRAITS, stats: STATS, forms: FORMS, ill: ILL, skills, skill_ids: skillIds, signature: SIGNATURE,
+    scenes: await readSceneData(SCENES, team) });
+}
+
 try {
   for (const path of files) {
     const from = join(source, path), dest = join(staging, path);
@@ -85,11 +142,15 @@ try {
       counts.fonts++;
     }
   }
-  const [{ TUNE, DIFF, MOVES, attrOf }, { ATOS, CAPITULOS }, { CENAS }, { ATTACKS }, { RULES }] = await Promise.all([
+  const [tuning, { ATOS, CAPITULOS }, { CENAS }, { ATTACKS }, arts] = await Promise.all([
     web('src/combat/tuning.js'), web('src/story/chapters.js'), web('src/story/scenes.js'), web('src/combat/attacks.js'), web('src/combat/arts.js'),
   ]);
+  const { TUNE, DIFF, MOVES, attrOf } = tuning, { RULES } = arts;
   const shinkai = JSON.parse(await readFile(join(source, 'fighters/shinkai/fighter.json'), 'utf8'));
   await writeData('tuning.json', { tune: TUNE, diff: DIFF, moves: MOVES, rules: RULES, shinkai: attrOf(shinkai.attr) });
+  const roster = await readRoster(tuning, arts);
+  await writeData('roster.json', roster);
+  await writeData('actors.json', await actorData(web, MOVES, [...roster.heroes, ...roster.guests]));
   await writeData('chapters.json', { acts: ATOS, chapters: CAPITULOS });
   await writeData('scenes.json', CENAS);
   await writeData('cronos.json', ATTACKS);
