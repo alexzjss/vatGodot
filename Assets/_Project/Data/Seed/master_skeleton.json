@@ -1,0 +1,6533 @@
+{
+ "version": 1,
+ "bones": [
+  {
+   "name": "Root",
+   "parent": null,
+   "primaryChild": "Hips"
+  },
+  {
+   "name": "Hips",
+   "parent": "Root",
+   "primaryChild": "Spine"
+  },
+  {
+   "name": "Spine",
+   "parent": "Hips",
+   "primaryChild": "Chest",
+   "limits": [
+    [
+     -10,
+     35
+    ],
+    [
+     -20,
+     20
+    ],
+    [
+     -15,
+     15
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "Chest",
+   "parent": "Spine",
+   "primaryChild": "UpperChest",
+   "limits": [
+    [
+     -10,
+     20
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     -20,
+     20
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "UpperChest",
+   "parent": "Chest",
+   "primaryChild": "Neck",
+   "limits": [
+    [
+     -10,
+     15
+    ],
+    [
+     -10,
+     10
+    ],
+    [
+     -15,
+     15
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "Neck",
+   "parent": "UpperChest",
+   "primaryChild": "Head",
+   "limits": [
+    [
+     -35,
+     35
+    ],
+    [
+     -25,
+     25
+    ],
+    [
+     -40,
+     40
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "Head",
+   "parent": "Neck",
+   "primaryChild": null,
+   "limits": [
+    [
+     -25,
+     25
+    ],
+    [
+     -20,
+     20
+    ],
+    [
+     -35,
+     35
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "Jaw",
+   "parent": "Head",
+   "primaryChild": null,
+   "limits": [
+    [
+     0,
+     30
+    ],
+    [
+     -8,
+     8
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     -0.841178,
+     -0.540758
+    ],
+    [
+     0.0,
+     0.540758,
+     -0.841178
+    ]
+   ],
+   "direction": [
+    0.0,
+    -0.540758,
+    0.841178
+   ]
+  },
+  {
+   "name": "Eye_L",
+   "parent": "Head",
+   "primaryChild": null,
+   "limits": [
+    [
+     -30,
+     30
+    ],
+    [
+     -35,
+     35
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Eye_R",
+   "parent": "Head",
+   "primaryChild": null,
+   "limits": [
+    [
+     -30,
+     30
+    ],
+    [
+     -35,
+     35
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ]
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Shoulder_L",
+   "parent": "UpperChest",
+   "primaryChild": "UpperArm_L",
+   "limits": [
+    [
+     -20,
+     25
+    ],
+    [
+     -10,
+     35
+    ],
+    [
+     -10,
+     10
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "UpperArm_L",
+   "parent": "Shoulder_L",
+   "primaryChild": "LowerArm_L",
+   "limits": [
+    [
+     -50,
+     135
+    ],
+    [
+     -100,
+     95
+    ],
+    [
+     -90,
+     90
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "UpperArmTwist_L",
+   "parent": "UpperArm_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -90,
+     90
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LowerArm_L",
+   "parent": "UpperArm_L",
+   "primaryChild": "Hand_L",
+   "limits": [
+    [
+     0,
+     145
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -85,
+     85
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LowerArmTwist_L",
+   "parent": "LowerArm_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -85,
+     85
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Hand_L",
+   "parent": "LowerArm_L",
+   "primaryChild": "MiddleProximal_L",
+   "limits": [
+    [
+     -70,
+     80
+    ],
+    [
+     -35,
+     20
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ThumbProximal_L",
+   "parent": "Hand_L",
+   "primaryChild": "ThumbIntermediate_L",
+   "limits": [
+    [
+     -15,
+     50
+    ],
+    [
+     -20,
+     50
+    ],
+    [
+     -15,
+     15
+    ]
+   ],
+   "axes": [
+    [
+     0.663945,
+     0.180098,
+     0.72577
+    ],
+    [
+     -0.268604,
+     0.963227,
+     0.0067
+    ],
+    [
+     -0.697875,
+     -0.199393,
+     0.687905
+    ]
+   ],
+   "direction": [
+    -0.697875,
+    -0.199393,
+    0.687905
+   ]
+  },
+  {
+   "name": "ThumbIntermediate_L",
+   "parent": "ThumbProximal_L",
+   "primaryChild": "ThumbDistal_L",
+   "limits": [
+    [
+     -5,
+     60
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0.663945,
+     0.180098,
+     0.72577
+    ],
+    [
+     -0.268604,
+     0.963227,
+     0.0067
+    ],
+    [
+     -0.697875,
+     -0.199393,
+     0.687905
+    ]
+   ],
+   "direction": [
+    -0.697875,
+    -0.199393,
+    0.687905
+   ]
+  },
+  {
+   "name": "ThumbDistal_L",
+   "parent": "ThumbIntermediate_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     -10,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0.663945,
+     0.180098,
+     0.72577
+    ],
+    [
+     -0.268604,
+     0.963227,
+     0.0067
+    ],
+    [
+     -0.697875,
+     -0.199393,
+     0.687905
+    ]
+   ],
+   "direction": [
+    -0.697875,
+    -0.199393,
+    0.687905
+   ]
+  },
+  {
+   "name": "IndexProximal_L",
+   "parent": "Hand_L",
+   "primaryChild": "IndexIntermediate_L",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "IndexIntermediate_L",
+   "parent": "IndexProximal_L",
+   "primaryChild": "IndexDistal_L",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "IndexDistal_L",
+   "parent": "IndexIntermediate_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MiddleProximal_L",
+   "parent": "Hand_L",
+   "primaryChild": "MiddleIntermediate_L",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MiddleIntermediate_L",
+   "parent": "MiddleProximal_L",
+   "primaryChild": "MiddleDistal_L",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MiddleDistal_L",
+   "parent": "MiddleIntermediate_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingProximal_L",
+   "parent": "Hand_L",
+   "primaryChild": "RingIntermediate_L",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingIntermediate_L",
+   "parent": "RingProximal_L",
+   "primaryChild": "RingDistal_L",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingDistal_L",
+   "parent": "RingIntermediate_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LittleProximal_L",
+   "parent": "Hand_L",
+   "primaryChild": "LittleIntermediate_L",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LittleIntermediate_L",
+   "parent": "LittleProximal_L",
+   "primaryChild": "LittleDistal_L",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LittleDistal_L",
+   "parent": "LittleIntermediate_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "UpperLeg_L",
+   "parent": "Hips",
+   "primaryChild": "LowerLeg_L",
+   "limits": [
+    [
+     -20,
+     125
+    ],
+    [
+     -30,
+     45
+    ],
+    [
+     -45,
+     45
+    ]
+   ],
+   "axes": [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "LowerLeg_L",
+   "parent": "UpperLeg_L",
+   "primaryChild": "Foot_L",
+   "limits": [
+    [
+     0,
+     150
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "Foot_L",
+   "parent": "LowerLeg_L",
+   "primaryChild": "Toes_L",
+   "limits": [
+    [
+     -50,
+     25
+    ],
+    [
+     -20,
+     20
+    ],
+    [
+     -20,
+     35
+    ]
+   ],
+   "axes": [
+    [
+     -1.0,
+     0.0,
+     0.0
+    ],
+    [
+     -0.0,
+     -0.937146,
+     -0.348937
+    ],
+    [
+     0.0,
+     -0.348937,
+     0.937146
+    ]
+   ],
+   "direction": [
+    0.0,
+    -0.348937,
+    0.937146
+   ]
+  },
+  {
+   "name": "Toes_L",
+   "parent": "Foot_L",
+   "primaryChild": null,
+   "limits": [
+    [
+     -30,
+     65
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Shoulder_R",
+   "parent": "UpperChest",
+   "primaryChild": "UpperArm_R",
+   "limits": [
+    [
+     -20,
+     25
+    ],
+    [
+     -10,
+     35
+    ],
+    [
+     -10,
+     10
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "UpperArm_R",
+   "parent": "Shoulder_R",
+   "primaryChild": "LowerArm_R",
+   "limits": [
+    [
+     -50,
+     135
+    ],
+    [
+     -100,
+     95
+    ],
+    [
+     -90,
+     90
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "UpperArmTwist_R",
+   "parent": "UpperArm_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -90,
+     90
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LowerArm_R",
+   "parent": "UpperArm_R",
+   "primaryChild": "Hand_R",
+   "limits": [
+    [
+     0,
+     145
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -85,
+     85
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LowerArmTwist_R",
+   "parent": "LowerArm_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -85,
+     85
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Hand_R",
+   "parent": "LowerArm_R",
+   "primaryChild": "MiddleProximal_R",
+   "limits": [
+    [
+     -70,
+     80
+    ],
+    [
+     -35,
+     20
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "ThumbProximal_R",
+   "parent": "Hand_R",
+   "primaryChild": "ThumbIntermediate_R",
+   "limits": [
+    [
+     -15,
+     50
+    ],
+    [
+     -20,
+     50
+    ],
+    [
+     -15,
+     15
+    ]
+   ],
+   "axes": [
+    [
+     0.663945,
+     -0.180098,
+     -0.72577
+    ],
+    [
+     -0.268604,
+     -0.963227,
+     -0.0067
+    ],
+    [
+     -0.697875,
+     0.199393,
+     -0.687905
+    ]
+   ],
+   "direction": [
+    0.697875,
+    -0.199393,
+    0.687905
+   ]
+  },
+  {
+   "name": "ThumbIntermediate_R",
+   "parent": "ThumbProximal_R",
+   "primaryChild": "ThumbDistal_R",
+   "limits": [
+    [
+     -5,
+     60
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0.663945,
+     -0.180098,
+     -0.72577
+    ],
+    [
+     -0.268604,
+     -0.963227,
+     -0.0067
+    ],
+    [
+     -0.697875,
+     0.199393,
+     -0.687905
+    ]
+   ],
+   "direction": [
+    0.697875,
+    -0.199393,
+    0.687905
+   ]
+  },
+  {
+   "name": "ThumbDistal_R",
+   "parent": "ThumbIntermediate_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     -10,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0.663945,
+     -0.180098,
+     -0.72577
+    ],
+    [
+     -0.268604,
+     -0.963227,
+     -0.0067
+    ],
+    [
+     -0.697875,
+     0.199393,
+     -0.687905
+    ]
+   ],
+   "direction": [
+    0.697875,
+    -0.199393,
+    0.687905
+   ]
+  },
+  {
+   "name": "IndexProximal_R",
+   "parent": "Hand_R",
+   "primaryChild": "IndexIntermediate_R",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "IndexIntermediate_R",
+   "parent": "IndexProximal_R",
+   "primaryChild": "IndexDistal_R",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "IndexDistal_R",
+   "parent": "IndexIntermediate_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MiddleProximal_R",
+   "parent": "Hand_R",
+   "primaryChild": "MiddleIntermediate_R",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MiddleIntermediate_R",
+   "parent": "MiddleProximal_R",
+   "primaryChild": "MiddleDistal_R",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "MiddleDistal_R",
+   "parent": "MiddleIntermediate_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingProximal_R",
+   "parent": "Hand_R",
+   "primaryChild": "RingIntermediate_R",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingIntermediate_R",
+   "parent": "RingProximal_R",
+   "primaryChild": "RingDistal_R",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "RingDistal_R",
+   "parent": "RingIntermediate_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LittleProximal_R",
+   "parent": "Hand_R",
+   "primaryChild": "LittleIntermediate_R",
+   "limits": [
+    [
+     -20,
+     90
+    ],
+    [
+     -15,
+     15
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LittleIntermediate_R",
+   "parent": "LittleProximal_R",
+   "primaryChild": "LittleDistal_R",
+   "limits": [
+    [
+     0,
+     105
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "LittleDistal_R",
+   "parent": "LittleIntermediate_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     -5,
+     80
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     0,
+     0,
+     -1
+    ],
+    [
+     0,
+     -1,
+     0
+    ],
+    [
+     1,
+     0,
+     0
+    ]
+   ],
+   "direction": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "UpperLeg_R",
+   "parent": "Hips",
+   "primaryChild": "LowerLeg_R",
+   "limits": [
+    [
+     -20,
+     125
+    ],
+    [
+     -30,
+     45
+    ],
+    [
+     -45,
+     45
+    ]
+   ],
+   "axes": [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "LowerLeg_R",
+   "parent": "UpperLeg_R",
+   "primaryChild": "Foot_R",
+   "limits": [
+    [
+     0,
+     150
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     -1,
+     0
+    ]
+   ],
+   "direction": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "Foot_R",
+   "parent": "LowerLeg_R",
+   "primaryChild": "Toes_R",
+   "limits": [
+    [
+     -50,
+     25
+    ],
+    [
+     -20,
+     20
+    ],
+    [
+     -20,
+     35
+    ]
+   ],
+   "axes": [
+    [
+     -1.0,
+     0.0,
+     -0.0
+    ],
+    [
+     -0.0,
+     0.937146,
+     0.348937
+    ],
+    [
+     0.0,
+     0.348937,
+     -0.937146
+    ]
+   ],
+   "direction": [
+    -0.0,
+    -0.348937,
+    0.937146
+   ]
+  },
+  {
+   "name": "Toes_R",
+   "parent": "Foot_R",
+   "primaryChild": null,
+   "limits": [
+    [
+     -30,
+     65
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "axes": [
+    [
+     -1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     0
+    ],
+    [
+     0,
+     0,
+     -1
+    ]
+   ],
+   "direction": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "presets": {
+  "Shinkai": {
+   "height": 1.76,
+   "shoulder": 0.104,
+   "hip": 0.049,
+   "girth": 0.92,
+   "joints": {
+    "Root": [
+     0,
+     0,
+     0
+    ],
+    "Hips": [
+     0.0,
+     0.9592,
+     0.0
+    ],
+    "Spine": [
+     0.0,
+     1.0384,
+     0.0
+    ],
+    "Chest": [
+     0.0,
+     1.1528,
+     -0.00704
+    ],
+    "UpperChest": [
+     0.0,
+     1.276,
+     -0.01056
+    ],
+    "Neck": [
+     0.0,
+     1.452,
+     -0.00704
+    ],
+    "Head": [
+     0.0,
+     1.54,
+     0.00352
+    ],
+    "Jaw": [
+     0.0,
+     1.5752,
+     0.02112
+    ],
+    "Eye_L": [
+     -0.03344,
+     1.64736,
+     0.07744
+    ],
+    "Eye_R": [
+     0.03344,
+     1.64736,
+     0.07744
+    ],
+    "Shoulder_L": [
+     -0.02112,
+     1.4344,
+     0.01056
+    ],
+    "UpperArm_L": [
+     -0.18304,
+     1.43968,
+     -0.00704
+    ],
+    "UpperArmTwist_L": [
+     -0.33264,
+     1.43968,
+     -0.01056
+    ],
+    "LowerArm_L": [
+     -0.48224,
+     1.43968,
+     -0.01408
+    ],
+    "LowerArmTwist_L": [
+     -0.60984,
+     1.43968,
+     -0.01056
+    ],
+    "Hand_L": [
+     -0.73744,
+     1.43968,
+     -0.00704
+    ],
+    "ThumbProximal_L": [
+     -0.75856,
+     1.42912,
+     0.01408
+    ],
+    "ThumbIntermediate_L": [
+     -0.788038,
+     1.420698,
+     0.043137
+    ],
+    "ThumbDistal_L": [
+     -0.811375,
+     1.41403,
+     0.066141
+    ],
+    "IndexProximal_L": [
+     -0.8184,
+     1.43968,
+     0.01408
+    ],
+    "IndexIntermediate_L": [
+     -0.86064,
+     1.43968,
+     0.01408
+    ],
+    "IndexDistal_L": [
+     -0.88704,
+     1.43968,
+     0.01408
+    ],
+    "MiddleProximal_L": [
+     -0.8184,
+     1.43968,
+     0.0
+    ],
+    "MiddleIntermediate_L": [
+     -0.86416,
+     1.43968,
+     0.0
+    ],
+    "MiddleDistal_L": [
+     -0.89408,
+     1.43968,
+     0.0
+    ],
+    "RingProximal_L": [
+     -0.81488,
+     1.43968,
+     -0.01408
+    ],
+    "RingIntermediate_L": [
+     -0.85712,
+     1.43968,
+     -0.01408
+    ],
+    "RingDistal_L": [
+     -0.88528,
+     1.43968,
+     -0.01408
+    ],
+    "LittleProximal_L": [
+     -0.8096,
+     1.43968,
+     -0.02816
+    ],
+    "LittleIntermediate_L": [
+     -0.84304,
+     1.43968,
+     -0.02816
+    ],
+    "LittleDistal_L": [
+     -0.86416,
+     1.43968,
+     -0.02816
+    ],
+    "UpperLeg_L": [
+     -0.08624,
+     0.92752,
+     0.0
+    ],
+    "LowerLeg_L": [
+     -0.08624,
+     0.5016,
+     0.0088
+    ],
+    "Foot_L": [
+     -0.08624,
+     0.0792,
+     -0.00704
+    ],
+    "Toes_L": [
+     -0.08624,
+     0.02464,
+     0.14432
+    ],
+    "Shoulder_R": [
+     0.02112,
+     1.4344,
+     0.01056
+    ],
+    "UpperArm_R": [
+     0.18304,
+     1.43968,
+     -0.00704
+    ],
+    "UpperArmTwist_R": [
+     0.33264,
+     1.43968,
+     -0.01056
+    ],
+    "LowerArm_R": [
+     0.48224,
+     1.43968,
+     -0.01408
+    ],
+    "LowerArmTwist_R": [
+     0.60984,
+     1.43968,
+     -0.01056
+    ],
+    "Hand_R": [
+     0.73744,
+     1.43968,
+     -0.00704
+    ],
+    "ThumbProximal_R": [
+     0.75856,
+     1.42912,
+     0.01408
+    ],
+    "ThumbIntermediate_R": [
+     0.788038,
+     1.420698,
+     0.043137
+    ],
+    "ThumbDistal_R": [
+     0.811375,
+     1.41403,
+     0.066141
+    ],
+    "IndexProximal_R": [
+     0.8184,
+     1.43968,
+     0.01408
+    ],
+    "IndexIntermediate_R": [
+     0.86064,
+     1.43968,
+     0.01408
+    ],
+    "IndexDistal_R": [
+     0.88704,
+     1.43968,
+     0.01408
+    ],
+    "MiddleProximal_R": [
+     0.8184,
+     1.43968,
+     0.0
+    ],
+    "MiddleIntermediate_R": [
+     0.86416,
+     1.43968,
+     0.0
+    ],
+    "MiddleDistal_R": [
+     0.89408,
+     1.43968,
+     0.0
+    ],
+    "RingProximal_R": [
+     0.81488,
+     1.43968,
+     -0.01408
+    ],
+    "RingIntermediate_R": [
+     0.85712,
+     1.43968,
+     -0.01408
+    ],
+    "RingDistal_R": [
+     0.88528,
+     1.43968,
+     -0.01408
+    ],
+    "LittleProximal_R": [
+     0.8096,
+     1.43968,
+     -0.02816
+    ],
+    "LittleIntermediate_R": [
+     0.84304,
+     1.43968,
+     -0.02816
+    ],
+    "LittleDistal_R": [
+     0.86416,
+     1.43968,
+     -0.02816
+    ],
+    "UpperLeg_R": [
+     0.08624,
+     0.92752,
+     0.0
+    ],
+    "LowerLeg_R": [
+     0.08624,
+     0.5016,
+     0.0088
+    ],
+    "Foot_R": [
+     0.08624,
+     0.0792,
+     -0.00704
+    ],
+    "Toes_R": [
+     0.08624,
+     0.02464,
+     0.14432
+    ]
+   },
+   "sockets": {
+    "Socket_Weapon_R": [
+     0.78496,
+     1.41856,
+     -0.00704
+    ],
+    "Socket_Weapon_L": [
+     -0.78496,
+     1.41856,
+     -0.00704
+    ],
+    "Socket_Sheath_Hip_L": [
+     -0.15136,
+     1.0296,
+     0.0704
+    ],
+    "Socket_Sheath_Back": [
+     0.1232,
+     1.3816,
+     -0.16016
+    ],
+    "Socket_Head_Accessory": [
+     0.0,
+     1.76,
+     0.00352
+    ],
+    "Socket_Cape_Collar": [
+     0.0,
+     1.4432,
+     -0.10208
+    ],
+    "Socket_Belt_Left": [
+     -0.16544,
+     1.0472,
+     0.0
+    ],
+    "Socket_Belt_Right": [
+     0.16544,
+     1.0472,
+     0.0
+    ],
+    "Socket_VFX_Chest": [
+     0.0,
+     1.3024,
+     0.13904
+    ],
+    "Socket_VFX_Feet": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "Thomas": {
+   "height": 1.8,
+   "shoulder": 0.112,
+   "hip": 0.05,
+   "girth": 1.02,
+   "joints": {
+    "Root": [
+     0,
+     0,
+     0
+    ],
+    "Hips": [
+     0.0,
+     0.981,
+     0.0
+    ],
+    "Spine": [
+     0.0,
+     1.062,
+     0.0
+    ],
+    "Chest": [
+     0.0,
+     1.179,
+     -0.0072
+    ],
+    "UpperChest": [
+     0.0,
+     1.305,
+     -0.0108
+    ],
+    "Neck": [
+     0.0,
+     1.485,
+     -0.0072
+    ],
+    "Head": [
+     0.0,
+     1.575,
+     0.0036
+    ],
+    "Jaw": [
+     0.0,
+     1.611,
+     0.0216
+    ],
+    "Eye_L": [
+     -0.0342,
+     1.6848,
+     0.0792
+    ],
+    "Eye_R": [
+     0.0342,
+     1.6848,
+     0.0792
+    ],
+    "Shoulder_L": [
+     -0.0216,
+     1.467,
+     0.0108
+    ],
+    "UpperArm_L": [
+     -0.2016,
+     1.4724,
+     -0.0072
+    ],
+    "UpperArmTwist_L": [
+     -0.3546,
+     1.4724,
+     -0.0108
+    ],
+    "LowerArm_L": [
+     -0.5076,
+     1.4724,
+     -0.0144
+    ],
+    "LowerArmTwist_L": [
+     -0.6381,
+     1.4724,
+     -0.0108
+    ],
+    "Hand_L": [
+     -0.7686,
+     1.4724,
+     -0.0072
+    ],
+    "ThumbProximal_L": [
+     -0.7902,
+     1.4616,
+     0.0144
+    ],
+    "ThumbIntermediate_L": [
+     -0.820348,
+     1.452986,
+     0.044117
+    ],
+    "ThumbDistal_L": [
+     -0.844216,
+     1.446167,
+     0.067644
+    ],
+    "IndexProximal_L": [
+     -0.8514,
+     1.4724,
+     0.0144
+    ],
+    "IndexIntermediate_L": [
+     -0.8946,
+     1.4724,
+     0.0144
+    ],
+    "IndexDistal_L": [
+     -0.9216,
+     1.4724,
+     0.0144
+    ],
+    "MiddleProximal_L": [
+     -0.8514,
+     1.4724,
+     0.0
+    ],
+    "MiddleIntermediate_L": [
+     -0.8982,
+     1.4724,
+     0.0
+    ],
+    "MiddleDistal_L": [
+     -0.9288,
+     1.4724,
+     0.0
+    ],
+    "RingProximal_L": [
+     -0.8478,
+     1.4724,
+     -0.0144
+    ],
+    "RingIntermediate_L": [
+     -0.891,
+     1.4724,
+     -0.0144
+    ],
+    "RingDistal_L": [
+     -0.9198,
+     1.4724,
+     -0.0144
+    ],
+    "LittleProximal_L": [
+     -0.8424,
+     1.4724,
+     -0.0288
+    ],
+    "LittleIntermediate_L": [
+     -0.8766,
+     1.4724,
+     -0.0288
+    ],
+    "LittleDistal_L": [
+     -0.8982,
+     1.4724,
+     -0.0288
+    ],
+    "UpperLeg_L": [
+     -0.09,
+     0.9486,
+     0.0
+    ],
+    "LowerLeg_L": [
+     -0.09,
+     0.513,
+     0.009
+    ],
+    "Foot_L": [
+     -0.09,
+     0.081,
+     -0.0072
+    ],
+    "Toes_L": [
+     -0.09,
+     0.0252,
+     0.1476
+    ],
+    "Shoulder_R": [
+     0.0216,
+     1.467,
+     0.0108
+    ],
+    "UpperArm_R": [
+     0.2016,
+     1.4724,
+     -0.0072
+    ],
+    "UpperArmTwist_R": [
+     0.3546,
+     1.4724,
+     -0.0108
+    ],
+    "LowerArm_R": [
+     0.5076,
+     1.4724,
+     -0.0144
+    ],
+    "LowerArmTwist_R": [
+     0.6381,
+     1.4724,
+     -0.0108
+    ],
+    "Hand_R": [
+     0.7686,
+     1.4724,
+     -0.0072
+    ],
+    "ThumbProximal_R": [
+     0.7902,
+     1.4616,
+     0.0144
+    ],
+    "ThumbIntermediate_R": [
+     0.820348,
+     1.452986,
+     0.044117
+    ],
+    "ThumbDistal_R": [
+     0.844216,
+     1.446167,
+     0.067644
+    ],
+    "IndexProximal_R": [
+     0.8514,
+     1.4724,
+     0.0144
+    ],
+    "IndexIntermediate_R": [
+     0.8946,
+     1.4724,
+     0.0144
+    ],
+    "IndexDistal_R": [
+     0.9216,
+     1.4724,
+     0.0144
+    ],
+    "MiddleProximal_R": [
+     0.8514,
+     1.4724,
+     0.0
+    ],
+    "MiddleIntermediate_R": [
+     0.8982,
+     1.4724,
+     0.0
+    ],
+    "MiddleDistal_R": [
+     0.9288,
+     1.4724,
+     0.0
+    ],
+    "RingProximal_R": [
+     0.8478,
+     1.4724,
+     -0.0144
+    ],
+    "RingIntermediate_R": [
+     0.891,
+     1.4724,
+     -0.0144
+    ],
+    "RingDistal_R": [
+     0.9198,
+     1.4724,
+     -0.0144
+    ],
+    "LittleProximal_R": [
+     0.8424,
+     1.4724,
+     -0.0288
+    ],
+    "LittleIntermediate_R": [
+     0.8766,
+     1.4724,
+     -0.0288
+    ],
+    "LittleDistal_R": [
+     0.8982,
+     1.4724,
+     -0.0288
+    ],
+    "UpperLeg_R": [
+     0.09,
+     0.9486,
+     0.0
+    ],
+    "LowerLeg_R": [
+     0.09,
+     0.513,
+     0.009
+    ],
+    "Foot_R": [
+     0.09,
+     0.081,
+     -0.0072
+    ],
+    "Toes_R": [
+     0.09,
+     0.0252,
+     0.1476
+    ]
+   },
+   "sockets": {
+    "Socket_Weapon_R": [
+     0.8172,
+     1.4508,
+     -0.0072
+    ],
+    "Socket_Weapon_L": [
+     -0.8172,
+     1.4508,
+     -0.0072
+    ],
+    "Socket_Sheath_Hip_L": [
+     -0.1548,
+     1.053,
+     0.072
+    ],
+    "Socket_Sheath_Back": [
+     0.126,
+     1.413,
+     -0.1638
+    ],
+    "Socket_Head_Accessory": [
+     0.0,
+     1.8,
+     0.0036
+    ],
+    "Socket_Cape_Collar": [
+     0.0,
+     1.476,
+     -0.1044
+    ],
+    "Socket_Belt_Left": [
+     -0.1692,
+     1.071,
+     0.0
+    ],
+    "Socket_Belt_Right": [
+     0.1692,
+     1.071,
+     0.0
+    ],
+    "Socket_VFX_Chest": [
+     0.0,
+     1.332,
+     0.1422
+    ],
+    "Socket_VFX_Feet": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "Mikhail": {
+   "height": 1.83,
+   "shoulder": 0.12,
+   "hip": 0.052,
+   "girth": 1.14,
+   "joints": {
+    "Root": [
+     0,
+     0,
+     0
+    ],
+    "Hips": [
+     0.0,
+     0.99735,
+     0.0
+    ],
+    "Spine": [
+     0.0,
+     1.0797,
+     0.0
+    ],
+    "Chest": [
+     0.0,
+     1.19865,
+     -0.00732
+    ],
+    "UpperChest": [
+     0.0,
+     1.32675,
+     -0.01098
+    ],
+    "Neck": [
+     0.0,
+     1.50975,
+     -0.00732
+    ],
+    "Head": [
+     0.0,
+     1.60125,
+     0.00366
+    ],
+    "Jaw": [
+     0.0,
+     1.63785,
+     0.02196
+    ],
+    "Eye_L": [
+     -0.03477,
+     1.71288,
+     0.08052
+    ],
+    "Eye_R": [
+     0.03477,
+     1.71288,
+     0.08052
+    ],
+    "Shoulder_L": [
+     -0.02196,
+     1.49145,
+     0.01098
+    ],
+    "UpperArm_L": [
+     -0.2196,
+     1.49694,
+     -0.00732
+    ],
+    "UpperArmTwist_L": [
+     -0.37515,
+     1.49694,
+     -0.01098
+    ],
+    "LowerArm_L": [
+     -0.5307,
+     1.49694,
+     -0.01464
+    ],
+    "LowerArmTwist_L": [
+     -0.663375,
+     1.49694,
+     -0.01098
+    ],
+    "Hand_L": [
+     -0.79605,
+     1.49694,
+     -0.00732
+    ],
+    "ThumbProximal_L": [
+     -0.81801,
+     1.48596,
+     0.01464
+    ],
+    "ThumbIntermediate_L": [
+     -0.848661,
+     1.477203,
+     0.044853
+    ],
+    "ThumbDistal_L": [
+     -0.872926,
+     1.47027,
+     0.068771
+    ],
+    "IndexProximal_L": [
+     -0.88023,
+     1.49694,
+     0.01464
+    ],
+    "IndexIntermediate_L": [
+     -0.92415,
+     1.49694,
+     0.01464
+    ],
+    "IndexDistal_L": [
+     -0.9516,
+     1.49694,
+     0.01464
+    ],
+    "MiddleProximal_L": [
+     -0.88023,
+     1.49694,
+     0.0
+    ],
+    "MiddleIntermediate_L": [
+     -0.92781,
+     1.49694,
+     0.0
+    ],
+    "MiddleDistal_L": [
+     -0.95892,
+     1.49694,
+     0.0
+    ],
+    "RingProximal_L": [
+     -0.87657,
+     1.49694,
+     -0.01464
+    ],
+    "RingIntermediate_L": [
+     -0.92049,
+     1.49694,
+     -0.01464
+    ],
+    "RingDistal_L": [
+     -0.94977,
+     1.49694,
+     -0.01464
+    ],
+    "LittleProximal_L": [
+     -0.87108,
+     1.49694,
+     -0.02928
+    ],
+    "LittleIntermediate_L": [
+     -0.90585,
+     1.49694,
+     -0.02928
+    ],
+    "LittleDistal_L": [
+     -0.92781,
+     1.49694,
+     -0.02928
+    ],
+    "UpperLeg_L": [
+     -0.09516,
+     0.96441,
+     0.0
+    ],
+    "LowerLeg_L": [
+     -0.09516,
+     0.52155,
+     0.00915
+    ],
+    "Foot_L": [
+     -0.09516,
+     0.08235,
+     -0.00732
+    ],
+    "Toes_L": [
+     -0.09516,
+     0.02562,
+     0.15006
+    ],
+    "Shoulder_R": [
+     0.02196,
+     1.49145,
+     0.01098
+    ],
+    "UpperArm_R": [
+     0.2196,
+     1.49694,
+     -0.00732
+    ],
+    "UpperArmTwist_R": [
+     0.37515,
+     1.49694,
+     -0.01098
+    ],
+    "LowerArm_R": [
+     0.5307,
+     1.49694,
+     -0.01464
+    ],
+    "LowerArmTwist_R": [
+     0.663375,
+     1.49694,
+     -0.01098
+    ],
+    "Hand_R": [
+     0.79605,
+     1.49694,
+     -0.00732
+    ],
+    "ThumbProximal_R": [
+     0.81801,
+     1.48596,
+     0.01464
+    ],
+    "ThumbIntermediate_R": [
+     0.848661,
+     1.477203,
+     0.044853
+    ],
+    "ThumbDistal_R": [
+     0.872926,
+     1.47027,
+     0.068771
+    ],
+    "IndexProximal_R": [
+     0.88023,
+     1.49694,
+     0.01464
+    ],
+    "IndexIntermediate_R": [
+     0.92415,
+     1.49694,
+     0.01464
+    ],
+    "IndexDistal_R": [
+     0.9516,
+     1.49694,
+     0.01464
+    ],
+    "MiddleProximal_R": [
+     0.88023,
+     1.49694,
+     0.0
+    ],
+    "MiddleIntermediate_R": [
+     0.92781,
+     1.49694,
+     0.0
+    ],
+    "MiddleDistal_R": [
+     0.95892,
+     1.49694,
+     0.0
+    ],
+    "RingProximal_R": [
+     0.87657,
+     1.49694,
+     -0.01464
+    ],
+    "RingIntermediate_R": [
+     0.92049,
+     1.49694,
+     -0.01464
+    ],
+    "RingDistal_R": [
+     0.94977,
+     1.49694,
+     -0.01464
+    ],
+    "LittleProximal_R": [
+     0.87108,
+     1.49694,
+     -0.02928
+    ],
+    "LittleIntermediate_R": [
+     0.90585,
+     1.49694,
+     -0.02928
+    ],
+    "LittleDistal_R": [
+     0.92781,
+     1.49694,
+     -0.02928
+    ],
+    "UpperLeg_R": [
+     0.09516,
+     0.96441,
+     0.0
+    ],
+    "LowerLeg_R": [
+     0.09516,
+     0.52155,
+     0.00915
+    ],
+    "Foot_R": [
+     0.09516,
+     0.08235,
+     -0.00732
+    ],
+    "Toes_R": [
+     0.09516,
+     0.02562,
+     0.15006
+    ]
+   },
+   "sockets": {
+    "Socket_Weapon_R": [
+     0.84546,
+     1.47498,
+     -0.00732
+    ],
+    "Socket_Weapon_L": [
+     -0.84546,
+     1.47498,
+     -0.00732
+    ],
+    "Socket_Sheath_Hip_L": [
+     -0.15738,
+     1.07055,
+     0.0732
+    ],
+    "Socket_Sheath_Back": [
+     0.1281,
+     1.43655,
+     -0.16653
+    ],
+    "Socket_Head_Accessory": [
+     0.0,
+     1.83,
+     0.00366
+    ],
+    "Socket_Cape_Collar": [
+     0.0,
+     1.5006,
+     -0.10614
+    ],
+    "Socket_Belt_Left": [
+     -0.17202,
+     1.08885,
+     0.0
+    ],
+    "Socket_Belt_Right": [
+     0.17202,
+     1.08885,
+     0.0
+    ],
+    "Socket_VFX_Chest": [
+     0.0,
+     1.3542,
+     0.14457
+    ],
+    "Socket_VFX_Feet": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "NPC_Standard": {
+   "height": 1.75,
+   "shoulder": 0.108,
+   "hip": 0.051,
+   "girth": 1.0,
+   "joints": {
+    "Root": [
+     0,
+     0,
+     0
+    ],
+    "Hips": [
+     0.0,
+     0.95375,
+     0.0
+    ],
+    "Spine": [
+     0.0,
+     1.0325,
+     0.0
+    ],
+    "Chest": [
+     0.0,
+     1.14625,
+     -0.007
+    ],
+    "UpperChest": [
+     0.0,
+     1.26875,
+     -0.0105
+    ],
+    "Neck": [
+     0.0,
+     1.44375,
+     -0.007
+    ],
+    "Head": [
+     0.0,
+     1.53125,
+     0.0035
+    ],
+    "Jaw": [
+     0.0,
+     1.56625,
+     0.021
+    ],
+    "Eye_L": [
+     -0.03325,
+     1.638,
+     0.077
+    ],
+    "Eye_R": [
+     0.03325,
+     1.638,
+     0.077
+    ],
+    "Shoulder_L": [
+     -0.021,
+     1.42625,
+     0.0105
+    ],
+    "UpperArm_L": [
+     -0.189,
+     1.4315,
+     -0.007
+    ],
+    "UpperArmTwist_L": [
+     -0.33775,
+     1.4315,
+     -0.0105
+    ],
+    "LowerArm_L": [
+     -0.4865,
+     1.4315,
+     -0.014
+    ],
+    "LowerArmTwist_L": [
+     -0.613375,
+     1.4315,
+     -0.0105
+    ],
+    "Hand_L": [
+     -0.74025,
+     1.4315,
+     -0.007
+    ],
+    "ThumbProximal_L": [
+     -0.76125,
+     1.421,
+     0.014
+    ],
+    "ThumbIntermediate_L": [
+     -0.790561,
+     1.412626,
+     0.042892
+    ],
+    "ThumbDistal_L": [
+     -0.813765,
+     1.405996,
+     0.065765
+    ],
+    "IndexProximal_L": [
+     -0.82075,
+     1.4315,
+     0.014
+    ],
+    "IndexIntermediate_L": [
+     -0.86275,
+     1.4315,
+     0.014
+    ],
+    "IndexDistal_L": [
+     -0.889,
+     1.4315,
+     0.014
+    ],
+    "MiddleProximal_L": [
+     -0.82075,
+     1.4315,
+     0.0
+    ],
+    "MiddleIntermediate_L": [
+     -0.86625,
+     1.4315,
+     0.0
+    ],
+    "MiddleDistal_L": [
+     -0.896,
+     1.4315,
+     0.0
+    ],
+    "RingProximal_L": [
+     -0.81725,
+     1.4315,
+     -0.014
+    ],
+    "RingIntermediate_L": [
+     -0.85925,
+     1.4315,
+     -0.014
+    ],
+    "RingDistal_L": [
+     -0.88725,
+     1.4315,
+     -0.014
+    ],
+    "LittleProximal_L": [
+     -0.812,
+     1.4315,
+     -0.028
+    ],
+    "LittleIntermediate_L": [
+     -0.84525,
+     1.4315,
+     -0.028
+    ],
+    "LittleDistal_L": [
+     -0.86625,
+     1.4315,
+     -0.028
+    ],
+    "UpperLeg_L": [
+     -0.08925,
+     0.92225,
+     0.0
+    ],
+    "LowerLeg_L": [
+     -0.08925,
+     0.49875,
+     0.00875
+    ],
+    "Foot_L": [
+     -0.08925,
+     0.07875,
+     -0.007
+    ],
+    "Toes_L": [
+     -0.08925,
+     0.0245,
+     0.1435
+    ],
+    "Shoulder_R": [
+     0.021,
+     1.42625,
+     0.0105
+    ],
+    "UpperArm_R": [
+     0.189,
+     1.4315,
+     -0.007
+    ],
+    "UpperArmTwist_R": [
+     0.33775,
+     1.4315,
+     -0.0105
+    ],
+    "LowerArm_R": [
+     0.4865,
+     1.4315,
+     -0.014
+    ],
+    "LowerArmTwist_R": [
+     0.613375,
+     1.4315,
+     -0.0105
+    ],
+    "Hand_R": [
+     0.74025,
+     1.4315,
+     -0.007
+    ],
+    "ThumbProximal_R": [
+     0.76125,
+     1.421,
+     0.014
+    ],
+    "ThumbIntermediate_R": [
+     0.790561,
+     1.412626,
+     0.042892
+    ],
+    "ThumbDistal_R": [
+     0.813765,
+     1.405996,
+     0.065765
+    ],
+    "IndexProximal_R": [
+     0.82075,
+     1.4315,
+     0.014
+    ],
+    "IndexIntermediate_R": [
+     0.86275,
+     1.4315,
+     0.014
+    ],
+    "IndexDistal_R": [
+     0.889,
+     1.4315,
+     0.014
+    ],
+    "MiddleProximal_R": [
+     0.82075,
+     1.4315,
+     0.0
+    ],
+    "MiddleIntermediate_R": [
+     0.86625,
+     1.4315,
+     0.0
+    ],
+    "MiddleDistal_R": [
+     0.896,
+     1.4315,
+     0.0
+    ],
+    "RingProximal_R": [
+     0.81725,
+     1.4315,
+     -0.014
+    ],
+    "RingIntermediate_R": [
+     0.85925,
+     1.4315,
+     -0.014
+    ],
+    "RingDistal_R": [
+     0.88725,
+     1.4315,
+     -0.014
+    ],
+    "LittleProximal_R": [
+     0.812,
+     1.4315,
+     -0.028
+    ],
+    "LittleIntermediate_R": [
+     0.84525,
+     1.4315,
+     -0.028
+    ],
+    "LittleDistal_R": [
+     0.86625,
+     1.4315,
+     -0.028
+    ],
+    "UpperLeg_R": [
+     0.08925,
+     0.92225,
+     0.0
+    ],
+    "LowerLeg_R": [
+     0.08925,
+     0.49875,
+     0.00875
+    ],
+    "Foot_R": [
+     0.08925,
+     0.07875,
+     -0.007
+    ],
+    "Toes_R": [
+     0.08925,
+     0.0245,
+     0.1435
+    ]
+   },
+   "sockets": {
+    "Socket_Weapon_R": [
+     0.7875,
+     1.4105,
+     -0.007
+    ],
+    "Socket_Weapon_L": [
+     -0.7875,
+     1.4105,
+     -0.007
+    ],
+    "Socket_Sheath_Hip_L": [
+     -0.1505,
+     1.02375,
+     0.07
+    ],
+    "Socket_Sheath_Back": [
+     0.1225,
+     1.37375,
+     -0.15925
+    ],
+    "Socket_Head_Accessory": [
+     0.0,
+     1.75,
+     0.0035
+    ],
+    "Socket_Cape_Collar": [
+     0.0,
+     1.435,
+     -0.1015
+    ],
+    "Socket_Belt_Left": [
+     -0.1645,
+     1.04125,
+     0.0
+    ],
+    "Socket_Belt_Right": [
+     0.1645,
+     1.04125,
+     0.0
+    ],
+    "Socket_VFX_Chest": [
+     0.0,
+     1.295,
+     0.13825
+    ],
+    "Socket_VFX_Feet": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "Boss_Tall": {
+   "height": 2.05,
+   "shoulder": 0.117,
+   "hip": 0.052,
+   "girth": 1.1,
+   "joints": {
+    "Root": [
+     0,
+     0,
+     0
+    ],
+    "Hips": [
+     0.0,
+     1.11725,
+     0.0
+    ],
+    "Spine": [
+     0.0,
+     1.2095,
+     0.0
+    ],
+    "Chest": [
+     0.0,
+     1.34275,
+     -0.0082
+    ],
+    "UpperChest": [
+     0.0,
+     1.48625,
+     -0.0123
+    ],
+    "Neck": [
+     0.0,
+     1.69125,
+     -0.0082
+    ],
+    "Head": [
+     0.0,
+     1.79375,
+     0.0041
+    ],
+    "Jaw": [
+     0.0,
+     1.83475,
+     0.0246
+    ],
+    "Eye_L": [
+     -0.03895,
+     1.9188,
+     0.0902
+    ],
+    "Eye_R": [
+     0.03895,
+     1.9188,
+     0.0902
+    ],
+    "Shoulder_L": [
+     -0.0246,
+     1.67075,
+     0.0123
+    ],
+    "UpperArm_L": [
+     -0.23985,
+     1.6769,
+     -0.0082
+    ],
+    "UpperArmTwist_L": [
+     -0.4141,
+     1.6769,
+     -0.0123
+    ],
+    "LowerArm_L": [
+     -0.58835,
+     1.6769,
+     -0.0164
+    ],
+    "LowerArmTwist_L": [
+     -0.736975,
+     1.6769,
+     -0.0123
+    ],
+    "Hand_L": [
+     -0.8856,
+     1.6769,
+     -0.0082
+    ],
+    "ThumbProximal_L": [
+     -0.9102,
+     1.6646,
+     0.0164
+    ],
+    "ThumbIntermediate_L": [
+     -0.944535,
+     1.65479,
+     0.050245
+    ],
+    "ThumbDistal_L": [
+     -0.971718,
+     1.647024,
+     0.077039
+    ],
+    "IndexProximal_L": [
+     -0.9799,
+     1.6769,
+     0.0164
+    ],
+    "IndexIntermediate_L": [
+     -1.0291,
+     1.6769,
+     0.0164
+    ],
+    "IndexDistal_L": [
+     -1.05985,
+     1.6769,
+     0.0164
+    ],
+    "MiddleProximal_L": [
+     -0.9799,
+     1.6769,
+     0.0
+    ],
+    "MiddleIntermediate_L": [
+     -1.0332,
+     1.6769,
+     0.0
+    ],
+    "MiddleDistal_L": [
+     -1.06805,
+     1.6769,
+     0.0
+    ],
+    "RingProximal_L": [
+     -0.9758,
+     1.6769,
+     -0.0164
+    ],
+    "RingIntermediate_L": [
+     -1.025,
+     1.6769,
+     -0.0164
+    ],
+    "RingDistal_L": [
+     -1.0578,
+     1.6769,
+     -0.0164
+    ],
+    "LittleProximal_L": [
+     -0.96965,
+     1.6769,
+     -0.0328
+    ],
+    "LittleIntermediate_L": [
+     -1.0086,
+     1.6769,
+     -0.0328
+    ],
+    "LittleDistal_L": [
+     -1.0332,
+     1.6769,
+     -0.0328
+    ],
+    "UpperLeg_L": [
+     -0.1066,
+     1.08035,
+     0.0
+    ],
+    "LowerLeg_L": [
+     -0.1066,
+     0.58425,
+     0.01025
+    ],
+    "Foot_L": [
+     -0.1066,
+     0.09225,
+     -0.0082
+    ],
+    "Toes_L": [
+     -0.1066,
+     0.0287,
+     0.1681
+    ],
+    "Shoulder_R": [
+     0.0246,
+     1.67075,
+     0.0123
+    ],
+    "UpperArm_R": [
+     0.23985,
+     1.6769,
+     -0.0082
+    ],
+    "UpperArmTwist_R": [
+     0.4141,
+     1.6769,
+     -0.0123
+    ],
+    "LowerArm_R": [
+     0.58835,
+     1.6769,
+     -0.0164
+    ],
+    "LowerArmTwist_R": [
+     0.736975,
+     1.6769,
+     -0.0123
+    ],
+    "Hand_R": [
+     0.8856,
+     1.6769,
+     -0.0082
+    ],
+    "ThumbProximal_R": [
+     0.9102,
+     1.6646,
+     0.0164
+    ],
+    "ThumbIntermediate_R": [
+     0.944535,
+     1.65479,
+     0.050245
+    ],
+    "ThumbDistal_R": [
+     0.971718,
+     1.647024,
+     0.077039
+    ],
+    "IndexProximal_R": [
+     0.9799,
+     1.6769,
+     0.0164
+    ],
+    "IndexIntermediate_R": [
+     1.0291,
+     1.6769,
+     0.0164
+    ],
+    "IndexDistal_R": [
+     1.05985,
+     1.6769,
+     0.0164
+    ],
+    "MiddleProximal_R": [
+     0.9799,
+     1.6769,
+     0.0
+    ],
+    "MiddleIntermediate_R": [
+     1.0332,
+     1.6769,
+     0.0
+    ],
+    "MiddleDistal_R": [
+     1.06805,
+     1.6769,
+     0.0
+    ],
+    "RingProximal_R": [
+     0.9758,
+     1.6769,
+     -0.0164
+    ],
+    "RingIntermediate_R": [
+     1.025,
+     1.6769,
+     -0.0164
+    ],
+    "RingDistal_R": [
+     1.0578,
+     1.6769,
+     -0.0164
+    ],
+    "LittleProximal_R": [
+     0.96965,
+     1.6769,
+     -0.0328
+    ],
+    "LittleIntermediate_R": [
+     1.0086,
+     1.6769,
+     -0.0328
+    ],
+    "LittleDistal_R": [
+     1.0332,
+     1.6769,
+     -0.0328
+    ],
+    "UpperLeg_R": [
+     0.1066,
+     1.08035,
+     0.0
+    ],
+    "LowerLeg_R": [
+     0.1066,
+     0.58425,
+     0.01025
+    ],
+    "Foot_R": [
+     0.1066,
+     0.09225,
+     -0.0082
+    ],
+    "Toes_R": [
+     0.1066,
+     0.0287,
+     0.1681
+    ]
+   },
+   "sockets": {
+    "Socket_Weapon_R": [
+     0.94095,
+     1.6523,
+     -0.0082
+    ],
+    "Socket_Weapon_L": [
+     -0.94095,
+     1.6523,
+     -0.0082
+    ],
+    "Socket_Sheath_Hip_L": [
+     -0.1763,
+     1.19925,
+     0.082
+    ],
+    "Socket_Sheath_Back": [
+     0.1435,
+     1.60925,
+     -0.18655
+    ],
+    "Socket_Head_Accessory": [
+     0.0,
+     2.05,
+     0.0041
+    ],
+    "Socket_Cape_Collar": [
+     0.0,
+     1.681,
+     -0.1189
+    ],
+    "Socket_Belt_Left": [
+     -0.1927,
+     1.21975,
+     0.0
+    ],
+    "Socket_Belt_Right": [
+     0.1927,
+     1.21975,
+     0.0
+    ],
+    "Socket_VFX_Chest": [
+     0.0,
+     1.517,
+     0.16195
+    ],
+    "Socket_VFX_Feet": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "sockets": [
+  {
+   "name": "Socket_Weapon_R",
+   "parent": "Hand_R",
+   "offset": [
+    0.027,
+    -0.012,
+    0.0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "forward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Socket_Weapon_L",
+   "parent": "Hand_L",
+   "offset": [
+    -0.027,
+    -0.012,
+    0.0
+   ],
+   "up": [
+    0,
+    0,
+    1
+   ],
+   "forward": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Socket_Sheath_Hip_L",
+   "parent": "Hips",
+   "offset": [
+    -0.086,
+    0.04,
+    0.04
+   ],
+   "up": [
+    -0.120525,
+    -0.45197,
+    -0.883853
+   ],
+   "forward": [
+    -0.061067,
+    0.892033,
+    -0.447826
+   ]
+  },
+  {
+   "name": "Socket_Sheath_Back",
+   "parent": "UpperChest",
+   "offset": [
+    0.07,
+    0.06,
+    -0.085
+   ],
+   "up": [
+    -0.500011,
+    -0.866019,
+    0.0
+   ],
+   "forward": [
+    -0.866019,
+    0.500011,
+    0.0
+   ]
+  },
+  {
+   "name": "Socket_Head_Accessory",
+   "parent": "Head",
+   "offset": [
+    0,
+    0.125,
+    0
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Socket_Cape_Collar",
+   "parent": "UpperChest",
+   "offset": [
+    0,
+    0.095,
+    -0.052
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Socket_Belt_Left",
+   "parent": "Hips",
+   "offset": [
+    -0.094,
+    0.05,
+    0
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Socket_Belt_Right",
+   "parent": "Hips",
+   "offset": [
+    0.094,
+    0.05,
+    0
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Socket_VFX_Chest",
+   "parent": "UpperChest",
+   "offset": [
+    0,
+    0.015,
+    0.085
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "Socket_VFX_Feet",
+   "parent": "Root",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ],
+   "forward": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "poses": {
+  "T-pose": {
+   "angles": {},
+   "hips": [
+    0,
+    0,
+    0
+   ]
+  },
+  "Guarda": {
+   "angles": {
+    "UpperLeg_L": [
+     28,
+     8,
+     -5
+    ],
+    "LowerLeg_L": [
+     35,
+     0,
+     0
+    ],
+    "Foot_L": [
+     8,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     -12,
+     10,
+     8
+    ],
+    "LowerLeg_R": [
+     22,
+     0,
+     0
+    ],
+    "Foot_R": [
+     -8,
+     8,
+     0
+    ],
+    "Toes_R": [
+     10,
+     0,
+     0
+    ],
+    "Spine": [
+     6,
+     0,
+     0
+    ],
+    "Chest": [
+     3,
+     0,
+     0
+    ],
+    "Head": [
+     -6,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     24.0,
+     -8.0,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     32.0,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     36.0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     24.0,
+     -8.0,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     32.0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     36.0,
+     0,
+     0
+    ],
+    "Shoulder_R": [
+     -13.9683,
+     -4.3883,
+     0
+    ],
+    "UpperArm_R": [
+     43.8151,
+     -67.3846,
+     22.6599
+    ],
+    "LowerArm_R": [
+     94.5965,
+     0,
+     -17.5702
+    ],
+    "Hand_R": [
+     -20.0335,
+     -35,
+     0
+    ],
+    "Shoulder_L": [
+     6.9749,
+     -10,
+     0
+    ],
+    "UpperArm_L": [
+     24.526,
+     -83.2031,
+     34.3607
+    ],
+    "LowerArm_L": [
+     76.5768,
+     0,
+     -25.7812
+    ],
+    "Hand_L": [
+     -51.5625,
+     4.6458,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    0.005103,
+    0
+   ]
+  },
+  "Katana (chūdan)": {
+   "angles": {
+    "UpperLeg_L": [
+     28,
+     8,
+     -5
+    ],
+    "LowerLeg_L": [
+     35,
+     0,
+     0
+    ],
+    "Foot_L": [
+     8,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     -12,
+     10,
+     8
+    ],
+    "LowerLeg_R": [
+     22,
+     0,
+     0
+    ],
+    "Foot_R": [
+     -8,
+     8,
+     0
+    ],
+    "Toes_R": [
+     10,
+     0,
+     0
+    ],
+    "Spine": [
+     6,
+     0,
+     0
+    ],
+    "Chest": [
+     3,
+     0,
+     0
+    ],
+    "Head": [
+     -6,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     24.0,
+     -8.0,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     32.0,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     36.0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     24.0,
+     -8.0,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     32.0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     36.0,
+     0,
+     0
+    ],
+    "Shoulder_R": [
+     -7.1908,
+     3.2956,
+     0
+    ],
+    "UpperArm_R": [
+     39.0757,
+     -91.6831,
+     14.2833
+    ],
+    "LowerArm_R": [
+     57.2303,
+     0,
+     -28.3317
+    ],
+    "Hand_R": [
+     -24.1054,
+     -35,
+     0
+    ],
+    "Shoulder_L": [
+     1.153,
+     -8.8196,
+     0
+    ],
+    "UpperArm_L": [
+     10.2518,
+     -86.3225,
+     31.9584
+    ],
+    "LowerArm_L": [
+     68.4291,
+     0,
+     -24.7625
+    ],
+    "Hand_L": [
+     -32.4709,
+     -29.2234,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    0.005103,
+    0
+   ]
+  },
+  "Jōdan": {
+   "angles": {
+    "UpperLeg_L": [
+     28,
+     8,
+     -5
+    ],
+    "LowerLeg_L": [
+     35,
+     0,
+     0
+    ],
+    "Foot_L": [
+     8,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     -12,
+     10,
+     8
+    ],
+    "LowerLeg_R": [
+     22,
+     0,
+     0
+    ],
+    "Foot_R": [
+     -8,
+     8,
+     0
+    ],
+    "Toes_R": [
+     10,
+     0,
+     0
+    ],
+    "Spine": [
+     6,
+     0,
+     0
+    ],
+    "Chest": [
+     3,
+     0,
+     0
+    ],
+    "Head": [
+     -6,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     24.0,
+     -8.0,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     32.0,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     36.0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     24.0,
+     -8.0,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     32.0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     36.0,
+     0,
+     0
+    ],
+    "Shoulder_R": [
+     -20,
+     -10,
+     0
+    ],
+    "UpperArm_R": [
+     59.6132,
+     66.1633,
+     -84.4398
+    ],
+    "LowerArm_R": [
+     101.4627,
+     0,
+     -79.5371
+    ],
+    "Hand_R": [
+     -61.8647,
+     -35,
+     0
+    ],
+    "Shoulder_L": [
+     -20,
+     6.6315,
+     0
+    ],
+    "UpperArm_L": [
+     100.6028,
+     23.8862,
+     -62.3978
+    ],
+    "LowerArm_L": [
+     106.0944,
+     0,
+     -44.9711
+    ],
+    "Hand_L": [
+     -35.0031,
+     -35,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    0.005103,
+    0
+   ]
+  },
+  "Combate": {
+   "angles": {
+    "UpperLeg_L": [
+     62,
+     14,
+     -8
+    ],
+    "LowerLeg_L": [
+     70,
+     0,
+     0
+    ],
+    "Foot_L": [
+     8,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     -18,
+     18,
+     20
+    ],
+    "LowerLeg_R": [
+     14,
+     0,
+     0
+    ],
+    "Foot_R": [
+     -14,
+     10,
+     0
+    ],
+    "Toes_R": [
+     18,
+     0,
+     0
+    ],
+    "UpperArm_L": [
+     -28.5074,
+     -28.5074,
+     10
+    ],
+    "LowerArm_L": [
+     45,
+     0,
+     0
+    ],
+    "Hand_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     16.5,
+     -5.5,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     22.0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     24.75,
+     0,
+     0
+    ],
+    "UpperArm_R": [
+     97.3004,
+     28.9831,
+     -10
+    ],
+    "LowerArm_R": [
+     18,
+     0,
+     0
+    ],
+    "Hand_R": [
+     -10,
+     -12,
+     0
+    ],
+    "IndexProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     70,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     85,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     60,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     30,
+     -10,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     40,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     45,
+     0,
+     0
+    ],
+    "Spine": [
+     14,
+     0,
+     12
+    ],
+    "Chest": [
+     8,
+     0,
+     14
+    ],
+    "UpperChest": [
+     4,
+     0,
+     8
+    ],
+    "Neck": [
+     -6,
+     0,
+     -16
+    ],
+    "Head": [
+     -8,
+     0,
+     -14
+    ],
+    "Jaw": [
+     14,
+     0,
+     0
+    ],
+    "Shoulder_R": [
+     15,
+     8,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    -0.026547,
+    0
+   ]
+  },
+  "Corrida": {
+   "angles": {
+    "UpperLeg_L": [
+     68,
+     3,
+     0
+    ],
+    "LowerLeg_L": [
+     95,
+     0,
+     0
+    ],
+    "Foot_L": [
+     8,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     -18,
+     2,
+     0
+    ],
+    "LowerLeg_R": [
+     22,
+     0,
+     0
+    ],
+    "Foot_R": [
+     -28,
+     0,
+     0
+    ],
+    "Toes_R": [
+     35,
+     0,
+     0
+    ],
+    "UpperArm_L": [
+     -27.3594,
+     -70.3527,
+     0
+    ],
+    "LowerArm_L": [
+     75,
+     0,
+     0
+    ],
+    "Hand_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     38.5,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     46.75,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     33.0,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     16.5,
+     -5.5,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     22.0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     24.75,
+     0,
+     0
+    ],
+    "UpperArm_R": [
+     56.0765,
+     -50.6247,
+     0
+    ],
+    "LowerArm_R": [
+     100,
+     0,
+     0
+    ],
+    "Hand_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     38.5,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     46.75,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     33.0,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     38.5,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     46.75,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     33.0,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     38.5,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     46.75,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     33.0,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     38.5,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     46.75,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     33.0,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     16.5,
+     -5.5,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     22.0,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     24.75,
+     0,
+     0
+    ],
+    "Spine": [
+     14,
+     0,
+     -6
+    ],
+    "Chest": [
+     6,
+     0,
+     -8
+    ],
+    "Neck": [
+     -8,
+     0,
+     6
+    ],
+    "Head": [
+     -6,
+     0,
+     6
+    ]
+   },
+   "hips": [
+    0,
+    0.006914,
+    0
+   ]
+  },
+  "Agachamento": {
+   "angles": {
+    "UpperLeg_L": [
+     112,
+     22,
+     -10
+    ],
+    "LowerLeg_L": [
+     135,
+     0,
+     0
+    ],
+    "Foot_L": [
+     20,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     112,
+     22,
+     -10
+    ],
+    "LowerLeg_R": [
+     135,
+     0,
+     0
+    ],
+    "Foot_R": [
+     20,
+     0,
+     0
+    ],
+    "Toes_R": [
+     0,
+     0,
+     0
+    ],
+    "UpperArm_L": [
+     77.9961,
+     -8.0408,
+     0
+    ],
+    "LowerArm_L": [
+     15,
+     0,
+     0
+    ],
+    "Hand_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperArm_R": [
+     77.9961,
+     -8.0408,
+     0
+    ],
+    "LowerArm_R": [
+     15,
+     0,
+     0
+    ],
+    "Hand_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "Spine": [
+     30,
+     0,
+     0
+    ],
+    "Chest": [
+     8,
+     0,
+     0
+    ],
+    "Neck": [
+     -20,
+     0,
+     0
+    ],
+    "Head": [
+     -14,
+     0,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    -0.639142,
+    0
+   ]
+  },
+  "Alcance alto": {
+   "angles": {
+    "UpperLeg_L": [
+     0,
+     0,
+     0
+    ],
+    "LowerLeg_L": [
+     0,
+     0,
+     0
+    ],
+    "Foot_L": [
+     0,
+     0,
+     0
+    ],
+    "Toes_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperLeg_R": [
+     90,
+     0,
+     0
+    ],
+    "LowerLeg_R": [
+     95,
+     0,
+     0
+    ],
+    "Foot_R": [
+     -20,
+     0,
+     0
+    ],
+    "Toes_R": [
+     0,
+     0,
+     0
+    ],
+    "UpperArm_L": [
+     10.4387,
+     69.3429,
+     0
+    ],
+    "LowerArm_L": [
+     8,
+     0,
+     0
+    ],
+    "Hand_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "RingIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "ThumbProximal_L": [
+     0,
+     0,
+     0
+    ],
+    "ThumbIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     0,
+     0,
+     0
+    ],
+    "UpperArm_R": [
+     10.4387,
+     69.3429,
+     0
+    ],
+    "LowerArm_R": [
+     8,
+     0,
+     0
+    ],
+    "Hand_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "RingIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     0,
+     0,
+     0
+    ],
+    "ThumbIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     0,
+     0,
+     0
+    ],
+    "Shoulder_L": [
+     0,
+     30,
+     0
+    ],
+    "Shoulder_R": [
+     0,
+     30,
+     0
+    ],
+    "Spine": [
+     -8,
+     0,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    -0.0035,
+    0
+   ]
+  },
+  "Limite mínimo": {
+   "angles": {
+    "Jaw": [
+     0,
+     -8,
+     0
+    ],
+    "Eye_L": [
+     -30,
+     -35,
+     0
+    ],
+    "Eye_R": [
+     -30,
+     -35,
+     0
+    ],
+    "ThumbProximal_L": [
+     -15,
+     -20,
+     -15
+    ],
+    "ThumbIntermediate_L": [
+     -5,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     -10,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     -20,
+     -15,
+     0
+    ],
+    "IndexIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     -5,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     -20,
+     -15,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     -5,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     -20,
+     -15,
+     0
+    ],
+    "RingIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     -5,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     -20,
+     -15,
+     0
+    ],
+    "LittleIntermediate_L": [
+     0,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     -5,
+     0,
+     0
+    ],
+    "Toes_L": [
+     -30,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     -15,
+     -20,
+     -15
+    ],
+    "ThumbIntermediate_R": [
+     -5,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     -10,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     -20,
+     -15,
+     0
+    ],
+    "IndexIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     -5,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     -20,
+     -15,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     -5,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     -20,
+     -15,
+     0
+    ],
+    "RingIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     -5,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     -20,
+     -15,
+     0
+    ],
+    "LittleIntermediate_R": [
+     0,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     -5,
+     0,
+     0
+    ],
+    "Toes_R": [
+     -30,
+     0,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    0.025655,
+    0
+   ]
+  },
+  "Limite máximo": {
+   "angles": {
+    "Jaw": [
+     30,
+     8,
+     0
+    ],
+    "Eye_L": [
+     30,
+     35,
+     0
+    ],
+    "Eye_R": [
+     30,
+     35,
+     0
+    ],
+    "ThumbProximal_L": [
+     50,
+     50,
+     15
+    ],
+    "ThumbIntermediate_L": [
+     60,
+     0,
+     0
+    ],
+    "ThumbDistal_L": [
+     80,
+     0,
+     0
+    ],
+    "IndexProximal_L": [
+     90,
+     15,
+     0
+    ],
+    "IndexIntermediate_L": [
+     105,
+     0,
+     0
+    ],
+    "IndexDistal_L": [
+     80,
+     0,
+     0
+    ],
+    "MiddleProximal_L": [
+     90,
+     15,
+     0
+    ],
+    "MiddleIntermediate_L": [
+     105,
+     0,
+     0
+    ],
+    "MiddleDistal_L": [
+     80,
+     0,
+     0
+    ],
+    "RingProximal_L": [
+     90,
+     15,
+     0
+    ],
+    "RingIntermediate_L": [
+     105,
+     0,
+     0
+    ],
+    "RingDistal_L": [
+     80,
+     0,
+     0
+    ],
+    "LittleProximal_L": [
+     90,
+     15,
+     0
+    ],
+    "LittleIntermediate_L": [
+     105,
+     0,
+     0
+    ],
+    "LittleDistal_L": [
+     80,
+     0,
+     0
+    ],
+    "Toes_L": [
+     65,
+     0,
+     0
+    ],
+    "ThumbProximal_R": [
+     50,
+     50,
+     15
+    ],
+    "ThumbIntermediate_R": [
+     60,
+     0,
+     0
+    ],
+    "ThumbDistal_R": [
+     80,
+     0,
+     0
+    ],
+    "IndexProximal_R": [
+     90,
+     15,
+     0
+    ],
+    "IndexIntermediate_R": [
+     105,
+     0,
+     0
+    ],
+    "IndexDistal_R": [
+     80,
+     0,
+     0
+    ],
+    "MiddleProximal_R": [
+     90,
+     15,
+     0
+    ],
+    "MiddleIntermediate_R": [
+     105,
+     0,
+     0
+    ],
+    "MiddleDistal_R": [
+     80,
+     0,
+     0
+    ],
+    "RingProximal_R": [
+     90,
+     15,
+     0
+    ],
+    "RingIntermediate_R": [
+     105,
+     0,
+     0
+    ],
+    "RingDistal_R": [
+     80,
+     0,
+     0
+    ],
+    "LittleProximal_R": [
+     90,
+     15,
+     0
+    ],
+    "LittleIntermediate_R": [
+     105,
+     0,
+     0
+    ],
+    "LittleDistal_R": [
+     80,
+     0,
+     0
+    ],
+    "Toes_R": [
+     65,
+     0,
+     0
+    ]
+   },
+   "hips": [
+    0,
+    -0.0035,
+    0
+   ]
+  }
+ }
+}

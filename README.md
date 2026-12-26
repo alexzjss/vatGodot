@@ -36,6 +36,23 @@ Instale o **SDK .NET 8** e execute na raiz. Os testes xUnit rodam sem o Editor U
 dotnet test Tests/VAT.Core.Tests/VAT.Core.Tests.csproj
 ```
 
+## Esqueleto Humanoid mestre
+
+Todos os modelos humanos devem partir de `Assets/_Project/Art/Rigging/VAT_HumanoidMasterRig.fbx` (60 ossos, T-pose) ou de um preset em `Art/Rigging/Presets/`. A especificação canônica fica em `Core/Rigging/` (ossos, limites articulares, sockets) e em `Tools/blender/vat_skeleton_spec.py`; o teste xUnit compara as duas pelo manifesto `Data/Seed/master_skeleton.json`.
+
+- Sockets: +Y é o eixo do item (lâmina, topo) e +Z a frente/fio. A origem do item é o ponto de encaixe.
+- Unity: `SkeletonSocketBinder` acopla equipamentos, `JointConstraintEnforcer` limita as rotações e **VAT → Validate Character Skeletons** confere os FBXs importados.
+- Os modelos atuais de `Art/Models/` ainda usam o rig anterior.
+
+```sh
+# FBXs, manifesto e renders (depois de alterar a especificação Python)
+blender -b --factory-startup --python Tools/blender/generate_master_skeleton.py -- --renders previa
+# Validação headless em poses extremas
+blender -b --factory-startup --python-exit-code 1 --python Tools/blender/validate_skeleton.py
+# Prévia HTML interativa
+python3 Tools/blender/build_skeleton_preview.py previa/vat_skeleton_preview.html
+```
+
 ## Pipeline gratuito
 
 Execute os exemplos abaixo a partir da raiz. Para converter modelos ou migrar o elenco, mantenha o clone de `vatBattles` ao lado deste repositório ou ajuste os caminhos. Os arquivos em `AssetDownloads/` ficam fora da importação do Unity e do Git.
