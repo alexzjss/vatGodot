@@ -34,7 +34,7 @@ namespace VAT.Runtime.Combat
         private Light arenaSun, accentLight;
         private float arenaIntensity;
         private readonly List<(Renderer Renderer, int Slot, MaterialPropertyBlock Original)> rimSlots = new();
-        private readonly MaterialPropertyBlock rimBlock = new();
+        private MaterialPropertyBlock rimBlock;
         private static readonly int RimColor = Shader.PropertyToID("_RimColor");
         private static readonly int RimStrength = Shader.PropertyToID("_RimStrength");
         private Material runtimeInk;
@@ -81,6 +81,7 @@ namespace VAT.Runtime.Combat
 
         private void Awake()
         {
+            rimBlock = new MaterialPropertyBlock();
             fighter = GetComponent<FighterController>();
             if (inkMaterial == null && Shader.Find("VAT/Ink Energy") is { } shader)
                 inkMaterial = runtimeInk = new Material(shader);
