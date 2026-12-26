@@ -2,6 +2,7 @@ fileFormatVersion: 2
 guid: bac07d23da5253cd9276a42407c7ca0a
 ModelImporter:
   serializedVersion: 22200
+  animationType: 2
   materials:
     materialImportMode: 2
   meshes:

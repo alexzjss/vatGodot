@@ -22,14 +22,16 @@ namespace VAT.Editor
         private static void Bootstrap()
         {
             var shader = Shader.Find(ShaderName);
-            var models = HeroNames.Select(name => Load<GameObject>($"Art/Models/{name}.fbx")).ToArray();
+            var models = HeroNames.Select(name => Load<GameObject>(name == "Mikhail"
+                ? "Art/Models/ImportedFromWeb/mikhail/model.fbx" : $"Art/Models/{name}.fbx")).ToArray();
+            var mikhailMotion = Load<TextAsset>("Art/Animations/MikhailMotion.txt");
             var campaignSeed = Load<TextAsset>("Data/Seed/campaign_full.json");
             var trioSeed = Load<TextAsset>("Data/Seed/trio_kit.json");
             var battlesSeed = Load<TextAsset>("Data/Seed/battles_full.json");
             var ground = Load<Texture2D>("Art/Textures/Ground037_1K-JPG_Color.jpg");
             var rock = Load<Texture2D>("Art/Textures/aerial_rocks_02_diff_1k.jpg");
             if (shader == null || models.Any(model => model == null) || campaignSeed == null || trioSeed == null ||
-                battlesSeed == null || ground == null || rock == null)
+                battlesSeed == null || ground == null || rock == null || mikhailMotion == null)
             {
                 Debug.LogError("VAT: não foi possível carregar o shader, um FBX, um seed ou uma textura CC0.");
                 return;
@@ -63,7 +65,7 @@ namespace VAT.Editor
             var enemySpawn = Anchor("Entrada de Ômega", arena.transform, new Vector3(0, .02f, 3.4f));
             var heroes = new PrologueVerticalSliceController.HeroActor[models.Length];
             for (int i = 0; i < models.Length; i++)
-                heroes[i] = CreateHero(HeroNames[i], models[i], shader, arena.transform, heroSpawn.position);
+                heroes[i] = CreateHero(HeroNames[i], models[i], shader, arena.transform, heroSpawn.position, mikhailMotion);
             var enemy = CreateFighter("Ômega", arena.transform, enemySpawn.position, out var enemyVisual);
             CreateBossVisual(enemyVisual, enemyMaterial, flameMaterial);
 
@@ -152,9 +154,17 @@ namespace VAT.Editor
         }
 
         private static PrologueVerticalSliceController.HeroActor CreateHero(string name, GameObject model,
-            Shader shader, Transform parent, Vector3 position)
+            Shader shader, Transform parent, Vector3 position, TextAsset mikhailMotion)
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
+            if (name == "Mikhail")
+            {
+                var importedSkin = UnityEngine.Object.Instantiate(model, visual, false);
+                importedSkin.name = model.name;
+                MikhailMotionBuilder.Attach(fighter, importedSkin, mikhailMotion);
+                return new PrologueVerticalSliceController.HeroActor
+                    { Id = "mikhail", Fighter = fighter, Visual = visual };
+            }
             var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
             foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
             {
