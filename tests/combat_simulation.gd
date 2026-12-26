@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_ultimates()
 	_trio()
 	_trio_swap_during_ally_attack()
+	_trio_ally_guard_break()
 	print("Simulação de combate: %d falha(s)." % failures)
 	quit(1 if failures else 0)
 
@@ -208,6 +209,38 @@ func _trio_swap_during_ally_attack() -> void:
 	for i in range(1440):
 		trio.step(DT, Vector3.ZERO, {}, boss)
 	_check(attacker.id in hits, "aliado volta a acertar golpes depois da troca")
+
+
+func _trio_ally_guard_break() -> void:
+	var trio := Trio.new(&"shinkai", roster, [&"thomas"])
+	var boss := _boss()
+	var hits := []
+	var breaks := []
+	trio.event.connect(func(kind, data):
+		if kind == &"ally_hit":
+			hits.append(data)
+		elif kind == &"guard_broken":
+			breaks.append(data.id))
+	for i in range(1440):
+		trio.step(DT, Vector3.ZERO, {}, boss)
+		if not hits.is_empty():
+			break
+	_check(hits.size() == 1 and boss.get("posture", 0.0) > 0.0 and boss.st == &"idle" and breaks.is_empty(), "golpe de aliado abaixo de 100 não quebra a guarda")
+	boss.posture = 99.999
+	for i in range(1440):
+		trio.step(DT, Vector3.ZERO, {}, boss)
+		if hits.size() >= 3:
+			break
+	_check(hits.size() >= 3 and boss.posture == 100.0 and boss.st == &"broken" and breaks == [boss.id], "golpes de aliado quebram a guarda uma vez ao atingir 100")
+	var delegated := _boss()
+	var calls := []
+	delegated.posture = 99.999
+	delegated.damage = func(_damage, _posture, hit): calls.append(hit.ally)
+	for i in range(1440):
+		trio.step(DT, Vector3.ZERO, {}, delegated)
+		if not calls.is_empty():
+			break
+	_check(calls == [&"thomas"] and delegated.st == &"idle" and delegated.posture == 99.999 and breaks == [boss.id], "callback do chefe mantém controle sobre a quebra de guarda")
 
 
 func _boss() -> Dictionary:

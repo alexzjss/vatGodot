@@ -243,6 +243,9 @@ func _ally_step(ally: Player, dt: float, boss: Dictionary, actor: Player) -> voi
 					if boss.has("hp"):
 						boss.hp = maxf(0.0, boss.hp - damage)
 					boss.posture = minf(100.0, boss.get("posture", 0.0) + post)
+					if boss.posture >= 100.0 and boss.get("st") != &"broken":
+						boss.st = &"broken"
+						event.emit(&"guard_broken", {"id": boss.get("id", &"")})
 				event.emit(&"ally_hit", {"id": ally.id, "damage": damage, "posture": post})
 		var cancel: float = h.heavy[2] if heavy else h.cancel[ai.index] / h.rate
 		if ally.age >= cancel or not can_attack:
