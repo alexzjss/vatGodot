@@ -523,9 +523,9 @@ namespace VAT.Runtime.Combat
                         {
                             float along = i / (float)(beamCoils[coil].positionCount - 1);
                             float angle = along * 52 + elapsed * (coil == 0 ? 26 : -19) + coil * Mathf.PI;
-                            float spread = Mathf.Lerp(.02f, .50f, Mathf.Sqrt(along)) * fade;
+                            float coilSpread = Mathf.Lerp(.02f, .50f, Mathf.Sqrt(along)) * fade;
                             beamCoils[coil].SetPosition(i, Vector3.Lerp(muzzle, end, along) +
-                                spread * (transform.right * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)));
+                                coilSpread * (transform.right * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)));
                             beamCoils[coil].enabled = fade > .001f;
                         }
                     for (int ring = 0; ring < beamRings.Length; ring++)
