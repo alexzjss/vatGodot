@@ -74,7 +74,8 @@ func _ready() -> void:
 
 
 func _physics_process(dt: float) -> void:
-	if Input.is_action_just_pressed(&"pause_game") and stage != &"end":
+	var capture_blocks_pause := hud.blocks_pause_toggle()
+	if not capture_blocks_pause and Input.is_action_just_pressed(&"pause_game") and stage != &"end":
 		if paused:
 			_resume()
 		else:

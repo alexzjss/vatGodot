@@ -21,6 +21,7 @@ var device := "xbox"
 var action := ""
 var place := -1
 var listening := false
+var _capture_cancelled := false
 var rows: VBoxContainer
 var preview: Label
 var status: Label
@@ -105,6 +106,12 @@ func _refresh() -> void:
 	clear_button.disabled = action.is_empty()
 
 
+func consume_capture_cancelled() -> bool:
+	var cancelled := _capture_cancelled
+	_capture_cancelled = false
+	return cancelled
+
+
 func _input(event: InputEvent) -> void:
 	var from := UI.device(event, device)
 	if from in ["ps", "xbox"] and from != device:
@@ -125,6 +132,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE):
 		listening = false
+		_capture_cancelled = true
 		status.text = "Captura cancelada."
 		get_viewport().set_input_as_handled()
 		_refresh()

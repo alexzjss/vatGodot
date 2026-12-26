@@ -203,6 +203,13 @@ func show_overlay(title: String, can_resume: bool) -> void:
 		back.grab_focus()
 
 
+func blocks_pause_toggle() -> bool:
+	if not is_instance_valid(_front) or _front.screen != &"controls":
+		return false
+	var controls: Control = _front.panel
+	return controls.consume_capture_cancelled() or controls.listening
+
+
 func hide_overlay() -> void:
 	if is_instance_valid(_front):
 		remove_child(_front)

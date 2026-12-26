@@ -30,6 +30,7 @@ func _run() -> void:
 	await _check_ink()
 	await _check_flask()
 	await _check_hud()
+	await _check_escape_capture()
 	for key in [GearData.KEY, Binds.KEY]:
 		Store.erase(key)
 	DirAccess.remove_absolute(Store.base_dir)
@@ -145,6 +146,30 @@ func _check_hud() -> void:
 	hud.hide_overlay()
 	_check(hud._front == null and not hud.overlay.visible, "retomar fecha a sobreposição e a subtela")
 	hud.queue_free()
+	await process_frame
+
+
+func _check_escape_capture() -> void:
+	var duel: Node = (load("res://scenes/combat/duel.tscn") as PackedScene).instantiate()
+	root.add_child(duel)
+	duel.paused = true
+	duel.hud.show_overlay("Pausa", true)
+	duel.hud.controls_button.pressed.emit()
+	var controls: Control = duel.hud._front.panel
+	controls.start_capture("light", 0)
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	Input.parse_input_event(escape)
+	Input.flush_buffered_events()
+	await physics_frame
+	await physics_frame
+	_check(is_instance_valid(controls) and not controls.listening and duel.paused and is_instance_valid(duel.hud._front), "Esc cancela só a captura sem fechar Controles nem retomar o duelo")
+	var release := InputEventKey.new()
+	release.physical_keycode = KEY_ESCAPE
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+	duel.queue_free()
 	await process_frame
 
 
