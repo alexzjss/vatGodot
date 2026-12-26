@@ -1,4 +1,5 @@
 import argparse
+import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -39,7 +40,18 @@ SERIF="/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
 
 
 def font(size, serif=False):
-    return ImageFont.truetype(SERIF if serif else SANS,size)
+    windows=Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"
+    macos=Path("/System/Library/Fonts/Supplemental")
+    candidates=(
+        (SERIF,windows/"times.ttf",macos/"Times New Roman.ttf") if serif else
+        (SANS,windows/"arial.ttf",macos/"Arial.ttf")
+    )
+    for path in candidates:
+        try:
+            return ImageFont.truetype(str(path),size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size=size)
 
 
 def fitted(draw, txt, max_width, start, serif=False):
