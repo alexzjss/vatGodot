@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "heroes": [
+    "shinkai",
+    "thomas",
+    "mikhail"
+  ],
+  "bosses": [
+    "cronos",
+    "omega",
+    "trovao",
+    "dummy",
+    "dankiban",
+    "gangred",
+    "gangblue",
+    "ganggreen",
+    "gangyellow",
+    "cavazul",
+    "garras",
+    "mortoa",
+    "mortob",
+    "renegado",
+    "brok",
+    "orion"
+  ],
+  "guests": [
+    "kaizerluz"
+  ]
+}

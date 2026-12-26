@@ -1,153 +1,106 @@
-# Vínculos Além do Tempo (Godot)
+# Vínculos Além do Tempo — Unity
 
-Reimaginação em Godot 4.8 de [vatBattles](https://github.com/alexzjss/vatBattles): anime dramático, ação e combo, co-op online com um mestre de jogo.
+Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32f1)** com a **Universal Render Pipeline (URP)**. A proposta é um jogo de ação em 3D com visual de anime, combate em trio e uma campanha ligada pela exploração em mundo aberto. A vertical slice cobre os três prólogos e o primeiro confronto, **Ataque ao Bunker**. A versão web em `vatBattles` é referência de conteúdo e fonte para as ferramentas de migração, não uma dependência para jogar.
 
-## Abrir
-Abra a pasta no Godot 4.8 e aperte F5.
+## Abrir e testar no Unity
 
-## Jogar sem abrir o editor
-**Windows (baixar pronto):**
+1. Instale o editor **6000.0.32f1** pelo [Unity Hub](https://unity.com/download). No Hub, em **Projects → Add → Add project from disk**, selecione a raiz deste repositório (a pasta que contém `Assets`, `Packages` e `ProjectSettings`).
+2. Abra o projeto e aguarde a importação. O pipeline padrão em **Project Settings → Graphics** é `Assets/_Project/URP.asset`, com o **Universal Renderer** em modo **Forward**.
+3. Em **Edit → Project Settings → Player → Active Input Handling**, selecione **Input System Package (New)**. Reinicie o editor se solicitado. O UGUI 2.0 inclui TextMesh Pro; se for usá-lo, importe os recursos essenciais em **Window → TextMeshPro → Import TMP Essential Resources**.
+4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio usa os FBXs próprios; Ômega, os NPCs e a cenografia ainda são provisórios.
 
-1. No GitHub, abra **Releases** e escolha **Versão de teste** (marcada como *Pre-release*).
-2. Baixe `VinculosAlemDoTempo-windows.zip`, extraia e abra `VinculosAlemDoTempo.exe`.
-3. O Windows pode avisar que o programa é desconhecido (ele não é assinado): **Mais informações** e depois **Executar assim mesmo**.
-
-A versão é refeita a cada push na `main` (leva alguns minutos; acompanhe na aba **Actions**). Cada execução também guarda o `.exe` como artefato `VinculosAlemDoTempo-windows`. Precisa de placa de vídeo com suporte a Vulkan.
-
-**Gerar no seu computador:** instale os export templates na Godot 4.8 (**Editor > Gerenciar modelos de exportação**) e rode, no Linux ou no Git Bash:
-
-```bash
-GODOT=/caminho/godot tools/export.sh todos   # ou windows / linux
-```
-
-Os executáveis saem em `build/windows/` e `build/linux/`. Arquivos `.json` e `.bin` entram no pacote pelos filtros de `export_presets.cfg`.
-
-## Jogar
-Você controla um herói por vez; os outros dois são do computador.
-
-| Ação | Teclado e mouse | Controle (Xbox) |
+| Ação | Teclado / mouse | Controle (nomes Xbox) |
 |---|---|---|
-| Mover / câmera | WASD / — | analógicos |
-| Golpe leve (até 4 seguidos) | J ou botão esquerdo | X |
-| Golpe pesado; após 2 leves, lança para o alto | K ou E | Y |
-| Esquiva (cancela golpes) | Espaço ou Shift | A |
-| Parry | L ou botão direito | B ou LB |
-| Habilidades 1, 2 e 3 | Q, F, G | RB, LT, RT |
-| Ferramenta (acessório) | H | direcional cima |
-| Supremo (barra cheia) | V ou R | direcional baixo |
-| Despertar (aura cheia ou pouca vida) | X | R3 |
-| Trocar de herói | Tab ou C | direcional esquerda/direita |
-| Pausa | Esc ou P | Menu |
+| Avançar diálogo | Enter ou Espaço | A |
+| Mover | WASD | Analógico esquerdo |
+| Golpes leve / pesado | J ou clique esquerdo / K | X / Y |
+| Guarda / aparo | Q | LB |
+| Trocar de herói | Tab | RB |
+| Supremo / frasco / levantar | R / H / F | RT / ↑ no direcional / A |
+| Desistir com o trio caído / tentar novamente após derrota | Enter / Enter | Select / A |
 
-As dicas na tela trocam sozinhas entre teclado e controle conforme o último botão apertado. Nos menus, A confirma e B volta.
+O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo carrega acertando golpes. Tentar novamente reinicia a batalha sem repetir os prólogos.
 
-Brilho **dourado** se apara. Círculo **vermelho** se esquiva. No ar, leve continua o combo e pesado derruba.
+Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
 
-## Interface
-- **Abertura** animada e menu com o caçador escolhido em cena.
-- **Tutorial** (no menu): nove lições jogadas contra um Cronos que só ataca quando a lição pede.
-- **Pausa:** continuar, lista de golpes (do que cada herói tem equipado; Q/E ou LB/RB troca de herói), opções, reiniciar e sair.
-- Transições e tela de carregamento com dica entre o menu e as lutas.
+## Materiais
 
-Tudo em `scripts/ui/`. Testes: `tools/test_ui.gd`; capturas: `tools/ui_shot.gd`. Fontes Grenze Gotisch e Barlow Condensed (SIL OFL, em `assets/ui/fonts/`).
+- `VAT/AnimeCelLit`: duas ou três faixas com limiares, suavidade e tintas de sombra ajustáveis. A cor usa a luz direcional principal e o ambiente das sondas. Use o contorno apenas em malhas fechadas com normais suavizadas; a espessura é em unidades do mundo.
+- `VAT/Anime VFX Trail`: atribua a um Trail Renderer ou à malha de um golpe. UV.x percorre o traço, UV.y vai de uma borda à outra. Use **Additive** para energia ou **Alpha** para tinta; a textura modula cor e opacidade.
 
-## Habilidades, equipamento e progresso
-No menu, **Equipe e habilidades**: equipar (3 habilidades, supremo, arma, 3 acessórios), árvore de habilidades e atributos. Vencer dá experiência (o nível libera itens), almas (atributos) e pontos (árvore); o progresso fica em `user://progresso.json`. O terceiro espaço de habilidade abre na árvore.
+## Testes do Core
 
-Combos: um golpe que acerta cancela em habilidade, ferramenta ou supremo; pesado com o inimigo no ar persegue; no ar, a esquiva troca de lado e recomeça a sequência, e habilidades continuam o combo.
+Instale o **SDK .NET 8** e execute na raiz. Os testes xUnit rodam sem o Editor Unity; validam as regras de combate, exploração, mapa e campanha, além da leitura do elenco de referência.
 
-### Formas, trajes e forja
-- **Despertar:** Shinkai vira a Forma Dourada (golpe leve acerta duas vezes, corrente que queima de perto, Caça-Relâmpago e Azrael); Mikhail, a Forma Prateada (esquiva mais longa, passos rápidos, Alice e Soco de Tornado). Dura 18 s. Thomas não tem outra forma, como no jogo web. As quatro habilidades de forma não se equipam.
-- **Armas:** cada arma trocada luta no seu próprio estilo, com os tempos e a empunhadura dela (`tools/styles.mjs`); Mikhail ganhou o Sambo.
-- **Suplex** ergue o inimigo e emenda até três (leve na queda). **Rifle:** segure H, mire e solte; na cabeça quase em dobro. **Picareta:** fica no chão até alguém passar por cima.
-- **Trajes:** Natal, Armadura Gótica, Vestes de Caçador e Corpo Base (`tools/outfits.mjs`).
-- **Forja e relíquias** (menu da equipe): vitórias deixam material; têmpera +1 a +5 (8% de dano cada), Lança de Geada e Machado de Chifre só existem depois de forjados; cada relíquia dá 6% de vida. O material também se compra com almas. `Progress.add_mats` e `Progress.add_relic` servem para o mundo aberto entregar achados.
-
-A lógica está em `scripts/progress/`. Testes: `tools/test_progress.gd` (usa um arquivo de progresso separado). Modelos e animações das armas e trajes: `cd tools && node weapons.mjs ../../vatBattles && node styles.mjs ../../vatBattles && node outfits.mjs ../../vatBattles`. Conferência visual: `tools/weapon_sheet.gd` e `tools/formas_shot.gd`.
-
-Várias habilidades continuam mais simples que no jogo web, e não entraram Disparo Elétrico, Raijin, Veneno, Cinético, Genjutsu e Ventania. As habilidades especiais usam a empunhadura da arma original do herói.
-
-## Cenários
-
-As 50 arenas têm cada uma o seu visual, definido em `scripts/arena_themes.gd`: céu (lua, aurora, cometa,
-horizonte em silhueta, teto de caverna), piso pintado no shader (neve, terra, tábuas, metal, água, rocha em
-brasa, mármore, gelo, carne, selo, areia, paralelepípedo), clima em partículas (`arena_weather.gd`), coisas
-vivas ao fundo (`arena_life.gd`) e a resposta do chão a golpes fortes (`arena_react.gd`). Os `.glb` não mudaram.
-
-- A opção Qualidade reduz partículas, luzes e relevo; no Baixa não há névoa volumétrica, SSAO nem reflexos.
-- Para não esconder os avisos de perigo, os pisos claros são escurecidos, o brilho dos padrões é fraco dentro
-  do ringue e as partículas somem perto da câmera.
-- Fotos de arenas: `xvfb-run -a godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60
-  --resolution 1280x720 --script tools/arena_shot.gd -- nome --fx snow blaze` (saem em `build/`).
-
-## Dificuldade e equilíbrio
-Em **Opções**, Fácil, Normal ou Difícil mudam a vida dos chefes e o dano dos golpes deles (vale a partir da próxima luta). O ajuste por chefe fica em `scripts/combat/balance.gd`. `tools/test_balance.gd` põe o computador para lutar até o fim contra todos e mede vitórias, duração, vida que sobrou, custo por quadro, nós que ficam, personagens fora da arena e travamentos (`-- --dif=0|1|2 --seeds=3 --only=omega,one`). Os números vêm do computador jogando com o equipamento inicial, não de pessoas.
-
-No controle, A confirma e B volta nos menus; `tools/test_pad.gd` percorre as telas e a luta só com o controle (simulado).
-
-## Teste automático
-O computador luta sozinho, sem tela:
-
-```bash
-godot --headless --path . --fixed-fps 60 -- --bot --frames=10800 --seed=1
+```sh
+dotnet test Tests/VAT.Core.Tests/VAT.Core.Tests.csproj
 ```
 
-`tools/play.sh 420,900 1` salva prints da luta nesses quadros.
+## Pipeline gratuito
 
-## Converter os lutadores de novo
+Execute os exemplos abaixo a partir da raiz. Para converter modelos ou migrar o elenco, mantenha o clone de `vatBattles` ao lado deste repositório ou ajuste os caminhos. Os arquivos em `AssetDownloads/` ficam fora da importação do Unity e do Git.
 
-Os que o jogo web desenha por código saem de `tools/creatures.mjs` e `tools/wild.mjs`, chamados pelo `convert.mjs`. `tools/foe_shot.gd` fotografa qualquer oponente.
+### Modelos: GLB → FBX
 
-Os modelos e animações em `assets/` são gerados a partir do jogo web:
-
-```bash
-cd ../vatBattles && npm ci
+```sh
+npm ci --prefix Tools/blender
+blender --background --factory-startup --python-exit-code 1 \
+  --python Tools/blender/convert_glb_to_fbx.py -- \
+  ../vatBattles/fighters/shinkai/model.glb AssetDownloads/models/shinkai.fbx
 ```
 
-```bash
-cd ../vatGodot/tools && npm i && node convert.mjs ../../vatBattles
+Use **Blender 3.0.1 ou compatível**. O **Node.js 22+** é necessário somente para GLBs compactados como os de `vatBattles`: a etapa converte meshopt, atributos quantizados e WebP antes de importar. No Ubuntu 22.04, o Blender instalado via APT também precisa do pacote `python3-numpy` para importar glTF. O conversor aplica rotação e escala em malhas estáticas e preserva os transforms de hierarquias animadas. Confira escala, normais, skin e clipes no Unity antes de aprovar o FBX em `Assets/_Project/Art/Models/`.
+
+### Modelos originais do jogo web
+
+`Assets/_Project/Art/Models/ImportedFromWeb/<id>/model.fbx` contém as conversões dos 178 GLBs publicados em `vatBattles/fighters/<id>/model.glb`; os 25 trajes preservam os caminhos `<id>/gear/<traje>.fbx`. A origem é o commit `bd4cbd5666b755ca85132ad23fba4f75019a838f` de `vatBattles`. Não são modelos refeitos. Após instalar as dependências acima, reproduza a conversão com:
+
+```sh
+python3 Tools/blender/import_web_models.py ../vatBattles/fighters
 ```
 
-## Fotos sem tela
-`GODOT=/caminho/godot tools/shot.sh wide` (`wide`, `duel`, `hero`, `boss`) grava em `build/`.
+As cores de vértice, UVs, atlas embutidos, pesos e formas faciais são dados dos modelos; os painéis de tecido mantêm a cor externa declarada no GLB. Na conversão, o Blender descarta triângulos sobrepostos com os mesmos índices e oito máscaras faciais que já eram um único ponto no original, sem superfície visível. O FBX não carrega o shader cel do navegador, os mapas externos de pregas, a simulação de tecido nem as animações feitas em código. Algumas variantes do jogo antigo reaproveitam outro modelo ou montam o corpo em JavaScript em vez de usar um GLB próprio; elas não ganham um FBX novo nesta conversão. Os trajes e os FBXs do elenco ficam disponíveis para integração sem substituir os assets já ligados às cenas.
 
-## Modos
+O importador Unity aplica `VAT/AnimeCelLit` aos materiais internos dos FBXs dessa pasta e habilita as cores de vértice nas malhas pintadas. O atlas facial usa recorte alfa e os tecidos sem pintura de vértice usam a cor do material, sem multiplicação.
 
-- **Campanha:** os capítulos do jogo web, um oponente depois do outro.
-- **Duelo:** qualquer um dos oponentes portados, em qualquer arena.
-- **Mundo aberto:** os três andam pela terra (WASD/analógico, mouse/analógico direito para a câmera, Shift/RB corre, E/A interage, Tab troca quem vai à frente, M/Select mapa, Esc/Start pausa). Bandos que alcançam o grupo começam uma luta; os grandes esperam um desafio; fogueiras salvam e permitem viajar. Progresso em `user://world.json`. Código em `scripts/world/`, testes em `tools/test_world.gd`, fotos com `tools/world_shot.gd`, dados gerados por `tools/world.mjs`.
-- **História:** antes de cada luta da campanha há uma cena (Enter, Espaço ou A avançam; Esc ou Start pulam), com falas nas mudanças de fase e no fim. Textos em `assets/data/story_*.json`, nomes em português em `assets/data/pt_titles.json`, código em `scripts/story/`, progresso em `user://story.json`, teste em `tools/test_story.gd`.
-- **Menu:** M, Backspace ou Select na pausa ou no fim da luta.
+Reexecute **VAT → Bootstrap Vertical Slice Scene** para usar o Mikhail importado com a katana presa à mão direita. O bootstrap gera 17 clipes para o rig original a partir de `Art/Animations/MikhailMotion.txt`; os marcadores de impacto são eventos do clipe. Na luta, com Mikhail ativo, **Espaço** pula, **Shift** dá dash e **1–6** ativam suas habilidades. O arquivo de trilhas também pode ser usado no protótipo web.
 
-## Gerar os dados de novo a partir do jogo web
+### Texturas CC0
 
-```bash
-cd tools && npm install && cd ..
-```
-```bash
-node tools/convert.mjs ../vatBattles && node tools/arenas.mjs ../vatBattles
+```sh
+python3 Tools/assets/fetch_cc0_assets.py ambientcg Ground037 --list
+python3 Tools/assets/fetch_cc0_assets.py ambientcg Ground037 --resolution 1K
+python3 Tools/assets/fetch_cc0_assets.py polyhaven aerial_rocks_02 --resolution 1K
 ```
 
-`tools/test_all.sh` põe o computador para lutar contra todos os oponentes e acusa erros de script; `tools/test_flow.gd` confere menu, campanha e volta ao menu.
+O script registra origem e licença em `source.json`. No Unity, importe só as texturas aprovadas: marque normais como **Normal map**, deixe mapas de dados sem sRGB e inverta o canal verde se usar normais DirectX.
 
-## Ainda não portado
+### Áudio: SFX e BGM
 
-- Mecânicas próprias de cada batalha (lasers, invocações, veículos, dragão voador, caçadas, tiro do telhado, mãos nuas no torneio). Cada chefe usa só os ataques de corpo, projéteis e ondas.
-- Mundo aberto, história, cenas e diálogos, online.
+Com **FFmpeg** no PATH, substitua os dois diretórios de origem abaixo pelos seus. A saída é normalizada para 48 kHz: WAV mono para efeitos e OGG estéreo para música.
 
-## Objetivos das batalhas
+```sh
+bash Tools/audio/convert_audio.sh sfx "CAMINHO_DOS_EFEITOS" Assets/_Project/Audio/SFX
+bash Tools/audio/convert_audio.sh bgm "CAMINHO_DAS_MUSICAS" Assets/_Project/Audio/BGM
+```
 
-Além da barra de vida, cada batalha tem o seu objetivo, mostrado no HUD com um medidor. Fica em `scripts/tasks/`: `task.gd` é a base (e a tabela chefe -> arquivo), um arquivo por objetivo, e `minion.gd`, `civilian.gd` e `target.gd` são os inimigos comuns, civis e objetos que se golpeiam.
+### Dados da versão web
 
-- Ondas sem chefe: camp, square, procession, akademia, castle, muster.
-- Civis: square, one, hooded (refém), procession (a regente).
-- Objetos no cenário: alkor, guardian, headmaster, engine, gadreel, redgiant, agouro, azazel (sinos), trovao (dragão), x09 (correntes).
-- Os demais são medidores ou regras próprias (ritual, fuga, beirada, barreira, torneio de mãos nuas etc.). A tabela `FILES` lista todos.
+```sh
+python3 Tools/migrate_vatbattles_data.py
+```
 
-São versões resumidas do jogo web: seguem a ideia de cada luta, não os mesmos números nem todas as cenas. Ficaram sem objetivo (só a barra de vida e os golpes): cronos, omega, lancer, cultist, bruce e headsman (quando lutado sozinho; no portão ele entra junto com royal). Em x09 falta a primeira fase (soltar os grilhões aparando).
+Por padrão, lê `../vatBattles/fighters/roster.json` e gera `Assets/_Project/Data/Seed/roster_seed.json`. Use `--source` se o clone estiver em outro caminho, ou `--output` para conferir a saída sem substituir o seed.
 
-Teste: `$GODOT --headless --path . --fixed-fps 60 --script tools/test_tasks.gd` (heróis imortais; confirma o evento de cada objetivo e a vitória). Capturas: `tools/task_shot.gd`.
+### Ferramentas e acervos recomendados
 
+| Ferramenta | Uso no projeto |
+|---|---|
+| [VRoid Studio](https://vroid.com/en/studio) | Criar bases humanoides de anime. Confira os termos de trajes e outros materiais de terceiros antes de usar. |
+| [Mixamo](https://www.mixamo.com/) | Criar rigs e testar animações humanoides. Use os recursos dentro do jogo, não como pacotes de animação redistribuídos. |
+| [Cascadeur Free](https://cascadeur.com/plans) | Estudar e ajustar poses de ação. Confira os limites de exportação e de uso comercial do plano gratuito antes de adotar no pipeline. |
+| [ambientCG](https://ambientcg.com/) e [Poly Haven](https://polyhaven.com/) | Obter materiais PBR e outros recursos CC0; mantenha o registro de origem. |
+| [Freesound](https://freesound.org/) | Buscar efeitos e ambiências. A licença varia por arquivo: prefira CC0 ou guarde a atribuição exigida; evite licenças não comerciais se o jogo puder ser vendido. |
+| [Sonniss GDC Game Audio Bundles](https://sonniss.com/gameaudiogdc) | Buscar efeitos e ambiências com a licença do pacote. Confira os termos e não redistribua os arquivos brutos isoladamente. |
 
-- No mundo aberto: a árvore dourada, o celeiro, o túnel, o vazio violeta e o castelo sem fim; missões, cavalos, comércio.
-- Inventário e equipamento, árvore de habilidades, som e música, online.
+Antes de importar material de terceiros, guarde o link, o autor e a licença aplicável. Um download gratuito não implica permissão de redistribuição.

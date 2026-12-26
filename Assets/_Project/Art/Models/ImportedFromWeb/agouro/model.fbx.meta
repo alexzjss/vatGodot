@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f9d37944fb765d69b3482738b4192182
+ModelImporter:
+  serializedVersion: 22200
+  materials:
+    materialImportMode: 2
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    preserveHierarchy: 1
+    weldVertices: 0
+    importBlendShapes: 1
+  tangentSpace:
+    normalImportMode: 0

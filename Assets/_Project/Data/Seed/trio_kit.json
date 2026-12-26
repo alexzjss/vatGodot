@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    {
+      "id": "shinkai",
+      "name": "Shinkai Black",
+      "guest": false,
+      "aliases": [],
+      "weapons": [
+        {
+          "name": "Katana Denkirehai",
+          "description": "Katana do prólogo; conduz os raios amarelos do Raijin.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Espada Celeste do Trovão",
+          "description": "Chokuto entregue por Benjamin na caixa do Esquadrão.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Revólver de Cano Duplo",
+          "description": "Tomado em Nova York; capaz de abrir as mãos do Juízo Final no plano do mestre.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Faca de Osso",
+          "description": "Arma secundária das caçadas na América.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Raijin",
+          "description": "Acelera o corpo com raios amarelos.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Indra",
+          "description": "Shizenjutsu de trovão que se torna a técnica principal.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Tsukuyomi",
+          "description": "Repertório de lua e trevas.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Punho do Dragão",
+          "description": "Técnica do repertório do Esquadrão.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Kai",
+          "description": "Libera toda a Aura.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ],
+      "ultimates": [
+        {
+          "name": "Canhão de raios",
+          "description": "Finalização em forma dourada contra o Inimigo Sombrio.",
+          "source": "BATALHAS_GAME_DESIGN.md §22"
+        },
+        {
+          "name": "Cataclismo",
+          "description": "Finalização conjunta por ressonância de amuletos; não é uma técnica solo.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "Forma demoníaca",
+          "description": "Possessão com presas, garras e raio negro.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Forma dourada",
+          "description": "Energia reveste o manto e altera a cor do cabelo.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ],
+      "outfits": [
+        {
+          "name": "Casaco de Domino City",
+          "description": "Aos 14 anos, cabelo branco espetado, traço na bochecha, gola alta e luva.",
+          "source": "PROLOGO_A_REFERENCIAS.md"
+        },
+        {
+          "name": "Uniforme do Esquadrão",
+          "description": "Uniforme principal dos atos I e II.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Manto do Trovão",
+          "description": "Figurino associado à Akademia.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Manto da Tempestade",
+          "description": "Manto de energia associado à forma dourada no arco do torneio.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ]
+    },
+    {
+      "id": "thomas",
+      "name": "Thomas Salazar",
+      "guest": false,
+      "aliases": [
+        "Henry Salazar"
+      ],
+      "weapons": [
+        {
+          "name": "Lança da Criação",
+          "description": "Nasce de uma fênix de fogo; instâncias Ra e Serpente.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Lâmina Duo da Tempestade",
+          "description": "Espadas gêmeas com absorção elétrica.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Varinha",
+          "description": "Canaliza feitiços como Exzeram e Disarmare.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Raijin (Hekireki Issen)",
+          "description": "Técnica de trovão presente desde o prólogo.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Enbu",
+          "description": "Técnica do repertório da Lança da Criação.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Exzeram",
+          "description": "Feitiço conjurado com a varinha.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Disarmare",
+          "description": "Feitiço de desarme.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Clymutare",
+          "description": "Conjuração aprendida na progressão de Thomas.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ],
+      "ultimates": [
+        {
+          "name": "Disparo do Orgulho",
+          "description": "Técnica de Azrael; categorizada aqui como finalizador de jogo.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Cataclismo",
+          "description": "Finalização coletiva contra The One; Thomas participa com o raio.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "Despertar dourado",
+          "description": "Os raios dourados aparecem primeiro de modo instável.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Fornalha humana",
+          "description": "No final planejado, Thomas aceita a Doença.",
+          "source": "roteiro/11_ATO10_FINAL.md"
+        },
+        {
+          "name": "Miguel no corpo de Thomas",
+          "description": "Estado de possessão planejado para a cruzada, não jogado na mesa.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ],
+      "outfits": [
+        {
+          "name": "Roupa de Battoran",
+          "description": "Proposta de figurino civil para Henry Salazar.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Uniforme do Esquadrão",
+          "description": "Uniforme principal dos atos I e II.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Manto da Sombra",
+          "description": "Figurino associado à Akademia.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ]
+    },
+    {
+      "id": "mikhail",
+      "name": "Mikhail Museigen",
+      "guest": false,
+      "aliases": [],
+      "weapons": [
+        {
+          "name": "Kazerehai",
+          "description": "Katana de vento feita para um usuário; a nota associa a Retalhadora de Nuvens à mesma arma.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Star Cutter",
+          "description": "Sabre de luz forjado por Brok; deve cortar as estrelas.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Rifle de Precisão",
+          "description": "Arma de longo alcance usada no arco de Nova York.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Espada Rubra",
+          "description": "Arma associada à etapa final da campanha.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Eakatta",
+          "description": "Cria uma lâmina de energia que voa conforme a vontade do usuário.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Fūhaku: Lâmina de Vendaval",
+          "description": "Corte elemental de vento.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Kumoze: Marca da Nuvem",
+          "description": "Marca cujo repertório inclui uma finalização própria.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Wakaze",
+          "description": "Técnica de vento usada nas caçadas; não é arma física.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Andar Celeste",
+          "description": "Técnica associada a Kumoze.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ],
+      "ultimates": [
+        {
+          "name": "Cataclismo",
+          "description": "Em equipe contra The One, combina o vento de Mikhail aos elementos dos aliados.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "Forma de armadura de luz prateada",
+          "description": "Armadura luminosa registrada no repertório do Ato VIII.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Despertar do campo de vento",
+          "description": "Vento despertado no confronto com The One.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "outfits": [
+        {
+          "name": "Roupa de rua de Saint Mundus",
+          "description": "Sugestão de figurino civil do prólogo.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Uniforme do Esquadrão",
+          "description": "Uniforme principal dos atos I e II.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Manto da Neblina",
+          "description": "Figurino associado à Akademia.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        },
+        {
+          "name": "Manto do Ômega",
+          "description": "Traje da escolha final planejada, com Kazerehai e Espada Rubra.",
+          "source": "TRIO_HABILIDADES_E_TRAJES.md"
+        }
+      ]
+    },
+    {
+      "id": "kaiser",
+      "name": "Kaiser Salazar",
+      "guest": true,
+      "aliases": [],
+      "weapons": [
+        {
+          "name": "Espada azul",
+          "description": "Encontrada brilhando na neve; na mesma cena, começa a mudar para vermelho.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Katana de cabo branco e dourado",
+          "description": "Acompanha o sabre de Mikhail no confronto com Azazel.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Manoplas da Chama Primordial",
+          "description": "Duas luvas que queimam as mãos de quem as veste.",
+          "source": "ARMAS_PRINCIPAIS.md"
+        },
+        {
+          "name": "Lança Iffrit",
+          "description": "Herança do Domínio do Pai.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Leão de fogo",
+          "description": "Manifestação elemental durante o despertar contra The One.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "ultimates": [
+        {
+          "name": "Cataclismo",
+          "description": "Participa com fogo da finalização coletiva contra The One.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "transformations": [
+        {
+          "name": "Despertar das chamas",
+          "description": "Estado de despertar em que Kaiser ganha o leão de fogo; não é uma mudança física documentada.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ],
+      "outfits": [
+        {
+          "name": "Armadura de Cassiel",
+          "description": "Armadura herdada no Domínio do Pai.",
+          "source": "VAT_BIBLIA_DO_JOGO.md"
+        }
+      ]
+    },
+    {
+      "id": "kaizer",
+      "name": "Kaizer, Yaksha das Chamas",
+      "guest": true,
+      "aliases": [
+        "Dobrador de Sangue"
+      ],
+      "weapons": [
+        {
+          "name": "Grande espada do Yaksha",
+          "description": "Espada empunhada na ravina do Prólogo A. A referência visual mostra duas lâminas incandescentes.",
+          "source": "PROLOGO_A_REFERENCIAS.md"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Amaterasu",
+          "description": "Arte das chamas criada pelo primeiro Yaksha.",
+          "source": "LINHA_DO_TEMPO.md"
+        },
+        {
+          "name": "Tsukuyomi",
+          "description": "Arte de lua e trevas criada pelo primeiro Yaksha.",
+          "source": "LINHA_DO_TEMPO.md"
+        }
+      ],
+      "ultimates": [],
+      "transformations": [],
+      "outfits": [
+        {
+          "name": "Armadura do abismo flamejante",
+          "description": "Placas negras com rachaduras incandescentes, elmo com chifres e dragão espectral vermelho na referência.",
+          "source": "PROLOGO_A_REFERENCIAS.md"
+        }
+      ]
+    }
+  ]
+}
