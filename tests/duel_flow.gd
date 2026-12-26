@@ -26,8 +26,14 @@ func _run() -> void:
 		_check(false, "duelo e GLB importados")
 		quit.call_deferred(1)
 		return
-	_check(duel.models.shinkai.anim.has_animation(&"heavy"), "clipe importado: Shinkai pesado")
-	_check(duel.models.cronos.anim.has_animation(&"jab3"), "clipe importado: Cronos jab3")
+	var shinkai: Dictionary = duel.models.get("shinkai", {})
+	var cronos: Dictionary = duel.models.get("cronos", {})
+	if shinkai.is_empty() or cronos.is_empty():
+		_check(false, "duelo carregou os modelos de Shinkai e Cronos")
+		quit.call_deferred(1)
+		return
+	_check(shinkai.anim.has_animation(&"heavy"), "clipe importado: Shinkai pesado")
+	_check(cronos.anim.has_animation(&"jab3"), "clipe importado: Cronos jab3")
 	_check(duel.get_node("ArenaStage").arena_id == "courtyard", "arena do encontro carregada")
 	for id in ["shinkai", "cronos"]:
 		var model: Node3D = duel.models[id].node
@@ -192,6 +198,29 @@ func _run() -> void:
 	_check(session.last_result == &"victory" and duel.audio.level == 4, "vitória inicia a trilha de encerramento")
 	duel.hud.back.pressed.emit()
 	_check(not duel.audio.is_inside_tree() and duel.audio.level == -1, "saída do duelo encerra o áudio")
+	for button: Button in main.active._menu_buttons:
+		if button.get_meta(&"label") == "Treino":
+			button.pressed.emit()
+			break
+	_check(main.active.screen == &"chars", "Treino abre a seleção de personagem")
+	main.active.panel.hero_id = "thomas"
+	main.active._pick_stage()
+	main.active.confirm.pressed.emit()
+	if main.active.screen == &"loading":
+		main.active._opts.done.call()
+	_check(session.route == &"combat" and session.encounter.boss == &"dummy"
+		and session.encounter.mode == &"training" and session.encounter.party == [&"thomas"],
+		"Treino abre luta com o boneco e o herói selecionado")
+	if session.route == &"combat" and main.active.fight != null:
+		_check(main.active.models.get("cronos", {}).has("rig") and main.active.models.get("thomas", {}).has("rig"),
+			"Treino carrega os modelos procedurais de Thomas e do boneco")
+		var dummy = main.active.fight.boss
+		var anchor: Vector3 = dummy.position
+		dummy.damage(dummy.max_hp * 2.0, 1000.0)
+		for i in 720:
+			dummy.tick({"position": anchor + Vector3.FORWARD})
+		_check(dummy.hp == dummy.max_hp and dummy.position == anchor and dummy.current_attack.is_empty(),
+			"boneco não sai do lugar, não revida e recupera a vida no treino")
 	main.queue_free()
 	await process_frame
 	print("Duelo: %d falha(s)." % failures)
@@ -216,7 +245,7 @@ func _task_encounter(session: Node, main: Node) -> void:
 	var duel: Node = main.active
 	duel.set_physics_process(false)
 	_check(duel.fight.boss.id == &"bruce" and duel.task != null and duel.task.id == &"Duelist"
-		and duel.models.cronos.asset == &"bruce" and duel.arena_view.arena_id == "dome", "Bruce e Duelist carregam modelo e arena próprios")
+		and duel.models.get("cronos", {}).get("asset") == &"bruce" and duel.arena_view.arena_id == "dome", "Bruce e Duelist carregam modelo e arena próprios")
 	var events: Array[Dictionary] = []
 	duel.encounter_feedback.connect(func(source: StringName, event: StringName, data: Dictionary) -> void:
 		events.append({"source": source, "kind": event, "data": data}))

@@ -1,18 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/wild_world.gd" id="1"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleBody"]
 radius = 0.39
 height = 1.8
-
-[sub_resource type="CapsuleMesh" id="Avatar"]
-radius = 0.33
-height = 1.73
-
-[sub_resource type="StandardMaterial3D" id="AvatarColor"]
-resource_local_to_scene = true
-albedo_color = Color(0.2, 0.29, 0.4, 1)
 
 [node name="MundoAberto" type="Node3D"]
 script = ExtResource("1")
@@ -26,11 +18,6 @@ floor_max_angle = 0.98
 [node name="Capsula" type="CollisionShape3D" parent="Jogador"]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleBody")
-
-[node name="Avatar" type="MeshInstance3D" parent="Jogador"]
-position = Vector3(0, 0.92, 0)
-material_override = SubResource("AvatarColor")
-mesh = SubResource("Avatar")
 
 [node name="Camera" type="Camera3D" parent="."]
 current = true

@@ -6,6 +6,8 @@ render_mode unshaded, fog_disabled;
 uniform sampler2DArray sheets_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray sheets_normal : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_sheets = false;
+uniform int material_override_id = -1;
+uniform vec4 material_tint : source_color = vec4(1.0);
 uniform int scene_style : hint_range(1, 2) = 2;
 uniform float ink_strength : hint_range(0.0, 2.0) = 1.0;
 varying vec3 world_position;
@@ -37,8 +39,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 p = world_position, n = normalize(world_normal), ns = n, base = COLOR.rgb;
-	int mt = int(floor(material_id + 0.5));
+	vec3 p = world_position, n = normalize(world_normal), ns = n, base = COLOR.rgb * material_tint.rgb;
+	int mt = material_override_id >= 0 ? material_override_id : int(floor(material_id + 0.5));
 	float ink = float(scene_style == 2);
 	float calm = smoothstep(0.70, 0.93, n.y) * (1.0 - smoothstep(0.08, 0.32, abs(p.y)));
 	float joint = 0.0;

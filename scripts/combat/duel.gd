@@ -10,13 +10,8 @@ const BLADE_WINDOWS := {
 	&"l1": Vector2(0.085, 0.22), &"l2": Vector2(0.075, 0.21), &"l3": Vector2(0.085, 0.22),
 	&"l4": Vector2(0.13, 0.26), &"heavy": Vector2(0.33, 0.48), &"riposte": Vector2(0.10, 0.52),
 }
-const Rig := preload("res://scripts/characters/rig.gd")
-const Sway := preload("res://scripts/characters/sway.gd")
-const Animator := preload("res://scripts/anim/pose_animator.gd")
-const Pose := preload("res://scripts/anim/pose.gd")
+const Visual := preload("res://scripts/characters/fighter_visual.gd")
 const Hero := preload("res://scripts/anim/hero_poses.gd")
-const HAIR_SHAPES := [&"HairSwayX", &"HairSwayY", &"HairSwayZ"]
-const HAIR_MORPH_METRES := 0.1
 const Options := preload("res://scripts/progress/options_store.gd")
 const AudioEngine := preload("res://scripts/audio/audio_engine.gd")
 
@@ -174,21 +169,35 @@ func _ground_probe(point: Vector3) -> Vector3:
 
 
 func _load_fighter(slot: String, id: StringName, figure: Variant, materials: ArtMaterials, poses: Hero) -> bool:
+	var story := session.read_data("data/story.json")
+	var boss := slot == "cronos"
+	var entry := {}
+	if boss:
+		var path := "data/boss_motion/%s.json" % id
+		if FileAccess.file_exists(SessionState.ASSETS + path):
+			entry = session.read_data(path)
+	var body := String(entry.get("body", figure if figure != null else id))
 	var asset := String(id)
 	var model := _load_scene(asset)
-	if model == null and (figure is String or figure is StringName):
-		asset = String(figure)
+	if model == null and body != asset:
+		asset = body
 		model = _load_scene(asset)
 	if model == null:
 		return false
 	add_child(model)
-	var data: Dictionary = _duel_assets.fighters.get(asset, {})
+	var spec: Dictionary = story.get("actors", {}).get(asset, {})
+	var body_data := session.read_data("data/boss_motion/models.json")
+	var data: Dictionary = _duel_assets.fighters.get(asset, body_data.get(body,
+		{"scale": spec.get("scale", 1.0)})) if not spec.get("procedural", false) else {"scale": spec.get("scale", 1.0)}
 	model.scale *= float(data.get("scale", 1.0))
-	_dress_fighter(model, materials, slot != "cronos")
+	Visual.dress(model, materials, not boss)
 	models[slot] = {"node": model, "anim": _animation_player(model), "action": &"", "asset": asset,
-		"loops": data.get("loops", ["idle", "run"]), "blade": data.get("blade", {})}
-	if slot != "cronos" and not data.is_empty():
-		return _setup_hero(models[slot], id, poses, data)
+		"loops": data.get("loops", ["idle", "run"]), "blade": data.get("blade", data.get("weapon", {}))}
+	if not boss:
+		var moves := StringName(data.get("moves", fight.trio.heroes[id].hero.get("moves", "") if fight.trio != null else "katana"))
+		entry = {"stance": poses.stance(id, moves), "style": poses.locomotion_style(id, moves), "clips": poses.clips(id, moves)}
+	if not entry.is_empty():
+		Visual.setup(models[slot], id, entry, data, fight.tune)
 	return true
 
 
@@ -396,78 +405,41 @@ func _animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _dress_fighter(model: Node3D, materials: ArtMaterials, hero: bool) -> void:
-	var fighter := materials.create_material(&"cel_fighter", {&"hero_photos": hero})
-	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		if mesh.mesh == null:
-			continue
-		for surface in mesh.mesh.get_surface_count():
-			var source := mesh.get_active_material(surface) as BaseMaterial3D
-			if source != null and source.albedo_texture != null:
-				var face := materials.create_material(&"cel_fighter", {
-					&"face_texture": source.albedo_texture, &"has_face_texture": true, &"body_folds": false,
-				})
-				face.next_pass = null
-				mesh.set_surface_override_material(surface, face)
-			else:
-				mesh.set_surface_override_material(surface, fighter)
-	var footprint := PlaneMesh.new()
-	footprint.size = Vector2(1.35, 1.05)
-	var shadow := MeshInstance3D.new()
-	shadow.name = "ContactShadow"
-	shadow.mesh = footprint
-	shadow.position.y = 0.018
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shadow.material_override = materials.create_material(&"contact_shadow")
-	model.add_child(shadow)
-
-
-func _setup_hero(model: Dictionary, id: StringName, poses: Hero, data: Dictionary) -> bool:
-	var node: Node3D = model.node
-	var skeleton := node.find_child("Skeleton3D", true, false) as Skeleton3D
-	var rest := Rig.skeleton_rest(skeleton) if skeleton != null else {}
-	var moves := StringName(data.get("moves", ""))
-	var clips := poses.clips(id, moves)
-	if not rest.has_all(Rig.BONES) or clips.is_empty():
-		return false
-	var animator := Animator.new(poses.stance(id, moves), poses.locomotion_style(id, moves))
-	animator.weight = true
-	animator.size = data.scale
-	animator.snap = fight.tune.anim.snap
-	var weapon := node.find_child("weapon", true, false) as Node3D
-	var hair := skeleton.get_node_or_null("body") as MeshInstance3D
-	var indices := PackedInt32Array()
-	if hair != null:
-		for shape in HAIR_SHAPES:
-			indices.append(hair.find_blend_shape_by_name(shape))
-	var anim: AnimationPlayer = model.anim
-	anim.stop()
-	anim.active = false
-	model.merge({"skeleton": skeleton, "rig": Rig.new(rest, data.scale, data.get("lift", 0.0)),
-		"animator": animator, "sway": Sway.new(id, fight.tune.hair), "clips": clips, "plant": {},
-		"weapon": weapon, "weapon_scale": weapon.scale if weapon != null else Vector3.ONE,
-		"hair": hair, "hair_indices": indices, "pose_cursor": 0.0})
-	return true
-
-
 func _update_view(dt: float, pose_dt: float = 0.0) -> void:
 	var extra := end_time if fight.result == &"defeat" else 0.0
 	if fight.trio == null:
 		var action := fight.player_action
 		var locomotion := action in [&"idle", &"run"]
-		_pose_hero(models.shinkai, {"position": fight.player_position + Vector3.UP * fight.player_altitude, "yaw": fight.player_yaw,
+		_animate_fighter("shinkai", {"position": fight.player_position + Vector3.UP * fight.player_altitude, "yaw": fight.player_yaw,
 			"action": action, "age": fight.player_age, "rate": fight.player_rate, "velocity": fight.velocity,
 			"locomotion": locomotion, "stance": &"move" if locomotion else action}, extra, pose_dt)
 	else:
 		for id in fight.hero_states:
 			var state: Dictionary = fight.hero_states[id]
-			if models[id].has("rig"):
-				_pose_hero(models[id], state, extra, pose_dt)
-			else:
-				_pose(id, state.position, state.yaw, state.action, state.age, state.rate, extra)
-	_pose("cronos", fight.boss_position + Vector3.UP * (fight.boss.altitude + fight.boss.leap_height), fight.boss_yaw, fight.boss_action, fight.boss_age, fight.boss_rate, end_time if fight.result == &"victory" else 0.0)
+			_animate_fighter(id, state, extra, pose_dt)
+	_animate_fighter("cronos", {
+		"position": fight.boss_position + Vector3.UP * (fight.boss.altitude + fight.boss.leap_height),
+		"yaw": fight.boss_yaw, "action": fight.boss_action, "age": fight.boss_age, "rate": fight.boss_rate,
+		"velocity": fight.boss.velocity, "locomotion": fight.boss.state == &"idle",
+		"stance": &"move" if fight.boss.state == &"idle" else fight.boss.state, "speed": 3.2,
+	}, end_time if fight.result == &"victory" else 0.0, pose_dt)
 	hud.update_values(fight, dt)
 	hud.update_objectives(task.objectives if task != null else {})
+
+
+func _animate_fighter(id: String, state: Dictionary, extra: float, dt: float) -> void:
+	var model: Dictionary = models.get(id, {})
+	if model.is_empty():
+		return
+	if not model.has("rig"):
+		_pose(id, state.position, state.yaw, state.action, state.age, state.rate, extra)
+		return
+	var frame := state.merged({"grounded": stage == &"fight" and state.position.y <= 0.0}, true)
+	if stage == &"intro":
+		frame.merge({"action": &"intro", "age": intro_time, "rate": 1.0, "locomotion": false}, true)
+	else:
+		frame.age += extra
+	Visual.animate(model, frame, fight.tune, dt)
 
 
 func _update_vfx(dt: float) -> void:
@@ -493,48 +465,6 @@ func _update_vfx(dt: float) -> void:
 	vfx.step(dt)
 
 
-func _pose_hero(model: Dictionary, state: Dictionary, extra: float, dt: float) -> void:
-	var node: Node3D = model.node
-	node.position = state.position
-	node.rotation.y = state.yaw
-	var animator: Animator = model.animator
-	var action: StringName = &"intro" if stage == &"intro" else state.action
-	var clip: Dictionary = {} if stage != &"intro" and state.locomotion else model.clips.get(action, {})
-	var cursor: float = intro_time if stage == &"intro" else (state.age + extra) * state.rate
-	if action != model.action or clip.is_empty() != animator.animation.is_empty() or (not clip.is_empty() and cursor < model.pose_cursor - 0.0001):
-		if clip.is_empty():
-			animator.stop()
-		else:
-			animator.play(clip, {"blend": 0.02} if model.action == &"" else {})
-	model.action = action
-	model.pose_cursor = cursor
-	if not clip.is_empty():
-		animator.rate = state.rate
-		animator.time = cursor - dt * animator.rate
-	var speed: float = fight.tune.player.run
-	var local_velocity := Basis(Vector3.UP, -float(state.yaw)) * Vector3(state.velocity)
-	var pose := animator.update(dt, local_velocity.x, local_velocity.z, speed)
-	var rig: Rig = model.rig
-	var grounded: bool = stage == &"fight" and state.position.y <= 0.0 and state.velocity.length() < fight.tune.plant.fast
-	var can_plant: bool = state.stance in [&"move", &"attack", &"l1", &"l2", &"l3", &"l4", &"heavy",
-		&"parry", &"parryHit", &"riposte", &"hurt", &"exec"]
-	pose = Pose.plant(model.plant, pose, state.position, state.yaw, rig.model_scale, dt, grounded and can_plant, fight.tune.plant.most)
-	if not rig.apply_pose(model.skeleton, pose, state.position, state.yaw, dt):
-		return
-	if model.weapon != null:
-		model.weapon.global_transform = rig.weapon.scaled_local(model.weapon_scale)
-	_pose_hair(model, rig.world("head"), dt)
-
-
-func _pose_hair(model: Dictionary, head: Transform3D, dt: float) -> void:
-	var sway: Sway = model.sway
-	var offset := head.basis.inverse() * sway.update(dt, head) / HAIR_MORPH_METRES
-	for axis in model.hair_indices.size():
-		var index: int = model.hair_indices[axis]
-		if index >= 0:
-			model.hair.set_blend_shape_value(index, offset[axis])
-
-
 func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, rate: float, extra: float) -> void:
 	var model: Dictionary = models[id]
 	var node: Node3D = model.node
@@ -545,7 +475,7 @@ func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, r
 	if anim == null:
 		return
 	if not anim.has_animation(action):
-		action = &"idle"
+		action = &"idle" if anim.has_animation(&"idle") else &"cena"
 		if not anim.has_animation(action):
 			return
 	if model.action != action:

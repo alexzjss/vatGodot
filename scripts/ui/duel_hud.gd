@@ -205,6 +205,8 @@ func update_values(fight: RefCounted, dt: float) -> void:
 	var phases := ["I", "II", "III", "IV"]
 	var step: int = fight.phase
 	phase.text = "%s  ·  %s" % [name_.to_upper(), phases[step] if step < phases.size() else str(step + 1)]
+	if fight.boss.id == &"dummy":
+		phase.text = "TREINO  ·  O boneco nunca revida"
 	react_time = maxf(0, react_time - dt)
 	if react_time <= 0:
 		feedback.text = ""

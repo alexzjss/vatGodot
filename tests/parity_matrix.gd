@@ -5,7 +5,7 @@ const ROOT := "res://assets/generated/"
 const COMMIT := "0d488df27261ab7819b9e170372f1e2eaa8a766b"
 const DATA_FILES := ["actors", "arenas", "chapters", "cronos", "duel", "moods", "roster", "scenes", "source", "story", "textures", "tuning"]
 const REFERENCE := {
-	"actors": "825e5361ed40e55ca167d96d82968f130acd14493a6869038667e02ea253f94c",
+	"actors": "6fe96fac4290ac49eec27d8e4beabd70c80c41b03a9680b33f0129a124521d56",
 	"arenas": "b67606ac5815d1887accf9eede3b149b7c5fe1f2f747b508ab0ded37c009d32a",
 	"chapters": "094c1a4183a5337c3fea622d20666a2d88b19d242afc4b390c219ccd6a4240c6",
 	"cronos": "030e9ba20b4fb803619299299c345837ce1beecf71cfda43046381d9548e2227",

@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export async function bakeStory({ dep, io, staging, source, chapters, scenes }) {
@@ -18,6 +18,8 @@ export async function bakeStory({ dep, io, staging, source, chapters, scenes }) 
     const { LOCAIS } = await server.ssrLoadModule('/src/story/atlas.js');
     const { Rig, BONES } = await server.ssrLoadModule('/src/characters/rig.js');
     const { NEUTRAL, Animator } = await server.ssrLoadModule('/src/anim/pose.js');
+    const { EASE } = await server.ssrLoadModule('/src/core/math.js');
+    const easing = new Map(Object.entries(EASE).map(([key, value]) => [value, key]));
     const { CALM } = await server.ssrLoadModule('/src/ui/palco.js');
     const R = await roster.loadRoster();
     const heroes = [...R.heroes, ...R.guests];
@@ -78,6 +80,31 @@ export async function bakeStory({ dep, io, staging, source, chapters, scenes }) 
       }
       if (key !== id) arenas[id] = arenas[key];
     }
+    const combat = Object.fromEntries(Object.entries(BOSSES).map(([id, boss]) => [id, {
+      body: roster.body(id), stance: boss.stance, style: boss.style, clips: boss.clips,
+    }]));
+    const serializeMotion = (_, value) => {
+      if (value && typeof value.f === 'function') {
+        const { f, ...key } = value;
+        return { ...key, ease: easing.get(f) };
+      }
+      return value;
+    };
+    const motionDir = join(staging, 'data', 'boss_motion');
+    await mkdir(motionDir, { recursive: true });
+    for (const [id, entry] of Object.entries(combat))
+      await writeFile(join(motionDir, id + '.json'), JSON.stringify(entry, serializeMotion));
+    const models = {};
+    for (const body of new Set([...heroes.map(roster.body), ...Object.values(combat).map(c => c.body)])) {
+      try {
+        const doc = await io.read(join(staging, 'fighters', body, 'model.glb'));
+        const { scale = 1, lift = 0, weapon } = doc.getRoot().listScenes()[0].getExtras();
+        models[body] = { scale, lift, weapon };
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+    }
+    await writeFile(join(motionDir, 'models.json'), JSON.stringify(models));
     return { actors, arenas, heroes, rivals, locations,
       routes: Object.fromEntries(Object.entries(ROUTES).map(([k, { boss, arena }]) => [k, { boss, arena }])) };
   } finally {

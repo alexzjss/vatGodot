@@ -105,6 +105,27 @@ func _run() -> void:
 	_check(session.route == &"combat" and captures.size() == 1 and captures[0].boss == &"orion" and captures[0].party == [&"kaizerluz"], "abertura completa entrega encontro a Session")
 	_check(main.active.models.has("kaizerluz") and main.active.models.get("cronos", {}).get("asset") == "orion"
 		and main.active.arena_view.arena_id == String(captures[0].arena), "duelo carrega herói, chefe e arena da campanha")
+	var duel: Node = main.active
+	duel._physics_process(2.5)
+	duel.fight.boss.wait = 60.0
+	for i in 180:
+		duel._update_view(0.0, 1.0 / 120.0)
+	for slot in ["kaizerluz", "cronos"]:
+		var fighter: Dictionary = duel.models.get(slot, {})
+		_check(fighter.has("rig") and not fighter.get("clips", {}).is_empty(), "rig e clipes procedurais: " + slot)
+		if not fighter.has("rig"):
+			continue
+		_check(fighter.animator.current.hang > 0.95, "braços soltos em repouso: " + slot)
+	duel.fight.queue_action(&"light")
+	duel.fight.step(1.0 / 120.0, Vector3.ZERO, false)
+	var orion_attack := StringName(duel.fight.boss.entry.attacks.keys()[0])
+	duel.fight.boss.start_attack(orion_attack)
+	duel._update_view(0.0, 1.0 / 120.0)
+	for slot in ["kaizerluz", "cronos"]:
+		var fighter: Dictionary = duel.models.get(slot, {})
+		var attack := &"l1" if slot == "kaizerluz" else orion_attack
+		_check(fighter.has("rig") and fighter.action == attack and not fighter.animator.animation.is_empty(),
+			"clipe de ataque aplicado ao lutador: " + slot)
 	session.finish_encounter(&"defeat")
 	_check(not flow.won.has(&"tutorial") and flow.retry() and captures.size() == 2 and not flow.waiting_for_scene, "derrota não salva; repetição sem abertura")
 	session.finish_encounter(&"victory")

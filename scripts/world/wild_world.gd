@@ -22,6 +22,8 @@ const Finds = preload("res://scripts/world/finds.gd")
 const Save = preload("res://scripts/world/save.gd")
 const Road = preload("res://scripts/world/road.gd")
 const TacMap = preload("res://scenes/world/tacmap.tscn")
+const Visual := preload("res://scripts/characters/fighter_visual.gd")
+const HeroPoses := preload("res://scripts/anim/hero_poses.gd")
 const YAW_OFFSET = PI / 8
 const HERO_COLOR = {"shinkai": Color("#334b69"), "thomas": Color("#635c3e"), "mikhail": Color("#655147")}
 const TOOLS = {"raio": "Descarga", "rifle": "Rifle de Caça", "carretel": "Carretel de Cobre",
@@ -33,12 +35,13 @@ const TOOLS = {"raio": "Descarga", "rifle": "Rifle de Caça", "carretel": "Carre
 @export_range(0, 2) var terrain_radius := 1
 
 @onready var player: CharacterBody3D = $Jogador
-@onready var avatar: MeshInstance3D = $Jogador/Avatar
 @onready var camera: Camera3D = $Camera
 @onready var lamp_light: OmniLight3D = $Lampiao
 @onready var prompt: Label = $Interface/Margem/Texto/Acao
 @onready var status: Label = $Interface/Margem/Texto/Estado
-@onready var player_material: StandardMaterial3D = avatar.material_override
+var avatar: Dictionary
+var avatar_id: StringName
+var _avatar_tune: Dictionary
 
 var task: Task
 var life := Life.new()
@@ -106,6 +109,7 @@ func _ready() -> void:
 		player.velocity = resume_state.velocity
 		resume_state = {}
 	_update_camera(1.0)
+	_update_avatar(0.0, Vector3.ZERO)
 	$Interface/Margem/Texto/Mapa.pressed.connect(_toggle_map)
 	if session != null:
 		for id in session.world_destination.get("places", []):
@@ -268,17 +272,19 @@ func _refresh_sky(p: Vector3) -> void:
 		return
 	var env: Environment = sky.get_child(0).environment
 	var sun: DirectionalLight3D = sky.get_child(1)
-	var palette := Weather.hour(hour)
-	var dome: ProceduralSkyMaterial = env.sky.sky_material
-	dome.sky_top_color = Color(palette.top[0], palette.top[1], palette.top[2])
-	dome.sky_horizon_color = Color(palette.hor[0], palette.hor[1], palette.hor[2])
-	dome.ground_horizon_color = dome.sky_horizon_color
-	sun.light_energy = lerpf(1.0, 0.22, Weather.dark(hour))
-	sun.rotation.y = TAU * hour
 	var climate := Ambience.climate(p.x, p.z, hour)
-	env.fog_density = 0.0006 * climate.mist + rain * 0.004
 	var options := Ambience.weathers(p.x, p.z)
 	rain = 0.65 if "rain" in options and fposmod(clock + 80, 220) > 165 else 0.0
+	Weather.update_light(env, sun, hour, climate.mist, rain)
+	Weather.update_scenery(terrain.get_meta(&"scenery_materials"), sun, hour, rain)
+	var under_roof := Land.covered(p.x, p.z)
+	sun.shadow_enabled = not under_roof
+	if under_roof:
+		sun.light_energy *= 0.28
+		env.ambient_light_color = env.ambient_light_color.lerp(Color("#b1a49b"), 0.5)
+	var dome := sky.get_node_or_null("Exterior") as SkyRig
+	if dome != null:
+		Weather.update_dome(dome, sun, hour)
 
 
 func _update_doors() -> void:
@@ -335,10 +341,7 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 	task.secrets.lamp.step(task.hero, task.state.items, p)
 	p = task.secrets.step(dt, p, {"night": darkness, "rain": rain, "time": hour}, travel.iron)
 	player.position = p
-	avatar.rotation.y = travel.yaw
-	avatar.rotation.x = -1.0 if travel.swimming else (-0.65 if travel.gliding else 0.0)
-	avatar.position.y = 2.13 if travel.mounted else 0.92
-	player_material.albedo_color = HERO_COLOR[task.hero]
+	_update_avatar(dt, player.get_real_velocity(), grounded)
 	lamp_light.visible = task.secrets.lamp.on
 	lamp_light.position = task.secrets.lamp.at + Vector3.UP * 0.9
 	task.allies.step(dt, task.hero, p, travel.yaw)
@@ -364,6 +367,62 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 	if _dirty and persistent:
 		task.save_game.persist()
 	_dirty = false
+
+
+func _update_avatar(dt: float, movement: Vector3, on_ground := false) -> void:
+	if avatar_id != StringName(task.hero):
+		avatar_id = StringName(task.hero)
+		if not avatar.is_empty():
+			remove_child(avatar.node)
+			avatar.node.queue_free()
+			avatar.clear()
+		if session == null:
+			return
+		var path := "res://assets/generated/duel/%s.glb" % avatar_id
+		if not ResourceLoader.exists(path, "PackedScene"):
+			return
+		var node := (load(path) as PackedScene).instantiate() as Node3D
+		add_child(node)
+		var data: Dictionary = session.read_data("data/duel.json").get("fighters", {}).get(String(avatar_id), {})
+		_avatar_tune = session.read_data("data/tuning.json").tune
+		node.scale *= float(data.get("scale", 1.0))
+		var players := node.find_children("*", "AnimationPlayer", true, false)
+		var anim := players.front() as AnimationPlayer if not players.is_empty() else null
+		var motions := HeroPoses.new()
+		var style := StringName(data.get("moves", ""))
+		var motion := {"stance": motions.stance(avatar_id, style), "style": motions.locomotion_style(avatar_id, style),
+			"clips": motions.clips(avatar_id, style)}
+		avatar = {"node": node, "anim": anim, "action": &""}
+		if not Visual.setup(avatar, avatar_id, motion, data, _avatar_tune):
+			node.queue_free()
+			avatar.clear()
+			return
+		avatar.animator.natural = true
+	if avatar.is_empty():
+		return
+	var travel = task.travel
+	var velocity := Vector3(movement.x, 0.0, movement.z)
+	var grounded: bool = on_ground and not (travel.mounted or travel.swimming or travel.gliding)
+	var action := &"idle"
+	if travel.mounted:
+		action = &"ride"
+	elif travel.gliding:
+		action = &"glide"
+	elif grounded and velocity.length_squared() > 0.04:
+		action = &"run"
+	if not grounded:
+		velocity = Vector3.ZERO
+	var lift: float = Travel.RIDE.seat if travel.mounted else (0.94 if travel.swimming else 0.0)
+	var locomotion := action in [&"idle", &"run"]
+	var age: float = avatar.pose_cursor + dt if avatar.action == action else 0.0
+	var frame := {"position": player.global_position + Vector3.UP * lift,
+		"yaw": travel.yaw, "action": action, "age": age, "rate": 1.0, "locomotion": locomotion,
+		"stance": &"move", "grounded": grounded, "velocity": velocity, "speed": Travel.ROAM.run}
+	if travel.swimming:
+		frame["tilt"] = 48.0
+	elif travel.gliding:
+		frame["tilt"] = 58.0
+	Visual.animate(avatar, frame, _avatar_tune, dt)
 
 
 func _update_camera(dt: float) -> void:

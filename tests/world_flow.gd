@@ -21,6 +21,26 @@ func _run() -> void:
 	var world: Node = main.active
 	_check(session.route == &"world" and world.task.zone == "land", "menu → mundo aberto")
 	world.persistent = false
+	var cell: Vector2i = world.scene_cell
+	var ground := world.terrain.get_node("Terreno_%d_%d/Malha" % [cell.x, cell.y]) as MeshInstance3D
+	var surface := ground.material_override as StandardMaterial3D
+	_check(surface.vertex_color_use_as_albedo and surface.albedo_texture != null and surface.uv1_world_triplanar,
+		"material do chão combina cores locais e textura sem emendas")
+	var cel_solid := false
+	for draw: MeshInstance3D in world.terrain.get_node("Cenario").find_children("*", "MeshInstance3D", true, false):
+		if draw.material_override is ShaderMaterial and draw.material_override.shader == ArtMaterials.SHADERS[&"cel_env"]:
+			cel_solid = true
+			break
+	_check(cel_solid, "sólidos do mundo usam o shader de cenário")
+	for id in ["shinkai", "thomas", "mikhail"]:
+		world.task.switch_hero(id)
+		world._update_avatar(0.0, Vector3.ZERO)
+		_check(world.avatar_id == StringName(id) and world.avatar.has("rig"), "modelo e rig no mundo: " + id)
+		if world.avatar.has("rig"):
+			var animator = world.avatar.animator
+			var previous: float = animator.phase
+			world._update_avatar(0.1, Vector3(0, 0, 5.5), true)
+			_check(animator.phase != previous, "marcha procedural no mundo: " + id)
 	var steps: int = world.steps
 	_press_map_key()
 	var chart: Control = world.tactical_map

@@ -177,6 +177,10 @@ func _stage() -> void:
 func _choose_arena() -> void:
 	var setup := {"mode": _opts.get("mode", &"duel"), "party": [StringName(_opts.get("hero", "shinkai"))],
 		"boss": &"cronos", "arena": &"courtyard"}
+	if setup.mode == &"training":
+		setup.boss = &"dummy"
+		open_screen(&"loading", {"party": setup.party, "done": Session.start_duel.bind(setup), "back": &"stage"})
+		return
 	if _opts.has("chapter"):
 		setup.chapter = _opts.chapter
 	if setup.mode == &"duel" and setup.party[0] == &"shinkai":

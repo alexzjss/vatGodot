@@ -22,8 +22,8 @@ static func _triangle_grid(heights: PackedFloat32Array, at: Vector2) -> ArrayMes
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
-	var earth := Color("#586044")
-	var rock := Color("#69615a")
+	var earth := Color("#a5ad80")
+	var rock := Color("#a19b8b")
 	var snow := Color("#aeb2ae")
 	var sand := Color("#998b6c")
 	vertices.resize(w * w)
@@ -45,6 +45,8 @@ static func _triangle_grid(heights: PackedFloat32Array, at: Vector2) -> ArrayMes
 			var color := earth.lerp(rock, smoothstep(0.1, 0.65, 1.0 - normal.y))
 			color = color.lerp(snow, smoothstep(85.0, 120.0, h) * 0.8)
 			colors[k] = color.lerp(sand, 1.0 - smoothstep(Land.WATER - 2, Land.WATER + 3, h))
+			if Land.covered(at.x + x, at.y + z):
+				colors[k] = Color("#918270")
 			if i < Land.CHUNK and j < Land.CHUNK:
 				indices.append_array([k, k + 1, k + w, k + 1, k + w + 1, k + w])
 	var arrays := []
@@ -67,10 +69,7 @@ static func chunk(cell: Vector2i, vegetation: bool = true) -> Node3D:
 	var draw := MeshInstance3D.new()
 	draw.name = "Malha"
 	draw.mesh = surface
-	var finish := StandardMaterial3D.new()
-	finish.vertex_color_use_as_albedo = true
-	finish.roughness = 0.93
-	draw.material_override = finish
+	draw.material_override = Props.surface("grass", Color.WHITE, true)
 	group.add_child(draw)
 	var body := StaticBody3D.new()
 	body.name = "Chao"
@@ -79,6 +78,8 @@ static func chunk(cell: Vector2i, vegetation: bool = true) -> Node3D:
 	Props.shape(body, surface.create_trimesh_shape())
 	if vegetation:
 		group.add_child(Trees.build(cell, corner))
+		if DisplayServer.get_name() != "headless":
+			Trees.grass(group, cell, corner)
 	if Globe.outside(corner.x + SPAN * 0.5, corner.y + SPAN * 0.5):
 		var sea := PlaneMesh.new()
 		sea.size = Vector2.ONE * SPAN
@@ -114,7 +115,10 @@ static func _passage_roof(group: Node3D, cells: Dictionary) -> void:
 				vertices.append(Vector3((i + d.x) * Land.STEP - Land.HALF, heights[k], (j + d.y) * Land.STEP - Land.HALF))
 			indices.append_array([start, start + 1, start + 2, start + 1, start + 3, start + 2])
 	if not vertices.is_empty():
-		var roof := Props.triangles(vertices, indices)
+		var normals := PackedVector3Array()
+		normals.resize(vertices.size())
+		normals.fill(Vector3.DOWN)
+		var roof := Props.triangles(vertices, indices, normals)
 		var cover := Props.mesh(group, roof, Vector3.ZERO, Color("#69615a"))
 		cover.name = "TetoDaPassagem"
 		var body := StaticBody3D.new()
@@ -135,7 +139,7 @@ static func _rocks(group: Node3D, body: StaticBody3D, cells: Dictionary) -> void
 			parts[stone[10]].append(Transform3D(basis, Vector3(stone[0], stone[1], stone[2])))
 	for i in parts.size():
 		var color := Color("#706e69") if i < 3 else Color("#9babb4")
-		Trees.batch(group, geometry, parts[i], color)
+		Trees.batch(group, geometry, parts[i], color, "rock")
 	for rock: Dictionary in BOULDER_SOLIDS:
 		if cells.has(chunk_at(rock.x, rock.z)):
 			var base := Land.ground(rock.x, rock.z)
@@ -206,6 +210,18 @@ static func _scenery(group: Node3D, cells: Dictionary, include_land_water: bool)
 		group.add_child(_water())
 	_rocks(dressing, body, cells)
 	_passage_roof(dressing, cells)
+	var materials := ArtMaterials.new()
+	group.set_meta(&"scenery_materials", materials)
+	var finishes := {}
+	for draw: MeshInstance3D in dressing.find_children("*", "MeshInstance3D", true, false):
+		var base := draw.material_override as StandardMaterial3D
+		if base != null and base.albedo_color.a == 1.0 and base.albedo_texture == null:
+			var key := [2 if draw.name == &"TetoDaPassagem" else 0, base.albedo_color]
+			if not finishes.has(key):
+				finishes[key] = materials.create_material(&"cel_env", {
+					&"material_override_id": key[0], &"material_tint": base.albedo_color.lightened(0.18),
+					&"scene_style": 1})
+			draw.material_override = finishes[key]
 
 
 static func build(cells: Array[Vector2i], time: float = 0.42) -> Node3D:
@@ -225,7 +241,9 @@ static func build(cells: Array[Vector2i], time: float = 0.42) -> Node3D:
 			Rect2(corner, Vector2.ONE * SPAN))
 	_scenery(group, selected, has_land)
 	var center := (Vector2(cells[0]) + Vector2.ONE * 0.5) * SPAN - Vector2.ONE * Land.HALF
-	group.add_child(Weather.build(center.x, center.y, time))
+	var sky := Weather.build(center.x, center.y, time)
+	group.add_child(sky)
+	Weather.update_scenery(group.get_meta(&"scenery_materials"), sky.get_child(1), time, 0.0)
 	return group
 
 

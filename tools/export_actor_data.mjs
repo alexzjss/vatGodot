@@ -29,9 +29,10 @@ export async function actorData(web, moves, fighters) {
   }
   const props = {};
   for (const [id, make] of Object.entries(PROPS)) {
-    const { geo, ...metadata } = make();
+    const { geo, spin, ...metadata } = make();
     props[id] = serialize(metadata);
     geo.dispose();
+    spin?.dispose();
   }
   return { forms: FORMA, heroes, props };
 }

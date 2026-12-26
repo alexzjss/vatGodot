@@ -38,27 +38,65 @@ static func build(x: float, z: float, time: float) -> Node3D:
 	var environment := Environment.new()
 	var palette := hour(time)
 	var climate := Ambience.climate(x, z, time)
-	var horizon := ProceduralSkyMaterial.new()
-	horizon.sky_top_color = _color(palette.top)
-	horizon.sky_horizon_color = _color(palette.hor)
-	horizon.ground_horizon_color = horizon.sky_horizon_color
-	horizon.ground_bottom_color = _color(palette.deep)
 	var dome := Sky.new()
-	dome.sky_material = horizon
+	dome.sky_material = ProceduralSkyMaterial.new()
 	environment.sky = dome
 	environment.background_mode = Environment.BG_SKY
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = _color(palette.shade)
-	environment.ambient_light_energy = 0.8
 	environment.fog_enabled = true
-	environment.fog_light_color = _color(palette.fog)
-	environment.fog_density = 0.0006 * climate.mist
 	ambient.environment = environment
 	world.add_child(ambient)
 	var sun := DirectionalLight3D.new()
-	sun.light_color = _color(palette.sun)
-	sun.rotation = Vector3(deg_to_rad(-38.0), TAU * time, 0)
-	sun.light_energy = lerpf(1.0, 0.22, dark(time))
+	update_light(environment, sun, time, climate.mist, 0.0)
 	sun.shadow_enabled = true
 	world.add_child(sun)
+	if DisplayServer.get_name() != "headless":
+		var rig := SkyRig.new()
+		rig.name = "Exterior"
+		world.add_child(rig)
+		var materials := ArtMaterials.new()
+		rig.build({"id": "wild", "sky": {"is_interior": false, "zenith": palette.top,
+			"horizon": palette.hor, "has_stars": dark(time) > 0.5, "has_moon": dark(time) > 0.5,
+			"ridge_height": 0.13}}, materials)
+		update_dome(rig, sun, time)
 	return world
+
+
+static func update_light(env: Environment, sun: DirectionalLight3D, time: float, mist: float, rain: float) -> void:
+	var palette := hour(time)
+	var night := dark(time)
+	var horizon := env.sky.sky_material as ProceduralSkyMaterial
+	horizon.sky_top_color = _color(palette.top).linear_to_srgb()
+	horizon.sky_horizon_color = _color(palette.hor).linear_to_srgb()
+	horizon.ground_horizon_color = horizon.sky_horizon_color
+	horizon.ground_bottom_color = _color(palette.deep).linear_to_srgb()
+	env.ambient_light_color = _color(palette.shade).linear_to_srgb().lerp(Color.WHITE, 0.46 * (1.0 - night))
+	env.ambient_light_energy = lerpf(0.85, 0.34, night)
+	env.fog_light_color = _color(palette.fog).linear_to_srgb()
+	env.fog_density = 0.0006 * mist + rain * 0.004
+	sun.light_color = _color(palette.sun).linear_to_srgb()
+	sun.rotation = Vector3(deg_to_rad(-38.0), TAU * time, 0)
+	sun.light_energy = lerpf(1.15, 0.20, night)
+
+
+static func update_dome(rig: SkyRig, sun: DirectionalLight3D, time: float) -> void:
+	var palette := hour(time)
+	var material := rig.dome.material_override as ShaderMaterial
+	material.set_shader_parameter(&"zenith", Vector3(palette.top[0], palette.top[1], palette.top[2]))
+	material.set_shader_parameter(&"horizon", Vector3(palette.hor[0], palette.hor[1], palette.hor[2]))
+	material.set_shader_parameter(&"sun_direction", sun.transform.basis.z)
+	material.set_shader_parameter(&"sun_color", Vector3(palette.sun[0], palette.sun[1], palette.sun[2]))
+	material.set_shader_parameter(&"has_sun", dark(time) <= 0.5)
+	material.set_shader_parameter(&"has_stars", dark(time) > 0.5)
+	material.set_shader_parameter(&"has_moon", dark(time) > 0.5)
+
+
+static func update_scenery(materials: ArtMaterials, sun: DirectionalLight3D, time: float, rain: float) -> void:
+	var palette := hour(time)
+	materials.set_stage({
+		"lights": [
+			{"role": "sun", "direction": -sun.transform.basis.z, "color": Vector3(palette.sun[0], palette.sun[1], palette.sun[2])},
+			{"role": "shade", "color": palette.shade}, {"role": "deep", "color": palette.deep},
+		],
+		"fog": {"color": palette.fog, "near": 34.0, "far": lerpf(480.0, 130.0, rain), "strength": 0.45},
+	})

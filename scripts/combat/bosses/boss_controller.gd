@@ -307,7 +307,12 @@ func tick(hero: Dictionary, allies := []) -> void:
 		reactions.step(self, STEP)
 	else:
 		_step_state(STEP)
-	position = _clamp_point(position + velocity * STEP, 0.7)
+	if mode == &"training" and entry.get("still", false):
+		velocity = Vector3.ZERO
+		if hp < 900.0:
+			hp = max_hp
+	else:
+		position = _clamp_point(position + velocity * STEP, 0.7)
 	if id == &"cronos":
 		hour.after_step(self)
 	if not over:

@@ -1,6 +1,28 @@
 extends RefCounted
 
 static var _materials: Dictionary = {}
+static var _surfaces: Dictionary = {}
+
+
+static func surface(texture: String, color := Color.WHITE, vertex_colors := false) -> StandardMaterial3D:
+	var key := [texture, color, vertex_colors]
+	if not _surfaces.has(key):
+		var finish := StandardMaterial3D.new()
+		finish.albedo_color = color
+		finish.vertex_color_use_as_albedo = vertex_colors
+		finish.roughness = 0.94
+		var path := "res://assets/generated/world/tex/%s" % texture
+		if ResourceLoader.exists(path + ".webp", "Texture2D"):
+			finish.albedo_texture = load(path + ".webp")
+			finish.uv1_triplanar = true
+			finish.uv1_world_triplanar = true
+			finish.uv1_scale = Vector3.ONE * 0.32
+			if ResourceLoader.exists(path + "_n.webp", "Texture2D"):
+				finish.normal_enabled = true
+				finish.normal_texture = load(path + "_n.webp")
+				finish.normal_scale = 0.55
+		_surfaces[key] = finish
+	return _surfaces[key]
 
 
 static func material(color: Color) -> StandardMaterial3D:

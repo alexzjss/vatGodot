@@ -19,7 +19,7 @@ static func in_chunk(cell: Vector2i) -> Array:
 	return _cells.get(cell, [])
 
 
-static func batch(group: Node3D, mesh: Mesh, transforms: Array, color: Color) -> void:
+static func batch(group: Node3D, mesh: Mesh, transforms: Array, color: Color, texture := "") -> void:
 	if transforms.is_empty():
 		return
 	var copies := MultiMesh.new()
@@ -30,8 +30,39 @@ static func batch(group: Node3D, mesh: Mesh, transforms: Array, color: Color) ->
 		copies.set_instance_transform(i, transforms[i])
 	var draw := MultiMeshInstance3D.new()
 	draw.multimesh = copies
-	draw.material_override = Props.material(color)
+	draw.material_override = Props.material(color) if texture.is_empty() else Props.surface(texture, color)
 	group.add_child(draw)
+
+
+static func grass(group: Node3D, cell: Vector2i, corner: Vector2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(cell)
+	var blades := SurfaceTool.new()
+	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 5:
+		var angle := TAU * i / 5.0
+		var along := Vector3(sin(angle), 0, cos(angle))
+		var across := Vector3(along.z, 0, -along.x)
+		for vertex: Vector3 in [along * 0.03 - across * 0.05, along * 0.03 + across * 0.05,
+			along * 0.20 + Vector3.UP * (0.34 + i * 0.035)]:
+			blades.set_normal(Vector3.UP)
+			blades.add_vertex(vertex)
+	var placements := []
+	for i in 1800:
+		var p := Vector2(rng.randf(), rng.randf()) * CELL_SIZE
+		var at := corner + p
+		var y := Land.ground(at.x, at.y)
+		if y < Land.WATER + 1.0 or Land.covered(at.x, at.y) or Land.normal(at.x, at.y).y < 0.87:
+			continue
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.5, 1.45))
+		placements.append(Transform3D(basis, Vector3(p.x, y, p.y)))
+	batch(group, blades.commit(), placements, Color("#68774b"), "grass")
+	if not placements.is_empty():
+		var grass_draw := group.get_child(-1) as MultiMeshInstance3D
+		var finish := grass_draw.material_override.duplicate() as StandardMaterial3D
+		finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+		grass_draw.material_override = finish
+		grass_draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func build(cell: Vector2i, local_origin: Vector2) -> Node3D:
@@ -71,24 +102,24 @@ static func build(cell: Vector2i, local_origin: Vector2) -> Node3D:
 	trunk.bottom_radius = 0.35
 	trunk.top_radius = 0.12
 	trunk.radial_segments = 6
-	batch(group, trunk, trunks, Color("#493c32"))
+	batch(group, trunk, trunks, Color("#73604d"), "bark")
 	var needle := CylinderMesh.new()
 	needle.height = 4.8
 	needle.top_radius = 0
 	needle.bottom_radius = 2.15
 	needle.radial_segments = 8
-	batch(group, needle, crowns[0], COLORS[0])
-	batch(group, needle, crowns[1], COLORS[1])
+	batch(group, needle, crowns[0], COLORS[0], "grass")
+	batch(group, needle, crowns[1], COLORS[1], "grass")
 	var twig := CylinderMesh.new()
 	twig.height = 3.7
 	twig.bottom_radius = 0.18
 	twig.top_radius = 0.05
 	twig.radial_segments = 5
-	batch(group, twig, crowns[2], COLORS[2])
+	batch(group, twig, crowns[2], COLORS[2], "bark")
 	var leaf := SphereMesh.new()
 	leaf.radius = 3.3
 	leaf.height = 4.1
 	leaf.radial_segments = 9
 	leaf.rings = 5
-	batch(group, leaf, crowns[3], COLORS[3])
+	batch(group, leaf, crowns[3], COLORS[3], "grass")
 	return group
