@@ -148,7 +148,8 @@ namespace VAT.Runtime.VerticalSlice
                 fighter.TryAttack(ComboInput.Heavy);
             if (fighter.HasBasicMotion)
             {
-                if (keyboard?.spaceKey.wasPressedThisFrame == true) fighter.TryJump();
+                if (keyboard?.spaceKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+                    fighter.TryJump();
                 if (keyboard?.leftShiftKey.wasPressedThisFrame == true || pad?.leftStickButton.wasPressedThisFrame == true)
                     fighter.TryDash();
                 if (keyboard != null && fighter.HasMikhailSkills)
@@ -320,7 +321,7 @@ namespace VAT.Runtime.VerticalSlice
                     "Tab / RB: trocar  •  F / A: levantar  •  Enter / Select: desistir se o trio cair");
             else
                 Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
-                    (Active.Fighter.HasBasicMotion ? "Espaço: pulo  •  Shift: dash  •  Ctrl: sprint  •  " : "") +
+                    (Active.Fighter.HasBasicMotion ? "Espaço / B: pulo  •  Shift: dash  •  Ctrl: sprint  •  " : "") +
                     "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco" +
                     (Active.Fighter.HasMikhailSkills ? "  •  1–6: habilidades" : ""));
         }
