@@ -17,6 +17,16 @@ namespace VAT.Editor
         private const string SceneFolder = Root + "/Scenes";
         private const string ShaderName = "VAT/AnimeCelLit";
         private static readonly string[] HeroNames = { "Shinkai", "Thomas", "Mikhail" };
+        private static readonly string[] CampaignHumanoids =
+        {
+            "caim", "dominik", "ekklai", "musashi", "mizu", "andromeda", "kenny", "snape", "homem_de_manto",
+            "newt", "oren_winchester", "barone", "rei_yamanaka", "seraphine", "john_cavaleiro_fantasma"
+        };
+        private static readonly string[] CampaignCreatures =
+        {
+            "fubuki", "cogumelo_golem", "dragao_filhote", "lobo_meianoite", "lobo_void",
+            "elemental_de_neve", "nightslasher", "john_montaria"
+        };
 
         [MenuItem("VAT/Bootstrap Vertical Slice Scene")]
         private static void Bootstrap()
@@ -82,7 +92,8 @@ namespace VAT.Editor
                 new Vector3(.26f, .30f, .25f), cloth, false);
             proxy.gameObject.SetActive(false);
             var templates = heroes.Select(hero => new DialogueStageDirector.ActorTemplate
-                { Id = hero.Id, Visual = hero.Visual.gameObject }).ToArray();
+                { Id = hero.Id, Visual = hero.Visual.gameObject })
+                .Concat(CreateCampaignTemplates(stage.transform, shader)).ToArray();
             var locations = prologues.Chapters.SelectMany((chapter, index) =>
             {
                 var backdrop = CreateStageBackdrop(stage.transform, shader, ground, rock, index);
@@ -117,6 +128,67 @@ namespace VAT.Editor
 
         private static T Load<T>(string path) where T : UnityEngine.Object =>
             AssetDatabase.LoadAssetAtPath<T>($"{Root}/{path}");
+
+        private static System.Collections.Generic.IEnumerable<DialogueStageDirector.ActorTemplate>
+            CreateCampaignTemplates(Transform stage, Shader shader)
+        {
+            var catalog = Anchor("Modelos da campanha", stage, Vector3.zero);
+            catalog.gameObject.SetActive(false);
+            return CampaignHumanoids.Select(id => CreateCampaignTemplate(id, false, catalog, shader))
+                .Concat(CampaignCreatures.Select(id => CreateCampaignTemplate(id, true, catalog, shader)))
+                .Where(template => template != null);
+        }
+
+        private static DialogueStageDirector.ActorTemplate CreateCampaignTemplate(string id, bool creature,
+            Transform catalog, Shader shader)
+        {
+            var folder = creature ? "Creatures" : "Humanoids";
+            var model = Load<GameObject>($"Art/Models/Campaign/{folder}/{id}.fbx");
+            if (model == null)
+            {
+                Debug.LogWarning($"VAT: FBX de campanha não encontrado: {id}.");
+                return null;
+            }
+            var actor = Anchor(id, catalog, Vector3.zero);
+            var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, actor);
+            foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
+                renderer.sharedMaterials = renderer.sharedMaterials
+                    .Select(slot => CreateCampaignMaterial(id, creature, shader, slot)).ToArray();
+            return new DialogueStageDirector.ActorTemplate { Id = id.Replace('_', '-'), Visual = actor.gameObject };
+        }
+
+        private static Material CreateCampaignMaterial(string id, bool creature, Shader shader, Material source)
+        {
+            var slot = source != null ? source.name : "Default";
+            var part = slot.Replace("VAT_Creature_", "").Replace("VAT_", "").Replace($"_{id}", "");
+            var map = part.ToLowerInvariant() switch
+            {
+                "cloth" => "Cloth", "lining" => "Lining", "trousers" => "Trousers",
+                "leather" => "Leather", "hair" => "Hair", "face" => "Face", "eyeiris" or "eyeextra" => "Iris",
+                "hide" => "Hide", "plate" => "Plate", "accent" when creature => "Accent", "glow" => "Glow",
+                _ => null
+            };
+            var directory = $"Art/Textures/Characters/Campaign/{id}";
+            var albedo = map != null ? Load<Texture2D>($"{directory}/{map}.png") : null;
+            var color = source != null && source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor")
+                : source != null && source.HasProperty("_Color") ? source.color : Color.gray;
+            if (albedo == null && source != null)
+            {
+                if (source.HasProperty("_BaseMap")) albedo = source.GetTexture("_BaseMap") as Texture2D;
+                else if (source.HasProperty("_MainTex")) albedo = source.GetTexture("_MainTex") as Texture2D;
+            }
+            var material = CreateMaterial(shader, $"Campaign {id} {SafeName(slot)}",
+                albedo != null ? Color.white : color, albedo);
+            var sdf = map == "Face" ? Load<Texture2D>($"{directory}/FaceSDF.png") : null;
+            material.SetTexture("_FaceSDF", sdf);
+            material.SetFloat("_UseFaceSDF", sdf != null ? 1 : 0);
+            material.SetFloat("_AlphaCutout", !creature && albedo != null &&
+                (part.StartsWith("Eye", StringComparison.Ordinal) || part == "FaceBrow") ? 1 : 0);
+            material.SetFloat("_OutlineEnabled", 1);
+            material.SetFloat("_OutlineWidth", creature ? .004f : .002f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
 
         private static void CreateLighting()
         {
