@@ -5,6 +5,7 @@ using UnityEngine.Animations;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 using VAT.Core.Skills;
+using VAT.Runtime.Combat;
 
 namespace VAT.Runtime.Skills
 {
@@ -267,20 +268,55 @@ namespace VAT.Runtime.Skills
             lastRoot = nextRoot;
             if (step.sqrMagnitude > 0)
             {
-                if (controller == null || !controller.enabled)
+                if (Current.RootMotion.TeleportsOrBlinks)
+                    Blink(step);
+                else if (controller == null || !controller.enabled)
                     transform.position += step;
-                else if (Current.RootMotion.TeleportsOrBlinks)
-                {
-                    controller.enabled = false;
-                    transform.position += step;
-                    controller.enabled = true;
-                }
                 else
                     controller.Move(step);
             }
 
             SamplePlayback();
             if (CurrentPhase != oldPhase) PhaseChanged?.Invoke(CurrentPhase);
+        }
+
+        private void Blink(Vector3 step)
+        {
+            const float clearance = .01f;
+            var distance = step.magnitude;
+            var direction = step / distance;
+            var padding = clearance;
+            RaycastHit[] hits;
+            if (controller != null)
+            {
+                var scale = controller.transform.lossyScale;
+                var radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+                var halfSegment = Mathf.Max(0, controller.height * Mathf.Abs(scale.y) * .5f - radius);
+                var center = controller.transform.TransformPoint(controller.center);
+                var segment = controller.transform.up * halfSegment;
+                // Sweep inside the skin so touching the ground does not start the cast overlapped.
+                var inset = Mathf.Min(controller.skinWidth + clearance, radius * .5f);
+                padding += inset;
+                hits = Physics.CapsuleCastAll(center + segment, center - segment, radius - inset,
+                    direction, distance + padding, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            }
+            else
+            {
+                hits = Physics.RaycastAll(transform.position, direction, distance + padding,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            }
+
+            foreach (var hit in hits)
+            {
+                if (hit.collider == null || hit.collider.transform.IsChildOf(transform) ||
+                    hit.collider.GetComponentInParent<FighterController>() != null) continue;
+                distance = Mathf.Min(distance, Mathf.Max(0, hit.distance - padding));
+            }
+            if (distance <= 0) return;
+            var wasEnabled = controller != null && controller.enabled;
+            if (wasEnabled) controller.enabled = false;
+            transform.position += direction * distance;
+            if (wasEnabled) controller.enabled = true;
         }
 
         private void StartFreeze(float duration)
