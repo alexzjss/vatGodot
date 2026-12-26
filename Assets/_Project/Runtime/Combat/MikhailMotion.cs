@@ -28,6 +28,11 @@ namespace VAT.Runtime.Combat
         [SerializeField] private Transform rightHand;
         [SerializeField] private Transform weaponCarry;
         [SerializeField] private float cannonImpact;
+        [SerializeField] private Material inkMaterial;
+        private InkEnergy cannonInk, chargeInk, wakazeInk;
+        private InkEnergy[] silverInk;
+        private readonly HashSet<InkEnergy> activeInk = new();
+        private Material runtimeInk;
         private Vector3 previousTip;
         private bool hasPreviousTip;
         private LineRenderer silverAura;
@@ -40,9 +45,8 @@ namespace VAT.Runtime.Combat
         private LineRenderer[] cannonSparks;
         private LineRenderer[] beamCoils;
         private LineRenderer[] beamRings;
-        private LineRenderer beamHalo;
-        private LineRenderer beamCore;
         private Light cinematicSun;
+        private Light chargeLight;
         private float sunIntensity;
         private readonly List<(GameObject Object, Mesh Mesh)> afterimages = new();
         private bool carryingWeapon;
@@ -56,6 +60,9 @@ namespace VAT.Runtime.Combat
         private FighterController fighter;
         private readonly Dictionary<string, float> durations = new();
         public bool HasSkills => hasSkills;
+        internal float CinematicTilt => acting && player != null && (current is Hound or Blade)
+            ? (current == Hound ? -10f : 8f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(player[current].normalizedTime)) : 0;
+        internal bool IsChargingCannon => acting && current == Cannon && player[Cannon].time < cannonImpact;
         public bool IsLanding => !acting && current == "Land" && Time.time < settleUntil;
 
         public void Configure(Animation animationPlayer, Animator controller, Transform modelPivot,
@@ -73,6 +80,8 @@ namespace VAT.Runtime.Combat
         private void Awake()
         {
             fighter = GetComponent<FighterController>();
+            if (hasSkills && inkMaterial == null && Shader.Find("VAT/Ink Energy") is { } shader)
+                inkMaterial = runtimeInk = new Material(shader);
             if (player == null && animator != null)
                 foreach (var clip in animator.runtimeAnimatorController.animationClips)
                     durations[clip.name] = clip.length;
@@ -102,6 +111,12 @@ namespace VAT.Runtime.Combat
             {
                 cinematicSun = RenderSettings.sun;
                 if (cinematicSun != null) sunIntensity = cinematicSun.intensity;
+                chargeLight = new GameObject("Reflexo da aura").AddComponent<Light>();
+                chargeLight.transform.SetParent(transform, false);
+                chargeLight.type = LightType.Point;
+                chargeLight.color = InkEnergy.Ice;
+                chargeLight.range = 2.8f;
+                chargeLight.intensity = 0;
             }
             return duration;
         }
@@ -266,6 +281,8 @@ namespace VAT.Runtime.Combat
             cannonImpact = impact;
         }
 
+        public void SetInkMaterial(Material material) => inkMaterial = material;
+
         public void ResetBladeTrail()
         {
             if (trail != null) trail.Clear();
@@ -287,8 +304,12 @@ namespace VAT.Runtime.Combat
             if (carryingWeapon)
                 weaponSocket.SetPositionAndRotation(weaponCarry.position, weaponCarry.rotation);
             if (trail == null) return;
-            if (acting && current == Wakaze && player[Wakaze].time < .31f && trail.sharedMaterial != null)
-                ChargeWakaze(player[Wakaze].time / .31f);
+            if (acting && current == Wakaze && trail.sharedMaterial != null)
+            {
+                float time = player[Wakaze].time;
+                if (time < .31f) ChargeWakaze(time / .31f);
+                else PaintChargeLight(leftHand.position, 4 * (1 - Mathf.InverseLerp(.31f, .60f, time)));
+            }
             if (rightForearm != null && !carryingWeapon &&
                 (!hasSkills || (current != Wakaze && Array.IndexOf(SkillNames, current) < 0)))
                 KeepBladeAhead(weaponSocket, rightForearm);
@@ -383,6 +404,15 @@ namespace VAT.Runtime.Combat
         {
             if (cinematicSun != null) cinematicSun.intensity = sunIntensity;
             cinematicSun = null;
+            if (chargeLight != null) Destroy(chargeLight.gameObject);
+            chargeLight = null;
+        }
+
+        private void PaintChargeLight(Vector3 origin, float strength)
+        {
+            if (chargeLight == null) return;
+            chargeLight.transform.position = origin;
+            chargeLight.intensity = strength;
         }
 
         public void EmitWind(string skill, Vector3 direction, Vector3 target, float damage)
@@ -400,9 +430,8 @@ namespace VAT.Runtime.Combat
             {
                 case Hound:
                     trail.emitting = true;
-                    var slash = Ribbon(Hound, 2, .12f, .15f);
-                    slash.SetPosition(0, weaponSocket.position);
-                    slash.SetPosition(1, trail.transform.position);
+                    if (inkMaterial != null)
+                        StartCoroutine(PaintedCut(weaponSocket.position, trail.transform.position, direction));
                     StartCoroutine(Sparks(Hound, trail.transform.position, direction * 3, 14, .23f, 1));
                     break;
                 case Blade:
@@ -417,12 +446,9 @@ namespace VAT.Runtime.Combat
                     break;
                 case Cannon:
                     ClearCannonCharge();
-                    if (rightHand != null)
+                    if (rightHand != null && inkMaterial != null)
                     {
-                        beamHalo = Ribbon(Cannon, 2, .46f, CannonBeamDuration);
-                        beamCore = Ribbon(Cannon, 2, .16f, CannonBeamDuration);
-                        beamCore.startColor = new Color(1, 1, 1, .95f);
-                        beamCore.endColor = new Color(.85f, 1, 1, .9f);
+                        cannonInk = NewInk(79, Cannon);
                         beamCoils = new[] { Ribbon(Cannon, 97, .04f, 0), Ribbon(Cannon, 97, .066f, 0) };
                         beamRings = new LineRenderer[5];
                         for (int i = 0; i < beamRings.Length; i++) beamRings[i] = Ribbon(Cannon, 41, .065f, 0);
@@ -444,24 +470,21 @@ namespace VAT.Runtime.Combat
         private IEnumerator WindBlade(Vector3 start, Vector3 direction, Vector3 axis, Vector3 tangent)
         {
             const float duration = .38f;
-            var ribbon = Ribbon(Blade, 17, .14f, duration);
-            var core = Ribbon(Blade, 17, .04f, duration);
-            var echo = Ribbon(Blade, 17, .068f, duration);
-            core.startColor = new Color(.83f, 1, 1, 1);
-            for (float elapsed = 0; elapsed < duration && ribbon != null; elapsed += Time.deltaTime)
+            var main = NewInk(57, Blade);
+            var echo = NewInk(41, Blade);
+            for (float elapsed = 0; elapsed < duration && main != null; elapsed += Time.deltaTime)
             {
-                for (int i = 0; i < ribbon.positionCount; i++)
-                {
-                    float arc = i / (float)(ribbon.positionCount - 1) * 2 - 1;
-                    var point = start + direction * (elapsed * 16) + axis * (arc * .67f)
-                        + tangent * (-.55f * arc * arc);
-                    ribbon.SetPosition(i, point);
-                    core.SetPosition(i, point);
-                    echo.SetPosition(i, point - (direction * .31f + tangent * .17f) * Mathf.Clamp01(elapsed * 18));
-                }
-                ribbon.widthMultiplier = core.widthMultiplier = echo.widthMultiplier = 1 - elapsed / duration;
+                var basePoint = start + direction * (elapsed * 16);
+                float fade = 1 - elapsed / duration;
+                Vector3 Crescent(float f) => basePoint + axis * (Mathf.Sin((f - .5f) * Mathf.PI) * 1.35f)
+                    + tangent * ((Mathf.Sin(Mathf.PI * f) - 1) * .77f);
+                main.Paint(Crescent, f => Mathf.Sin(Mathf.PI * f) * .28f * fade, elapsed, fade);
+                echo.Paint(f => Crescent(f) - direction * .42f + tangent * .20f,
+                    f => Mathf.Sin(Mathf.PI * f) * .13f * fade, elapsed + .17f, fade * .85f);
                 yield return null;
             }
+            DisposeInk(ref main);
+            DisposeInk(ref echo);
         }
 
         private void UpdateCannon(AnimationState state)
@@ -481,24 +504,20 @@ namespace VAT.Runtime.Combat
             AimPalm(rightHand, center - spread, Vector3.Slerp(spread.normalized, transform.forward, open),
                 transform.right - transform.up, weight);
 
-            if (time >= cannonImpact || beamCore != null)
+            if (time >= cannonImpact || cannonInk != null)
             {
                 ClearCannonCharge();
-                if (beamCore != null && beamHalo != null)
+                if (cannonInk != null)
                 {
                     var elapsed = Mathf.Max(0, time - cannonImpact);
                     var fade = 1 - Mathf.InverseLerp(.49f, CannonBeamDuration, elapsed);
-                    beamHalo.startWidth = .12f * fade;
-                    beamCore.startWidth = .055f * fade;
-                    beamHalo.endWidth = (.46f + .05f * Mathf.Sin(elapsed * 46)) * fade;
-                    beamCore.endWidth = .16f * fade;
                     var muzzle = (leftHand.position + rightHand.position) * .5f +
                         (leftHand.forward + rightHand.forward).normalized * .06f;
-                    var end = muzzle + transform.forward * 16;
-                    beamHalo.SetPosition(0, muzzle);
-                    beamHalo.SetPosition(1, end);
-                    beamCore.SetPosition(0, muzzle);
-                    beamCore.SetPosition(1, end);
+                    PaintChargeLight(muzzle, 5 * fade);
+                    float reach = Mathf.Lerp(2, 16, Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .08f)));
+                    var end = muzzle + transform.forward * reach;
+                    cannonInk.Paint(f => Vector3.Lerp(muzzle, end, f) + transform.up * (.08f * f * Mathf.Sin(f * 35 + elapsed * 42)),
+                        f => (.13f + Mathf.Sin(f * Mathf.PI * .86f) * .45f) * fade, elapsed, fade);
                     for (int coil = 0; coil < beamCoils.Length; coil++)
                         for (int i = 0; i < beamCoils[coil].positionCount; i++)
                         {
@@ -513,12 +532,13 @@ namespace VAT.Runtime.Combat
                     {
                         float distance = elapsed * 31 - ring * 3.2f;
                         var wave = beamRings[ring];
-                        wave.enabled = distance > 0 && distance < 16 && fade > .001f;
+                        wave.enabled = distance > 0 && distance < reach && fade > .001f;
                         if (!wave.enabled) continue;
                         wave.widthMultiplier = fade * (1 - distance / 16);
                         Circle(wave, muzzle + transform.forward * distance, transform.right, Vector3.up, .25f + distance * .048f);
                     }
                 }
+                else PaintChargeLight(leftHand.position, 0);
                 return;
             }
             if (trail == null || trail.sharedMaterial == null) return;
@@ -533,8 +553,11 @@ namespace VAT.Runtime.Combat
             }
             var charge = Mathf.Clamp01(time / cannonImpact);
             var focus = (leftHand.position + rightHand.position) * .5f;
+            PaintChargeLight(focus, 3.2f * charge);
             var radius = Mathf.Lerp(.022f, .137f, charge) * (1 + .12f * Mathf.Sin(time * 40));
             DrawOrb(cannonOrb, focus, radius);
+            chargeInk ??= NewInk(55, Cannon);
+            DrawInkOrb(chargeInk, focus, radius * 1.19f, time);
             for (int i = 0; i < cannonSparks.Length; i++)
             {
                 var phase = Mathf.Repeat(time * (1.7f + charge) + i / (float)cannonSparks.Length, 1);
@@ -572,6 +595,7 @@ namespace VAT.Runtime.Combat
         {
             ClearLines(ref cannonOrb);
             ClearLines(ref cannonSparks);
+            DisposeInk(ref chargeInk);
         }
 
         private void ClearCannon()
@@ -579,9 +603,7 @@ namespace VAT.Runtime.Combat
             ClearCannonCharge();
             ClearLines(ref beamCoils);
             ClearLines(ref beamRings);
-            if (beamHalo != null) Destroy(beamHalo.gameObject);
-            if (beamCore != null) Destroy(beamCore.gameObject);
-            beamHalo = beamCore = null;
+            DisposeInk(ref cannonInk);
             if (!carryingWeapon) return;
             weaponSocket.SetLocalPositionAndRotation(weaponGripPosition, weaponGripRotation);
             carryingWeapon = false;
@@ -606,8 +628,9 @@ namespace VAT.Runtime.Combat
 
         private IEnumerator TornadoColumn(Vector3 ground)
         {
+            if (inkMaterial == null) yield break;
             const float life = .64f;
-            var rings = new[] { Ribbon(Tornado, 65, .15f, life), Ribbon(Tornado, 57, .085f, life), Ribbon(Tornado, 43, .05f, life) };
+            var rings = new[] { NewInk(79, Tornado), NewInk(67, Tornado), NewInk(57, Tornado) };
             var debris = new LineRenderer[20];
             for (int i = 0; i < debris.Length; i++) debris[i] = Ribbon(Tornado, 2, .04f, life);
             for (float t = 0; t < life && rings[0] != null; t += Time.deltaTime)
@@ -616,9 +639,13 @@ namespace VAT.Runtime.Combat
                 for (int i = 0; i < rings.Length; i++)
                 {
                     float spin = i == 1 ? -1 : 1;
-                    Spiral(rings[i], ground, 2.65f * Mathf.Sqrt(fade), .23f + i * .12f, .65f - i * .10f,
-                        spin * (t * 24 + i * 2.1f), spin);
-                    rings[i].widthMultiplier = fade;
+                    int layer = i;
+                    rings[i].Paint(f =>
+                    {
+                        float a = spin * (f * (11 + layer * 1.8f) + t * 24 + layer * 2.1f);
+                        float radius = .25f + f * (.8f - layer * .15f);
+                        return ground + new Vector3(Mathf.Cos(a) * radius, f * 2.65f * Mathf.Sqrt(fade), Mathf.Sin(a) * radius);
+                    }, f => (.15f - layer * .027f) * Mathf.Sin(f * Mathf.PI) * fade, t, fade);
                 }
                 for (int i = 0; i < debris.Length; i++)
                 {
@@ -632,6 +659,7 @@ namespace VAT.Runtime.Combat
                 }
                 yield return null;
             }
+            for (int i = 0; i < rings.Length; i++) DisposeInk(ref rings[i]);
         }
 
         private void ChargeWakaze(float progress)
@@ -640,7 +668,12 @@ namespace VAT.Runtime.Combat
             {
                 Ribbon(Wakaze, 25, .035f, 0), Ribbon(Wakaze, 25, .035f, 0), Ribbon(Wakaze, 25, .035f, 0)
             };
-            DrawOrb(wakazeOrb, leftHand.position + leftHand.forward * .075f, Mathf.Lerp(.025f, .19f, progress));
+            var center = leftHand.position + leftHand.forward * .075f;
+            PaintChargeLight(center, 3.4f * progress);
+            float radius = Mathf.Lerp(.025f, .19f, progress);
+            DrawOrb(wakazeOrb, center, radius);
+            wakazeInk ??= NewInk(55, Wakaze);
+            DrawInkOrb(wakazeInk, center, radius, progress);
         }
 
         private static void DrawOrb(LineRenderer[] lines, Vector3 center, float radius)
@@ -654,7 +687,11 @@ namespace VAT.Runtime.Combat
                 }
         }
 
-        private void ClearWakaze() => ClearLines(ref wakazeOrb);
+        private void ClearWakaze()
+        {
+            ClearLines(ref wakazeOrb);
+            DisposeInk(ref wakazeInk);
+        }
 
         private void ClearLines(ref LineRenderer[] lines)
         {
@@ -680,6 +717,7 @@ namespace VAT.Runtime.Combat
             StartCoroutine(ShockRings(Wakaze, center, transform.forward, Vector3.up, 1.6f, .43f, 2));
             StartCoroutine(Sparks(Wakaze, center, transform.forward * 2.4f, 25, .43f, 1.6f));
             StartCoroutine(WindDome(center));
+            StartCoroutine(InkImpact(center));
             if (fighter.TryFindGround(center, out var floor))
                 StartCoroutine(ShockRings(Wakaze, floor + Vector3.up * .025f, Vector3.right, Vector3.forward, 2.65f, .46f, 3));
         }
@@ -704,8 +742,9 @@ namespace VAT.Runtime.Combat
 
         private IEnumerator WindDome(Vector3 center)
         {
+            if (inkMaterial == null) yield break;
             const float life = .32f;
-            var layers = new[] { Ribbon(Wakaze, 65, .15f, life), Ribbon(Wakaze, 65, .083f, life), Ribbon(Wakaze, 65, .052f, life) };
+            var layers = new[] { NewInk(55, Wakaze), NewInk(55, Wakaze), NewInk(55, Wakaze) };
             for (float t = 0; t < life && layers[0] != null; t += Time.deltaTime)
             {
                 float phase = t / life;
@@ -714,11 +753,13 @@ namespace VAT.Runtime.Combat
                 {
                     float yaw = i * Mathf.PI / layers.Length + t * 4;
                     var axis = new Vector3(Mathf.Cos(yaw), 0, Mathf.Sin(yaw));
-                    Circle(layers[i], center, axis, Vector3.up * .8f, reach * (1 - i * .087f), Mathf.PI);
-                    layers[i].widthMultiplier = 1 - phase;
+                    float radius = reach * (1 - i * .087f);
+                    layers[i].Paint(f => center + radius * (axis * Mathf.Cos(f * Mathf.PI) +
+                        Vector3.up * (.8f * Mathf.Sin(f * Mathf.PI))), f => Mathf.Sin(f * Mathf.PI) * .19f * (1 - phase), t, 1 - phase);
                 }
                 yield return null;
             }
+            for (int i = 0; i < layers.Length; i++) DisposeInk(ref layers[i]);
         }
 
         private void UpdateSilver()
@@ -726,6 +767,7 @@ namespace VAT.Runtime.Combat
             if (!fighter.IsSilver)
             {
                 if (silverAura != null) silverAura.enabled = silverAuraRight.enabled = silverGlow.enabled = false;
+                ClearSilverInk();
                 return;
             }
             if (silverAura == null)
@@ -739,6 +781,25 @@ namespace VAT.Runtime.Combat
             Spiral(silverAuraRight, rightFoot.position, .16f, .13f, .03f, -Time.time * 4.2f);
             silverGlow.SetPosition(0, weaponSocket.position);
             silverGlow.SetPosition(1, trail.transform.position);
+            if (inkMaterial == null) return;
+            if (silverInk == null)
+            {
+                silverInk = new InkEnergy[11];
+                for (int i = 0; i < silverInk.Length; i++) silverInk[i] = NewInk(23, Silver);
+            }
+            for (int i = 0; i < silverInk.Length - 1; i++)
+            {
+                float age = Time.time;
+                float angle = i * 2.39996f;
+                var foot = i % 2 == 0 ? leftFoot.position : rightFoot.position;
+                var radial = transform.right * Mathf.Cos(angle) + transform.forward * Mathf.Sin(angle);
+                float height = .65f + .83f * Mathf.Abs(Mathf.Sin(age * 7 + angle));
+                silverInk[i].Paint(f => foot + radial * (.075f + f * .25f) +
+                    transform.right * (.16f * f * Mathf.Sin(f * 7 + age * 9 + angle)) + Vector3.up * (f * height),
+                    f => (.047f + .12f * Mathf.Sin(f * Mathf.PI)) * (1 - f), age, .86f);
+            }
+            silverInk[silverInk.Length - 1].Paint(f => Vector3.Lerp(weaponSocket.position, trail.transform.position, f),
+                f => .043f * (1 - f), Time.time, 1);
         }
 
         private static void Spiral(LineRenderer ribbon, Vector3 center, float height, float radius,
@@ -782,7 +843,15 @@ namespace VAT.Runtime.Combat
         private IEnumerator Sparks(string label, Vector3 center, Vector3 drift, int count, float life, float spread)
         {
             var sparks = new LineRenderer[count];
-            for (int i = 0; i < count; i++) sparks[i] = Ribbon(label, 2, .034f, life);
+            for (int i = 0; i < count; i++)
+            {
+                sparks[i] = Ribbon(label, 2, .034f, life);
+                if (label is Hound or Blade or Wakaze)
+                {
+                    sparks[i].startColor = InkEnergy.Gold;
+                    sparks[i].endColor = i % 3 == 0 ? InkEnergy.White : new Color(1, .27f, .05f, .94f);
+                }
+            }
             for (float t = 0; t < life && sparks[0] != null; t += Time.deltaTime)
             {
                 float phase = t / life;
@@ -813,8 +882,88 @@ namespace VAT.Runtime.Combat
             return effect;
         }
 
+        private InkEnergy NewInk(int samples, string label)
+        {
+            if (inkMaterial == null) return null;
+            var ribbon = new InkEnergy(transform, inkMaterial, samples, label);
+            activeInk.Add(ribbon);
+            return ribbon;
+        }
+
+        private void DisposeInk(ref InkEnergy ribbon)
+        {
+            if (ribbon == null) return;
+            if (activeInk.Remove(ribbon)) ribbon.Dispose();
+            ribbon = null;
+        }
+
+        private void ClearSilverInk()
+        {
+            if (silverInk == null) return;
+            for (int i = 0; i < silverInk.Length; i++) DisposeInk(ref silverInk[i]);
+            silverInk = null;
+        }
+
+        private IEnumerator PaintedCut(Vector3 hilt, Vector3 tip, Vector3 direction)
+        {
+            var cut = NewInk(65, Hound);
+            var axis = tip - hilt;
+            var sideways = Vector3.Cross(Vector3.up, axis.normalized) * axis.magnitude;
+            if (sideways.sqrMagnitude < .01f) sideways = Vector3.Cross(direction, axis.normalized) * axis.magnitude;
+            const float life = .24f;
+            for (float age = 0; age < life; age += Time.deltaTime)
+            {
+                float fade = 1 - age / life;
+                cut.Paint(f =>
+                {
+                    float a = f * 1.5f * Mathf.PI;
+                    return hilt + axis * Mathf.Cos(a) + sideways * Mathf.Sin(a) + Vector3.up * (.32f * Mathf.Sin(a * .8f));
+                }, f => .22f * Mathf.Sin(f * Mathf.PI) * fade, age, fade);
+                yield return null;
+            }
+            DisposeInk(ref cut);
+        }
+
+        private void DrawInkOrb(InkEnergy orb, Vector3 center, float radius, float age)
+        {
+            if (orb == null) return;
+            var camera = Camera.main;
+            var up = camera == null ? Vector3.up : camera.transform.up;
+            orb.Paint(f => center + up * ((f * 2 - 1) * radius), f =>
+                radius * Mathf.Sqrt(Mathf.Max(0, 1 - (f * 2 - 1) * (f * 2 - 1))) *
+                (.94f + .06f * Mathf.Sin(f * 32 + age * 43)), age, 1);
+        }
+
+        private IEnumerator InkImpact(Vector3 center)
+        {
+            if (inkMaterial == null) yield break;
+            var cuts = new InkEnergy[11];
+            for (int i = 0; i < cuts.Length; i++) cuts[i] = NewInk(i < 2 ? 31 : 13, Wakaze);
+            var camera = Camera.main;
+            var right = camera == null ? transform.right : camera.transform.right;
+            var up = camera == null ? Vector3.up : camera.transform.up;
+            const float life = .17f;
+            for (float age = 0; age < life; age += Time.unscaledDeltaTime)
+            {
+                float fade = 1 - age / life;
+                for (int i = 0; i < cuts.Length; i++)
+                {
+                    bool slash = i < 2;
+                    float angle = slash ? (i == 0 ? -.65f : .58f) : i * 2.39996f;
+                    var axis = right * Mathf.Cos(angle) + up * Mathf.Sin(angle);
+                    float reach = (.55f + 2.1f * Mathf.Clamp01(age / .08f)) * (slash ? 1 : .55f + (i % 4) * .16f);
+                    cuts[i].Paint(f => center + axis * (reach * (slash ? f * 2 - 1 : .38f + f)) +
+                        up * (.062f * Mathf.Sin(f * Mathf.PI * 4)),
+                        f => Mathf.Sin(f * Mathf.PI) * (slash ? .20f : .081f) * fade, age, fade, black: !slash);
+                }
+                yield return null;
+            }
+            for (int i = 0; i < cuts.Length; i++) DisposeInk(ref cuts[i]);
+        }
+
         private void OnDisable()
         {
+            StopAllCoroutines();
             foreach (var ghost in afterimages)
             {
                 Destroy(ghost.Object);
@@ -826,6 +975,14 @@ namespace VAT.Runtime.Combat
             wasAirborne = false;
             settleUntil = 0;
             ReturnToMovement();
+            ClearSilverInk();
+            foreach (var ribbon in activeInk) ribbon.Dispose();
+            activeInk.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            if (runtimeInk != null) Destroy(runtimeInk);
         }
     }
 }

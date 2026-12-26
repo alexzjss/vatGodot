@@ -14,6 +14,7 @@ namespace VAT.Runtime.Combat
         [SerializeField, Range(20, 100)] private float ultimateFov = 37;
 
         private Camera view;
+        private MikhailMotion motion;
         private Vector3 axis = Vector3.forward;
         private bool framed;
         private bool skipCloseUp;
@@ -24,6 +25,7 @@ namespace VAT.Runtime.Combat
         public void SetTargets(FighterController player, Transform lockTarget, float actorFocusHeight = 0.45f)
         {
             fighter = player;
+            motion = player == null ? null : player.GetComponent<MikhailMotion>();
             target = lockTarget;
             focusHeight = actorFocusHeight;
             framed = false;
@@ -39,8 +41,9 @@ namespace VAT.Runtime.Combat
             var flat = Vector3.ProjectOnPlane(separation, Vector3.up);
             if (flat.sqrMagnitude > 0.001f) axis = flat.normalized;
 
-            if (!fighter.IsInUltimate) skipCloseUp = false;
-            bool close = fighter.IsInUltimate && !skipCloseUp;
+            bool cinematic = fighter.IsInUltimate || (motion != null && motion.IsChargingCannon);
+            if (!cinematic) skipCloseUp = false;
+            bool close = cinematic && !skipCloseUp;
             var chest = source.position + Vector3.up * focusHeight;
             var focus = close || target == null ? chest :
                 Vector3.Lerp(chest, target.position + Vector3.up * (focusHeight + 0.10f), 0.4f);
@@ -52,6 +55,7 @@ namespace VAT.Runtime.Combat
             var blend = framed ? 1 - Mathf.Exp(-smoothing * Time.deltaTime) : 1;
             var point = Vector3.Lerp(transform.position, position, blend);
             var look = Quaternion.LookRotation(focus - point, Vector3.up);
+            if (motion != null) look *= Quaternion.AngleAxis(motion.CinematicTilt, Vector3.forward);
             transform.SetPositionAndRotation(point, Quaternion.Slerp(transform.rotation, look, blend));
             view.fieldOfView = Mathf.Lerp(view.fieldOfView, close ? ultimateFov : arenaFov, blend);
             framed = true;

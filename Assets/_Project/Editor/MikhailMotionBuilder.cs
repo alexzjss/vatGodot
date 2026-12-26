@@ -106,6 +106,18 @@ namespace VAT.Editor
                 library["Walk"].Speed, library["Run"].Speed, library["Sprint"].Speed);
             if (legacy)
             {
+                var inkShader = Shader.Find("VAT/Ink Energy");
+                if (inkShader != null)
+                {
+                    const string inkPath = Scenes + "/MikhailInkEnergy.mat";
+                    var ink = AssetDatabase.LoadAssetAtPath<Material>(inkPath);
+                    if (ink == null)
+                    {
+                        ink = new Material(inkShader);
+                        AssetDatabase.CreateAsset(ink, inkPath);
+                    }
+                    motionPlayer.SetInkMaterial(ink);
+                }
                 motionPlayer.SetRigBones(Palm(transforms, root, joints["haL"], "L"), joints["foR"],
                     Forefoot(root, joints["ftL"], "L"), Forefoot(root, joints["ftR"], "R"));
                 var carry = new GameObject("Weapon_Carry").transform;
