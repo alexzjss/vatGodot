@@ -1,4 +1,4 @@
-"""Dress and rig the TripoSR reconstructions on pixiv's CC0 VRoid male base."""
+"""Export modular characters and TripoSR outfits on pixiv's CC0 VRoid male base."""
 
 import argparse
 import json
@@ -16,15 +16,18 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from trio_hair import anime_hair
+from trio_anatomy import anatomy_surface, write_body_maps
+from trio_master_binding import bind_master
 
 CACHE = Path.home() / ".cache"
 MODELS = ROOT / "Assets/_Project/Art/Models"
+MASTER_RIGS = ROOT / "Assets/_Project/Art/Rigging/Presets"
 TEXTURES = ROOT / "Assets/_Project/Art/Textures/Characters"
 HEROES = {
     # Height, dress collar, wrist (lateral, height), elbow (lateral, height), skin tint.
-    "Shinkai": (1.83, 1.49, (.415, .93), (.322, 1.15), (.94, .73, .54)),
-    "Thomas": (1.85, 1.50, (.351, .94), (.278, 1.15), (.94, .77, .60)),
-    "Mikhail": (1.82, 1.47, (.426, .956), (.339, 1.13), (.87, .64, .48)),
+    "Shinkai": (1.83, 1.49, (.415, .93), (.322, 1.15), (240, 191, 152)),
+    "Thomas": (1.85, 1.50, (.351, .94), (.278, 1.15), (243, 200, 166)),
+    "Mikhail": (1.82, 1.47, (.426, .956), (.339, 1.13), (220, 165, 131)),
 }
 UNITY = {
     "hips": "Hips", "spine": "Spine", "chest": "Chest", "upperChest": "UpperChest",
@@ -69,6 +72,7 @@ def save_coords(mesh, coords):
 
 def clothes_rig(rig, anatomy, wrists, elbows):
     original = {bone.name: bone.matrix_local.copy() for bone in rig.data.bones}
+    segments = {}
     md_selection(rig)
     bpy.ops.object.mode_set(mode="EDIT")
     bones = rig.data.edit_bones
@@ -78,6 +82,23 @@ def clothes_rig(rig, anatomy, wrists, elbows):
         wrist = Vector((sign*wrists[0], .014, wrists[1]))
         elbow = Vector((sign*elbows[0], .002, elbows[1]))
         wrist_old = hand.head.copy()
+        shoulder = upper.head.copy()
+        elbow_old = lower.head.copy()
+        for name, start, end, new_end in (
+            (upper.name, shoulder, elbow_old, elbow),
+            (lower.name, elbow_old, wrist_old, wrist),
+        ):
+            new_start = shoulder if name == upper.name else elbow
+            axis, target = end-start, new_end-new_start
+            direction = axis.normalized()
+            scale = Matrix.Identity(3)
+            stretch = target.length/axis.length-1
+            for i in range(3):
+                for j in range(3):
+                    scale[i][j] += stretch*direction[i]*direction[j]
+            transform = (axis.rotation_difference(target).to_matrix() @ scale).to_4x4()
+            transform.translation = new_start - transform.to_3x3() @ start
+            segments[name] = transform
         turn = (wrist_old-lower.head).rotation_difference(wrist-elbow)
         hand_descendants = [hand, *hand.children_recursive]
         for bone in hand_descendants:
@@ -95,6 +116,7 @@ def clothes_rig(rig, anatomy, wrists, elbows):
     bpy.context.view_layer.update()
     change = {bone.name: bone.matrix_local @ original[bone.name].inverted()
               for bone in rig.data.bones if bone.name in original}
+    change.update(segments)
     names = [group.name for group in anatomy.vertex_groups]
     for vertex in anatomy.data.vertices:
         point = vertex.co.copy()
@@ -264,7 +286,7 @@ def eye_projection(obj, iris_slot):
 
 
 def ink_material(name, color=(1, 1, 1, 1), image=None, sdf=None, alpha=None,
-                 vertex_color=None, normal_map=None):
+                 vertex_color=None, normal_map=None, soft_shading=False):
     material = bpy.data.materials.new(name)
     material.diffuse_color = color
     material.use_nodes = True
@@ -286,7 +308,7 @@ def ink_material(name, color=(1, 1, 1, 1), image=None, sdf=None, alpha=None,
         normal_image.image = normal_map
         normal_map.colorspace_settings.name = "Non-Color"
         normal = nodes.new("ShaderNodeNormalMap")
-        normal.inputs["Strength"].default_value = .22
+        normal.inputs["Strength"].default_value = .65 if soft_shading else .22
         links.new(normal_image.outputs[0], normal.inputs["Color"])
         links.new(normal.outputs[0], diffuse.inputs["Normal"])
     converter = nodes.new("ShaderNodeShaderToRGB")
@@ -299,6 +321,10 @@ def ink_material(name, color=(1, 1, 1, 1), image=None, sdf=None, alpha=None,
     ramp.color_ramp.elements[1].position = .49
     ramp.color_ramp.elements[1].color = (1.08, 1.03, .98, 1)
     ramp.color_ramp.elements.new(.24).color = (.79, .70, .72, 1)
+    if soft_shading:
+        ramp.color_ramp.interpolation = "LINEAR"
+        ramp.color_ramp.elements[1].position = .38
+        ramp.color_ramp.elements[2].position = .82
     shade = ramp.outputs[0]
     if sdf:
         map_node = nodes.new("ShaderNodeTexImage")
@@ -383,7 +409,7 @@ def image_map(directory, name):
     return bpy.data.images.load(str(directory / f"{name}.png"), check_existing=True)
 
 
-def refine_face(mesh, materials, skin, mouth, hero):
+def refine_face(mesh, materials, skin, mouth, hero, seam):
     eyebands = {"EyeIris", "EyeWhite", "FaceEyelash", "FaceEyeline", "EyeExtra"}
     slots = {i for i, mat in enumerate(materials) if mat.name.split("_")[3] in eyebands}
     eye = {i for p in mesh.polygons if p.material_index in slots for i in p.vertices}
@@ -399,7 +425,7 @@ def refine_face(mesh, materials, skin, mouth, hero):
     if mesh.shape_keys:
         layers.extend(key.data for key in mesh.shape_keys.key_blocks)
     for layer in layers:
-        for i in skin_vertices | mouth_vertices:
+        for i in (skin_vertices | mouth_vertices) - seam.keys():
             p = layer[i].co
             x, y, z = p
             if y > .065:
@@ -426,13 +452,14 @@ def refine_face(mesh, materials, skin, mouth, hero):
     mesh.update()
 
 
-def anime_face(obj, directory, hero):
+def anime_face(obj, directory, hero, seam):
     mesh = obj.data
     old = list(mesh.materials)
     skin = next(i for i, mat in enumerate(old) if "_Face_00_SKIN" in mat.name)
     mouth = next(i for i, mat in enumerate(old) if "_FaceMouth_" in mat.name)
     iris = next(i for i, mat in enumerate(old) if "_EyeIris_" in mat.name)
-    refine_face(mesh, old, skin, mouth, hero)
+    refine_face(mesh, old, skin, mouth, hero, seam)
+    seam_normals = {tuple(mesh.vertices[index].co): normal for index, normal in seam.items()}
     painted = {i for i, mat in enumerate(old) if mat.name.split("_")[3] in {"FaceBrow", "EyeHighlight"}}
     bm = bmesh.new()
     bm.from_mesh(mesh)
@@ -472,6 +499,10 @@ def anime_face(obj, directory, hero):
         poly.use_smooth = True
         for loop in poly.loop_indices:
             point = mesh.vertices[mesh.loops[loop].vertex_index].co
+            key = tuple(point)
+            if key in seam_normals:
+                normals[loop] = seam_normals[key]
+                continue
             co = point-centered
             softened = Vector((co.x*.65, co.y*1.35, co.z*.4)).normalized()
             relief = max(.12, .70*exp(-(co.x/.049)**2-((point.z-1.568)/.055)**2))
@@ -571,12 +602,55 @@ def setup_base(base, hero, wrist, elbow):
     body = bmesh.new()
     body.from_mesh(anatomy.data)
     indices = {i for i, mat in enumerate(anatomy.data.materials) if "_Body_00_SKIN" in mat.name}
-    bmesh.ops.delete(body, geom=[v for v in body.verts if
-                    not any(p.material_index in indices for p in v.link_faces)], context="VERTS")
+    bmesh.ops.delete(body, geom=[f for f in body.faces if f.material_index not in indices],
+                     context="FACES")
     body.to_mesh(anatomy.data)
     body.free()
     clothes_rig(rig, anatomy, wrist, elbow)
     return rig, face, anatomy
+
+
+def match_neck(face, anatomy):
+    tree = kdtree.KDTree(len(anatomy.data.vertices))
+    for v in anatomy.data.vertices:
+        tree.insert(v.co, v.index)
+    tree.balance()
+    normals = anatomy.data.vertex_normals
+    seam, body_indices = {}, set()
+    for v in face.data.vertices:
+        point, index, distance = tree.find(v.co)
+        if distance > 1e-5:
+            continue
+        source = anatomy.data.vertices[index]
+        for g in list(v.groups):
+            face.vertex_groups[g.group].remove([v.index])
+        for g in source.groups:
+            name = anatomy.vertex_groups[g.group].name
+            group = face.vertex_groups.get(name) or face.vertex_groups.new(name=name)
+            group.add([v.index], g.weight, "REPLACE")
+        for layer in face.data.shape_keys.key_blocks if face.data.shape_keys else ():
+            layer.data[v.index].co = point
+        v.co = point
+        seam[v.index] = normals[index].vector.copy()
+        body_indices.add(index)
+    if not seam:
+        raise ValueError("No matching VRoid head/body seam in the rest pose")
+    return seam, body_indices
+
+
+def cover_baselayer(obj):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    obj.data.materials.append(ink_material("VAT_baselayer", (.035, .041, .055, 1)))
+    for z in (.77, 1.005):
+        bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], dist=.00001,
+                              plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    for poly in bm.faces:
+        p = poly.calc_center_median()
+        if abs(p.x) < .23 and .77 < p.z < 1.005:
+            poly.material_index = 1
+    bm.to_mesh(obj.data)
+    bm.free()
 
 
 def dress(hero, args):
@@ -584,7 +658,9 @@ def dress(hero, args):
     height, collar, wrists, elbows, skin_tint = HEROES[hero]
     directory = args.textures / hero
     rig, face, anatomy = setup_base(args.base, hero, wrists, elbows)
-    anime_face(face, directory, hero)
+    anatomy_surface(anatomy, rig, hero)
+    seam, neck_vertices = match_neck(face, anatomy)
+    anime_face(face, directory, hero, seam)
     shell, coords = reconstruction(args.inputs / f"{hero}-body.glb")
     bottom, top = coords.min(axis=0), coords.max(axis=0)
     middle = (bottom[0]+top[0])/2
@@ -627,18 +703,30 @@ def dress(hero, args):
             if (abs(vertex.co.x) > wrists[0]-.055 and wrists[1]-.20 < vertex.co.z < wrists[1]+.035
                 and sum(w.weight for w in vertex.groups if any(tag in fields[w.group] for tag in digit)) > .58)
             or inside_cuff(vertex.co) or (abs(vertex.co.x) < .068 and vertex.co.z > neck_base)}
-    remove_parts(anatomy, lambda i, _: i in keep)
+    outfit_skin = anatomy.copy()
+    outfit_skin.data = anatomy.data.copy()
+    bpy.context.scene.collection.objects.link(outfit_skin)
+    for poly in anatomy.data.polygons:
+        if neck_vertices.intersection(poly.vertices):
+            keep.update(poly.vertices)
+    remove_parts(outfit_skin, lambda i, _: i in keep, keep_minor=True)
     if hero == "Shinkai":
-        for vertex in anatomy.data.vertices:
-            if abs(vertex.co.x) < .068 and neck_base < vertex.co.z < collar+.018:
-                vertex.co.y -= .018*(1-(vertex.co.z-neck_base)/.034)
-        anatomy.data.update()
-    anatomy.name = f"{hero}_HandsNeck"
-    apply_ink(anatomy, ink_material("VAT_skin", (*skin_tint, 1)))
+        for vertex in outfit_skin.data.vertices:
+            if abs(vertex.co.x) < .068 and neck_base < vertex.co.z < 1.509:
+                t = (vertex.co.z-neck_base)/(1.509-neck_base)
+                vertex.co.y -= .018*(1-t)**2
+        outfit_skin.data.update()
+    anatomy.name = f"{hero}_Body"
+    outfit_skin.name = f"{hero}_OutfitSkin"
+    skin_map, body_normal = write_body_maps(directory, hero, skin_tint)
+    skin_material = ink_material("VAT_skin", image=skin_map, normal_map=body_normal, soft_shading=True)
+    apply_ink(anatomy, skin_material)
+    apply_ink(outfit_skin, skin_material)
+    cover_baselayer(anatomy)
 
     material = ink_material("VAT_ink", (.018, .013, .020, 1))
     material.use_backface_culling = True
-    outline(shell, material, .0025)
+    outfit_ink = outline(shell, material, .0025)
     outline(hair, material, .0009)
     # The library source faces +Y; scene previews and the existing trio face Blender -Y.
     rig.rotation_mode = "XYZ"
@@ -647,14 +735,26 @@ def dress(hero, args):
     for item in list(bpy.context.scene.objects):
         if item.type == "MESH" and item.parent != rig:
             bpy.data.objects.remove(item, do_unlink=True)
+    rig = bind_master(rig, args.master_rigs / f"VAT_Rig_{hero}.fbx")
+    rig.name = f"{hero}_Humanoid"
     for image in bpy.data.images:
         if image.source == "FILE" and not image.packed_file:
             image.pack()
+    outfit = (shell, outfit_ink, outfit_skin)
+    body = [item for item in rig.children if item.type == "MESH" and item not in outfit]
+    path = args.models / "Outfits"
+    path.mkdir(parents=True, exist_ok=True)
+    rig.data.pose_position = "REST"
+    export_fbx(path / f"Outfit_{hero}_Original.fbx", (rig, *outfit))
+    export_fbx(args.models / f"{hero}.fbx", (rig, *body))
+    rig.data.pose_position = "POSE"
+    for obj in outfit:
+        obj.hide_render = True
+        obj.hide_set(True)
     bpy.ops.wm.save_as_mainfile(filepath=str(args.blends / f"{hero}.blend"))
-    export_fbx(args.models / f"{hero}.fbx")
 
 
-def export_fbx(path):
+def export_fbx(path, selected=None):
     restored = []
     for material in bpy.data.materials:
         if not material.node_tree:
@@ -668,9 +768,14 @@ def export_fbx(path):
         original = surface.links[0].from_socket
         links.new(export.outputs[0], surface)
         restored.append((links, original, surface))
+    if selected is not None:
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in selected:
+            obj.select_set(True)
     try:
         result = bpy.ops.export_scene.fbx(
-            filepath=str(path), object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
+            filepath=str(path), use_selection=selected is not None,
+            object_types={"ARMATURE", "MESH"}, axis_forward="-Z", axis_up="Y",
             apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", use_mesh_modifiers=True,
             add_leaf_bones=False, bake_anim=False, path_mode="COPY", embed_textures=True)
         if "FINISHED" not in result:
@@ -678,8 +783,9 @@ def export_fbx(path):
     finally:
         for links, original, surface in restored:
             links.new(original, surface)
-    meshes = [obj.data for obj in bpy.context.scene.objects if obj.type == "MESH"]
-    bones = sum(len(obj.data.bones) for obj in bpy.context.scene.objects if obj.type == "ARMATURE")
+    objects = selected if selected is not None else bpy.context.scene.objects
+    meshes = [obj.data for obj in objects if obj.type == "MESH"]
+    bones = sum(len(obj.data.bones) for obj in objects if obj.type == "ARMATURE")
     print(f"{path.name}: {sum(len(m.vertices) for m in meshes)} vertices, "
           f"{sum(len(m.polygons) for m in meshes)} faces, {bones} bones", flush=True)
 
@@ -706,13 +812,19 @@ def main():
     parser.add_argument("--blends", type=Path, default=CACHE / "vat-trio-blend")
     parser.add_argument("--textures", type=Path, default=TEXTURES)
     parser.add_argument("--models", type=Path, default=MODELS)
-    parser.add_argument("--hero", action="append", choices=HEROES)
+    parser.add_argument("--master-rigs", type=Path, default=MASTER_RIGS)
+    parser.add_argument("--character", "--hero", action="append", choices=HEROES)
+    parser.add_argument("--skip-weapons", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    for hero in args.character or HEROES:
+        preset = args.master_rigs / f"VAT_Rig_{hero}.fbx"
+        if not preset.is_file():
+            parser.error(f"missing master preset: {preset}; see CHARACTER_PIPELINE.md")
     args.blends.mkdir(parents=True, exist_ok=True)
     args.models.mkdir(parents=True, exist_ok=True)
-    for hero in args.hero or HEROES:
+    for hero in args.character or HEROES:
         dress(hero, args)
-        if hero != "Thomas":
+        if not args.skip_weapons and hero != "Thomas":
             sword(hero, args)
 
 

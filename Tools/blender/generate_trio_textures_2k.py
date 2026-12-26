@@ -187,10 +187,10 @@ def export_vrm_details(base, output):
         metadata(path.with_suffix(".png.meta"))
 
 
-def generate(inputs, output, base):
+def generate(inputs, output, base, characters=None):
     output.mkdir(parents=True, exist_ok=True)
     export_vrm_details(base, output)
-    for hero in SKIN:
+    for hero in characters or SKIN:
         with Image.open(REPO / "Assets/_Project/Art/Concept" / f"{hero.lower()}_sheet.png") as drawing:
             sheet = Image.new("RGB", drawing.size, "white")
             sheet.paste(drawing, mask=drawing.getchannel("A"))
@@ -228,5 +228,6 @@ if __name__ == "__main__":
     parser.add_argument("--inputs", type=Path, default=CACHE / "vat-triposr-out/inputs")
     parser.add_argument("--output", type=Path, default=REPO / "Assets/_Project/Art/Textures/Characters")
     parser.add_argument("--base", type=Path, default=CACHE / "anime_base/Base_Male.vrm")
+    parser.add_argument("--character", action="append", choices=SKIN)
     args = parser.parse_args()
-    generate(args.inputs, args.output, args.base)
+    generate(args.inputs, args.output, args.base, args.character)
