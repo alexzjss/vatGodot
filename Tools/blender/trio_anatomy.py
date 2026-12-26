@@ -9,6 +9,7 @@ from character_texture_meta import metadata
 
 
 MASS = {"Shinkai": .78, "Thomas": 1.16, "Mikhail": 1.02}
+BUILD = {"Shinkai": .90, "Thomas": 1.14, "Mikhail": 1.04}
 WIDTH, HEIGHT = .62, 1.76
 
 
@@ -76,6 +77,58 @@ def anatomy_surface(body, rig, hero):
                 envelope = 4*t*(1-t)*np.exp(-((t-center)/width)**2)
                 vertex.co += weight.weight*radius*gain*MASS[hero]*envelope
     mesh.update()
+    project_body_uv(mesh)
+    mesh.normals_split_custom_set([Vector((0, 0, 0))]*len(mesh.loops))
+
+
+def strengthen_body(body, rig, hero):
+    mesh = body.data
+    scale = BUILD[hero]
+    bones, fields = rig.data.bones, [group.name for group in body.vertex_groups]
+    segments = {}
+    for side in "LR":
+        for part, child, mass in (
+            ("UpperArm", "LowerArm", .24), ("LowerArm", "Hand", .23),
+            ("UpperLeg", "LowerLeg", .19), ("LowerLeg", "Foot", .19),
+        ):
+            name = f"{part}_{side}"
+            start = bones[name].head_local
+            axis = bones[f"{child}_{side}"].head_local-start
+            segments[name] = start, axis, mass
+    for vertex in mesh.vertices:
+        point = vertex.co.copy()
+        x, y, z = point
+        width = abs(x)
+        if z < 1.48:
+            # Leave the neck ring untouched; grow the torso most at the deltoid and dorsal line.
+            neck_fade = min(1., (1.48-z)/.055)
+            side_fade = np.exp(-((max(0., width-.16))/.073)**2)
+            chest = bump(width, z, .132, 1.357, .109, .17)
+            shoulders = bump(width, z, .157, 1.415, .055, .052)
+            waist = bump(width, z, .091, 1.111, .062, .185)
+            growth = scale*neck_fade*side_fade
+            vertex.co.x += x*growth*(.125*chest+.105*shoulders+.10*waist)
+            front = y > .005
+            vertex.co.y += growth*((y-.005)*(.16*chest+.14*waist)
+                                   +(1 if front else -1)*.55*torso_relief(x, z, front, hero))
+        for group in vertex.groups:
+            segment = segments.get(fields[group.group])
+            if segment is None:
+                continue
+            start, axis, mass = segment
+            t = (point-start).dot(axis)/axis.length_squared
+            if 0 < t < 1:
+                radius = point-(start+t*axis)
+                # A broad muscle belly, with a gradual return to the joint circumference.
+                blend = min(1., t/.20, (1-t)/.30)
+                envelope = blend*blend*(3-2*blend)
+                vertex.co += radius*(group.weight*scale*mass*envelope)
+    mesh.update()
+    project_body_uv(mesh)
+    mesh.normals_split_custom_set([Vector((0, 0, 0))]*len(mesh.loops))
+
+
+def project_body_uv(mesh):
     uv = mesh.uv_layers.active
     for polygon in mesh.polygons:
         front = polygon.normal.y >= 0
@@ -83,7 +136,6 @@ def anatomy_surface(body, rig, hero):
             x, _, z = mesh.vertices[mesh.loops[index].vertex_index].co
             u = .25-x/(4*WIDTH) if front else .75+x/(4*WIDTH)
             uv.data[index].uv = (u, z/HEIGHT)
-    mesh.normals_split_custom_set([Vector((0, 0, 0))]*len(mesh.loops))
 
 
 def write_texture(directory, name, pixels, normal):
@@ -111,7 +163,7 @@ def write_body_maps(directory, hero, tint):
     pixels = np.ones((size, size, 4), dtype=np.float32)
     for i, relief in enumerate((front, back)):
         dz, dx = np.gradient(relief, HEIGHT/size, 2*WIDTH/h)
-        normals = np.stack((-dx*.35, -dz*.35, np.ones_like(dx)), axis=-1)
+        normals = np.stack((-dx*.58, -dz*.58, np.ones_like(dx)), axis=-1)
         normals /= np.linalg.norm(normals, axis=-1, keepdims=True)
         pixels[:, i*h:(i+1)*h, :3] = .5+.5*normals
     normal = write_texture(directory, "BodyNormal", pixels, True)
@@ -127,7 +179,7 @@ def write_body_maps(directory, hero, tint):
     chest = MASS[hero]*(.73*pec_line+.45*sternum+.53*clavicle+.24*abdomen+.34*obliques)
     spine = .50*bump(side, z, 0, 1.247, .021, .187)
     shoulder = .43*bump(side, z+.8*side, .086, 1.431, .069, .032)
-    warmth = np.array((.095, .17, .17), dtype=np.float32)
+    warmth = np.array((.113, .191, .185), dtype=np.float32)
     pixels[:, :h, :3] = base - chest[..., None]*warmth
     pixels[:, h:, :3] = base - (spine+shoulder)[..., None]*warmth
     if hero == "Mikhail":

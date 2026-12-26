@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from trio_hair import anime_hair
-from trio_anatomy import anatomy_surface, write_body_maps
+from trio_anatomy import anatomy_surface, strengthen_body, write_body_maps
 from trio_master_binding import bind_master
 
 CACHE = Path.home() / ".cache"
@@ -710,6 +710,7 @@ def dress(hero, args):
         if neck_vertices.intersection(poly.vertices):
             keep.update(poly.vertices)
     remove_parts(outfit_skin, lambda i, _: i in keep, keep_minor=True)
+    strengthen_body(anatomy, rig, hero)
     if hero == "Shinkai":
         for vertex in outfit_skin.data.vertices:
             if abs(vertex.co.x) < .068 and neck_base < vertex.co.z < 1.509:
