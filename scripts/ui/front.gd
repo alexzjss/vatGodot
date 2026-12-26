@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 var confirm: Button
+var world: Button
 var art: TextureRect
 
 
@@ -58,6 +59,17 @@ func _ready() -> void:
 		detail.anchor_top = 0.54
 		detail.anchor_bottom = 0.58
 		add_child(detail)
+		world = Button.new()
+		world.name = &"World"
+		world.text = "Mundo Aberto   ›"
+		world.add_theme_font_size_override(&"font_size", 38)
+		world.flat = true
+		world.anchor_left = 0.68
+		world.anchor_right = 0.92
+		world.anchor_top = 0.62
+		world.anchor_bottom = 0.74
+		world.pressed.connect(Session.start_world)
+		add_child(world)
 
 
 func _load_art(view: TextureRect, path: String) -> void:

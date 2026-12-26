@@ -18,6 +18,8 @@ const Ambience = preload("res://scripts/world/ambience.gd")
 const Data = preload("res://scripts/world/data.gd")
 const Finds = preload("res://scripts/world/finds.gd")
 const Save = preload("res://scripts/world/save.gd")
+const Road = preload("res://scripts/world/road.gd")
+const TacMap = preload("res://scenes/world/tacmap.tscn")
 const YAW_OFFSET = PI / 8
 const HERO_COLOR = {"shinkai": Color("#334b69"), "thomas": Color("#635c3e"), "mikhail": Color("#655147")}
 const TOOLS = {"raio": "Descarga", "rifle": "Rifle de Caça", "carretel": "Carretel de Cobre",
@@ -65,27 +67,61 @@ var camera_pitch := 0.38
 var _dirty := false
 var _shown_wire: Array = []
 var session: Node
+var resume_state := {}
+var encounter_result: StringName
+var tactical_map: Control
 
 
 func _ready() -> void:
 	session = get_node_or_null("/root/Session")
-	task = Task.new(save_path, session, persistent)
+	var spawn: Vector3
+	if resume_state.is_empty():
+		task = Task.new(save_path, session, persistent)
+		hour = task.state.time
+		spawn = task.camp_start()
+		camera_yaw = task.travel.yaw
+	else:
+		task = resume_state.task
+		life = resume_state.life
+		hour = task.state.time
+		persistent = resume_state.persistent
+		clock = resume_state.clock
+		rain = resume_state.rain
+		tool_index = resume_state.tool
+		camera_yaw = resume_state.camera_yaw
+		camera_pitch = resume_state.camera_pitch
+		spawn = resume_state.position
+		_finish_encounter(encounter_result)
 	task.secrets.solved.connect(_solved)
 	task.secrets.cue.connect(_cue)
-	task.field.encounter_requested.connect(func(descriptor: Dictionary) -> void: encounter_requested.emit(descriptor))
-	if session != null and session.has_signal("encounter_finished"):
-		session.connect("encounter_finished", _finish_encounter)
-	hour = task.state.time
-	var spawn := task.camp_start()
-	camera_yaw = task.travel.yaw
+	task.field.encounter_requested.connect(_on_encounter_requested)
 	_show_zone(spawn)
-	_place(spawn, camera_yaw)
+	if resume_state.is_empty():
+		_place(spawn, camera_yaw)
+	else:
+		player.position = spawn
+		player.velocity = resume_state.velocity
+		resume_state = {}
 	_update_camera(1.0)
+	$Interface/Margem/Texto/Mapa.pressed.connect(_toggle_map)
+
+
+func _on_encounter_requested(descriptor: Dictionary) -> void:
+	if task.field.battle:
+		session.world_state = {
+			"task": task, "life": life, "persistent": persistent,
+			"position": player.position, "velocity": player.velocity,
+			"camera_yaw": camera_yaw, "camera_pitch": camera_pitch,
+			"clock": clock, "rain": rain, "tool": tool_index,
+		}
+	encounter_requested.emit(descriptor)
 
 
 func _exit_tree() -> void:
 	if persistent and task != null:
 		task.save_game.persist()
+	if task != null:
+		task.field.encounter_requested.disconnect(_on_encounter_requested)
 
 
 func _solved(_id: String, at: Vector3) -> void:
@@ -242,6 +278,8 @@ func _update_doors() -> void:
 
 
 func _physics_process(dt: float) -> void:
+	if is_instance_valid(tactical_map):
+		return
 	var wish := Vector3.ZERO
 	if InputMap.has_action("move_forward"):
 		var stick := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
@@ -663,8 +701,46 @@ func _refresh_hud() -> void:
 		status.text += "\n" + message
 
 
+func _toggle_map() -> void:
+	if is_instance_valid(tactical_map):
+		_close_map()
+		return
+	if task.field.battle:
+		return
+	tactical_map = TacMap.instantiate()
+	var in_land := task.zone == "land"
+	var center := player.position if in_land else Data.point(Road.camp(task.state.camp).get("at", Road.camp("start").at))
+	tactical_map.look(Vector2(center.x, center.z), 1600)
+	tactical_map.close_requested.connect(_close_map)
+	$MapaTatico.add_child(tactical_map)
+	tactical_map.set_player(player.position if in_land else null, task.travel.yaw)
+	tactical_map.set_fog(task.state.seen)
+	var marks := [{"id": "arvore", "x": 0, "z": -140, "name": "A Árvore de Luz", "kind": "main"}]
+	for id: String in task.state.camps:
+		var camp := Road.camp(id)
+		if not camp.is_empty():
+			marks.append({"id": "camp:" + id, "x": camp.at.x, "z": camp.at.z, "name": camp.name, "kind": "camp"})
+	tactical_map.set_markers(&"world", marks)
+	$Interface.hide()
+
+
+func _close_map() -> void:
+	if not is_instance_valid(tactical_map):
+		return
+	tactical_map.hide()
+	tactical_map.queue_free()
+	tactical_map = null
+	$Interface.show()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		_toggle_map()
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if task == null:
+	if task == null or is_instance_valid(tactical_map):
 		return
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		camera_yaw -= event.relative.x * 0.005

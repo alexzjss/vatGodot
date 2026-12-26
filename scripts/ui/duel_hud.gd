@@ -49,8 +49,8 @@ func _ready() -> void:
 	panel.add_child(resume)
 	resume.pressed.connect(func() -> void: resume_requested.emit())
 	back = Button.new()
-	back.text = "Voltar ao menu"
-	back.pressed.connect(Session.show_menu)
+	back.text = "Voltar ao mundo" if Session.return_route == &"world" else "Voltar ao menu"
+	back.pressed.connect(Session.return_after_encounter)
 	panel.add_child(back)
 	overlay.hide()
 

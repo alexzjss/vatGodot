@@ -33,12 +33,13 @@ func boss(id: String, party: Array) -> bool:
 func _request(descriptor: Dictionary, group: Dictionary) -> bool:
 	if battle:
 		return false
-	encounter_requested.emit(descriptor)
-	if session == null or not session.has_method("start_encounter"):
+	if session == null or session.route != &"world":
+		encounter_requested.emit(descriptor)
 		return false
 	battle = true
 	pending = group
-	session.call("start_encounter", descriptor)
+	encounter_requested.emit(descriptor)
+	session.call_deferred("start_encounter", descriptor)
 	return true
 
 
