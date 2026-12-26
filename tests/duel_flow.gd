@@ -45,6 +45,22 @@ func _run() -> void:
 	for i in range(120):
 		lunge.step(DT, Vector3.ZERO, false)
 	_check(is_equal_approx(lunge.player_max - lunge.player_hp, attacks.lunge.hits[0].dmg * float(data.diff.dmg)), "estocada alcança Shinkai a 5,5 m")
+	var retreat := Simulation.new(data, setup, attacks)
+	retreat.player_position = Vector3(0, 0, 3.31)
+	retreat.boss_wait = 0.0
+	retreat.step(DT, Vector3.ZERO, false)
+	var jab: Dictionary = attacks.jab3.hits[0]
+	while retreat.boss_age * retreat.boss_rate < jab.t:
+		retreat.step(DT, Vector3.BACK, false)
+	_check(retreat._pending.is_empty() and retreat.player_position.distance_to(retreat.boss_position) < jab.s.r,
+		"Cronos só entra no alcance ao terminar o passo de impacto")
+	while retreat._pending.is_empty() and retreat.boss_age * retreat.boss_rate < jab.t + 0.07 * retreat.boss_rate:
+		retreat.step(DT, Vector3.BACK, false)
+	_check(not retreat._pending.is_empty(), "jab acerta em um passo posterior, ainda na janela ativa")
+	for i in range(16):
+		retreat.step(DT, Vector3.BACK, false)
+	_check(is_equal_approx(retreat.player_max - retreat.player_hp, jab.dmg * float(data.diff.dmg)),
+		"jab causa dano uma vez enquanto Shinkai recua")
 	var fight := Simulation.new(data, setup, attacks)
 	fight.player_position = Vector3(0, 0, 2.0)
 	fight.boss_wait = 10.0

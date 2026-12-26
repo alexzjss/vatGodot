@@ -4,6 +4,7 @@ signal feedback(kind: StringName)
 signal finished(result: StringName)
 
 const SOLO_ATTACKS := [&"jab3", &"lunge", &"kick2", &"slam", &"flurry"]
+const BOSS_HIT_WINDOW := 0.07
 
 var tune: Dictionary
 var diff: Dictionary
@@ -263,11 +264,15 @@ func _step_boss(dt: float) -> void:
 		boss_velocity *= exp(-13.0 * dt)
 	while boss_action == id and boss_hit_index < move.hits.size() and clip_time >= move.hits[boss_hit_index].t:
 		var hit: Dictionary = move.hits[boss_hit_index]
-		boss_hit_index += 1
+		if clip_time >= hit.t + BOSS_HIT_WINDOW * boss_rate:
+			boss_hit_index += 1
+			continue
 		gap = _gap()
-		if gap.length() <= hit.s.r and (hit.s.type == "circle" or
-			_facing(boss_yaw).dot(-gap.normalized()) >= cos(deg_to_rad(hit.s.a))):
-			_receive(hit)
+		if gap.length() >= hit.s.r or (hit.s.type != "circle" and
+			_facing(boss_yaw).dot(-gap.normalized()) <= cos(deg_to_rad(hit.s.a))):
+			break
+		boss_hit_index += 1
+		_receive(hit)
 	boss_position = _bounded(boss_position + boss_velocity * dt)
 	_separate_player()
 	if boss_action == id and clip_time >= durations.cronos.durations[id]:
