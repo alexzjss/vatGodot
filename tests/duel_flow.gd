@@ -37,6 +37,14 @@ func _run() -> void:
 	var data: Dictionary = session.read_data("data/tuning.json")
 	var setup: Dictionary = session.read_data("data/duel.json")
 	var attacks: Dictionary = session.read_data("data/cronos.json")
+	var lunge := Simulation.new(data, setup, attacks)
+	lunge.player_position = Vector3(0, 0, 5.5)
+	lunge.boss_wait = 0.0
+	lunge.step(DT, Vector3.ZERO, false)
+	_check(lunge.boss_action == &"lunge", "Cronos escolhe a estocada à distância")
+	for i in range(120):
+		lunge.step(DT, Vector3.ZERO, false)
+	_check(is_equal_approx(lunge.player_max - lunge.player_hp, attacks.lunge.hits[0].dmg * float(data.diff.dmg)), "estocada alcança Shinkai a 5,5 m")
 	var fight := Simulation.new(data, setup, attacks)
 	fight.player_position = Vector3(0, 0, 2.0)
 	fight.boss_wait = 10.0
