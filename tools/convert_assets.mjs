@@ -3,7 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } fr
 import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { bakeArenas } from './bake_arenas.mjs';
+import { bakeArenas, bakeWildScenery } from './bake_arenas.mjs';
 import { bakeDuel } from './bake_duel.mjs';
 import { actorData } from './export_actor_data.mjs';
 import { bakeStory } from './bake_story.mjs';
@@ -198,6 +198,7 @@ try {
   await writeData('story.json', await bakeStory({ dep, io, staging, source, chapters: CAPITULOS, scenes: CENAS }));
   await writeData('cronos.json', ATTACKS);
   await writeData('duel.json', await bakeDuel({ dep, web, io, staging }));
+  await bakeWildScenery({ dep, web, io, staging });
   const bakedArenas = await bakeArenas({ dep, web, io, staging, files });
   const geometry = new Map(bakedArenas.map(arena => [arena.id, arena]));
   await writeData('arenas.json', {

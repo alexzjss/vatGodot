@@ -9,6 +9,7 @@ const Rooms = preload("res://scripts/world/rooms.gd")
 const Land = preload("res://scripts/world/land.gd")
 const Great = preload("res://scripts/world/great.gd")
 const Structures = preload("res://scripts/world/structures.gd")
+const Trees = preload("res://scripts/world/trees.gd")
 const ChapterSpots = preload("res://scripts/world/chapterspots.gd")
 const StoryFlow = preload("res://scripts/story/flow.gd")
 const Props = preload("res://scripts/world/props.gd")
@@ -25,8 +26,10 @@ const Road = preload("res://scripts/world/road.gd")
 const TacMap = preload("res://scenes/world/tacmap.tscn")
 const Visual := preload("res://scripts/characters/fighter_visual.gd")
 const HeroPoses := preload("res://scripts/anim/hero_poses.gd")
+const AIR := preload("res://shaders/wild_air.gdshader")
+const FAR_BLUR := preload("res://shaders/wild_distance.gdshader")
+const WildHUD := preload("res://scripts/ui/wild_hud.gd")
 const YAW_OFFSET = PI / 8
-const HERO_COLOR = {"shinkai": Color("#334b69"), "thomas": Color("#635c3e"), "mikhail": Color("#655147")}
 const TOOLS = {"raio": "Descarga", "rifle": "Rifle de Caça", "carretel": "Carretel de Cobre",
 	"corrosao": "Corrosão", "sal": "Pedra de Sal", "teia": "Teia de Aura", "lampiao": "Lampião Azul",
 	"vento": "Vento", "corda": "Gancho", "picareta": "Picareta", "botas": "Botas de Ferro"}
@@ -42,6 +45,11 @@ const TOOLS = {"raio": "Descarga", "rifle": "Rifle de Caça", "carretel": "Carre
 @onready var status: Label = $Interface/Margem/Texto/Estado
 var avatar: Dictionary
 var avatar_id: StringName
+var air: MultiMeshInstance3D
+var distance_filter: MeshInstance3D
+var grass: Node3D
+var grass_center := Vector2.INF
+var wild_hud := WildHUD.new()
 var _avatar_tune: Dictionary
 
 var task: Task
@@ -118,8 +126,11 @@ func _ready() -> void:
 		player.velocity = resume_state.velocity
 		resume_state = {}
 	_update_camera(1.0)
+	$Interface.add_child(wild_hud)
 	_refresh_sky(player.position)
 	_update_avatar(0.0, Vector3.ZERO)
+	_update_company(0.0)
+	_refresh_hud()
 	$Interface/Margem/Texto/Mapa.pressed.connect(_toggle_map)
 
 
@@ -244,6 +255,11 @@ func _show_zone(at: Vector3) -> void:
 	$LuzInterior.visible = task.zone != "land"
 	zone_geometry = null
 	terrain = null
+	if is_instance_valid(grass):
+		remove_child(grass)
+		grass.queue_free()
+		grass = null
+		grass_center = Vector2.INF
 	scene_cell = Vector2i.MAX
 	if task.zone == "land":
 		_stream(at)
@@ -252,12 +268,17 @@ func _show_zone(at: Vector3) -> void:
 		if zone_geometry != null:
 			add_child(zone_geometry)
 			_update_doors()
+	if is_instance_valid(air):
+		air.visible = task.zone == "land"
+	if is_instance_valid(distance_filter):
+		distance_filter.visible = task.zone == "land"
 	shot_left = 0.0
 	nearby.clear()
 	option_index = 0
 
 
 func _stream(at: Vector3) -> void:
+	_stream_grass(Vector2(at.x, at.z))
 	var cell := Structures.chunk_at(at.x, at.z)
 	if cell == scene_cell:
 		return
@@ -269,9 +290,22 @@ func _stream(at: Vector3) -> void:
 		for x in range(-terrain_radius, terrain_radius + 1):
 			if x != 0 or z != 0:
 				cells.append(cell + Vector2i(x, z))
-	terrain = Structures.build(cells, hour)
+	terrain = Structures.build(cells, hour, Vector2(at.x, at.z))
 	add_child(terrain)
 	scene_cell = cell
+
+
+func _stream_grass(at: Vector2) -> void:
+	if DisplayServer.get_name() == "headless" or grass_center.distance_to(at) < 10.0:
+		return
+	grass_center = at
+	if is_instance_valid(grass):
+		remove_child(grass)
+		grass.queue_free()
+	grass = Node3D.new()
+	grass.name = "Capim"
+	add_child(grass)
+	Trees.grass(grass, at)
 
 
 func _refresh_sky(p: Vector3) -> void:
@@ -286,7 +320,7 @@ func _refresh_sky(p: Vector3) -> void:
 	var options := Ambience.weathers(p.x, p.z)
 	rain = 0.65 if "rain" in options and fposmod(clock + 80, 220) > 165 else 0.0
 	Weather.update_light(env, sun, hour, climate.mist, rain)
-	Weather.update_scenery(terrain.get_meta(&"scenery_materials"), sun, hour, rain)
+	Weather.update_scenery(terrain.get_meta(&"scenery_materials"), sun, hour, rain, climate.mist, climate.far)
 	var under_roof := Land.covered(p.x, p.z)
 	sun.shadow_enabled = not under_roof
 	if under_roof:
@@ -295,6 +329,49 @@ func _refresh_sky(p: Vector3) -> void:
 	var dome := sky.get_node_or_null("Exterior") as SkyRig
 	if dome != null:
 		Weather.update_dome(dome, sun, hour)
+		if air == null:
+			_create_atmosphere()
+		var air_material := air.material_override as ShaderMaterial
+		var spec: Dictionary = climate.air
+		air_material.set_shader_parameter(&"air_color", Vector3(spec.c[0], spec.c[1], spec.c[2]))
+		air_material.set_shader_parameter(&"fall", float(spec.fall))
+		air_material.set_shader_parameter(&"size", float(spec.size))
+		air_material.set_shader_parameter(&"blink", float(spec.blink))
+		air_material.set_shader_parameter(&"density", 0.0 if under_roof else float(spec.k))
+
+
+func _create_atmosphere() -> void:
+	var copies := MultiMesh.new()
+	copies.transform_format = MultiMesh.TRANSFORM_3D
+	copies.use_custom_data = true
+	copies.mesh = QuadMesh.new()
+	copies.instance_count = 520
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 607
+	for i in copies.instance_count:
+		copies.set_instance_transform(i, Transform3D.IDENTITY)
+		copies.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	air = MultiMeshInstance3D.new()
+	air.name = "ParticulasDoClima"
+	air.multimesh = copies
+	air.custom_aabb = AABB(-Vector3.ONE * 20, Vector3.ONE * 40)
+	air.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var air_material := ShaderMaterial.new()
+	air_material.shader = AIR
+	air_material.render_priority = 1
+	air.material_override = air_material
+	camera.add_child(air)
+	distance_filter = MeshInstance3D.new()
+	distance_filter.name = "DesfoqueDistante"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2, 2)
+	distance_filter.mesh = quad
+	distance_filter.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var distance_material := ShaderMaterial.new()
+	distance_material.shader = FAR_BLUR
+	distance_filter.material_override = distance_material
+	distance_filter.position.z = -1.0
+	camera.add_child(distance_filter)
 
 
 func _update_doors() -> void:
@@ -354,7 +431,7 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 	_update_avatar(dt, player.get_real_velocity(), grounded)
 	lamp_light.visible = task.secrets.lamp.on
 	lamp_light.position = task.secrets.lamp.at + Vector3.UP * 0.9
-	task.allies.step(dt, task.hero, p, travel.yaw)
+	_update_company(dt)
 	if task.zone == "land":
 		task.horses.step(dt, p, travel.yaw)
 		life.step(p, night, dt, travel.mounted, task.field.battle)
@@ -376,6 +453,31 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 	_dirty = false
 
 
+func _load_world_fighter(id: StringName) -> Dictionary:
+	if session == null:
+		return {}
+	var path := "res://assets/generated/duel/%s.glb" % id
+	if not ResourceLoader.exists(path, "PackedScene"):
+		return {}
+	var node := (load(path) as PackedScene).instantiate() as Node3D
+	add_child(node)
+	var data: Dictionary = session.read_data("data/duel.json").get("fighters", {}).get(String(id), {})
+	_avatar_tune = session.read_data("data/tuning.json").tune
+	node.scale *= float(data.get("scale", 1.0))
+	var players := node.find_children("*", "AnimationPlayer", true, false)
+	var anim := players.front() as AnimationPlayer if not players.is_empty() else null
+	var motions := HeroPoses.new()
+	var style := StringName(data.get("moves", ""))
+	var motion := {"stance": motions.stance(id, style), "style": motions.locomotion_style(id, style),
+		"clips": motions.clips(id, style)}
+	var model := {"node": node, "anim": anim, "action": &""}
+	if not Visual.setup(model, id, motion, data, _avatar_tune):
+		node.queue_free()
+		return {}
+	model.animator.natural = true
+	return model
+
+
 func _update_avatar(dt: float, movement: Vector3, on_ground := false) -> void:
 	if avatar_id != StringName(task.hero):
 		avatar_id = StringName(task.hero)
@@ -383,28 +485,7 @@ func _update_avatar(dt: float, movement: Vector3, on_ground := false) -> void:
 			remove_child(avatar.node)
 			avatar.node.queue_free()
 			avatar.clear()
-		if session == null:
-			return
-		var path := "res://assets/generated/duel/%s.glb" % avatar_id
-		if not ResourceLoader.exists(path, "PackedScene"):
-			return
-		var node := (load(path) as PackedScene).instantiate() as Node3D
-		add_child(node)
-		var data: Dictionary = session.read_data("data/duel.json").get("fighters", {}).get(String(avatar_id), {})
-		_avatar_tune = session.read_data("data/tuning.json").tune
-		node.scale *= float(data.get("scale", 1.0))
-		var players := node.find_children("*", "AnimationPlayer", true, false)
-		var anim := players.front() as AnimationPlayer if not players.is_empty() else null
-		var motions := HeroPoses.new()
-		var style := StringName(data.get("moves", ""))
-		var motion := {"stance": motions.stance(avatar_id, style), "style": motions.locomotion_style(avatar_id, style),
-			"clips": motions.clips(avatar_id, style)}
-		avatar = {"node": node, "anim": anim, "action": &""}
-		if not Visual.setup(avatar, avatar_id, motion, data, _avatar_tune):
-			node.queue_free()
-			avatar.clear()
-			return
-		avatar.animator.natural = true
+		avatar = _load_world_fighter(avatar_id)
 	if avatar.is_empty():
 		return
 	var travel = task.travel
@@ -647,14 +728,32 @@ func _draw_animals(p: Vector3) -> void:
 		if id not in active:
 			animal_nodes[id].queue_free()
 			animal_nodes.erase(id)
+
+
+func _update_company(dt: float) -> void:
+	var movement := player.get_real_velocity()
+	task.allies.step(dt, task.hero, player.position, task.travel.yaw, Vector2(movement.x, movement.z).length())
 	for id: String in task.allies.members:
-		var ally: Dictionary = task.allies.members[id]
+		if id == task.hero:
+			if ally_nodes.has(id):
+				ally_nodes[id].node.hide()
+			continue
 		if not ally_nodes.has(id):
-			ally_nodes[id] = _marker(animals_root, Vector3(0.54, 1.6, 0.43), Vector3.ZERO, HERO_COLOR[id])
-		var a: Vector3 = ally.at
-		ally_nodes[id].position = Vector3(a.x, _floor(a.x, a.z) + (0.23 if ally.hp <= 0 else 0.8), a.z)
-		ally_nodes[id].rotation.z = PI * 0.5 if ally.hp <= 0 else 0.0
-		ally_nodes[id].visible = id != task.hero
+			var created := _load_world_fighter(StringName(id))
+			if created.is_empty():
+				continue
+			created.node.reparent(animals_root)
+			ally_nodes[id] = created
+		var ally: Dictionary = task.allies.members[id]
+		var model: Dictionary = ally_nodes[id]
+		var point: Vector3 = ally.at
+		point.y = _floor(point.x, point.z)
+		model.node.show()
+		var action := &"die" if ally.hp <= 0 else (&"run" if ally.velocity.length_squared() > 0.04 else &"idle")
+		var age: float = model.pose_cursor + dt if model.action == action else 0.0
+		Visual.animate(model, {"position": point, "yaw": ally.yaw, "action": action,
+			"age": age, "rate": 1.0, "locomotion": ally.hp > 0, "stance": &"move",
+			"grounded": true, "velocity": ally.velocity, "speed": Travel.ROAM.run}, _avatar_tune, dt)
 
 
 func _draw_wire(_p: Vector3) -> void:
@@ -812,10 +911,10 @@ func _refresh_hud() -> void:
 	prompt.text = "" if nearby.is_empty() else "E — " + nearby[option_index % nearby.size()].text
 	var tools := _current_tools()
 	var tool: String = tools[tool_index % tools.size()] if not tools.is_empty() else ""
-	var title := task.hero.capitalize()
+	wild_hud.refresh(task.hero, task.allies.members[task.hero].hp, task.state, tools, tool_index, TOOLS.get(tool, ""))
+	status.text = "Corvos de ferro %d/%d" % [task.state.flags.get("x_crows", 0), 155]
 	if task.travel.iron:
-		title += " · Botas de Ferro"
-	status.text = "%s     %s     Corvos de ferro %d/%d" % [title, TOOLS.get(tool, ""), task.state.flags.get("x_crows", 0), 155]
+		status.text += " · Botas de Ferro"
 	if message_until > clock:
 		status.text += "\n" + message
 

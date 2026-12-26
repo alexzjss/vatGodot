@@ -9,11 +9,41 @@ const Weather = preload("res://scripts/world/sky.gd")
 const South = preload("res://scripts/world/south.gd")
 const Dungeons = preload("res://scripts/world/dungeons.gd")
 const Rooms = preload("res://scripts/world/rooms.gd")
+const TerrainNoise = preload("res://scripts/world/noise.gd")
 const SPAN = Land.CHUNK * Land.STEP
+const LANDMARKS := "res://assets/generated/wild/landmarks.glb"
+const EARTH := {"heath": Color("#63753f"), "dry": Color("#988a48"), "wood": Color("#3f5234"),
+	"farm": Color("#8c7640"), "castle": Color("#4a4c58"), "city": Color("#62564e"),
+	"ring": Color("#868450"), "gold": Color("#bc9a3a"), "ash": Color("#57545c"),
+	"green": Color("#5c7034"), "lime": Color("#7d8a3a"), "rift": Color("#372a4a"), "bed": Color("#3d4c48")}
 
 
 static func chunk_at(x: float, z: float) -> Vector2i:
 	return Vector2i(floori((x + Land.HALF) / SPAN), floori((z + Land.HALF) / SPAN))
+
+
+static func _near(point: Vector2, id: String, inner: float, outer: float) -> float:
+	var place: Dictionary = Land.PLACE[id]
+	return TerrainNoise.smooth(outer, inner, point.distance_to(Vector2(place.x, place.z)))
+
+
+static func _earth(point: Vector2) -> Color:
+	var x := point.x
+	var z := point.y
+	var n := Land.fbm(x * 0.02 + 3.0, z * 0.02)
+	var wood := Land.wood(x, z)
+	var color: Color = EARTH.heath.lerp(EARTH.dry, TerrainNoise.smooth(0.42, 0.62, n)).lerp(EARTH.wood, wood * 0.8)
+	color = color.lerp(EARTH.farm, _near(point, "farm", 70, 110))
+	color = color.lerp(EARTH.castle, _near(point, "castle", 60, 120))
+	color = color.lerp(EARTH.city, _near(point, "city", 74, 104))
+	color = color.lerp(EARTH.ring, _near(point, "tree", 150, 190) * 0.8)
+	color = color.lerp(EARTH.gold, _near(point, "tree", 88, 112))
+	color = color.lerp(EARTH.ash, _near(point, "start", 18, 40) * 0.7)
+	if z > Land.SOUTH - 40:
+		var south: Color = EARTH.green.lerp(EARTH.lime, TerrainNoise.smooth(0.4, 0.66, n)).lerp(EARTH.wood, wood * 0.75)
+		color = color.lerp(south, TerrainNoise.smooth(Land.SOUTH - 40, Land.SOUTH + 60, z))
+		color = color.lerp(EARTH.rift, TerrainNoise.smooth(-22, 8, Land.beyond(x, z))).lerp(EARTH.bed, Land.wet(x, z))
+	return color.lerp(EARTH.ash, 0.85) if Land.in_pass(x, z, 3) else color
 
 
 static func _triangle_grid(heights: PackedFloat32Array, at: Vector2) -> ArrayMesh:
@@ -22,7 +52,6 @@ static func _triangle_grid(heights: PackedFloat32Array, at: Vector2) -> ArrayMes
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
 	var indices := PackedInt32Array()
-	var earth := Color("#a5ad80")
 	var rock := Color("#a19b8b")
 	var snow := Color("#aeb2ae")
 	var sand := Color("#998b6c")
@@ -42,7 +71,7 @@ static func _triangle_grid(heights: PackedFloat32Array, at: Vector2) -> ArrayMes
 			else:
 				normal = Land.normal(at.x + x, at.y + z)
 			normals[k] = normal
-			var color := earth.lerp(rock, smoothstep(0.1, 0.65, 1.0 - normal.y))
+			var color := _earth(at + Vector2(x, z)).lerp(rock, smoothstep(0.1, 0.65, 1.0 - normal.y))
 			color = color.lerp(snow, smoothstep(85.0, 120.0, h) * 0.8)
 			colors[k] = color.lerp(sand, 1.0 - smoothstep(Land.WATER - 2, Land.WATER + 3, h))
 			if Land.covered(at.x + x, at.y + z):
@@ -60,7 +89,7 @@ static func _triangle_grid(heights: PackedFloat32Array, at: Vector2) -> ArrayMes
 	return geometry
 
 
-static func chunk(cell: Vector2i, vegetation: bool = true) -> Node3D:
+static func chunk(cell: Vector2i, vegetation: bool = true, eye := Vector2.ZERO, foliage: ShaderMaterial = null) -> Node3D:
 	var group := Node3D.new()
 	group.name = "Terreno_%d_%d" % [cell.x, cell.y]
 	var corner := Vector2(cell) * SPAN - Vector2.ONE * Land.HALF
@@ -77,9 +106,7 @@ static func chunk(cell: Vector2i, vegetation: bool = true) -> Node3D:
 	# Uma única malha triangular garante a mesma diagonal usada por Land.ground().
 	Props.shape(body, surface.create_trimesh_shape())
 	if vegetation:
-		group.add_child(Trees.build(cell, corner))
-		if DisplayServer.get_name() != "headless":
-			Trees.grass(group, cell, corner)
+		group.add_child(Trees.build(cell, corner, eye, foliage))
 	if Globe.outside(corner.x + SPAN * 0.5, corner.y + SPAN * 0.5):
 		var sea := PlaneMesh.new()
 		sea.size = Vector2.ONE * SPAN
@@ -160,7 +187,7 @@ static func _portal(group: Node3D, id: String, at: Vector2, color: Color) -> voi
 	Props.box(threshold, Vector3(3.1, 0.42, 0.8), Vector3(0, 2.75, 0), color)
 
 
-static func _scenery(group: Node3D, cells: Dictionary, include_land_water: bool) -> void:
+static func _scenery(group: Node3D, cells: Dictionary, include_land_water: bool, materials: ArtMaterials, foliage: ShaderMaterial) -> void:
 	var dressing := Node3D.new()
 	dressing.name = "Cenario"
 	group.add_child(dressing)
@@ -210,8 +237,6 @@ static func _scenery(group: Node3D, cells: Dictionary, include_land_water: bool)
 		group.add_child(_water())
 	_rocks(dressing, body, cells)
 	_passage_roof(dressing, cells)
-	var materials := ArtMaterials.new()
-	group.set_meta(&"scenery_materials", materials)
 	var finishes := {}
 	for draw: MeshInstance3D in dressing.find_children("*", "MeshInstance3D", true, false):
 		var base := draw.material_override as StandardMaterial3D
@@ -222,25 +247,45 @@ static func _scenery(group: Node3D, cells: Dictionary, include_land_water: bool)
 					&"material_override_id": key[0], &"material_tint": base.albedo_color.lightened(0.18),
 					&"scene_style": 1})
 			draw.material_override = finishes[key]
+	if include_land_water and ResourceLoader.exists(LANDMARKS, "PackedScene"):
+		var vista := (load(LANDMARKS) as PackedScene).instantiate() as Node3D
+		vista.name = "MarcosDistantes"
+		var masonry := materials.create_material(&"cel_env", {&"scene_style": 2})
+		var gold := StandardMaterial3D.new()
+		gold.albedo_color = Color("#eebe59")
+		gold.emission_enabled = true
+		gold.emission = Color("#ffc859")
+		gold.emission_energy_multiplier = 0.7
+		for draw: MeshInstance3D in vista.find_children("*", "MeshInstance3D", true, false):
+			if draw.name == &"TreeOfLightCrown":
+				draw.material_override = foliage
+			elif String(draw.name).begins_with("TreeOfLight"):
+				draw.material_override = gold
+			else:
+				draw.material_override = masonry
+		group.add_child(vista)
 
 
-static func build(cells: Array[Vector2i], time: float = 0.42) -> Node3D:
+static func build(cells: Array[Vector2i], time: float = 0.42, eye := Vector2.INF) -> Node3D:
 	var group := Node3D.new()
 	group.name = "MundoAberto"
 	if cells.is_empty():
 		return group
 	var selected := {}
 	var has_land := false
+	var center := (Vector2(cells[0]) + Vector2.ONE * 0.5) * SPAN - Vector2.ONE * Land.HALF
+	var materials := ArtMaterials.new()
+	group.set_meta(&"scenery_materials", materials)
+	var foliage := materials.create_material(&"cel_tree", {&"scene_style": 2})
 	for cell: Vector2i in cells:
 		if selected.has(cell):
 			continue
 		selected[cell] = true
-		group.add_child(chunk(cell))
+		group.add_child(chunk(cell, true, eye if eye.is_finite() else center, foliage))
 		var corner := Vector2(cell) * SPAN - Vector2.ONE * Land.HALF
 		has_land = has_land or Rect2(-Land.HALF, -Land.HALF, Land.N * Land.STEP, Land.NZ * Land.STEP).intersects(
 			Rect2(corner, Vector2.ONE * SPAN))
-	_scenery(group, selected, has_land)
-	var center := (Vector2(cells[0]) + Vector2.ONE * 0.5) * SPAN - Vector2.ONE * Land.HALF
+	_scenery(group, selected, has_land, materials, foliage)
 	var sky := Weather.build(center.x, center.y, time)
 	group.add_child(sky)
 	Weather.update_scenery(group.get_meta(&"scenery_materials"), sky.get_child(1), time, 0.0)

@@ -91,12 +91,14 @@ static func update_dome(rig: SkyRig, sun: DirectionalLight3D, time: float) -> vo
 	material.set_shader_parameter(&"has_moon", dark(time) > 0.5)
 
 
-static func update_scenery(materials: ArtMaterials, sun: DirectionalLight3D, time: float, rain: float) -> void:
+static func update_scenery(materials: ArtMaterials, sun: DirectionalLight3D, time: float, rain: float,
+		mist := 0.0, distance_scale := 1.0) -> void:
 	var palette := hour(time)
 	materials.set_stage({
 		"lights": [
 			{"role": "sun", "direction": -sun.transform.basis.z, "color": Vector3(palette.sun[0], palette.sun[1], palette.sun[2])},
 			{"role": "shade", "color": palette.shade}, {"role": "deep", "color": palette.deep},
 		],
-		"fog": {"color": palette.fog, "near": 34.0, "far": lerpf(480.0, 130.0, rain), "strength": 0.45},
+		"fog": {"color": palette.fog, "near": 34.0, "far": lerpf(480.0, 130.0, maxf(rain, mist * 0.65)) * distance_scale,
+			"strength": lerpf(0.45, 0.80, mist)},
 	})

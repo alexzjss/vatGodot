@@ -3,10 +3,13 @@ extends RefCounted
 const Data = preload("res://scripts/world/structures_data.gd")
 const Land = preload("res://scripts/world/land.gd")
 const Props = preload("res://scripts/world/props.gd")
-const COLORS = [Color("#34493c"), Color("#849394"), Color("#564b48"), Color("#aa812f")]
+const TerrainNoise = preload("res://scripts/world/noise.gd")
 const CELL_SIZE = Land.CHUNK * Land.STEP
+const WOODS := "res://assets/generated/wild/woods.glb"
+const GRASS_SHADER := preload("res://shaders/wild_grass.gdshader")
 
 static var _cells: Dictionary = {}
+static var _wood_meshes: Dictionary = {}
 
 
 static func in_chunk(cell: Vector2i) -> Array:
@@ -19,7 +22,7 @@ static func in_chunk(cell: Vector2i) -> Array:
 	return _cells.get(cell, [])
 
 
-static func batch(group: Node3D, mesh: Mesh, transforms: Array, color: Color, texture := "") -> void:
+static func batch(group: Node3D, mesh: Mesh, transforms: Array, color: Color, texture := "", material: Material = null) -> void:
 	if transforms.is_empty():
 		return
 	var copies := MultiMesh.new()
@@ -30,96 +33,98 @@ static func batch(group: Node3D, mesh: Mesh, transforms: Array, color: Color, te
 		copies.set_instance_transform(i, transforms[i])
 	var draw := MultiMeshInstance3D.new()
 	draw.multimesh = copies
-	draw.material_override = Props.material(color) if texture.is_empty() else Props.surface(texture, color)
+	draw.material_override = material if material != null else (Props.material(color) if texture.is_empty() else Props.surface(texture, color))
 	group.add_child(draw)
 
 
-static func grass(group: Node3D, cell: Vector2i, corner: Vector2) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(cell)
+static func _blades() -> ArrayMesh:
 	var blades := SurfaceTool.new()
 	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 5:
-		var angle := TAU * i / 5.0
-		var along := Vector3(sin(angle), 0, cos(angle))
-		var across := Vector3(along.z, 0, -along.x)
-		for vertex: Vector3 in [along * 0.03 - across * 0.05, along * 0.03 + across * 0.05,
-			along * 0.20 + Vector3.UP * (0.34 + i * 0.035)]:
+	for i in 9:
+		var angle := i * 2.39996
+		var origin := Vector3(sin(angle), 0, cos(angle)) * (0.05 + sqrt(i / 9.0) * 0.24)
+		var height := 0.46 + (i * 7 % 9) * 0.075
+		var length := height * (0.22 + (i * 5 % 7) * 0.075)
+		var turn := angle + (i % 4 - 1.5) * 0.5
+		var lean := Vector3(sin(turn), 0, cos(turn)) * length
+		var width := Vector3(cos(turn), 0, -sin(turn)) * (0.017 + (i % 3) * 0.004)
+		var shoulder := origin + lean * 0.35 + Vector3.UP * height * 0.66
+		var points := [origin - width, origin + width, shoulder - width * 0.72,
+			shoulder + width * 0.72, origin + lean + Vector3.UP * (height * 0.93 - length * 0.12)]
+		for k: int in [0, 1, 2, 1, 3, 2, 2, 3, 4]:
 			blades.set_normal(Vector3.UP)
-			blades.add_vertex(vertex)
+			blades.set_color(Color.WHITE.darkened(0.43 * (1.0 - float(k) / 4.0)))
+			blades.add_vertex(points[k])
+	return blades.commit()
+
+
+static func grass(group: Node3D, eye: Vector2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var blades := _blades()
+	_plant_grass(group, blades, rng, eye - Vector2.ONE * 34.0, 68.0, 11000, 0.8)
+	_plant_grass(group, blades, rng, eye - Vector2.ONE * 15.0, 30.0, 8000, 0.42)
+
+
+static func _plant_grass(group: Node3D, blades: Mesh, rng: RandomNumberGenerator, start: Vector2,
+		span: float, count: int, tall: float) -> void:
 	var placements := []
-	for i in 1800:
-		var p := Vector2(rng.randf(), rng.randf()) * CELL_SIZE
-		var at := corner + p
-		var y := Land.ground(at.x, at.y)
-		if y < Land.WATER + 1.0 or Land.covered(at.x, at.y) or Land.normal(at.x, at.y).y < 0.87:
+	for i in count:
+		var local := Vector2(rng.randf(), rng.randf()) * span
+		var edge := TerrainNoise.smooth(span * 0.5, span * 0.36, local.distance_to(Vector2.ONE * span * 0.5))
+		if edge <= 0.0:
 			continue
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.5, 1.45))
-		placements.append(Transform3D(basis, Vector3(p.x, y, p.y)))
-	batch(group, blades.commit(), placements, Color("#68774b"), "grass")
+		var at := start + local
+		var y := Land.ground(at.x, at.y)
+		if y < Land.WATER + 1.0 or Land.in_pass(at.x, at.y, 3.0):
+			continue
+		var road := Land.road(at.x, at.y)
+		var flat := TerrainNoise.smooth(0.76, 0.88, Land.normal(at.x, at.y).y)
+		var density := 0.35 + 0.65 * TerrainNoise.smooth(0.34, 0.55, Land.fbm(at.x * 0.02 + 3, at.y * 0.02) * 0.7
+			+ Land.vn(at.x * 0.09, at.y * 0.09) * 0.3)
+		var snow := maxf(Land.cold(at.x, at.y), TerrainNoise.smooth(92, 128, y))
+		if rng.randf() * 0.92 > density * flat * edge * TerrainNoise.smooth(0.2, 2.6, road.d - road.w) * TerrainNoise.smooth(0.62, 0.30, snow):
+			continue
+		var width := rng.randf_range(0.6, 1.3)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled_local(Vector3(width, tall * rng.randf_range(0.55, 1.35), width))
+		placements.append(Transform3D(basis, Vector3(at.x, y, at.y)))
+	batch(group, blades, placements, Color("#68774b"))
 	if not placements.is_empty():
 		var grass_draw := group.get_child(-1) as MultiMeshInstance3D
-		var finish := grass_draw.material_override.duplicate() as StandardMaterial3D
-		finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var finish := ShaderMaterial.new()
+		finish.shader = GRASS_SHADER
 		grass_draw.material_override = finish
 		grass_draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func build(cell: Vector2i, local_origin: Vector2) -> Node3D:
+static func build(cell: Vector2i, local_origin: Vector2, eye: Vector2, material: ShaderMaterial) -> Node3D:
 	var group := Node3D.new()
 	group.name = "Bosque"
 	var grove := in_chunk(cell)
 	if grove.is_empty():
 		return group
-	var trunks := []
-	var crowns := [[], [], [], []]
+	if _wood_meshes.is_empty() and ResourceLoader.exists(WOODS, "PackedScene"):
+		var source := (load(WOODS) as PackedScene).instantiate()
+		for draw: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+			_wood_meshes[draw.name] = draw.mesh
+		source.free()
+	var stands := {}
 	var body := StaticBody3D.new()
 	group.add_child(body)
 	for tree: Array in grove:
-		var at := Vector3(tree[0] - local_origin.x, Land.ground(tree[0], tree[1]), tree[1] - local_origin.y)
+		var point := Vector2(tree[0], tree[1])
+		var at := Vector3(point.x - local_origin.x, Land.ground(point.x, point.y) - 0.15, point.y - local_origin.y)
 		var dimensions := Vector3(tree[4], tree[4] * (0.9 + tree[6] * 0.05), tree[4])
 		var orient := Basis(Vector3.UP, tree[6]).scaled_local(dimensions)
-		trunks.append(Transform3D(orient, at + Vector3.UP * 3.1 * dimensions.y))
-		var kind: int = tree[3]
-		match kind:
-			0, 1:
-				for i in 3:
-					var taper := 1.0 - 0.22 * i
-					crowns[kind].append(Transform3D(orient.scaled_local(Vector3(taper, 1, taper)),
-						at + Vector3.UP * (3.7 + i * 1.85) * dimensions.y))
-			2:
-				for s in [-1, 1]:
-					crowns[2].append(Transform3D(orient.rotated(Vector3.FORWARD, s * 0.55),
-						at + orient * Vector3(s * 0.9, 5.2, 0)))
-			3:
-				crowns[3].append(Transform3D(orient, at + Vector3.UP * 6.0 * dimensions.y))
+		var key := "wood_%d_%d_%d" % [tree[3], tree[5], int(point.distance_to(eye) >= 62.0)]
+		if _wood_meshes.has(key):
+			if not stands.has(key):
+				stands[key] = []
+			stands[key].append(Transform3D(orient, at))
 		var shape := CylinderShape3D.new()
 		shape.radius = tree[7]
 		shape.height = 9.0
-		Props.shape(body, shape, at + Vector3.UP * 4.5)
-	var trunk := CylinderMesh.new()
-	trunk.height = 6.3
-	trunk.bottom_radius = 0.35
-	trunk.top_radius = 0.12
-	trunk.radial_segments = 6
-	batch(group, trunk, trunks, Color("#73604d"), "bark")
-	var needle := CylinderMesh.new()
-	needle.height = 4.8
-	needle.top_radius = 0
-	needle.bottom_radius = 2.15
-	needle.radial_segments = 8
-	batch(group, needle, crowns[0], COLORS[0], "grass")
-	batch(group, needle, crowns[1], COLORS[1], "grass")
-	var twig := CylinderMesh.new()
-	twig.height = 3.7
-	twig.bottom_radius = 0.18
-	twig.top_radius = 0.05
-	twig.radial_segments = 5
-	batch(group, twig, crowns[2], COLORS[2], "bark")
-	var leaf := SphereMesh.new()
-	leaf.radius = 3.3
-	leaf.height = 4.1
-	leaf.radial_segments = 9
-	leaf.rings = 5
-	batch(group, leaf, crowns[3], COLORS[3], "grass")
+		Props.shape(body, shape, at + Vector3.UP * 4.65)
+	for key: String in stands:
+		batch(group, _wood_meshes[key], stands[key], Color.WHITE, "", material)
 	return group

@@ -13,6 +13,7 @@ uniform bool has_stars = false;
 uniform bool has_moon = false;
 uniform bool has_sun = true;
 uniform bool baked_interior = false;
+uniform bool meadow_night = false;
 uniform vec3 zenith = vec3(0.10, 0.27, 0.66);
 uniform vec3 horizon = vec3(0.86, 0.66, 0.52);
 uniform vec3 moon_direction = vec3(-0.42, 0.46, -0.78);
@@ -65,6 +66,39 @@ void vertex() {
 	direction = MODEL_NORMAL_MATRIX * VERTEX;
 }
 
+float meadow_hash(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float meadow_fbm(vec2 p) {
+	float weight = 0.5;
+	float noise_sum = 0.0;
+	for (int i = 0; i < 4; i++) {
+		vec2 q = floor(p), f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+		noise_sum += weight * mix(mix(meadow_hash(q), meadow_hash(q + vec2(1.0, 0.0)), f.x),
+			mix(meadow_hash(q + vec2(0.0, 1.0)), meadow_hash(q + 1.0), f.x), f.y);
+		p = p * 2.03 + 17.1;
+		weight *= 0.5;
+	}
+	return noise_sum;
+}
+
+vec3 meadow_sky(vec3 n) {
+	float y = max(n.y, 0.0);
+	float r = distance(n, normalize(vec3(0.17, 0.135, -1.0)));
+	vec3 col = mix(vec3(0.10, 0.17, 0.20), vec3(0.015, 0.026, 0.055), smoothstep(0.0, 0.5, y));
+	col += vec3(0.22, 0.34, 0.40) * exp(-r * 4.2) + vec3(0.30, 0.42, 0.46) * exp(-r * 13.0);
+	col = mix(col, vec3(0.90, 0.97, 0.95) * (0.86 + 0.14 * step(0.5, meadow_fbm(n.xy * 26.0))),
+		1.0 - smoothstep(0.111, 0.115, r));
+	vec2 q = vec2(atan(n.x, -n.z) * 1.6, y * 6.5);
+	float m = meadow_fbm(q + vec2(elapsed * 0.012, 0.0)) * 0.65
+		+ meadow_fbm(q * 2.7 - vec2(elapsed * 0.018, 0.0)) * 0.35;
+	float c = smoothstep(0.50, 0.72, m) * smoothstep(0.02, 0.16, y) * (0.15 + 0.85 * smoothstep(0.12, 0.34, r));
+	return mix(col, mix(vec3(0.035, 0.055, 0.085), vec3(0.34, 0.46, 0.52), exp(-r * 4.5)), c * 0.86);
+}
+
 void fragment() {
 	vec3 n = normalize(direction);
 	vec3 col = mix(horizon, zenith, smoothstep(0.0, 0.72, n.y));
@@ -91,5 +125,5 @@ void fragment() {
 			col = mix(col, ridge, 1.0 - smoothstep(h - 0.0015, h + 0.0015, n.y));
 		}
 	}
-	ALBEDO = scenery_grade(baked_interior ? COLOR.rgb : col);
+	ALBEDO = scenery_grade(baked_interior ? COLOR.rgb : (meadow_night ? meadow_sky(n) : col));
 }

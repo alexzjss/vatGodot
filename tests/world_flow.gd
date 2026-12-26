@@ -33,10 +33,28 @@ func _run() -> void:
 			cel_solid = true
 			break
 	_check(cel_solid, "sólidos do mundo usam o shader de cenário")
+	_check(world.terrain.has_node("MarcosDistantes/TreeOfLight")
+		and world.terrain.has_node("MarcosDistantes/Vista0"), "Árvore de Luz e aqueduto vêm das malhas da origem")
+	world.task.switch_hero("shinkai")
+	var snapped: Vector3 = world.player.position
+	world._update_company(0.0)
+	var before: Vector3 = world.task.allies.members.thomas.at
+	world._place(snapped + Vector3(0, 0, -8), world.task.travel.yaw)
+	world._update_company(0.1)
+	var follower: Dictionary = world.ally_nodes.get("thomas", {})
+	_check(follower.has("rig") and follower.node.visible
+		and before != world.task.allies.members.thomas.at, "Thomas segue o líder com rig real")
+	world._place(snapped, world.task.travel.yaw)
 	for id in ["shinkai", "thomas", "mikhail"]:
 		world.task.switch_hero(id)
 		world._update_avatar(0.0, Vector3.ZERO)
+		world._update_company(0.0)
+		world._refresh_hud()
 		_check(world.avatar_id == StringName(id) and world.avatar.has("rig"), "modelo e rig no mundo: " + id)
+		_check(world.wild_hud.hero == id and world.wild_hud.flask.current == world.task.state.flask
+			and world.wild_hud.souls == world.task.state.souls
+			and world.ally_nodes.values().filter(func(model: Dictionary) -> bool: return model.node.visible).size() == 2,
+			"HUD e dois companheiros acompanham a troca: " + id)
 		if world.avatar.has("rig"):
 			var animator = world.avatar.animator
 			var previous: float = animator.phase

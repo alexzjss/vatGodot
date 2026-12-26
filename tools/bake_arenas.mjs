@@ -156,7 +156,7 @@ function primitiveFor({ doc, buffer, o, material, from, mode, start, count, thre
   return primitive;
 }
 
-function exportGeometry({ Document, scene, arena, id, three }) {
+function exportGeometry({ Document, scene, arena, id, three, preserveNames = false }) {
   const doc = new Document(), buffer = doc.createBuffer(), stage = doc.createScene(id);
   doc.getRoot().setDefaultScene(stage);
   const materials = new Map(), textures = new Map(), domes = [];
@@ -199,7 +199,8 @@ function exportGeometry({ Document, scene, arena, id, three }) {
       }
       const primitive = primitiveFor({ doc, buffer, o, material: variants.get(category), from: m, mode, start, count, three });
       if (o.name) primitive.setExtras({ source_name: o.name });
-      const name = `${category}_${++mesh_count}`;
+      mesh_count++;
+      const name = preserveNames && o.name ? o.name : `${category}_${mesh_count}`;
       let visible = m.visible;
       for (let parent = o; parent; parent = parent.parent) visible &&= parent.visible;
       stage.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(primitive))
@@ -208,6 +209,52 @@ function exportGeometry({ Document, scene, arena, id, three }) {
     }
   });
   return { doc, domes, mesh_count };
+}
+
+export async function bakeWildScenery({ dep, web, io, staging }) {
+  const [three, { Document }, { pineS, broadS, bareS }, { vistas }, { golden }, { celEnv, celTree }] = await Promise.all([
+    dep('three'), dep('@gltf-transform/core'), web('src/world/wild/trees.js'), web('src/world/wild/vistas.js'),
+    web('src/world/wild/sky.js'), web('src/render/cel.js'),
+  ]);
+  const scene = new three.Scene(), bark = celTree(false), stone = celEnv();
+  for (let kind = 0; kind < 4; kind++) for (let variant = 0; variant < 2; variant++) for (let far = 0; far < 2; far++) {
+    const geometry = kind === 3 ? broadS(variant + 3, far) : kind === 2 ? bareS(variant + 5, far)
+      : pineS(variant + 11 + kind * 3, far, kind === 1);
+    const mesh = new three.Mesh(geometry, bark);
+    mesh.name = `wood_${kind}_${variant}_${far}`;
+    scene.add(mesh);
+  }
+  const landmarks = new three.Group();
+  for (const [index, mesh] of vistas({ solid() {} }, stone).entries()) {
+    mesh.name = 'Vista' + index;
+    landmarks.add(mesh);
+  }
+  const tree = golden(), [trunk, crown, , , branches] = tree.children;
+  trunk.name = 'TreeOfLight';
+  branches.name = 'TreeOfLightBranches';
+  landmarks.add(new three.Group().add(trunk, branches));
+  trunk.parent.position.copy(tree.position);
+  const card = crown.geometry.attributes.uv;
+  const { CARD } = await web('src/render/tex.js');
+  for (let i = 0; i < card.count; i++) card.setXY(i,
+    three.MathUtils.lerp(CARD.gold[0], CARD.gold[2], card.getX(i)),
+    three.MathUtils.lerp(CARD.gold[1], CARD.gold[3], card.getY(i)));
+  const matrix = new three.Matrix4(), position = new three.Vector3();
+  for (let i = 0; i < crown.count; i++) {
+    crown.getMatrixAt(i, matrix);
+    const s = matrix.elements[0];
+    position.setFromMatrixPosition(matrix);
+    crown.setMatrixAt(i, matrix.makeRotationY(i * 2.39996).scale(new three.Vector3(s, s, s)).setPosition(position));
+  }
+  crown.name = 'TreeOfLightCrown';
+  crown.material = bark;
+  trunk.parent.add(crown);
+  for (const [id, root] of [['woods', scene], ['landmarks', landmarks]]) {
+    root.updateMatrixWorld(true);
+    const { doc } = exportGeometry({ Document, scene: root, arena: {}, id, three, preserveNames: true });
+    await mkdir(join(staging, 'wild'), { recursive: true });
+    await io.write(join(staging, 'wild', id + '.glb'), doc);
+  }
 }
 
 export async function bakeArenas({ dep, web, io, staging, files }) {

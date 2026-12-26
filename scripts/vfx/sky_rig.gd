@@ -27,12 +27,14 @@ func build(arena: Dictionary, materials: ArtMaterials, camera: Camera3D = null) 
 		ArtMaterials.rgb(arena.get("background"), Vector3(0.86, 0.66, 0.52)))
 	var zenith := ArtMaterials.rgb(sky.get("zenith"), horizon * Vector3(0.35, 0.53, 0.89))
 	var night := bool(sky.get("has_stars", false)) or zenith.dot(Vector3(0.30, 0.55, 0.15)) < 0.11
+	var meadow: bool = arena.get("id") == "campo"
 	_material = _materials.create_material(&"sky_dome", {
 		&"horizon": horizon,
 		&"zenith": zenith,
 		&"has_stars": sky.get("has_stars", night),
 		&"has_moon": sky.get("has_moon", false),
 		&"has_sun": sky.get("has_sun", not night and not sky.get("has_moon", false)),
+		&"meadow_night": meadow,
 		&"moon_direction": ArtMaterials.rgb(sky.get("moon_direction"), Vector3(-0.42, 0.46, -0.78)),
 		&"moon_radius": maxf(float(sky.get("moon_radius", 0.077)), 0.001),
 		&"ridge_height": sky.get("ridge_height", 0.12),

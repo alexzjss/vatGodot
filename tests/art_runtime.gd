@@ -223,6 +223,10 @@ func _check_arenas() -> void:
 		if id == "courtyard":
 			_check(point_seeds, "brasas do pátio usam as sementes do GLB")
 			_check(_courtyard_center_clear(meshes), "pátio sem quads ou malhas de efeito opacos no centro")
+		if id == "campo":
+			var dome := stage.sky_rig.dome.material_override as ShaderMaterial
+			_check(dome.get_shader_parameter(&"meadow_night") == true and float(info.fog.far) == 72.0,
+				"campo usa o céu lunar próprio e a neblina da origem")
 		if id in ["courtyard", "temploAr"]:
 			var weather := active.get_node_or_null("Weather") as GPUParticles3D
 			var kind := &"dust" if id == "courtyard" else &"snow"
