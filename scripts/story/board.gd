@@ -140,7 +140,6 @@ func show_act(id: int, edge := 0) -> void:
 		"    %s/%s" % [act_count.x, act_count.y] if act_count.y else ""]
 	var chapters: Array = catalog.chapters.filter(func(c: Dictionary) -> bool: return int(c.ato) == id)
 	_draw_board(chapters)
-	_scroll.set_deferred("scroll_horizontal", 0)
 	if not nodes.is_empty():
 		var choice := 0
 		if edge:
@@ -152,7 +151,15 @@ func show_act(id: int, edge := 0) -> void:
 					choice = i
 					if nodes[i].chapter == pending:
 						break
-		nodes[choice].control.grab_focus()
+		var button: Button = nodes[choice].control
+		button.grab_focus()
+		_reveal_act_focus(button)
+
+
+func _reveal_act_focus(button: Button) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(button) and button.is_inside_tree() and button.has_focus():
+		_scroll.ensure_control_visible(button)
 
 
 func _clear(control: Node) -> void:

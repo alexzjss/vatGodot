@@ -56,6 +56,21 @@ func _run() -> void:
 	board.show_act(8)
 	var branches: Array[Dictionary] = board.nodes.filter(func(p: Dictionary) -> bool: return p.chapter.get("from", {}).has("hunt") and p.kind == &"fight")
 	_check(branches.size() == 6 and branches[0].at.y < branches[3].at.y, "quadro de atos bifurca as seis caçadas")
+	board.show_act(9, 1)
+	await process_frame
+	var left := InputEventAction.new()
+	left.action = &"ui_left"
+	left.pressed = true
+	board.nodes.front().control.gui_input.emit(left)
+	await process_frame
+	await process_frame
+	var last: Button = board.nodes.back().control
+	var visible_path := board._scroll.get_global_rect()
+	var piece := last.get_global_rect()
+	_check(board.act == 8 and root.gui_get_focus_owner() == last, "esquerda no início do ato 9 foca a última peça do ato 8")
+	_check(board._scroll.get_h_scroll_bar().max_value > visible_path.size.x
+		and piece.position.x >= visible_path.position.x - 1.0 and piece.end.x <= visible_path.end.x + 1.0,
+		"a última peça focada fica visível após a rolagem (peça: %s; quadro: %s)" % [piece, visible_path])
 
 	main.story.encounter_factory = func(request: Dictionary) -> Node:
 		captures.append(request)
