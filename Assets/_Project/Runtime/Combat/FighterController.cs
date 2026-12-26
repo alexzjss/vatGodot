@@ -258,6 +258,11 @@ namespace VAT.Runtime.Combat
             {
                 var destination = opponent.transform.position + transform.forward * 1.2f;
                 destination.y = transform.position.y;
+                if (!HasHoundPathTo(destination))
+                {
+                    motion.EmitWind(skill, origin, transform.forward, transform.position);
+                    return;
+                }
                 if (HasRoomAt(destination))
                 {
                     PlaceAt(destination);
@@ -271,15 +276,38 @@ namespace VAT.Runtime.Combat
 
         private bool HasRoomAt(Vector3 position)
         {
-            var center = transform.TransformPoint(body.center) + position - transform.position;
-            var segment = transform.up * Mathf.Max(0, body.height * .5f - body.radius);
-            var radius = Mathf.Max(.01f, body.radius - body.skinWidth);
-            foreach (var collider in Physics.OverlapCapsule(center - segment, center + segment, radius,
+            GetBodyCapsule(position, out var bottom, out var top, out var radius);
+            foreach (var collider in Physics.OverlapCapsule(bottom, top, radius,
                 Physics.AllLayers, QueryTriggerInteraction.Ignore))
-                if (collider != body && !Physics.GetIgnoreLayerCollision(gameObject.layer, collider.gameObject.layer))
+                if (BlocksBody(collider))
                     return false;
             return true;
         }
+
+        private bool HasHoundPathTo(Vector3 destination)
+        {
+            var travel = destination - transform.position;
+            float distance = travel.magnitude;
+            if (distance <= .001f) return true;
+            GetBodyCapsule(transform.position, out var bottom, out var top, out var radius);
+            foreach (var hit in Physics.CapsuleCastAll(bottom, top, radius, travel / distance, distance,
+                Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                if (BlocksBody(hit.collider) && hit.collider.GetComponentInParent<FighterController>() == null)
+                    return false;
+            return true;
+        }
+
+        private void GetBodyCapsule(Vector3 position, out Vector3 bottom, out Vector3 top, out float radius)
+        {
+            var center = transform.TransformPoint(body.center) + position - transform.position;
+            var segment = transform.up * Mathf.Max(0, body.height * .5f - body.radius);
+            bottom = center - segment;
+            top = center + segment;
+            radius = Mathf.Max(.01f, body.radius - body.skinWidth);
+        }
+
+        private bool BlocksBody(Collider collider) => collider != body &&
+            !Physics.GetIgnoreLayerCollision(gameObject.layer, collider.gameObject.layer);
 
         private void ApplyDamage(float damage, float range, bool behind = false)
         {
