@@ -156,6 +156,15 @@ namespace VAT.Editor
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
             var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+            var bones = skin.GetComponentsInChildren<Transform>(true);
+            foreach (var side in new[] { "L", "R" })
+            {
+                var sign = side == "L" ? 1f : -1f;
+                var upper = bones.FirstOrDefault(bone => bone.name == "UpperArm_" + side);
+                var lower = bones.FirstOrDefault(bone => bone.name == "LowerArm_" + side);
+                if (upper != null) upper.rotation = Quaternion.AngleAxis(sign * 34f, visual.forward) * upper.rotation;
+                if (lower != null) lower.rotation = Quaternion.AngleAxis(sign * 6f, visual.forward) * lower.rotation;
+            }
             foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
             {
                 var palette = renderer.sharedMaterials.Select(source =>
@@ -177,6 +186,7 @@ namespace VAT.Editor
             var map = part switch
             {
                 "face" => "Face",
+                "skin" => "Body",
                 "iris" => "Iris",
                 "hair-blue" or "hair-blue-light" or "hair-dark" or "hair-dark-light" or
                     "hair-white" or "hair-white-light" => "Hair",
@@ -186,12 +196,21 @@ namespace VAT.Editor
                 _ => null
             };
             var folder = $"Art/Textures/Characters/{hero}";
-            var albedo = map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
-            if (albedo != null && (map == "Face" || map == "Iris")) color = Color.white;
+            var faceLayer = part.StartsWith("Face", StringComparison.Ordinal)
+                || part.StartsWith("Eye", StringComparison.Ordinal);
+            var albedo = faceLayer
+                ? Load<Texture2D>($"Art/Textures/Characters/VRoid_{part}.png")
+                : map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
+            if (albedo != null) color = Color.white;
             var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
             material.SetColor("_BaseColor", color);
             material.SetTexture("_BaseMap", albedo);
-            var normal = map == "Cloth" ? Load<Texture2D>($"{folder}/ClothNormal.png") : null;
+            material.SetFloat("_AlphaCutout", albedo != null && (faceLayer || map == "Iris") ? 1f : 0f);
+            var faceSdf = map == "Face" ? Load<Texture2D>($"{folder}/FaceSDF.png") : null;
+            material.SetTexture("_FaceSDF", faceSdf);
+            material.SetFloat("_UseFaceSDF", faceSdf != null ? 1f : 0f);
+            var normal = part == "skin" ? Load<Texture2D>($"{folder}/BodyNormal.png")
+                : map == "Cloth" ? Load<Texture2D>($"{folder}/ClothNormal.png") : null;
             material.SetTexture("_BumpMap", normal);
             if (normal != null) material.EnableKeyword("_NORMALMAP");
             else material.DisableKeyword("_NORMALMAP");
