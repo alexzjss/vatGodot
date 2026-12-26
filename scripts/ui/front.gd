@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 var confirm: Button
+var trio: Button
 var art: TextureRect
 
 
@@ -36,7 +37,7 @@ func _ready() -> void:
 	add_child(logo)
 	confirm = Button.new()
 	confirm.name = &"Confirm"
-	confirm.text = "Pressione para começar" if is_title else "Duelo   ›"
+	confirm.text = "Pressione para começar" if is_title else "Duelo solo   ›"
 	confirm.add_theme_font_size_override(&"font_size", 38)
 	confirm.flat = true
 	confirm.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -46,8 +47,22 @@ func _ready() -> void:
 	confirm.anchor_bottom = 0.87 if is_title else 0.55
 	confirm.pressed.connect(Session.show_menu if is_title else Session.start_duel)
 	add_child(confirm)
-	confirm.grab_focus()
-	if not is_title:
+	if is_title:
+		confirm.grab_focus()
+	else:
+		trio = Button.new()
+		trio.name = &"Trio"
+		trio.text = "Duelo em trio   ›"
+		trio.add_theme_font_size_override(&"font_size", 38)
+		trio.flat = true
+		trio.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		trio.anchor_left = 0.62
+		trio.anchor_right = 0.98
+		trio.anchor_top = 0.62
+		trio.anchor_bottom = 0.74
+		trio.pressed.connect(Session.start_trio_duel)
+		add_child(trio)
+		trio.grab_focus()
 		var detail := Label.new()
 		detail.text = "Shinkai × Cronos · Pátio em ruínas"
 		detail.add_theme_font_size_override(&"font_size", 24)

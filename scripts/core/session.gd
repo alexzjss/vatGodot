@@ -32,10 +32,14 @@ func show_menu() -> void:
 	_change_route(&"menu")
 
 
-func start_duel() -> void:
-	encounter = {"mode": &"duel", "party": [&"shinkai"], "boss": &"cronos", "arena": &"courtyard"}
+func start_duel(party: Array = [&"shinkai"]) -> void:
+	encounter = {"mode": &"duel", "party": party.duplicate(), "boss": &"cronos", "arena": &"courtyard"}
 	last_result = &""
 	_change_route(&"combat")
+
+
+func start_trio_duel() -> void:
+	start_duel([&"shinkai", &"thomas", &"mikhail"])
 
 
 func finish_encounter(result: StringName) -> void:

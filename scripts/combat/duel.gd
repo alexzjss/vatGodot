@@ -35,7 +35,22 @@ func _ready() -> void:
 		hud.show_overlay("Assets ausentes. Execute tools/convert_assets.mjs e importe o projeto.", false)
 		set_physics_process(false)
 		return
-	fight = Simulation.new(data, duel, cronos)
+	var party: Array = Session.encounter.get("party", [&"shinkai"])
+	if party.is_empty() or not party.all(func(id: StringName) -> bool: return id in Simulation.Trio.TEAM):
+		hud.show_overlay("Elenco indisponível neste duelo.", false)
+		set_physics_process(false)
+		return
+	var use_new_combat := party != [&"shinkai"]
+	var roster := Session.read_data("data/roster.json") if use_new_combat else {}
+	if use_new_combat and roster.is_empty():
+		hud.show_overlay("Dados do trio ausentes. Execute tools/convert_assets.mjs.", false)
+		set_physics_process(false)
+		return
+	fight = Simulation.new(data, duel, cronos, roster, party)
+	if use_new_combat and fight.trio == null:
+		hud.show_overlay("Dados do elenco inválidos.", false)
+		set_physics_process(false)
+		return
 	fight.feedback.connect(_feedback)
 	fight.finished.connect(_finish)
 	var arena := _load_scene("courtyard")
@@ -50,15 +65,19 @@ func _ready() -> void:
 	surface.set_shader_parameter(&"floor_stone", load(Session.ASSETS + "world/tex/p/cobble.webp"))
 	for mesh in arena.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = surface
-	for id in ["shinkai", "cronos"]:
+	for member in fight.party_ids + [&"cronos"]:
+		var id := String(member)
 		var model := _load_scene(id)
-		if model == null:
+		var anim := _animation_player(model) if model != null else null
+		if anim == null or not duel.fighters.has(id):
 			hud.show_overlay("Modelo não importado: " + id, false)
+			if model != null:
+				model.free()
 			set_physics_process(false)
 			return
 		add_child(model)
 		model.scale *= float(duel.fighters[id].scale)
-		models[id] = {"node": model, "anim": _animation_player(model), "action": &""}
+		models[id] = {"node": model, "anim": anim, "action": &"", "loops": duel.fighters[id].loops}
 	_lighting(duel.mood)
 	camera = Camera3D.new()
 	camera.fov = fight.tune.camera.fov
@@ -89,14 +108,14 @@ func _physics_process(dt: float) -> void:
 	elif stage == &"fight":
 		if Input.is_action_just_pressed(&"lock_target"):
 			locked = not locked
-		for action in [&"light", &"heavy", &"parry", &"dodge"]:
+		for action in [&"swap_next", &"light", &"heavy", &"parry", &"dodge", &"flask", &"skill", &"forma", &"ultimate"]:
 			if Input.is_action_just_pressed(action):
 				fight.queue_action(action)
 		var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 		var basis_forward := Vector3(sin(camera_yaw), 0, cos(camera_yaw))
 		var basis_right := Vector3(-basis_forward.z, 0, basis_forward.x)
 		var wish := basis_right * stick.x - basis_forward * stick.y
-		fight.step(dt, wish, Input.is_action_pressed(&"heavy"))
+		fight.step(dt, wish, Input.is_action_pressed(&"heavy"), Input.is_action_pressed(&"charge"))
 	else:
 		end_time += dt
 	_update_view(dt)
@@ -151,7 +170,13 @@ func _lighting(mood: Dictionary) -> void:
 
 
 func _update_view(dt: float) -> void:
-	_pose("shinkai", fight.player_position, fight.player_yaw, fight.player_action, fight.player_age, fight.player_rate, end_time if fight.result == &"defeat" else 0.0)
+	var extra := end_time if fight.result == &"defeat" else 0.0
+	if fight.trio == null:
+		_pose("shinkai", fight.player_position, fight.player_yaw, fight.player_action, fight.player_age, fight.player_rate, extra)
+	else:
+		for id in fight.hero_states:
+			var state: Dictionary = fight.hero_states[id]
+			_pose(String(id), state.position, state.yaw, state.action, state.age, state.rate, extra)
 	_pose("cronos", fight.boss_position, fight.boss_yaw, fight.boss_action, fight.boss_age, fight.boss_rate, end_time if fight.result == &"victory" else 0.0)
 	hud.update_values(fight, dt)
 
@@ -163,8 +188,8 @@ func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, r
 	node.rotation.y = yaw
 	var anim: AnimationPlayer = model.anim
 	var action := &"intro" if stage == &"intro" else pose
-	if anim == null or not anim.has_animation(action):
-		return
+	if not anim.has_animation(action):
+		action = &"idle"
 	if model.action != action:
 		anim.play(action)
 		anim.advance(0.0)
@@ -172,7 +197,7 @@ func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, r
 		model.action = action
 	var clip := anim.get_animation(action)
 	var cursor := intro_time if stage == &"intro" else (age + extra) * rate
-	var sample_time := fposmod(cursor, clip.length) if action in [&"idle", &"run"] else minf(cursor, clip.length)
+	var sample_time := fposmod(cursor, clip.length) if action in model.loops else minf(cursor, clip.length)
 	anim.seek(sample_time, true)
 
 

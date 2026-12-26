@@ -4,6 +4,14 @@ signal feedback(kind: StringName)
 signal finished(result: StringName)
 
 const SOLO_ATTACKS := [&"jab3", &"lunge", &"kick2", &"slam", &"flurry"]
+const Roster := preload("res://scripts/combat/actors/roster.gd")
+const Trio := preload("res://scripts/combat/actors/trio_state.gd")
+const Player := preload("res://scripts/combat/actors/player_state.gd")
+const ULTIMATE_POSES := {
+	&"thousand": [[0.0, &"ultIai"], [1.7, &"ultPass"], [3.92, &"ultRaise"], [4.8, &"ultPlunge"], [5.55, &"ultNoto"]],
+	&"doentio": [[0.0, &"ultClench"], [1.36, &"ultGather"], [3.06, &"ultGather", 0.5], [3.3, &"ultJab"], [3.68, &"ultUpper"], [4.12, &"sickKick", 0.28], [4.42, &"ultGather", 0.35], [5.34, &"ultDrive"], [5.86, &"ultClose"]],
+	&"wakaze": [[0.0, &"waHit"], [0.32, &"ultPush"], [2.66, &"ultCrush"], [3.3, &"ultThrow"], [3.62, &"ultRest"]],
+}
 
 var tune: Dictionary
 var diff: Dictionary
@@ -39,6 +47,14 @@ var boss_rate := 1.0
 var boss_wait := 0.8
 var boss_hit_index := 0
 var attack_count := 0
+var active_hero_id := &"shinkai"
+var party_ids: Array[StringName] = [&"shinkai"]
+var trio: Trio
+var hero_states: Dictionary = {}
+var ally_states: Dictionary = {}
+var _target: Dictionary = {}
+var _boss_target := &"shinkai"
+var _boss_hp_scale := 1.0
 
 var _queued := {}
 var _pending := {}
@@ -56,7 +72,7 @@ var _hit := false
 var _invincible := 0.0
 
 
-func _init(data: Dictionary, duel: Dictionary, cronos: Dictionary) -> void:
+func _init(data: Dictionary, duel: Dictionary, cronos: Dictionary, roster_data: Variant = null, party: Array = []) -> void:
 	tune = data.tune
 	diff = data.diff
 	rules = data.rules
@@ -71,19 +87,51 @@ func _init(data: Dictionary, duel: Dictionary, cronos: Dictionary) -> void:
 	boss_hp = boss_max
 	stamina = rules.stamina.max
 	aura = tune.aura.start
+	if not party.is_empty() and party != [&"shinkai"]:
+		var roster := Roster.new(roster_data, data)
+		trio = Trio.new(StringName(party[0]), roster, party)
+		if trio.active() == null:
+			trio = null
+			return
+		party_ids.assign(trio.heroes.keys())
+		_boss_hp_scale += float(tune.hard.team) * (party_ids.size() - 1)
+		boss_max *= _boss_hp_scale
+		boss_hp = boss_max
+		trio.arena_radius = radius - 0.3
+		trio.active().position = player_position
+		trio.active().yaw = player_yaw
+		for id in party_ids:
+			var actor: Player = trio.heroes[id]
+			if id != trio.active_id:
+				actor.position += player_position
+				actor.yaw = player_yaw
+			actor.event.connect(_actor_feedback.bind(actor.id))
+		trio.event.connect(_trio_feedback)
+		trio.flask_started.connect(_punish_flask)
+		_target = {"id": &"cronos", "damage": _party_damage, "parried": _party_parried}
+		_sync_party()
 
 
 func queue_action(action: StringName) -> void:
+	if trio != null:
+		if action == &"swap_next":
+			swap_next()
+		else:
+			trio.active().queue_action({&"forma": &"awaken", &"ultimate": &"ult"}.get(action, action))
+		return
 	_queued[action] = clock + tune.input.buffer
 
 
-func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
+func step(dt: float, wish: Vector3, holding_heavy: bool, holding_charge: bool = false) -> void:
 	if result != &"":
 		return
 	if hitstop > 0.0:
 		hitstop = maxf(0, hitstop - dt)
 		return
 	clock += dt
+	if trio != null:
+		_step_party(dt, wish, holding_heavy, holding_charge)
+		return
 	_riposte = maxf(0, _riposte - dt)
 	_invincible = maxf(0, _invincible - dt)
 	if clock >= _stamina_at:
@@ -98,6 +146,131 @@ func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 		_hurt(hit)
 	if result == &"":
 		_step_boss(dt)
+
+
+func swap_next() -> bool:
+	if trio == null or result != &"" or party_ids.size() < 2:
+		return false
+	var current := party_ids.find(trio.active_id)
+	for offset in range(1, party_ids.size()):
+		if trio.swap(party_ids[(current + offset) % party_ids.size()], false, _target):
+			_sync_party()
+			return true
+	return false
+
+
+func _step_party(dt: float, wish: Vector3, holding_heavy: bool, holding_charge: bool) -> void:
+	var actor := trio.active()
+	actor.position = player_position
+	actor.yaw = player_yaw
+	actor.hp = player_hp
+	actor.stamina = stamina
+	actor.aura = aura
+	if boss_action != &"broken":
+		posture = maxf(0, posture - tune.boss.postureDecay * dt)
+	_sync_target()
+	trio.step(dt, wish, {"heavy": holding_heavy, "charge": holding_charge}, _target)
+	_sync_party()
+	if _target.has("drinker") and trio.heroes[_target.drinker].state != &"drink":
+		_target.erase("drinker")
+	if result != &"":
+		return
+	if party_ids.all(func(id: StringName) -> bool: return trio.heroes[id].state == &"dead"):
+		_finish(&"defeat")
+		return
+	_boss_target = _target.get("aimed", active_hero_id)
+	if _target.has("drinker"):
+		_boss_target = _target.drinker
+	var active := trio.active()
+	if not (active.ultimate.active or active.forma.transforming or active.duel.mode == &"lock"):
+		_step_boss(dt)
+		_sync_party()
+
+
+func _sync_target() -> void:
+	var attacking := attacks.has(boss_action)
+	_target.merge({"pos": boss_position, "yaw": boss_yaw, "hp": boss_hp, "maxHp": boss_max, "posture": posture,
+		"st": &"attack" if attacking else (&"idle" if boss_action == &"run" else boss_action),
+		"atk": attacks.get(boss_action, {}), "at": boss_age * boss_rate, "hits_done": boss_hit_index,
+		"hittable": result == &""}, true)
+
+
+func _sync_party() -> void:
+	hero_states.clear()
+	ally_states.clear()
+	active_hero_id = trio.active_id
+	for id in party_ids:
+		var actor: Player = trio.heroes[id]
+		var as_ally := id != active_hero_id
+		var action := actor.clip
+		if actor.state == &"move":
+			action = &"run" if actor.velocity.length_squared() > 0.16 else &"idle"
+		if actor.state in [&"hurt", &"fall", &"dead"]:
+			action = {&"hurt": &"hurt", &"fall": &"fall", &"dead": &"die"}[actor.state]
+		var rate := actor.playback_rate(as_ally)
+		var age: float = trio.time if action in [&"idle", &"run"] else actor.age
+		if actor.state == &"awaken":
+			action = &"forma"
+			age = actor.forma.time
+		elif actor.ultimate.active:
+			var poses: Array = ULTIMATE_POSES.get(actor.ultimate.id, ULTIMATE_POSES.get(&"wakaze", []) if actor.ultimate.id == &"wakazeG" else [])
+			for cue: Array in poses:
+				if actor.ultimate.time >= cue[0]:
+					action = cue[1]
+					age = actor.ultimate.time - cue[0] + (cue[2] if cue.size() > 2 else 0.0)
+		var state := {"position": actor.position, "yaw": actor.yaw, "action": action, "age": age, "rate": rate}
+		hero_states[id] = state
+		if as_ally:
+			ally_states[id] = state
+	var actor := trio.active()
+	var active: Dictionary = hero_states[active_hero_id]
+	player_position = actor.position
+	player_yaw = actor.yaw
+	player_hp = actor.hp
+	player_max = actor.max_hp
+	stamina = actor.stamina
+	aura = actor.aura
+	player_action = active.action
+	player_age = active.age
+	player_rate = active.rate
+
+
+func _party_damage(damage: float, guard: float, hit: Dictionary) -> void:
+	if result != &"":
+		return
+	_boss_damage(damage, guard, false)
+	if damage > 0.0:
+		feedback.emit(&"heavy_hit" if hit.get("heavy", false) else &"light_hit")
+	hitstop = maxf(hitstop, float(hit.get("hs", 0.0)))
+	_sync_target()
+
+
+func _party_parried(hit: Dictionary) -> void:
+	var fin := bool(hit.get("fin", false))
+	_boss_damage(14.0 if trio.active().hero.get("element") == "Lightning" else 0.0, 26.0 if fin else 13.0, true)
+	if fin and boss_action != &"broken" and result == &"":
+		_play_boss(&"recoil")
+	_sync_target()
+
+
+func _punish_flask(id: StringName) -> void:
+	_target.drinker = id
+	boss_wait = minf(boss_wait, 0.15)
+
+
+func _actor_feedback(kind: StringName, info: Dictionary, id: StringName) -> void:
+	if id != trio.active_id:
+		return
+	if kind == &"flask_interrupted":
+		_target.erase("drinker")
+	if kind in [&"perfect_parry", &"guard", &"hurt", &"lock_started"]:
+		hitstop = maxf(hitstop, float(info.get("hitstop", 0.0)))
+		feedback.emit(&"perfect" if kind in [&"perfect_parry", &"lock_started"] else kind)
+
+
+func _trio_feedback(kind: StringName, info: Dictionary) -> void:
+	if (kind == &"hero_fallen" and _target.get("drinker") == info.id) or (kind == &"hero_swapped" and _target.get("drinker") == info.from):
+		_target.erase("drinker")
 
 
 func _step_player(dt: float, wish: Vector3, holding_heavy: bool) -> void:
@@ -209,7 +382,12 @@ func _step_strike(dt: float, gap: Vector3, charging: bool) -> void:
 
 func _step_boss(dt: float) -> void:
 	boss_age += dt
-	var gap := _gap()
+	var target_pos := player_position
+	if trio != null:
+		var target_actor: Player = trio.heroes.get(_boss_target)
+		if target_actor != null and target_actor.hp > 0.0:
+			target_pos = target_actor.position
+	var gap := boss_position - target_pos
 	var direction := -gap.normalized()
 	var distance := gap.length()
 	var toward := atan2(direction.x, direction.z)
@@ -255,6 +433,9 @@ func _step_boss(dt: float) -> void:
 	while boss_action == id and boss_hit_index < move.hits.size() and clip_time >= move.hits[boss_hit_index].t:
 		var hit: Dictionary = move.hits[boss_hit_index]
 		boss_hit_index += 1
+		if trio != null:
+			_party_receive(hit)
+			continue
 		gap = _gap()
 		if gap.length() <= hit.s.r and (hit.s.type == "circle" or
 			_facing(boss_yaw).dot(-gap.normalized()) >= cos(deg_to_rad(hit.s.a))):
@@ -263,6 +444,21 @@ func _step_boss(dt: float) -> void:
 		_play_boss(&"idle")
 		var interval: Array = tune.boss.gap[phase]
 		boss_wait = (interval[0] + interval[1]) * 0.5 * tune.hard.gap
+
+
+func _party_receive(hit: Dictionary) -> void:
+	var shape: Dictionary = hit.s
+	var circle: bool = shape.type == "circle"
+	var targets: Array = party_ids if circle else [_boss_target]
+	var payload := hit.merged({"src": boss_position}, true)
+	_sync_target()
+	for id in targets:
+		var actor: Player = trio.heroes.get(id)
+		if actor == null or actor.hp <= 0.0:
+			continue
+		var direction := actor.position - boss_position
+		if direction.length() <= shape.r and (circle or _facing(boss_yaw).dot(direction.normalized()) >= cos(deg_to_rad(shape.a))):
+			trio.receive(id, payload)
 
 
 func _start_boss_attack(id: StringName) -> void:
@@ -322,7 +518,7 @@ func _boss_damage(damage: float, guard: float, parried: bool) -> void:
 			_finish(&"victory")
 			return
 		phase += 1
-		boss_max = tune.boss.phaseHp[phase]
+		boss_max = tune.boss.phaseHp[phase] * _boss_hp_scale
 		boss_hp = boss_max
 		posture = 0.0
 		_play_boss(&"recoil")
@@ -371,6 +567,8 @@ func _separate_player() -> void:
 	if gap.length_squared() < 0.70 * 0.70:
 		var direction := gap.normalized() if not gap.is_zero_approx() else _facing(player_yaw)
 		player_position = _bounded(boss_position - direction * 0.70)
+		if trio != null:
+			trio.active().position = player_position
 
 
 func _facing(yaw: float) -> Vector3:

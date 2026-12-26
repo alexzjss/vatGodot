@@ -152,6 +152,12 @@ func queue_action(action: StringName) -> void:
 		_queued[action] = clock + float(_tune.input.buffer)
 
 
+func playback_rate(as_ally: bool = false) -> float:
+	if as_ally:
+		return float(hero.rate) if state == &"attack" and clip != &"heavy" else 1.0
+	return _rate if state in [&"attack", &"heavy", &"art"] else 1.0
+
+
 func step(dt: float = DT, wish: Vector3 = Vector3.ZERO, held: Dictionary = {}, boss: Dictionary = {}) -> void:
 	if not valid or state == &"dead":
 		return

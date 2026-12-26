@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export async function bakeDuel({ dep, web, io, staging }) {
@@ -14,23 +14,26 @@ export async function bakeDuel({ dep, web, io, staging }) {
   const fps = 60;
   const data = { radius: ARENA_R, mood: moodOf('courtyard'), fighters: {} };
 
-  for (const id of ['shinkai', 'cronos']) {
-    const hero = id === 'shinkai';
+  for (const id of ['shinkai', 'thomas', 'mikhail', 'cronos']) {
+    const hero = id !== 'cronos';
+    const moves = hero ? JSON.parse(await readFile(join(staging, 'fighters', id, 'fighter.json'), 'utf8')).moves : null;
     const doc = await io.read(join(staging, 'fighters', id, 'model.glb'));
     const root = doc.getRoot(), buffer = root.listBuffers()[0], scene = root.listScenes()[0];
     const extras = scene.getExtras(), nodes = new Map(root.listNodes().map(node => [node.getName(), node]));
     const joints = Object.fromEntries(BONES.map(name => [name, new Vector3(...nodes.get(name).getWorldTranslation())]));
     const rig = new Rig(joints, 1, extras.lift ?? 0);
-    const stance = hero ? stanceOf(id, 'katana') : BS;
-    const style = hero ? styleOf(id, 'katana') : { freq: 1.35, stride: .4, lean: 10 };
-    const clips = hero ? playerClips('katana', id) : bossClips;
+    const stance = hero ? stanceOf(id, moves) : BS;
+    const style = hero ? styleOf(id, moves) : { freq: 1.35, stride: .4, lean: 10 };
+    const clips = hero ? playerClips(moves, id) : bossClips;
     const names = hero
-      ? ['intro', 'l1', 'l2', 'l3', 'l4', 'heavy', 'parry', 'riposte', 'dodgeB', 'dodgeF', 'dodgeL', 'dodgeR', 'hurt', 'die']
+      ? Object.keys(clips).filter(name => !['idle', 'run'].includes(name) && clips[name]?.K)
       : ['intro', 'jab3', 'lunge', 'kick2', 'flurry', 'slam', 'recoil', 'broken', 'die'];
     const durations = { idle: 3, run: .7 };
     for (const name of names) durations[name] = clips[name].dur;
     const weapon = nodes.get('weapon');
-    const result = data.fighters[id] = { scale: extras.scale ?? 1, durations, loops: ['idle', 'run'] };
+    const result = data.fighters[id] = {
+      scale: extras.scale ?? 1, durations, loops: ['idle', 'run', ...names.filter(name => clips[name].loop)],
+    };
     if (weapon) result.blade = extras.weapon;
     const boneSet = new Set(BONES);
     const parent = BONES.map(name => nodes.get(name).getParentNode()?.getName());
