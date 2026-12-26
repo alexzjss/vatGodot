@@ -172,18 +172,18 @@ namespace VAT.Runtime.VerticalSlice
                 if (keyboard?.spaceKey.wasPressedThisFrame == true) fighter.TryJump();
                 if (keyboard?.leftShiftKey.wasPressedThisFrame == true || pad?.leftStickButton.wasPressedThisFrame == true)
                     fighter.TryDash();
-                if (keyboard != null && fighter.HasMikhailSkills)
-                    for (int i = 0; i < MikhailMotion.SkillNames.Length; i++)
-                        if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) fighter.TryMikhailSkill(i);
             }
+            if (keyboard != null)
+                for (int i = 0; i < fighter.SkillCount; i++)
+                    if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) fighter.TryTechnique(i);
             if (keyboard?.rKey.wasPressedThisFrame == true || pad?.rightTrigger.wasPressedThisFrame == true)
                 fighter.TryUltimate();
             if (keyboard?.hKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
                 fighter.Combat.TryDrinkFlask();
 
             TickEnemy(fighter);
-            if (!fighter.HasBasicMotion) Pose(Active.Visual, fighter.Combat.State, false);
-            Pose(enemyVisual, enemy.Combat.State, true);
+            if (!fighter.HasBasicMotion && !fighter.HasTechniquePose) Pose(Active.Visual, fighter.Combat.State, false);
+            if (!enemy.HasTechniquePose) Pose(enemyVisual, enemy.Combat.State, true);
         }
 
         private void StartArena()
@@ -213,6 +213,7 @@ namespace VAT.Runtime.VerticalSlice
 
         private void StopArena()
         {
+            Active.Fighter.EndRecovery();
             Active.Fighter.enabled = false;
             enemy.enabled = false;
         }
@@ -231,6 +232,7 @@ namespace VAT.Runtime.VerticalSlice
 
         private void ApplySwap(FighterController old)
         {
+            old.PrepareSwap();
             old.Combat.ReleaseGuard();
             old.SetMove(Vector2.zero);
             Active.Fighter.PlaceAt(old.transform.position);
@@ -344,7 +346,7 @@ namespace VAT.Runtime.VerticalSlice
                 Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
                     (Active.Fighter.HasBasicMotion ? "Espaço: pulo  •  Shift: dash  •  Ctrl: sprint  •  " : "") +
                     "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco" +
-                    (Active.Fighter.HasMikhailSkills ? "  •  1–6: habilidades" : ""));
+                    (Active.Fighter.SkillCount > 0 ? $"  •  1–{Active.Fighter.SkillCount}: habilidades" : ""));
         }
 
         private void Panel(string title, string message, string action)

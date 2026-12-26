@@ -274,7 +274,7 @@ namespace VAT.Runtime.Combat
         private void TrySkill(int index)
         {
             Motion?.StopPreview();
-            status = Active.TryMikhailSkill(index) ? MikhailMotion.SkillNames[index].Replace('_', ' ') :
+            status = Active.TryTechnique(index) ? MikhailMotion.SkillNames[index].Replace('_', ' ') :
                 "Habilidade indisponível. Aguarde a recuperação ou zere a recarga.";
         }
 
@@ -361,7 +361,9 @@ namespace VAT.Runtime.Combat
                 }
                 if (prologue == null && GUILayout.Button("Zerar recargas")) Active.ClearSkillCooldowns();
             }
-            else GUILayout.Label("Somente Mikhail tem habilidades ligadas a estes clipes.", wrapped);
+            else if (Active != null && Active.SkillCount > 0)
+                GUILayout.Label($"Use 1–{Active.SkillCount} para as técnicas deste herói com o painel fechado.", wrapped);
+            else GUILayout.Label("Sem habilidades configuradas para este modelo.", wrapped);
 
             var combat = dummy.Combat;
             if (combat == null) return;

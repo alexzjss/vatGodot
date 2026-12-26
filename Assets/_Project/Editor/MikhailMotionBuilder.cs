@@ -67,7 +67,7 @@ namespace VAT.Editor
             var animatorClips = new Dictionary<string, AnimationClip>();
             foreach (var source in library.Values)
             {
-                bool skill = Array.IndexOf(MikhailMotion.SkillNames, source.Name) >= 0;
+                bool skill = IsMikhailTechnique(source.Name);
                 if (skill && !legacy) continue;
                 var clip = Bake(source, source.Name, root, joints, socket, profile, skill, false);
                 Save(clip);
@@ -87,7 +87,7 @@ namespace VAT.Editor
                     var legacyAsset = SaveClip(copy, $"{clips}/{name}.legacy.anim");
                     player.AddClip(legacyAsset, name);
                 }
-                if (Array.IndexOf(MikhailMotion.SkillNames, clip.name) < 0)
+                if (!IsMikhailTechnique(clip.name))
                 {
                     string name = clip.name;
                     animatorClips.Add(name, SaveClip(clip, $"{clips}/{name}.anim"));
@@ -104,10 +104,61 @@ namespace VAT.Editor
             var motionPlayer = root.gameObject.AddComponent<MikhailMotion>();
             motionPlayer.Configure(player, animator, skin.transform.parent, socket, trail, legacy,
                 library["Walk"].Speed, library["Run"].Speed, library["Sprint"].Speed);
-            motionPlayer.SetRigBones(joints["haL"], joints["foR"], joints["ftL"], joints["ftR"]);
+            if (legacy)
+            {
+                motionPlayer.SetInkMaterial(InkMaterial());
+                motionPlayer.SetRigBones(Palm(transforms, root, joints["haL"], "L"), joints["foR"],
+                    Forefoot(root, joints["ftL"], "L"), Forefoot(root, joints["ftR"], "R"));
+                var carry = new GameObject("Weapon_Carry").transform;
+                carry.SetParent(joints["hips"], false);
+                carry.SetPositionAndRotation(carry.parent.position + root.right * .26f - root.forward * .12f,
+                    Quaternion.LookRotation(root.up, -root.forward - root.up * .5f));
+                motionPlayer.SetCannonRig(Palm(transforms, root, joints["haR"], "R"), carry,
+                    library[MikhailMotion.Cannon].Impact);
+            }
+            else motionPlayer.SetRigBones(joints["haL"], joints["foR"], joints["ftL"], joints["ftR"]);
             if (player != null) player.clip = player.GetClip("Idle");
             (player != null ? player.clip : animatorClips["Idle"]).SampleAnimation(root.gameObject, 0);
             return true;
+        }
+
+        private static bool IsMikhailTechnique(string name) =>
+            name == MikhailMotion.Wakaze || Array.IndexOf(MikhailMotion.SkillNames, name) >= 0;
+
+        internal static Transform Palm(Transform[] transforms, Transform root, Transform hand, string side)
+        {
+            var baseIndex = transforms.First(t => t.name == "f10" + side).position;
+            var baseLittle = transforms.First(t => t.name == "f40" + side).position;
+            var palmCenter = (baseIndex + baseLittle) * .5f;
+            var across = baseLittle - baseIndex;
+            var normal = Vector3.Cross(across, palmCenter - hand.position).normalized;
+            if (Vector3.Dot(normal, -root.up) < 0) normal = -normal;
+            return Socket("Palm_" + side, hand, Vector3.Lerp(hand.position, palmCenter, .65f) + normal * .014f, normal);
+        }
+
+        internal static Transform Socket(string name, Transform bone, Vector3 position, Vector3 normal)
+        {
+            var socket = new GameObject(name).transform;
+            socket.SetParent(bone, false);
+            socket.SetPositionAndRotation(position, Quaternion.LookRotation(normal,
+                Mathf.Abs(Vector3.Dot(normal, Vector3.up)) > .99f ? Vector3.forward : Vector3.up));
+            return socket;
+        }
+
+        internal static Vector3 BladeEnd(Mesh mesh, int axis, bool positive)
+        {
+            using var snapshot = MeshUtility.AcquireReadOnlyMeshData(mesh);
+            using var positions = new Unity.Collections.NativeArray<Vector3>(mesh.vertexCount, Unity.Collections.Allocator.Temp);
+            snapshot[0].GetVertices(positions);
+            var end = positions[0];
+            foreach (var vertex in positions)
+                if (positive ? vertex[axis] > end[axis] : vertex[axis] < end[axis]) end = vertex;
+            return end;
+        }
+
+        private static Transform Forefoot(Transform root, Transform foot, string side)
+        {
+            return Socket("Forefoot_" + side, foot, foot.position + root.forward * .09f - root.up * .045f, root.forward);
         }
 
         private static (Transform Socket, TrailRenderer Trail) AttachWeapon(Transform root, Transform[] transforms, Transform hand)
@@ -122,7 +173,7 @@ namespace VAT.Editor
             tip.position = bladeTip;
             var trail = tip.gameObject.AddComponent<TrailRenderer>();
             trail.emitting = false;
-            trail.time = .16f;
+            trail.time = .19f;
             trail.startWidth = .11f;
             trail.endWidth = .015f;
             var shader = Shader.Find("VAT/Anime VFX Trail");
@@ -154,7 +205,7 @@ namespace VAT.Editor
         internal static Transform MountWeapon(Transform root, Transform hand, Transform weapon, out Vector3 tip)
         {
             var socket = CreateWeaponSocket(root, hand);
-            tip = MountPiece(weapon, socket, root.up, .80f);
+            tip = MountPiece(weapon, socket, root.up, .80f, true);
             return socket;
         }
 
@@ -199,7 +250,7 @@ namespace VAT.Editor
             return socket;
         }
 
-        internal static Vector3 MountPiece(Transform piece, Transform socket, Vector3 characterUp, float handleOffset)
+        internal static Vector3 MountPiece(Transform piece, Transform socket, Vector3 characterUp, float handleOffset, bool meshTip = false)
         {
             var bounds = piece.GetComponent<MeshFilter>().sharedMesh.bounds;
             int longest = bounds.size.x > bounds.size.y ? 0 : 1;
@@ -217,7 +268,7 @@ namespace VAT.Editor
             piece.position = socket.position + rotation * offset;
             var end = bounds.center;
             end[longest] += bounds.extents[longest] * sign;
-            return piece.TransformPoint(end);
+            return piece.TransformPoint(meshTip ? BladeEnd(piece.GetComponent<MeshFilter>().sharedMesh, longest, sign > 0) : end);
         }
 
         internal static void MountSheath(Transform root, Transform[] rig)
@@ -232,6 +283,18 @@ namespace VAT.Editor
             belt.position += -.22f * root.right + .06f * root.up;
             belt.rotation = Quaternion.LookRotation(root.up, -.15f * root.right - .46f * root.up - root.forward);
             MountPiece(sheath, belt, root.up, .65f);
+        }
+
+        internal static Material InkMaterial()
+        {
+            const string path = Scenes + "/MikhailInkEnergy.mat";
+            var ink = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (ink != null) return ink;
+            var shader = Shader.Find("VAT/Ink Energy");
+            if (shader == null) return null;
+            ink = new Material(shader);
+            AssetDatabase.CreateAsset(ink, path);
+            return ink;
         }
 
         private static Quaternion PoseRotation(Vector3 angle, Quaternion toParent) =>
@@ -354,6 +417,9 @@ namespace VAT.Editor
             if (source.Impact >= 0)
                 clip.AddEvent(new AnimationEvent { time = source.Impact, functionName = "OnMikhailImpact",
                     stringParameter = name, messageOptions = SendMessageOptions.RequireReceiver });
+            if (name == MikhailMotion.Hound || name == MikhailMotion.Wakaze)
+                clip.AddEvent(new AnimationEvent { time = name == MikhailMotion.Hound ? .13f : .23f,
+                    functionName = "OnSkillStep", stringParameter = name });
             return clip;
         }
 
