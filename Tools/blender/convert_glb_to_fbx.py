@@ -12,7 +12,7 @@ import bmesh
 import bpy
 
 
-def import_glb(source):
+def import_glb(source, web_model=False):
     with source.open("rb") as file:
         magic, version, _ = struct.unpack("<4sII", file.read(12))
         length, chunk_type = struct.unpack("<I4s", file.read(8))
@@ -20,11 +20,14 @@ def import_glb(source):
             raise ValueError(f"GLB 2.0 inválido: {source}")
         extensions = set(json.loads(file.read(length)).get("extensionsRequired", []))
 
-    if extensions & {"EXT_meshopt_compression", "EXT_texture_webp", "KHR_mesh_quantization"}:
+    if web_model or extensions & {"EXT_meshopt_compression", "EXT_texture_webp", "KHR_mesh_quantization"}:
         with TemporaryDirectory(prefix="vat-glb-") as directory:
             compatible = Path(directory) / "compatible.glb"
             script = Path(__file__).with_name("normalize_glb.mjs")
-            subprocess.run(["node", str(script), str(source), str(compatible)], check=True)
+            command = ["node", str(script), str(source), str(compatible)]
+            if web_model:
+                command.append("--web-look")
+            subprocess.run(command, check=True)
             return bpy.ops.import_scene.gltf(filepath=str(compatible))
 
     return bpy.ops.import_scene.gltf(filepath=str(source))
@@ -98,7 +101,7 @@ def main():
         parser.error("a saída precisa ter extensão .fbx")
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if "FINISHED" not in import_glb(source):
+    if "FINISHED" not in import_glb(source, args.web_model):
         raise RuntimeError(f"não foi possível importar {source}")
     meshes = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     if not meshes:

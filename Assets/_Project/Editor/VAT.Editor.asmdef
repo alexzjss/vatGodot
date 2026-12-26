@@ -1,6 +1,6 @@
 {
   "name": "VAT.Editor",
   "rootNamespace": "VAT.Editor",
-  "references": ["VAT.Core", "VAT.Runtime"],
+  "references": ["VAT.Core", "VAT.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": ["Editor"]
 }

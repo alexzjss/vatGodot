@@ -36,30 +36,10 @@ namespace VAT.Editor
             foreach (var animator in skin.GetComponentsInChildren<Animator>(true))
                 animator.enabled = false;
             var weapon = transforms.First(t => t.name == "weapon");
-            var socket = new GameObject("Weapon_R").transform;
-            socket.SetParent(hand, false);
-            socket.SetPositionAndRotation(hand.position, root.rotation * Quaternion.Euler(85, 0, 0));
-            var bounds = weapon.GetComponent<MeshFilter>().sharedMesh.bounds;
-            int longest = bounds.size.x > bounds.size.y ? 0 : 1;
-            if (bounds.size.z > bounds.size[longest]) longest = 2;
-            var gripOffset = bounds.center;
-            var bladeDirection = Vector3.zero;
-            bladeDirection[longest] = 1;
-            var bladeWorld = weapon.TransformDirection(bladeDirection);
-            bool pointsUp = Vector3.Dot(bladeWorld, root.up) >= 0;
-            gripOffset[longest] += bounds.extents[longest] * (pointsUp ? -.80f : .80f);
-            var grip = weapon.TransformPoint(gripOffset);
-            var offset = weapon.position - grip;
-            weapon.SetParent(socket, true);
-            var bladeRotation = Quaternion.FromToRotation(pointsUp ? bladeWorld : -bladeWorld, socket.up);
-            weapon.rotation = bladeRotation * weapon.rotation;
-            weapon.position = socket.position + bladeRotation * offset;
-
-            var bladeEnd = bounds.center;
-            bladeEnd[longest] += bounds.extents[longest] * (pointsUp ? 1 : -1);
+            var socket = MountWeapon(root, hand, weapon, out var bladeTip);
             var tip = new GameObject("Blade Trail").transform;
             tip.SetParent(socket, false);
-            tip.position = weapon.TransformPoint(bladeEnd);
+            tip.position = bladeTip;
             var trail = tip.gameObject.AddComponent<TrailRenderer>();
             trail.emitting = false;
             trail.time = .16f;
@@ -113,9 +93,7 @@ namespace VAT.Editor
                     {
                         frame.Rotations.TryGetValue(boneName, out var angle);
                         angle += ready;
-                        var q = Quaternion.AngleAxis(-angle.z, toParent * Vector3.forward) *
-                                Quaternion.AngleAxis(-angle.y, toParent * Vector3.up) *
-                                Quaternion.AngleAxis(angle.x, toParent * Vector3.right) * bone.localRotation;
+                        var q = PoseRotation(angle, toParent) * bone.localRotation;
                         for (int i = 0; i < Axes.Length; i++) curves[i].AddKey(new Keyframe(frame.Time, q[i], 0, 0));
                     }
                     for (int i = 0; i < Axes.Length; i++)
@@ -147,6 +125,52 @@ namespace VAT.Editor
             player.clip = player.GetClip("Idle");
             player.clip.SampleAnimation(fighter.gameObject, 0);
         }
+
+        internal static void SetReadyPose(Transform root, Transform[] rig)
+        {
+            foreach (var entry in Ready)
+            {
+                var bone = rig.FirstOrDefault(t => t.name == entry.Key);
+                if (bone != null)
+                    bone.localRotation = PoseRotation(entry.Value, Quaternion.Inverse(bone.parent.rotation) * root.rotation)
+                        * bone.localRotation;
+            }
+        }
+
+        internal static Transform MountWeapon(Transform root, Transform hand, Transform weapon, out Vector3 tip)
+        {
+            var socket = new GameObject("Weapon_R").transform;
+            socket.SetParent(hand, false);
+            socket.SetPositionAndRotation(hand.position, root.rotation * Quaternion.Euler(85, 0, 0));
+            tip = MountPiece(weapon, socket, root.up, .80f);
+            return socket;
+        }
+
+        internal static Vector3 MountPiece(Transform piece, Transform socket, Vector3 characterUp, float handleOffset)
+        {
+            var bounds = piece.GetComponent<MeshFilter>().sharedMesh.bounds;
+            int longest = bounds.size.x > bounds.size.y ? 0 : 1;
+            if (bounds.size.z > bounds.size[longest]) longest = 2;
+            var direction = Vector3.zero;
+            direction[longest] = 1;
+            var pieceAxis = piece.TransformDirection(direction);
+            float sign = Vector3.Dot(pieceAxis, characterUp) >= 0 ? 1f : -1f;
+            var grip = bounds.center;
+            grip[longest] -= bounds.extents[longest] * sign * handleOffset;
+            var offset = piece.position - piece.TransformPoint(grip);
+            piece.SetParent(socket, true);
+            var rotation = Quaternion.FromToRotation(pieceAxis * sign, socket.up);
+            piece.rotation = rotation * piece.rotation;
+            piece.position = socket.position + rotation * offset;
+            var end = bounds.center;
+            end[longest] += bounds.extents[longest] * sign;
+            return piece.TransformPoint(end);
+        }
+
+        private static Quaternion PoseRotation(Vector3 angle, Quaternion toParent) =>
+            Quaternion.AngleAxis(-angle.z, toParent * Vector3.forward) *
+            Quaternion.AngleAxis(-angle.y, toParent * Vector3.up) *
+            Quaternion.AngleAxis(angle.x, toParent * Vector3.right);
 
         private static string[] Words(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         private static float Number(string value) => float.Parse(value, CultureInfo.InvariantCulture);
