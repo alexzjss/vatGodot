@@ -15,7 +15,9 @@ const Shift := preload("res://scripts/tasks/encounter_shift.gd")
 const DEFAULT_DUEL := {"mode": &"duel", "party": [&"shinkai"], "boss": &"cronos", "arena": &"courtyard"}
 
 var route: StringName = &"title"
+var return_route: StringName = &"menu"
 var encounter := {}
+var world_state := {}
 var last_result: StringName
 var data: Dictionary = {}
 var boss_catalog := Catalog.new()
@@ -47,8 +49,19 @@ func show_title() -> void:
 	_change_route(&"title")
 
 
+func start_world() -> void:
+	encounter = {}
+	world_state = {}
+	last_result = &""
+	return_route = &"world"
+	_change_route(&"world")
+
+
 func start_duel(input: Variant = {}) -> bool:
-	var descriptor: Dictionary = {"party": input} if input is Array else input
+	return start_encounter({"party": input} if input is Array else input, &"menu")
+
+
+func start_encounter(descriptor: Dictionary, back: StringName = &"") -> bool:
 	var next := DEFAULT_DUEL.merged(descriptor, true)
 	if descriptor.has("boss") and not descriptor.has("arena") and _load_catalog():
 		var entry := boss_catalog.boss(StringName(next.boss))
@@ -57,6 +70,7 @@ func start_duel(input: Variant = {}) -> bool:
 			next.arena = arena
 	if not _validate_encounter(next):
 		return false
+	return_route = back if back != &"" else (&"world" if route == &"world" else &"menu")
 	encounter = next
 	last_result = &""
 	if route == &"combat":
@@ -156,6 +170,13 @@ func finish_encounter(result: StringName) -> void:
 		return
 	last_result = result
 	encounter_finished.emit(result)
+
+
+func return_after_encounter() -> void:
+	if route != &"combat":
+		return
+	encounter = {}
+	_change_route(return_route)
 
 
 func _change_route(next: StringName) -> void:

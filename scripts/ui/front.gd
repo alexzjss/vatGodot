@@ -15,6 +15,7 @@ const GearData := preload("res://scripts/progress/gear.gd")
 signal launch_requested(setup: Dictionary)
 
 var confirm: Button
+var world: Button
 var trio: Button
 var tips: Label
 var screen: StringName
@@ -101,6 +102,7 @@ func _menu() -> void:
 	_menu_item(entries, "História", open_screen.bind(&"story"))
 	confirm = _menu_item(entries, "Duelo", Session.start_duel)
 	trio = _menu_item(entries, "Duelo em trio", Session.start_trio_duel)
+	world = _menu_item(entries, "Mundo Aberto", Session.start_world)
 	_menu_item(entries, "Treino", open_screen.bind(&"chars", {"mode": &"training"}))
 	_menu_item(entries, "Personagens", open_screen.bind(&"equip"))
 	_menu_item(entries, "Controles", open_screen.bind(&"controls"))

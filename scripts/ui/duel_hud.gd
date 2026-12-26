@@ -88,8 +88,8 @@ func _ready() -> void:
 	options_button.pressed.connect(_open.bind(&"options", true))
 	panel.add_child(options_button)
 	back = Button.new()
-	back.text = "Voltar ao menu"
-	back.pressed.connect(get_node("/root/Session").show_menu)
+	back.text = "Voltar ao mundo" if Session.return_route == &"world" else "Voltar ao menu"
+	back.pressed.connect(Session.return_after_encounter)
 	panel.add_child(back)
 	overlay.hide()
 
