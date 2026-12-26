@@ -93,6 +93,8 @@ func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 	if boss_action != &"broken":
 		posture = maxf(0, posture - tune.boss.postureDecay * dt)
 	_step_player(dt, wish, holding_heavy)
+	if result != &"":
+		return
 	if not _pending.is_empty() and clock >= _pending_until:
 		var hit := _pending
 		_pending = {}

@@ -76,6 +76,22 @@ func _run() -> void:
 	for i in range(85):
 		late.step(DT, Vector3.ZERO, false)
 	_check(is_equal_approx(late.player_max - late.player_hp, 10 * float(data.diff.dmg)), "dano recebido usa DIFF")
+	var simultaneous := Simulation.new(data, setup, attacks)
+	simultaneous.player_position = Vector3(0, 0, 2.0)
+	simultaneous.boss_wait = 10.0
+	simultaneous.phase = data.tune.boss.phaseHp.size() - 1
+	simultaneous.boss_hp = 1.0
+	simultaneous.player_hp = 1.0
+	simultaneous.queue_action(&"light")
+	simultaneous.step(DT, Vector3.ZERO, false)
+	simultaneous.player_age = simultaneous.moves.hits[0] / simultaneous.player_rate - DT / 2.0
+	simultaneous._receive(attacks.jab3.hits[0])
+	simultaneous._pending_until = simultaneous.clock + DT
+	var outcomes: Array[StringName] = []
+	simultaneous.finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
+	simultaneous.step(DT, Vector3.ZERO, false)
+	_check(outcomes == [&"victory"] and simultaneous.result == &"victory" and simultaneous.player_hp == 1.0,
+		"vitória encerra a luta antes de processar dano pendente")
 	duel.fight.player_hp = 1
 	duel.fight.player_position = Vector3(0, 0, 1.3)
 	duel.fight.boss_position = Vector3.ZERO
