@@ -77,8 +77,7 @@ func _physics_process(dt: float) -> void:
 		if paused:
 			_resume()
 		else:
-			paused = true
-			hud.show_overlay("Pausa", true)
+			_pause()
 	if paused:
 		return
 	if stage == &"intro":
@@ -104,8 +103,15 @@ func _physics_process(dt: float) -> void:
 	_update_camera(dt)
 
 
+func _pause() -> void:
+	paused = true
+	audio.set_process(false)
+	hud.show_overlay("Pausa", true)
+
+
 func _resume() -> void:
 	paused = false
+	audio.set_process(true)
 	hud.hide_overlay()
 
 

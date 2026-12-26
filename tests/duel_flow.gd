@@ -30,6 +30,11 @@ func _run() -> void:
 	while duel.stage == &"intro":
 		await physics_frame
 	_check(duel.audio.theme == "cronos" and duel.audio.level == 1, "duelo inicia o tema de Cronos")
+	duel.audio.set_process(true)
+	duel._pause()
+	_check(duel.paused and not duel.audio.is_processing(), "pausa interrompe o processamento da trilha")
+	duel.hud.resume_requested.emit()
+	_check(not duel.paused and duel.audio.is_processing(), "continuar retoma o processamento da trilha")
 	Input.action_press(&"move_forward")
 	var initial: Vector3 = duel.fight.player_position
 	for i in range(32):
