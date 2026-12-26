@@ -61,6 +61,8 @@ python3 Tools/blender/import_web_models.py ../vatBattles/fighters
 
 As cores de vértice, UVs, atlas embutidos, pesos e formas faciais são dados dos modelos; os painéis de tecido mantêm a cor externa declarada no GLB. Na conversão, o Blender descarta triângulos sobrepostos com os mesmos índices e oito máscaras faciais que já eram um único ponto no original, sem superfície visível. O FBX não carrega o shader cel do navegador, os mapas externos de pregas, a simulação de tecido nem as animações feitas em código. Algumas variantes do jogo antigo reaproveitam outro modelo ou montam o corpo em JavaScript em vez de usar um GLB próprio; elas não ganham um FBX novo nesta conversão. Os trajes e os FBXs do elenco ficam disponíveis para integração sem substituir os assets já ligados às cenas.
 
+O importador Unity aplica `VAT/AnimeCelLit` aos materiais internos dos FBXs dessa pasta e habilita as cores de vértice nas malhas pintadas. O atlas facial e os tecidos sem pintura de vértice usam as cores dos materiais, sem multiplicação.
+
 ### Texturas CC0
 
 ```sh

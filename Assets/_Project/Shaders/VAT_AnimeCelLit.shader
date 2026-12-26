@@ -4,6 +4,7 @@ Shader "VAT/AnimeCelLit"
     {
         [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        [Toggle] _UseVertexColor("Multiply Vertex Colors", Float) = 0
         [Normal] _BumpMap("Fabric Normal", 2D) = "bump" {}
         _BumpScale("Fabric Relief", Range(0, 1)) = 0.3
         _ShadowColor("Warm Shadow Tint", Color) = (0.52, 0.29, 0.31, 1)
@@ -34,7 +35,7 @@ Shader "VAT/AnimeCelLit"
             half _UseMidTone, _ShadowThreshold, _LightThreshold, _BandSoftness;
             half _AmbientStrength, _RimStrength, _RimPower, _OutlineEnabled;
             float _OutlineWidth;
-            half _BumpScale;
+            half _BumpScale, _UseVertexColor;
         CBUFFER_END
 
         struct Attributes
@@ -43,6 +44,7 @@ Shader "VAT/AnimeCelLit"
             float3 normalOS : NORMAL;
             float4 tangentOS : TANGENT;
             float2 uv : TEXCOORD0;
+            half4 color : COLOR;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
@@ -99,6 +101,7 @@ Shader "VAT/AnimeCelLit"
                 float3 normalWS : TEXCOORD1;
                 float2 uv : TEXCOORD2;
                 half fog : TEXCOORD3;
+                half3 vertexColor : TEXCOORD6;
                 #if defined(_NORMALMAP)
                 half4 tangentWS : TEXCOORD5;
                 #endif
@@ -122,6 +125,7 @@ Shader "VAT/AnimeCelLit"
                     input.tangentOS.w * GetOddNegativeScale());
                 #endif
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                output.vertexColor = input.color.rgb;
                 output.fog = ComputeFogFactor(position.positionCS.z);
                 #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
                 output.shadowCoord = GetShadowCoord(position);
@@ -160,6 +164,7 @@ Shader "VAT/AnimeCelLit"
                 half3 threeTones = lerp(lerp(_ShadowColor.rgb, _MidColor.rgb, shadow), 1.0h, light);
                 tones = lerp(tones, threeTones, _UseMidTone);
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+                albedo *= lerp(half3(1, 1, 1), input.vertexColor, _UseVertexColor);
                 half3 ambient = SampleSH(normal) * _AmbientStrength;
                 half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength;
                 half3 color = albedo * (tones * key.color * key.distanceAttenuation + ambient)
