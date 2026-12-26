@@ -18,4 +18,5 @@ MonoBehaviour:
   m_SupportsHDR: 1
   m_MainLightRenderingMode: 1
   m_MainLightShadowsSupported: 1
+  m_SoftShadowsSupported: 1
   m_UseSRPBatcher: 1

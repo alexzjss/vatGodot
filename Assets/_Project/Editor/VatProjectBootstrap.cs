@@ -18,6 +18,7 @@ namespace VAT.Editor
         private const string SceneFolder = Root + "/Scenes";
         private const string ShaderName = "VAT/AnimeCelLit";
         private const string LitShaderName = "Universal Render Pipeline/Lit";
+        private const string SkyShaderName = "VAT/AnimeSky";
         private const string WebModels = "Art/Models/ImportedFromWeb";
         private static readonly string[] HeroNames = { "Shinkai", "Thomas", "Mikhail" };
 
@@ -26,6 +27,7 @@ namespace VAT.Editor
         {
             var shader = Shader.Find(ShaderName);
             var lit = Shader.Find(LitShaderName);
+            var sky = Shader.Find(SkyShaderName);
             var models = HeroNames.Select(name => Load<GameObject>($"{WebModels}/{name.ToLowerInvariant()}/model.fbx")).ToArray();
             var bossModel = Load<GameObject>($"{WebModels}/omega/model.fbx");
             var profile = Load<VolumeProfile>("Settings/VAT_AnimeVolumeProfile.asset");
@@ -38,7 +40,8 @@ namespace VAT.Editor
             var rock = LoadSurface("aerial_rocks_02_diff_1k.jpg", "aerial_rocks_02_nor_gl_1k.jpg",
                 "aerial_rocks_02_ao_1k.jpg");
             var techniqueShader = Shader.Find("VAT/Anime VFX Trail");
-            if (shader == null || techniqueShader == null || lit == null || profile == null || models.Any(model => model == null) ||
+            if (shader == null || techniqueShader == null || lit == null || sky == null ||
+                profile == null || models.Any(model => model == null) ||
                 bossModel == null || campaignSeed == null || trioSeed == null || battlesSeed == null ||
                 !ground.IsValid || !rock.IsValid || mikhailMotion == null)
             {
@@ -50,14 +53,14 @@ namespace VAT.Editor
             if (!AssetDatabase.IsValidFolder(SceneFolder)) AssetDatabase.CreateFolder(Root, "Scenes");
             var prologues = LoreSeedLoader.LoadCampaignJson(campaignSeed.text).Acts.Single(act => act.Id == "prologos");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateLighting();
+            CreateLighting(sky);
             var volume = new GameObject("Pós-processamento anime").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
 
             var arena = new GameObject("Ataque ao bunker");
-            var groundMaterial = CreateEnvironmentMaterial(lit, "Arena Ground", new Color(.72f, .72f, .74f), ground, new Vector2(8, 8));
-            var rockMaterial = CreateEnvironmentMaterial(lit, "Arena Rock", new Color(.54f, .56f, .60f), rock, new Vector2(3, 2));
+            var groundMaterial = CreateEnvironmentMaterial(lit, "Arena Ground", new Color(.89f, .88f, .84f), ground, new Vector2(8, 8));
+            var rockMaterial = CreateEnvironmentMaterial(lit, "Arena Rock", new Color(.67f, .71f, .77f), rock, new Vector2(3, 2));
             var cloth = CreateMaterial(shader, "Stage Cast Proxy", new Color(.29f, .28f, .33f));
             Primitive("Chão", PrimitiveType.Plane, arena.transform, Vector3.zero, new Vector3(3, 1, 3), groundMaterial);
             Primitive("Muro do bunker", PrimitiveType.Cube, arena.transform, new Vector3(0, 1.5f, 8),
@@ -109,8 +112,7 @@ namespace VAT.Editor
             var lens = view.AddComponent<Camera>();
             lens.fieldOfView = 54;
             lens.farClipPlane = 38;
-            lens.allowHDR = true;
-            lens.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            ConfigureAtmosphereCamera(lens);
             view.AddComponent<AudioListener>();
             var rig = view.AddComponent<ArenaCameraRig>();
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
@@ -136,17 +138,43 @@ namespace VAT.Editor
         private static T Load<T>(string path) where T : UnityEngine.Object =>
             AssetDatabase.LoadAssetAtPath<T>($"{Root}/{path}");
 
-        private static void CreateLighting()
+        private static void ConfigureAtmosphereCamera(Camera camera)
         {
-            var sun = new GameObject("Luz da arena").AddComponent<Light>();
+            camera.clearFlags = CameraClearFlags.Skybox;
+            camera.allowHDR = true;
+            var additionalData = camera.GetUniversalAdditionalCameraData();
+            additionalData.renderPostProcessing = true;
+            additionalData.renderShadows = true;
+        }
+
+        private static void CreateLighting(Shader skyShader)
+        {
+            var sun = new GameObject("Sol de fim de tarde").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
-            sun.intensity = 1.16f;
-            sun.color = new Color(1f, .92f, .83f);
-            sun.transform.rotation = Quaternion.Euler(40, -35, 0);
+            sun.shadowStrength = .91f;
+            sun.intensity = 1.65f;
+            sun.color = new Color(1f, .88f, .72f);
+            sun.transform.rotation = Quaternion.Euler(23, -52, 0);
             RenderSettings.sun = sun;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.45f, .47f, .54f);
+            const string skyPath = SceneFolder + "/Golden Hour Sky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(skyShader) { name = "Golden Hour Sky" };
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetVector("_SunDirection", -sun.transform.forward);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.51f, .64f, .85f);
+            RenderSettings.ambientEquatorColor = new Color(.78f, .65f, .56f);
+            RenderSettings.ambientGroundColor = new Color(.34f, .39f, .53f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = sky.GetColor("_Horizon");
+            RenderSettings.fogDensity = .061f;
         }
 
         private static Transform Anchor(string name, Transform parent, Vector3 localPosition)
@@ -266,7 +294,7 @@ namespace VAT.Editor
             (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) ground,
             (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) rock, int index)
         {
-            var palette = new[] { new Color(.38f, .47f, .49f), new Color(.51f, .49f, .54f), new Color(.52f, .43f, .39f) };
+            var palette = new[] { new Color(.63f, .74f, .75f), new Color(.74f, .71f, .77f), new Color(.76f, .68f, .61f) };
             var backdrop = Anchor($"Cenografia do Prólogo {(char)('A' + index)}", stage, Vector3.zero).gameObject;
             var backdropMaterial = CreateEnvironmentMaterial(shader, $"Stage {index + 1} Backdrop", palette[index],
                 rock, new Vector2(3, 2));
@@ -296,32 +324,31 @@ namespace VAT.Editor
         private static Material CreateEnvironmentMaterial(Shader shader, string name, Color tint,
             (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) maps, Vector2 repeat)
         {
-            var material = CreateMaterial(shader, name, tint);
-            material.SetTexture("_BaseMap", maps.Color);
-            material.SetTextureScale("_BaseMap", repeat);
-            material.SetTexture("_BumpMap", maps.Normal);
-            material.SetFloat("_BumpScale", .48f);
-            material.EnableKeyword("_NORMALMAP");
-            material.SetTexture("_OcclusionMap", maps.AO);
-            material.SetFloat("_OcclusionStrength", .62f);
-            material.EnableKeyword("_OCCLUSIONMAP");
-            material.SetFloat("_Metallic", 0);
-            material.SetFloat("_Smoothness", .18f);
-            return material;
+            return CreateMaterial(shader, name, tint, material =>
+            {
+                material.SetTexture("_BaseMap", maps.Color);
+                material.SetTextureScale("_BaseMap", repeat);
+                material.SetTexture("_BumpMap", maps.Normal);
+                material.SetFloat("_BumpScale", .48f);
+                material.EnableKeyword("_NORMALMAP");
+                material.SetTexture("_OcclusionMap", maps.AO);
+                material.SetFloat("_OcclusionStrength", .48f);
+                material.EnableKeyword("_OCCLUSIONMAP");
+                material.SetFloat("_Metallic", 0);
+                material.SetFloat("_Smoothness", .18f);
+            });
         }
 
-        private static Material CreateMaterial(Shader shader, string name, Color color)
+        private static Material CreateMaterial(Shader shader, string name, Color color,
+            System.Action<Material> initialize = null)
         {
             var path = $"{SceneFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(shader) { name = name };
-                AssetDatabase.CreateAsset(material, path);
-            }
-            else material.shader = shader;
+            if (material != null) return material;
+            material = new Material(shader) { name = name };
             material.SetColor("_BaseColor", color);
-            EditorUtility.SetDirty(material);
+            initialize?.Invoke(material);
+            AssetDatabase.CreateAsset(material, path);
             return material;
         }
     }
