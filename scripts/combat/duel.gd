@@ -2,7 +2,11 @@ extends Node3D
 
 const Simulation := preload("res://scripts/combat/duel_state.gd")
 const Hud := preload("res://scripts/ui/duel_hud.gd")
-const CourtyardShader := preload("res://shaders/courtyard.gdshader")
+const ArenaStage := preload("res://scenes/arenas/arena_stage.tscn")
+const BLADE_WINDOWS := {
+	&"l1": Vector2(0.085, 0.22), &"l2": Vector2(0.075, 0.21), &"l3": Vector2(0.085, 0.22),
+	&"l4": Vector2(0.13, 0.26), &"heavy": Vector2(0.33, 0.48), &"riposte": Vector2(0.10, 0.52),
+}
 const FOLEY := {
 	&"light_hit": "clash_0", &"heavy_hit": "punch_3", &"perfect": "bell_1",
 	&"guard": "guard_3", &"hurt": "knock_2", &"break": "rock_3",
@@ -16,6 +20,7 @@ var paused := false
 var locked := true
 var camera: Camera3D
 var hud: Hud
+var vfx: VfxManager
 var camera_yaw := PI
 var camera_look := Vector3.ZERO
 var orbit := Vector2.ZERO
@@ -38,18 +43,13 @@ func _ready() -> void:
 	fight = Simulation.new(data, duel, cronos)
 	fight.feedback.connect(_feedback)
 	fight.finished.connect(_finish)
-	var arena := _load_scene("courtyard")
-	if arena == null:
-		hud.show_overlay("O Pátio em ruínas não foi importado.", false)
+	var arena := ArenaStage.instantiate() as ArenaLoader
+	add_child(arena)
+	var arena_id := str(Session.encounter.get("arena", "courtyard"))
+	if arena.load_arena(arena_id).is_empty():
+		hud.show_overlay("Arena não importada: " + arena_id, false)
 		set_physics_process(false)
 		return
-	add_child(arena)
-	var surface := ShaderMaterial.new()
-	surface.shader = CourtyardShader
-	surface.set_shader_parameter(&"stone", load(Session.ASSETS + "world/tex/p/rock.webp"))
-	surface.set_shader_parameter(&"floor_stone", load(Session.ASSETS + "world/tex/p/cobble.webp"))
-	for mesh in arena.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = surface
 	for id in ["shinkai", "cronos"]:
 		var model := _load_scene(id)
 		if model == null:
@@ -58,8 +58,14 @@ func _ready() -> void:
 			return
 		add_child(model)
 		model.scale *= float(duel.fighters[id].scale)
+		_dress_fighter(model, arena.materials, id == "shinkai")
 		models[id] = {"node": model, "anim": _animation_player(model), "action": &""}
-	_lighting(duel.mood)
+	vfx = VfxManager.new()
+	vfx.name = "VfxManager"
+	vfx.mood = arena.mood_controller
+	add_child(vfx)
+	for id in models:
+		vfx.register_fighter(StringName(id), models[id].node, duel.fighters[id].get("blade", {}))
 	camera = Camera3D.new()
 	camera.fov = fight.tune.camera.fov
 	camera.current = true
@@ -101,6 +107,7 @@ func _physics_process(dt: float) -> void:
 		end_time += dt
 	_update_view(dt)
 	_update_camera(dt)
+	_update_vfx(dt)
 
 
 func _resume() -> void:
@@ -125,35 +132,59 @@ func _animation_player(node: Node) -> AnimationPlayer:
 	return null
 
 
-func _lighting(mood: Dictionary) -> void:
-	var world_env := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#3c414a")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#a9b2c8")
-	env.ambient_light_energy = 0.62
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = mood.expo
-	env.adjustment_enabled = true
-	env.adjustment_saturation = mood.sat
-	env.fog_enabled = true
-	env.fog_light_color = Color("#4b4e56")
-	env.fog_density = 0.014
-	world_env.environment = env
-	add_child(world_env)
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color("#f7d2b7")
-	sun.light_energy = 1.25
-	sun.rotation_degrees = Vector3(-46, -38, 0)
-	sun.shadow_enabled = true
-	add_child(sun)
+func _dress_fighter(model: Node3D, materials: ArtMaterials, hero: bool) -> void:
+	var fighter := materials.create_material(&"cel_fighter", {&"hero_photos": hero})
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null:
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			var source := mesh.get_active_material(surface) as BaseMaterial3D
+			if source != null and source.albedo_texture != null:
+				var face := materials.create_material(&"cel_fighter", {
+					&"face_texture": source.albedo_texture, &"has_face_texture": true, &"body_folds": false,
+				})
+				face.next_pass = null
+				mesh.set_surface_override_material(surface, face)
+			else:
+				mesh.set_surface_override_material(surface, fighter)
+	var footprint := PlaneMesh.new()
+	footprint.size = Vector2(1.35, 1.05)
+	var shadow := MeshInstance3D.new()
+	shadow.name = "ContactShadow"
+	shadow.mesh = footprint
+	shadow.position.y = 0.018
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shadow.material_override = materials.create_material(&"contact_shadow")
+	model.add_child(shadow)
 
 
 func _update_view(dt: float) -> void:
 	_pose("shinkai", fight.player_position, fight.player_yaw, fight.player_action, fight.player_age, fight.player_rate, end_time if fight.result == &"defeat" else 0.0)
 	_pose("cronos", fight.boss_position, fight.boss_yaw, fight.boss_action, fight.boss_age, fight.boss_rate, end_time if fight.result == &"victory" else 0.0)
 	hud.update_values(fight, dt)
+
+
+func _update_vfx(dt: float) -> void:
+	var hero_swing := &""
+	var boss_swing := &""
+	var boss_painted := false
+	if stage == &"fight":
+		var window: Vector2 = BLADE_WINDOWS.get(fight.player_action, Vector2(-1, -1))
+		var player_time := fight.player_age * fight.player_rate
+		if player_time >= window.x and player_time <= window.y:
+			hero_swing = fight.player_action
+		var boss_time := fight.boss_age * fight.boss_rate
+		var move: Dictionary = fight.attacks.get(fight.boss_action, {})
+		var hits: Array = move.get("hits", [])
+		for i in hits.size():
+			var hit: Dictionary = hits[i]
+			if hit.s.type != "circle" and boss_time > hit.t - 0.17 and boss_time < hit.t + 0.08:
+				boss_swing = StringName("%s_%d" % [fight.boss_action, i])
+				boss_painted = bool(hit.get("big", false)) or bool(hit.get("heavy", false)) or bool(hit.get("fin", false))
+				break
+	vfx.sample_fighter(&"shinkai", hero_swing, hero_swing in [&"heavy", &"riposte"], camera.global_position, dt)
+	vfx.sample_fighter(&"cronos", boss_swing, boss_painted, camera.global_position, dt)
+	vfx.step(dt)
 
 
 func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, rate: float, extra: float) -> void:
@@ -204,6 +235,15 @@ func _update_camera(dt: float) -> void:
 
 func _feedback(kind: StringName) -> void:
 	hud.react(kind)
+	if vfx != null:
+		var player := to_global(fight.player_position + Vector3.UP * 1.1)
+		var boss := to_global(fight.boss_position + Vector3.UP * 1.2)
+		var contact := player.lerp(boss, 0.46)
+		if kind in [&"light_hit", &"heavy_hit", &"break"]:
+			contact = boss.move_toward(player, 0.36)
+		elif kind == &"hurt":
+			contact = player.move_toward(boss, 0.30)
+		vfx.feedback(kind, contact, boss)
 	if audio != null and foley.get(kind) != null:
 		audio.stream = foley[kind]
 		audio.play()
