@@ -16,8 +16,12 @@ namespace VAT.Core.Tests
             var clips = BasicMotionLibrary.ParseMotionText(MotionText());
             Assert.Empty(BasicMotionLibrary.ValidateLibrary(clips));
             Assert.Equal(21, BasicMotionLibrary.RequiredClips.Count);
-            Assert.True(clips["Idle"].Hang);
+            Assert.False(clips["Idle"].Hang);
             Assert.True(clips["Idle"].IsLoop);
+            var idle = clips["Idle"].Frames;
+            Assert.Equal(idle.First().Angles, idle.Last().Angles);
+            Assert.Equal(idle.First().HipHeight, idle.Last().HipHeight);
+            Assert.Contains(idle, frame => frame.Angles["chest"] != idle.First().Angles["chest"]);
             Assert.True(clips["Guard_Loop"].IsLoop);
             Assert.False(clips["Jump_Air"].IsLoop);
             Assert.Equal(clips["Jump_Start"].Frames.Last().Angles, clips["Jump_Air"].Frames.First().Angles);
@@ -27,8 +31,24 @@ namespace VAT.Core.Tests
                 var a = clips[$"Attack_Light_{i}"].Frames.Last();
                 var b = clips[$"Attack_Light_{i + 1}"].Frames.First();
                 Assert.Equal(a.HipHeight, b.HipHeight);
+                Assert.Equal(a.HipForward, b.HipForward);
                 Assert.Equal(a.Angles, b.Angles);
             }
+        }
+
+        [Theory]
+        [InlineData("Attack_Light_1")]
+        [InlineData("Attack_Light_2")]
+        [InlineData("Attack_Light_3")]
+        [InlineData("Attack_Light_4")]
+        [InlineData("Attack_Heavy")]
+        public void GroundStrikesLoadThenTransferWeightThroughTheImpact(string name)
+        {
+            var clip = BasicMotionLibrary.ParseMotionText(MotionText())[name];
+            float impact = clip.Impact / clip.Duration;
+            Assert.Contains(clip.Frames, frame => frame.Phase < impact && frame.HipForward < 0);
+            Assert.Contains(clip.Frames, frame => Math.Abs(frame.Phase - impact) < .01f && frame.HipForward > 0);
+            Assert.Contains(clip.Frames, frame => frame.Phase > impact + .05f && frame.HipForward > 0);
         }
 
         [Theory]
@@ -108,7 +128,7 @@ namespace VAT.Core.Tests
             var invalid = BasicMotionLibrary.ParseMotionText("@ Idle 1 -\n0 haR:0,100,0\n1");
             var errors = BasicMotionLibrary.ValidateLibrary(invalid);
             Assert.Contains("Clipe ausente: Walk.", errors);
-            Assert.Contains("Idle precisa manter os braços soltos.", errors);
+            Assert.Contains("Idle precisa manter a base baixa e os cotovelos flexionados.", errors);
             Assert.Contains("Punho fora do limite: Idle, 0, haR.", errors);
         }
 
@@ -117,6 +137,8 @@ namespace VAT.Core.Tests
         [InlineData("@ Idle 1 1.1\n0\n1")]
         [InlineData("@ Idle 1 -\n0\n.8\n.6\n1")]
         [InlineData("@ Idle 1 -\n0\n1 haR:0,NaN,2")]
+        [InlineData("@ Idle 1 -\n0\n1 forward:NaN")]
+        [InlineData("@ Idle 1 -\n0\n1 forward:0 forward:1")]
         [InlineData("@ Idle 1 -\n0\n1\n@ Idle 1 -\n0\n1")]
         public void MalformedMotionTextThrows(string text) =>
             Assert.Throws<FormatException>(() => BasicMotionLibrary.ParseMotionText(text));

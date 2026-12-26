@@ -21,6 +21,8 @@ namespace VAT.Core.Animation
         public MotionFrame(float phase) => Phase = phase;
         public float Phase { get; }
         public float HipHeight { get; internal set; }
+        public float HipForward { get; internal set; }
+        public bool IsEmpty => Angles.Count == 0 && HipHeight == 0 && HipForward == 0;
         public Dictionary<string, (float Pitch, float Twist, float Roll)> Angles { get; } = new();
     }
 
@@ -59,7 +61,7 @@ namespace VAT.Core.Animation
 
         public static MotionFrame ApplyHeroProfile(MotionFrame source, HeroStrideProfile profile, float speed)
         {
-            var frame = new MotionFrame(source.Phase) { HipHeight = source.HipHeight };
+            var frame = new MotionFrame(source.Phase) { HipHeight = source.HipHeight, HipForward = source.HipForward };
             foreach (var item in source.Angles) frame.Angles.Add(item.Key, item.Value);
             float cycle = source.Phase * 2 * (float)Math.PI;
             float run = RunShare(speed), fast = Unit((speed - 5) / 3.5f);
@@ -147,7 +149,7 @@ namespace VAT.Core.Animation
                     (frames.Count > 0 && phase <= frames[frames.Count - 1].Phase))
                     throw new FormatException($"Tempo de quadro inválido: {line}.");
                 var frame = new MotionFrame(phase);
-                bool height = false;
+                bool height = false, forward = false;
                 foreach (var field in words.Skip(1))
                 {
                     var pair = field.Split(':');
@@ -158,8 +160,14 @@ namespace VAT.Core.Animation
                         height = true;
                         continue;
                     }
+                    if (pair[0] == "forward" && !forward)
+                    {
+                        frame.HipForward = Number(pair[1]);
+                        forward = true;
+                        continue;
+                    }
                     var values = pair[1].Split(',');
-                    if (values.Length != 3 || frame.Angles.ContainsKey(pair[0]) || pair[0] == "height")
+                    if (values.Length != 3 || frame.Angles.ContainsKey(pair[0]) || pair[0] is "height" or "forward")
                         throw new FormatException($"Pose inválida: {field}.");
                     frame.Angles.Add(pair[0], (Number(values[0]), Number(values[1]), Number(values[2])));
                 }
@@ -179,10 +187,9 @@ namespace VAT.Core.Animation
                     errors.Add($"Clipe ausente: {name}.");
                     continue;
                 }
-                if (name == "Idle" && (!clip.Hang || clip.Frames.Any(frame =>
-                    frame.Angles.Any(angle => ((angle.Key is "foR" or "foL") && Math.Abs(angle.Value.Pitch) > 5)
-                        || ((angle.Key is "upR" or "upL") && Math.Abs(angle.Value.Roll) > 6)))))
-                    errors.Add("Idle precisa manter os braços soltos.");
+                if (name == "Idle" && (clip.Hang || clip.Frames.Any(frame =>
+                    frame.HipHeight >= 0 || !HasBentElbow(frame, "foR") || !HasBentElbow(frame, "foL"))))
+                    errors.Add("Idle precisa manter a base baixa e os cotovelos flexionados.");
                 if (name is "Walk" or "Run" or "Sprint")
                 {
                     float duty = Duty(clip.Speed * clip.Duration);
@@ -200,6 +207,9 @@ namespace VAT.Core.Animation
             }
             return errors;
         }
+
+        private static bool HasBentElbow(MotionFrame frame, string joint) =>
+            frame.Angles.TryGetValue(joint, out var angle) && angle.Pitch is <= -10 and >= -90;
 
         private static float Number(string text)
         {

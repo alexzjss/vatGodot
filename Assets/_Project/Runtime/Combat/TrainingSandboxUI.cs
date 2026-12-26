@@ -18,7 +18,7 @@ namespace VAT.Runtime.Combat
             public GameObject Model;
         }
 
-        private enum CameraMode { Locked, Orbit, Free }
+        private enum CameraMode { Locked, Orbit, Free, FrontThreeQuarter }
 
         private static readonly (string Label, string Clip)[] Animations =
         {
@@ -117,6 +117,13 @@ namespace VAT.Runtime.Combat
             if (focus == null) return;
 
             var view = cameraRig.transform;
+            if (cameraMode == CameraMode.FrontThreeQuarter)
+            {
+                var point = focus.position + Vector3.up;
+                var offset = Quaternion.AngleAxis(35, Vector3.up) * focus.forward * 3.1f + Vector3.up * .22f;
+                view.SetPositionAndRotation(point + offset, Quaternion.LookRotation(-offset));
+                return;
+            }
             var mouse = Mouse.current;
             bool overPanel = PointerOverPanel(mouse);
             if (mouse != null && !overPanel)
@@ -389,7 +396,8 @@ namespace VAT.Runtime.Combat
             CameraButton(CameraMode.Orbit, "Orbitar");
             CameraButton(CameraMode.Free, "Livre");
             GUILayout.EndHorizontal();
-            if (cameraMode != CameraMode.Locked)
+            CameraButton(CameraMode.FrontThreeQuarter, "Frente / 3/4");
+            if (cameraMode is CameraMode.Orbit or CameraMode.Free)
                 GUILayout.Label(cameraMode == CameraMode.Orbit ? "Botão do meio: orbitar • Roda: zoom" :
                     "Botão do meio: olhar • WASD: mover • Q/E: descer/subir", wrapped);
         }

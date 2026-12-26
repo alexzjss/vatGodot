@@ -493,10 +493,10 @@ namespace VAT.Runtime.Combat
             var open = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact - .14f, cannonImpact, time));
             var recoil = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact, cannonImpact + .16f, time));
             var weight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .14f, time)) *
-                (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact + CannonBeamDuration, state.length, time)));
+                (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact + CannonBeamDuration * .72f, state.length, time)));
             var shoulderCenter = (leftHand.parent.parent.parent.position + rightHand.parent.parent.parent.position) * .5f;
-            var tucked = shoulderCenter - transform.right * .30f - transform.up * .30f + transform.forward * .24f;
-            var extended = shoulderCenter - transform.up * .12f + transform.forward * (.54f - .10f * recoil);
+            var tucked = shoulderCenter - transform.right * .37f - transform.up * .30f + transform.forward * .28f;
+            var extended = shoulderCenter - transform.up * .14f + transform.forward * (.58f - .08f * recoil);
             var center = Vector3.Lerp(tucked, extended, open);
             var spread = Vector3.Lerp(transform.up * .14f - transform.right * .055f, -transform.right * .14f, open);
             AimPalm(leftHand, center + spread, Vector3.Slerp(-spread.normalized, transform.forward, open),

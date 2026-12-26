@@ -69,10 +69,10 @@ namespace VAT.Editor
             {
                 bool skill = IsMikhailTechnique(source.Name);
                 if (skill && !legacy) continue;
-                var clip = Bake(source, source.Name, root, joints, socket, profile, skill, false);
+                var clip = Bake(source, source.Name, root, joints, socket, profile, library["Idle"].Frames[0], skill, false);
                 Save(clip);
                 if (source.Name == "Dash_Side")
-                    Save(Bake(source, "Dash_Side_Left", root, joints, socket, profile, false, true));
+                    Save(Bake(source, "Dash_Side_Left", root, joints, socket, profile, library["Idle"].Frames[0], false, true));
             }
 
             void Save(AnimationClip clip)
@@ -303,7 +303,8 @@ namespace VAT.Editor
             Quaternion.AngleAxis(angle.x, toParent * Vector3.right);
 
         private static AnimationClip Bake(BasicMotionClip source, string name, Transform root,
-            Dictionary<string, Transform> joints, Transform socket, HeroStrideProfile profile, bool skill, bool mirror)
+            Dictionary<string, Transform> joints, Transform socket, HeroStrideProfile profile, MotionFrame idle,
+            bool skill, bool mirror)
         {
             var clip = new AnimationClip { name = name, frameRate = 60,
                 wrapMode = source.IsLoop ? WrapMode.Loop : WrapMode.ClampForever };
@@ -317,10 +318,11 @@ namespace VAT.Editor
             var curves = joints.ToDictionary(pair => pair.Key, _ => Axes.Select(axis => new AnimationCurve()).ToArray());
             var socketBind = socket.localRotation;
             var grip = Axes.Select(_ => new AnimationCurve()).ToArray();
-            var hipPosition = new AnimationCurve();
+            var hipPosition = new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve() };
             var hips = joints["hips"];
             var bindHip = hips.localPosition;
             var hipUp = hips.parent.InverseTransformVector(root.up);
+            var hipForward = hips.parent.InverseTransformVector(root.forward);
             var soles = new[] { "L", "R" }.ToDictionary(side => side, side => root.InverseTransformPoint(joints["ft" + side].position));
             var feet = new[] { "L", "R" }.ToDictionary(side => side,
                 side => Quaternion.Inverse(root.rotation) * joints["ft" + side].rotation);
@@ -338,23 +340,26 @@ namespace VAT.Editor
             foreach (var frame in frames)
             {
                 float time = frame.Phase * source.Duration;
-                float height = frame.HipHeight;
-                hips.localPosition = bindHip + hipUp * height;
+                bool idleEndpoint = !stride && frame.IsEmpty && frame.Phase is 0 or 1;
+                var pose = idleEndpoint ? idle : frame;
+                bool skillPose = skill && !idleEndpoint;
+                bool mirroredPose = mirror && !idleEndpoint;
+                hips.localPosition = bindHip + hipUp * pose.HipHeight + hipForward * pose.HipForward;
                 foreach (string joint in Bones)
                 {
-                    string key = mirror && (joint.EndsWith("L", StringComparison.Ordinal) || joint.EndsWith("R", StringComparison.Ordinal))
+                    string key = mirroredPose && (joint.EndsWith("L", StringComparison.Ordinal) || joint.EndsWith("R", StringComparison.Ordinal))
                         ? joint.Substring(0, joint.Length - 1) + (joint.EndsWith("L", StringComparison.Ordinal) ? "R" : "L") : joint;
-                    frame.Angles.TryGetValue(key, out var angle);
-                    if (mirror) angle = (angle.Pitch, -angle.Twist, -angle.Roll);
+                    pose.Angles.TryGetValue(key, out var angle);
+                    if (mirroredPose) angle = (angle.Pitch, -angle.Twist, -angle.Roll);
                     Ready.TryGetValue(joint, out var ready);
                     angle = (angle.Pitch + (source.Hang ? 0 : ready.x), angle.Twist,
                         angle.Roll + ready.z - (source.Hang ? (joint == "upR" ? 10 : joint == "upL" ? -10 : 0) : 0));
-                    if (!skill) angle = HumanoidJointLimits.ClampBoneEuler(joint, angle.Pitch, angle.Twist, angle.Roll);
+                    if (!skillPose) angle = HumanoidJointLimits.ClampBoneEuler(joint, angle.Pitch, angle.Twist, angle.Roll);
                     var basis = axes[joint];
                     var pitch = Quaternion.AngleAxis(angle.Pitch, basis * Vector3.right);
                     var yaw = Quaternion.AngleAxis(-angle.Twist, basis * Vector3.up);
                     var roll = Quaternion.AngleAxis(-angle.Roll, basis * Vector3.forward);
-                    if (!skill && (joint is "foL" or "foR"))
+                    if (!skillPose && (joint is "foL" or "foR"))
                     {
                         float side = joint == "foR" ? 1 : -1;
                         pitch = Quaternion.AngleAxis(angle.Pitch, basis * (Vector3.up * side));
@@ -362,21 +367,27 @@ namespace VAT.Editor
                         joints[joint].localRotation = pitch * yaw * bind[joint];
                     }
                     else
-                        joints[joint].localRotation = !skill && (joint is "upL" or "upR")
+                        joints[joint].localRotation = !skillPose && (joint is "upL" or "upR")
                             ? pitch * yaw * roll * bind[joint]
                             : roll * yaw * pitch * bind[joint];
                 }
 
-                if (stride)
+                if (stride || idleEndpoint || source.Name == "Idle")
                 {
-                    var steps = soles.Keys.ToDictionary(side => side, side => BasicMotionLibrary.FootAt(
-                        frame.Phase + (side == "L" ? 0 : .5f), source.Speed, source.Duration, profile.Knee));
+                    (float Height, float Forward, float Pitch, float Spread) Step(string side)
+                    {
+                        if (!stride)
+                            return side == "L" ? (0, .15f, 0, -.07f) : (0, -.12f, 0, .07f);
+                        var step = BasicMotionLibrary.FootAt(frame.Phase + (side == "L" ? 0 : .5f),
+                            source.Speed, source.Duration, profile.Knee);
+                        return (step.Height, step.Forward, step.Pitch, 0);
+                    }
+                    var steps = soles.Keys.ToDictionary(side => side, Step);
                     var targets = steps.ToDictionary(item => item.Key, item => root.TransformPoint(soles[item.Key]
-                        + new Vector3(0, item.Value.Height, item.Value.Forward)));
+                        + new Vector3(item.Value.Spread, item.Value.Height, item.Value.Forward)));
                     float drop = soles.Keys.Max(side => RequiredHipDrop(root.up, joints["th" + side],
                         joints["sh" + side], joints["ft" + side], targets[side]));
-                    height -= drop;
-                    hips.localPosition = bindHip + hipUp * height;
+                    hips.localPosition -= hipUp * drop;
                     foreach (var side in soles.Keys)
                     {
                         SolveLeg(root, joints["th" + side], joints["sh" + side], joints["ft" + side],
@@ -388,10 +399,11 @@ namespace VAT.Editor
                 for (int i = 0; i < Axes.Length; i++)
                     curves[joint][i].AddKey(new Keyframe(time, joints[joint].localRotation[i], 0, 0));
                 socket.localRotation = socketBind;
-                if (!skill) MikhailMotion.KeepBladeAhead(socket, joints["foR"]);
+                if (!skillPose) MikhailMotion.KeepBladeAhead(socket, joints["foR"]);
                 for (int i = 0; i < Axes.Length; i++)
                     grip[i].AddKey(new Keyframe(time, socket.localRotation[i], 0, 0));
-                hipPosition.AddKey(new Keyframe(time, height, 0, 0));
+                for (int axis = 0; axis < 3; axis++)
+                    hipPosition[axis].AddKey(new Keyframe(time, hips.localPosition[axis], 0, 0));
             }
 
             hips.localPosition = bindHip;
@@ -408,10 +420,7 @@ namespace VAT.Editor
             for (int i = 0; i < Axes.Length; i++)
                 SetCurve(clip, socketPath, "localRotation." + Axes[i], grip[i], stride);
             for (int axis = 0; axis < 3; axis++)
-            {
-                var keys = hipPosition.keys.Select(key => new Keyframe(key.time, bindHip[axis] + hipUp[axis] * key.value, 0, 0));
-                SetCurve(clip, hipPath, "localPosition." + Axes[axis], new AnimationCurve(keys.ToArray()), stride);
-            }
+                SetCurve(clip, hipPath, "localPosition." + Axes[axis], hipPosition[axis], stride);
 
             clip.EnsureQuaternionContinuity();
             if (source.Impact >= 0)

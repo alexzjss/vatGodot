@@ -17,8 +17,11 @@ namespace VAT.Runtime.Combat
         [SerializeField] private Transform leftSole, rightSole, rightHeel;
         [SerializeField] private Transform[] limbs;
         private Quaternion[] rest;
+        private Quaternion[] entry;
         private Quaternion hipsRest, chestRest;
+        private Quaternion hipsEntry, chestEntry;
         private Vector3 hipsPosition;
+        private Vector3 hipsEntryPosition;
         private readonly float[] ready = new float[12];
         private FighterController fighter, held;
         private TrioTechnique action;
@@ -89,6 +92,7 @@ namespace VAT.Runtime.Combat
             hipsPosition = hips.localPosition;
             chestRest = chest.localRotation;
             rest = System.Array.ConvertAll(limbs, bone => bone.localRotation);
+            entry = new Quaternion[limbs.Length];
         }
 
         internal bool TrySlot(int slot, Vector3 movement)
@@ -107,6 +111,10 @@ namespace VAT.Runtime.Combat
 
         private float StartAction(TrioTechnique technique, Vector3 movement)
         {
+            hipsEntry = hips.localRotation;
+            hipsEntryPosition = hips.localPosition;
+            chestEntry = chest.localRotation;
+            for (int i = 0; i < limbs.Length; i++) entry[i] = limbs[i].localRotation;
             action = technique;
             elapsed = 0;
             stage = 0;
@@ -174,6 +182,7 @@ namespace VAT.Runtime.Combat
 
         internal void Cancel()
         {
+            bool restore = acting;
             acting = captureFx = false;
             impactUntil = 0;
             if (arenaSun != null) arenaSun.intensity = arenaIntensity;
@@ -193,7 +202,7 @@ namespace VAT.Runtime.Combat
             held = null;
             RemoveInk(fingerCharge);
             fingerCharge = null;
-            if (rest == null) return;
+            if (!restore || rest == null) return;
             RestorePose();
         }
 
@@ -481,14 +490,21 @@ namespace VAT.Runtime.Combat
 
         private void Pose(float duration, float impact)
         {
-            RestorePose();
-            float envelope = Mathf.SmoothStep(0, 1, Mathf.Min(elapsed / .12f, (duration - elapsed) / .19f));
-            float strike = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(impact - .16f, impact, elapsed));
-            float wind = 1 - strike;
-            float gather = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, impact * .55f, elapsed)) * wind;
+            float release = action == TrioTechnique.ThousandThunders && elapsed < .88f ? .23f : impact;
+            float entryWeight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, Mathf.Min(.10f, release * .65f), elapsed));
+            hips.localRotation = Quaternion.Slerp(hipsEntry, hipsRest, entryWeight);
+            hips.localPosition = Vector3.Lerp(hipsEntryPosition, hipsPosition, entryWeight);
+            chest.localRotation = Quaternion.Slerp(chestEntry, chestRest, entryWeight);
+            for (int i = 0; i < limbs.Length; i++)
+                limbs[i].localRotation = Quaternion.Slerp(entry[i], rest[i], entryWeight);
+
+            float recoveryStart = Mathf.Lerp(impact, duration, .42f);
+            float envelope = entryWeight * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(recoveryStart, duration, elapsed)));
+            float strike = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(release * .55f, release, elapsed));
+            float gather = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, release * .55f, elapsed)) * (1 - strike);
             float recoil = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(impact, Mathf.Min(duration, impact + .20f), elapsed));
-            hips.localRotation *= Quaternion.Euler(8 * envelope, (wind * 22 - strike * 14) * envelope, 0);
-            chest.localRotation *= Quaternion.Euler(7 * envelope, (wind * 14 - strike * 19) * envelope, 0);
+            hips.localRotation *= Quaternion.Euler(8 * envelope, (gather * 22 - strike * 14) * envelope, 0);
+            chest.localRotation *= Quaternion.Euler(7 * envelope, (gather * 14 - strike * 19) * envelope, 0);
             Vector3 left = new Vector3(-.35f, 1.16f, .20f), right = new Vector3(.37f, 1.14f, .17f);
             Vector3 footL = new Vector3(-.19f, .14f, .24f), footR = new Vector3(.20f, .15f, -.22f);
             switch (action)
@@ -505,12 +521,12 @@ namespace VAT.Runtime.Combat
                 case TrioTechnique.Raijin:
                 case TrioTechnique.ThousandThunders:
                     var cut = action == TrioTechnique.Raijin ? strike *
-                        (.5f + .5f * Mathf.Cos((elapsed - impact) * 19)) :
-                        .5f + .5f * Mathf.Cos((elapsed - .23f) * Mathf.PI / .13f);
+                        (.5f + .5f * Mathf.Cos((elapsed - impact) * Mathf.PI / .24f)) :
+                        elapsed < .23f ? strike : .5f + .5f * Mathf.Cos((elapsed - .23f) * Mathf.PI / .13f);
                     right = Vector3.Lerp(new Vector3(.51f, 1.51f, .06f), new Vector3(-.12f, .96f, .60f), cut);
                     left = new Vector3(-.50f, 1.18f, -.09f);
                     chest.localRotation *= Quaternion.Euler(14 * envelope, (1 - cut * 2) * 38 * envelope, 9 * envelope);
-                    footL.z += .17f;
+                    footL.z += strike * .17f;
                     break;
                 case TrioTechnique.Discharge:
                     left = Vector3.Lerp(new Vector3(-.13f, 1.22f, .25f), new Vector3(-.59f, 1.29f, .33f), strike);
@@ -559,7 +575,9 @@ namespace VAT.Runtime.Combat
                     chest.localRotation *= Quaternion.Euler(-11 * recoil * envelope, (25 * gather - 33 * strike) * envelope, 0);
                     break;
             }
-            hips.localPosition -= hips.parent.InverseTransformVector(transform.up * ((gather * .16f + recoil * .075f) * envelope));
+            hips.localPosition += hips.parent.InverseTransformVector(envelope *
+                (transform.forward * (strike * .065f - gather * .035f) -
+                    transform.up * (gather * .13f + recoil * .065f)));
             Bend(0, left, new Vector3(-.7f, .95f, .05f), envelope);
             Bend(3, right, new Vector3(.74f, .91f, .07f), envelope);
             Bend(6, footL, new Vector3(-.27f, .66f, .64f), envelope);
