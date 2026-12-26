@@ -121,7 +121,8 @@ namespace VAT.Runtime.Combat
             {
                 var center = transform.position + direction * Mathf.Clamp(
                     Vector3.Dot(target - transform.position, direction), 1.8f, 5.5f);
-                StartCoroutine(SeedTornado(leftHand.position, center, damage));
+                if (fighter.TryFindGround(center, out var ground))
+                    StartCoroutine(SeedTornado(leftHand.position, ground, damage));
                 return;
             }
             if (trail == null || trail.sharedMaterial == null) return;

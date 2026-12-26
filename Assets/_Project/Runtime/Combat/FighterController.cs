@@ -296,8 +296,26 @@ namespace VAT.Runtime.Combat
 
         internal void ResolveTornado(Vector3 center, float damage)
         {
-            if (opponent != null && (opponent.transform.position - center).sqrMagnitude <= 1.65f * 1.65f)
+            if (opponent == null) return;
+            const float radius = 1.65f;
+            var offset = opponent.transform.position - center;
+            if (Mathf.Abs(offset.y) <= radius && offset.x * offset.x + offset.z * offset.z <= radius * radius)
                 DealDamage(damage);
+        }
+
+        internal bool TryFindGround(Vector3 point, out Vector3 ground)
+        {
+            ground = point;
+            float nearest = float.PositiveInfinity;
+            foreach (var hit in Physics.RaycastAll(point + Vector3.up * .5f, Vector3.down, Mathf.Infinity,
+                Physics.AllLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance >= nearest || hit.normal.y < .5f || !BlocksBody(hit.collider) ||
+                    hit.collider.GetComponentInParent<FighterController>() != null) continue;
+                nearest = hit.distance;
+                ground = hit.point;
+            }
+            return !float.IsPositiveInfinity(nearest);
         }
 
         internal void MoveMikhailForSkill(string clip)
