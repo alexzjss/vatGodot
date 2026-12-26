@@ -1,0 +1,75 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/wild_world.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleBody"]
+radius = 0.39
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="Avatar"]
+radius = 0.33
+height = 1.73
+
+[sub_resource type="StandardMaterial3D" id="AvatarColor"]
+resource_local_to_scene = true
+albedo_color = Color(0.2, 0.29, 0.4, 1)
+
+[node name="MundoAberto" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Jogador" type="CharacterBody3D" parent="."]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.3
+floor_max_angle = 0.98
+
+[node name="Capsula" type="CollisionShape3D" parent="Jogador"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleBody")
+
+[node name="Avatar" type="MeshInstance3D" parent="Jogador"]
+position = Vector3(0, 0.92, 0)
+material_override = SubResource("AvatarColor")
+mesh = SubResource("Avatar")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+far = 2200.0
+
+[node name="LuzInterior" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.7, 0.4, 0)
+light_color = Color(0.69, 0.66, 0.61, 1)
+light_energy = 0.55
+
+[node name="Lampiao" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(0.29, 0.62, 1, 1)
+light_energy = 2.4
+omni_range = 6.5
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Margem" type="MarginContainer" parent="Interface"]
+offset_left = 22.0
+offset_top = 20.0
+mouse_filter = 2
+
+[node name="Texto" type="VBoxContainer" parent="Interface/Margem"]
+mouse_filter = 2
+
+[node name="Estado" type="Label" parent="Interface/Margem/Texto"]
+theme_override_colors/font_shadow_color = Color(0.1, 0.08, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+
+[node name="Acao" type="Label" parent="Interface/Margem/Texto"]
+theme_override_colors/font_shadow_color = Color(0.1, 0.08, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+
+[node name="Mapa" type="Button" parent="Interface/Margem/Texto"]
+size_flags_horizontal = 0
+text = "M — Mapa tático"
+
+[node name="MapaTatico" type="CanvasLayer" parent="."]
+layer = 2
