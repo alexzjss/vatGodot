@@ -4,6 +4,8 @@ Shader "VAT/AnimeCelLit"
     {
         [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
         [MainColor] _BaseColor("Base Color", Color) = (1, 1, 1, 1)
+        [Toggle(_VAT_ALPHACLIP)] _AlphaClip("Cutout", Float) = 0
+        _Glow("Unlit Glow Strength", Range(0, 2)) = 0
         [Normal] _BumpMap("Fabric Normal", 2D) = "bump" {}
         _BumpScale("Fabric Relief", Range(0, 1)) = 0.3
         _ShadowColor("Warm Shadow Tint", Color) = (0.52, 0.29, 0.31, 1)
@@ -28,13 +30,15 @@ Shader "VAT/AnimeCelLit"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+        TEXTURE2D(_BaseMap);
+        SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor, _ShadowColor, _MidColor, _RimColor, _OutlineColor;
             half _UseMidTone, _ShadowThreshold, _LightThreshold, _BandSoftness;
             half _AmbientStrength, _RimStrength, _RimPower, _OutlineEnabled;
             float _OutlineWidth;
-            half _BumpScale;
+            half _BumpScale, _Glow;
         CBUFFER_END
 
         struct Attributes
@@ -50,6 +54,7 @@ Shader "VAT/AnimeCelLit"
         {
             float4 positionCS : SV_POSITION;
             float3 normalWS : TEXCOORD0;
+            float2 uv : TEXCOORD1;
             UNITY_VERTEX_OUTPUT_STEREO
         };
 
@@ -60,11 +65,20 @@ Shader "VAT/AnimeCelLit"
             UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
             output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
             output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+            output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
             return output;
+        }
+
+        void AlphaCutout(float2 uv)
+        {
+            #if defined(_VAT_ALPHACLIP)
+            clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a - 0.35h);
+            #endif
         }
 
         half4 NoColor(GeometryVaryings input) : SV_Target
         {
+            AlphaCutout(input.uv);
             return 0;
         }
         ENDHLSL
@@ -80,13 +94,12 @@ Shader "VAT/AnimeCelLit"
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local_fragment _VAT_ALPHACLIP
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            TEXTURE2D(_BaseMap);
-            SAMPLER(sampler_BaseMap);
             #if defined(_NORMALMAP)
             TEXTURE2D(_BumpMap);
             SAMPLER(sampler_BumpMap);
@@ -159,11 +172,15 @@ Shader "VAT/AnimeCelLit"
                 half3 tones = lerp(_ShadowColor.rgb, 1.0h, shadow);
                 half3 threeTones = lerp(lerp(_ShadowColor.rgb, _MidColor.rgb, shadow), 1.0h, light);
                 tones = lerp(tones, threeTones, _UseMidTone);
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+                half4 texel = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
+                #if defined(_VAT_ALPHACLIP)
+                clip(texel.a - 0.35h);
+                #endif
+                half3 albedo = texel.rgb * _BaseColor.rgb;
                 half3 ambient = SampleSH(normal) * _AmbientStrength;
                 half rim = pow(1.0h - saturate(dot(normal, view)), _RimPower) * _RimStrength;
                 half3 color = albedo * (tones * key.color * key.distanceAttenuation + ambient)
-                            + _RimColor.rgb * rim;
+                            + _RimColor.rgb * rim + albedo * _Glow;
                 return half4(MixFog(color, input.fog), 1);
             }
             ENDHLSL
@@ -181,11 +198,13 @@ Shader "VAT/AnimeCelLit"
             #pragma fragment OutlineFragment
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
+            #pragma shader_feature_local_fragment _VAT_ALPHACLIP
 
             struct OutlineVaryings
             {
                 float4 positionCS : SV_POSITION;
                 half fog : TEXCOORD0;
+                float2 uv : TEXCOORD1;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
@@ -198,12 +217,14 @@ Shader "VAT/AnimeCelLit"
                 float3 normal = TransformObjectToWorldNormal(input.normalOS);
                 output.positionCS = TransformWorldToHClip(position + normal * _OutlineWidth * _OutlineEnabled);
                 output.fog = ComputeFogFactor(output.positionCS.z);
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }
 
             half4 OutlineFragment(OutlineVaryings input) : SV_Target
             {
                 clip(min(_OutlineEnabled - 0.5h, _OutlineWidth - 0.00001));
+                AlphaCutout(input.uv);
                 return half4(MixFog(_OutlineColor.rgb, input.fog), 1);
             }
             ENDHLSL
@@ -220,6 +241,7 @@ Shader "VAT/AnimeCelLit"
             #pragma fragment NoColor
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma shader_feature_local_fragment _VAT_ALPHACLIP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -238,6 +260,7 @@ Shader "VAT/AnimeCelLit"
                 float3 direction = _LightDirection;
                 #endif
                 output.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(position, normal, direction)));
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }
             ENDHLSL
@@ -252,6 +275,7 @@ Shader "VAT/AnimeCelLit"
             HLSLPROGRAM
             #pragma vertex GeometryVertex
             #pragma fragment NoColor
+            #pragma shader_feature_local_fragment _VAT_ALPHACLIP
             #pragma multi_compile_instancing
             ENDHLSL
         }
@@ -266,10 +290,12 @@ Shader "VAT/AnimeCelLit"
             #pragma fragment DepthNormalsFragment
             #pragma multi_compile_instancing
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #pragma shader_feature_local_fragment _VAT_ALPHACLIP
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
 
             half4 DepthNormalsFragment(GeometryVaryings input) : SV_Target
             {
+                AlphaCutout(input.uv);
                 float3 normal = normalize(input.normalWS);
                 #if defined(_GBUFFER_NORMALS_OCT)
                 return half4(PackFloat2To888(saturate(PackNormalOctQuadEncode(normal) * 0.5 + 0.5)), 0);

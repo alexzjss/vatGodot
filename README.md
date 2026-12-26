@@ -51,6 +51,34 @@ blender --background --factory-startup --python-exit-code 1 \
 
 Use **Blender 3.0.1 ou compatível**. O **Node.js 22+** é necessário somente para GLBs compactados como os de `vatBattles`: a etapa converte meshopt, atributos quantizados e WebP antes de importar. No Ubuntu 22.04, o Blender instalado via APT também precisa do pacote `python3-numpy` para importar glTF. O conversor aplica rotação e escala em malhas estáticas e preserva os transforms de hierarquias animadas. Confira escala, normais, skin e clipes no Unity antes de aprovar o FBX em `Assets/_Project/Art/Models/`.
 
+### Chefes: VRoid CC0 → FBX Humanoid
+
+A base é [Base_Male](https://opengameart.org/content/vroid-studio-cc0-models),
+do VRoid Project, CC0 conforme o metadado do VRM. Baixe
+[`base_male.zip`](https://opengameart.org/sites/default/files/base_male.zip)
+(SHA-256 `8a6049236aae93a31392c56cf2606bd2d3a74711c156e34225616f1ab3cc91b8`).
+As malhas do corpo e rosto, UVs e 67 juntas vêm da base, com 54
+mapeamentos Humanoid. Os figurinos, mechas e pintura são gerados localmente,
+sem Image-to-3D. As variantes de elmo fechado não exportam o rosto oculto.
+
+```sh
+mkdir -p AssetDownloads
+unzip /caminho/base_male.zip -d AssetDownloads
+ln -s Base_Male.vrm AssetDownloads/Base_Male.glb
+python3 Tools/blender/generate_boss_textures.py
+blender -b --factory-startup --python-exit-code 1 \
+  --python Tools/blender/generate_boss_models.py -- --preview AssetDownloads/boss-previews
+blender -b --factory-startup --python-exit-code 1 \
+  --python Tools/blender/generate_boss_models.py -- --verify
+python3 Tools/blender/render_boss_comparison.py --output AssetDownloads/boss-comparison.png
+```
+
+Use Python com NumPy e Pillow e Blender 4.2 LTS. Os geradores aceitam
+`--boss <id>` para trabalhar em um chefe por vez. O destino padrão é
+`Assets/_Project/Art/Models/Bosses/`, com materiais `VAT/AnimeCelLit` mapeados
+por slot. A verificação do Blender reimporta os FBXs; ainda é preciso abrir
+os Avatars e conferir materiais e retarget no Editor Unity.
+
 ### Texturas CC0
 
 ```sh
