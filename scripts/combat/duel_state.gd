@@ -3,42 +3,55 @@ extends RefCounted
 signal feedback(kind: StringName)
 signal finished(result: StringName)
 
-const SOLO_ATTACKS := [&"jab3", &"lunge", &"kick2", &"slam", &"flurry"]
+const Catalog := preload("bosses/boss_catalog.gd")
+const Boss := preload("bosses/boss_controller.gd")
 
 var tune: Dictionary
 var diff: Dictionary
 var rules: Dictionary
 var moves: Dictionary
 var attrs: Dictionary
-var attacks: Dictionary
 var durations: Dictionary
 var radius: float
+var boss := Boss.new()
 
 var player_position := Vector3(0, 0, 5)
-var boss_position := Vector3.ZERO
+var boss_position: Vector3:
+	get: return boss.position
+	set(value): boss.position = value
 var player_yaw := PI
-var boss_yaw := 0.0
+var boss_yaw: float:
+	get: return boss.yaw
+	set(value): boss.yaw = value
 var velocity := Vector3.ZERO
 var player_hp: float
 var player_max: float
-var boss_hp: float
-var boss_max: float
-var posture := 0.0
+var boss_hp: float:
+	get: return boss.hp
+var boss_max: float:
+	get: return boss.max_hp
+var posture: float:
+	get: return boss.posture
+	set(value): boss.posture = value
 var stamina: float
 var aura: float
-var phase := 0
+var phase: int:
+	get: return boss.phase
 var clock := 0.0
 var hitstop := 0.0
 var result: StringName
 var player_action: StringName = &"idle"
-var boss_action: StringName = &"idle"
+var boss_action: StringName:
+	get: return &"run" if boss.state == &"idle" and boss.velocity.length() > 1.7 else boss.clip
 var player_age := 0.0
-var boss_age := 0.0
+var boss_age: float:
+	get: return boss.attack_time / boss_rate if boss.state == &"attack" else boss.age
 var player_rate := 1.0
-var boss_rate := 1.0
-var boss_wait := 0.8
-var boss_hit_index := 0
-var attack_count := 0
+var boss_rate: float:
+	get: return boss.rate() if boss.state == &"attack" else 1.0
+var boss_wait: float:
+	get: return boss.wait
+	set(value): boss.wait = value
 
 var _queued := {}
 var _pending := {}
@@ -54,21 +67,26 @@ var _light_index := -1
 var _combo_until := 0.0
 var _hit := false
 var _invincible := 0.0
+var _hits_taken := 0
 
 
-func _init(data: Dictionary, duel: Dictionary, cronos: Dictionary) -> void:
+func _init(data: Dictionary, duel: Dictionary, _cronos: Dictionary) -> void:
 	tune = data.tune
 	diff = data.diff
 	rules = data.rules
 	moves = data.moves.katana
 	attrs = data.shinkai
-	attacks = cronos
 	durations = duel.fighters
 	radius = duel.radius
 	player_max = roundf(tune.player.hp * attrs.vigor)
 	player_hp = player_max
-	boss_max = tune.boss.phaseHp[phase]
-	boss_hp = boss_max
+	var catalog := Catalog.new()
+	if not catalog.load_data() or not boss.setup(catalog, &"cronos"):
+		push_error("Catálogo de chefes indisponível: " + catalog.error)
+	boss.arena_radius = radius
+	boss.receive_hit = _receive_boss_hit
+	boss.feedback.connect(_boss_feedback)
+	boss.finished.connect(_finish)
 	stamina = rules.stamina.max
 	aura = tune.aura.start
 
@@ -89,15 +107,21 @@ func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 	if clock >= _stamina_at:
 		var bonus: float = rules.stamina.idle if wish.is_zero_approx() else 1.0
 		stamina = minf(rules.stamina.max, stamina + rules.stamina.regen * bonus * dt)
-	if boss_action != &"broken":
-		posture = maxf(0, posture - tune.boss.postureDecay * dt)
+	if boss.entry.is_empty():
+		return
+	if boss.cinematic:
+		_queued.clear()
+		_pending = {}
+		boss.tick(_hero())
+		return
 	_step_player(dt, wish, holding_heavy)
 	if not _pending.is_empty() and clock >= _pending_until:
 		var hit := _pending
 		_pending = {}
 		_hurt(hit)
 	if result == &"":
-		_step_boss(dt)
+		boss.tick(_hero())
+		_separate_player()
 
 
 func _step_player(dt: float, wish: Vector3, holding_heavy: bool) -> void:
@@ -119,6 +143,10 @@ func _step_player(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 				var late := _pending
 				_pending = {}
 				_perfect(late)
+				if late.get("boss", false):
+					boss.mind.study(&"perfect")
+					if boss.state == &"attack":
+						boss.parried(late)
 		elif _take(&"dodge") and stamina >= rules.stamina.dodge * attrs.dodge:
 			stamina -= rules.stamina.dodge * attrs.dodge
 			_stamina_at = clock + rules.stamina.delay
@@ -196,10 +224,18 @@ func _step_strike(dt: float, gap: Vector3, charging: bool) -> void:
 				_combo_until = clock + moves.cancel[_light_index] / player_rate + 0.42
 			var reach: float = moves.range + (0.5 + level * 0.25 if heavy else 0.0)
 			if gap.length() <= reach and _facing(player_yaw).dot(gap.normalized()) > 0.0:
-				_boss_damage(damage * attrs.power, guard * attrs.post, false)
-				aura = minf(100, aura + (tune.aura.heavy if not light else tune.aura.light) * attrs.aura)
-				hitstop = maxf(hitstop, tune.hitstop.heavy if not light else tune.hitstop.light)
-				feedback.emit(&"heavy_hit" if not light else &"light_hit")
+				if boss.state == &"kneel":
+					if boss.begin_execution():
+						boss.end_execution()
+				elif boss.take_strike(_hero(), damage * attrs.power, guard * attrs.post, {"heavy": not light}) > 0.0:
+					if light:
+						boss.react(&"light" if _light_index == 3 else &"poke", _facing(player_yaw), {"basic": true})
+					elif heavy:
+						boss.react([&"light", &"light", &"break", &"blast"][level], _facing(player_yaw),
+							{"push": 4.0, "basic": level == 0, "poise": 3.2})
+					aura = minf(100, aura + (tune.aura.heavy if not light else tune.aura.light) * attrs.aura)
+					hitstop = maxf(hitstop, tune.hitstop.heavy if not light else tune.hitstop.light)
+					feedback.emit(&"heavy_hit" if not light else &"light_hit")
 	var end := float(durations.shinkai.durations.get(player_action, 0.42)) / player_rate
 	if player_action == &"parry":
 		end = tune.parry.recover + (-0.06 if _parry_ok else 0.02)
@@ -207,84 +243,47 @@ func _step_strike(dt: float, gap: Vector3, charging: bool) -> void:
 		_play_player(&"idle")
 
 
-func _step_boss(dt: float) -> void:
-	boss_age += dt
-	var gap := _gap()
-	var direction := -gap.normalized()
-	var distance := gap.length()
-	var toward := atan2(direction.x, direction.z)
-	if boss_action in [&"idle", &"run"]:
-		boss_wait -= dt
-		boss_yaw = _turn(boss_yaw, toward, 8.0 * dt)
-		if boss_wait <= 0 and distance <= 6.5:
-			var id: StringName = SOLO_ATTACKS[attack_count % SOLO_ATTACKS.size()]
-			if distance > 4.5:
-				id = &"lunge"
-			elif id == &"lunge":
-				id = &"kick2"
-			if phase == 0 and id == &"flurry":
-				id = &"jab3"
-			attack_count += 1
-			_start_boss_attack(id)
-		elif distance > 2.5:
-			boss_position = _bounded(boss_position + direction * 3.2 * dt)
-			_separate_player()
-			if boss_action != &"run":
-				_play_boss(&"run")
-		elif boss_action != &"idle":
-			_play_boss(&"idle")
-		return
-	if boss_action == &"broken" or boss_action == &"recoil":
-		var duration: float = tune.boss.brokenFor if boss_action == &"broken" else tune.parry.riposteWindow
-		if boss_age >= duration:
-			if boss_action == &"broken":
-				posture = 0.0
-			_play_boss(&"idle")
-		return
-	if not attacks.has(boss_action):
-		return
-	var id := boss_action
-	var move: Dictionary = attacks[id]
-	var clip_time := boss_age * boss_rate
-	for motion in move.get("moves", []):
-		if clip_time >= motion[0] and clip_time <= motion[1]:
-			boss_yaw = _turn(boss_yaw, toward, deg_to_rad(motion[3]) * dt)
-			var speed: float = motion[2] * boss_rate / (motion[1] - motion[0])
-			boss_position = _bounded(boss_position + _facing(boss_yaw) * minf(speed * dt, maxf(distance - 1.15, 0)))
-			_separate_player()
-	while boss_action == id and boss_hit_index < move.hits.size() and clip_time >= move.hits[boss_hit_index].t:
-		var hit: Dictionary = move.hits[boss_hit_index]
-		boss_hit_index += 1
-		gap = _gap()
-		if gap.length() <= hit.s.r and (hit.s.type == "circle" or
-			_facing(boss_yaw).dot(-gap.normalized()) >= cos(deg_to_rad(hit.s.a))):
-			_receive(hit)
-	if boss_action == id and clip_time >= durations.cronos.durations[id]:
-		_play_boss(&"idle")
-		var interval: Array = tune.boss.gap[phase]
-		boss_wait = (interval[0] + interval[1]) * 0.5 * tune.hard.gap
+func _hero() -> Dictionary:
+	var action := player_action
+	var land: float = moves.heavy[1] / player_rate if action == &"heavy" else 0.0
+	if action.begins_with("l"):
+		action = &"attack"
+		land = moves.hits[_light_index] / player_rate
+	elif action.begins_with("dodge"):
+		action = &"dodge"
+	elif action in [&"idle", &"run"]:
+		action = &"move"
+	return {"id": &"shinkai", "state": action, "position": player_position, "yaw": player_yaw,
+		"velocity": velocity, "hp": player_hp, "max_hp": player_max, "time": clock, "age": player_age,
+		"fired": int(_hit), "land_time": clock - player_age + land, "combo_index": _light_index,
+		"charge": _heavy_charge, "hits_taken": _hits_taken, "stop": moves.stop, "element": &"Lightning"}
 
 
 func _start_boss_attack(id: StringName) -> void:
-	_play_boss(id, tune.boss.rate[phase] * tune.hard.rate)
-	boss_hit_index = 0
+	boss.target = _hero()
+	boss.start_attack(id)
 
 
-func _receive(hit: Dictionary) -> void:
-	if _invincible > 0 or (player_action.begins_with("dodge") and player_age <= tune.dodge.iEnd * diff.slip):
-		return
+func _receive_boss_hit(_id: StringName, hit: Dictionary) -> StringName:
+	if _invincible > 0:
+		return &"none"
+	if player_action.begins_with("dodge") and player_age <= tune.dodge.iEnd * diff.slip:
+		boss.mind.sees(boss, &"dodge")
+		return &"dodge"
 	if player_action == &"parry" and hit.kind == "p":
 		if clock - _last_parry <= _parry_window:
 			_perfect(hit)
-			return
+			return &"perfect"
 		if clock - _last_parry <= tune.parry.guard:
 			player_hp = maxf(1.0, player_hp - hit.dmg * diff.dmg * tune.parry.chip)
 			hitstop = maxf(hitstop, 0.07)
 			feedback.emit(&"guard")
-			return
+			return &"guard"
 	if _pending.is_empty():
 		_pending = hit
 		_pending_until = clock + tune.parry.late
+		return &"pending"
+	return &"none"
 
 
 func _perfect(hit: Dictionary) -> void:
@@ -292,9 +291,7 @@ func _perfect(hit: Dictionary) -> void:
 	_parry_ok = true
 	stamina = minf(rules.stamina.max, stamina + rules.stamina.perfect)
 	aura = minf(100, aura + tune.parry.aura * attrs.aura)
-	_boss_damage(14, 26 if finisher else 13, true)
 	if finisher and boss_action != &"broken" and result == &"":
-		_play_boss(&"recoil")
 		_riposte = tune.parry.riposteWindow
 	hitstop = maxf(hitstop, tune.hitstop.perfectFinisher if finisher else tune.hitstop.perfect)
 	feedback.emit(&"perfect")
@@ -304,6 +301,9 @@ func _hurt(hit: Dictionary) -> void:
 	if _invincible > 0:
 		return
 	player_hp = maxf(0, player_hp - hit.dmg * diff.dmg)
+	_hits_taken += 1
+	if hit.get("boss", false):
+		boss.mind.study(&"hit")
 	_invincible = tune.player.hurtInv
 	_play_player(&"hurt" if player_hp > 0 else &"die")
 	hitstop = maxf(hitstop, tune.hitstop.hurt)
@@ -312,24 +312,28 @@ func _hurt(hit: Dictionary) -> void:
 		_finish(&"defeat")
 
 
-func _boss_damage(damage: float, guard: float, parried: bool) -> void:
-	var broken := boss_action == &"broken"
-	boss_hp = maxf(0, boss_hp - damage * (tune.boss.brokenDmg if broken else 1.0))
-	posture = minf(tune.boss.posture, posture + guard * (1.0 if parried else tune.boss.strikePosture))
-	if boss_hp <= 0:
-		if phase + 1 >= tune.boss.phaseHp.size():
-			_play_boss(&"die")
-			_finish(&"victory")
-			return
-		phase += 1
-		boss_max = tune.boss.phaseHp[phase]
-		boss_hp = boss_max
-		posture = 0.0
-		_play_boss(&"recoil")
-		feedback.emit(&"phase")
-	elif posture >= tune.boss.posture and not broken:
-		_play_boss(&"broken")
-		feedback.emit(&"break")
+func _boss_feedback(kind: StringName, data: Dictionary) -> void:
+	match kind:
+		&"guard_broken":
+			hitstop = maxf(hitstop, data.hitstop)
+			feedback.emit(&"break")
+		&"phase_changed":
+			velocity += data.push
+			feedback.emit(&"phase")
+		&"last_stand_wake":
+			velocity = Vector3.ZERO
+			_play_player(&"idle")
+		&"last_stand_attack":
+			_invincible = data.invulnerability
+		&"last_stand_spent":
+			aura = minf(100.0, aura + data.aura)
+		&"player_push":
+			player_position = _bounded(player_position + data.delta)
+		&"rewind_interrupted":
+			hitstop = maxf(hitstop, 0.12)
+		&"habit_read":
+			velocity += data.push
+			hitstop = maxf(hitstop, data.hitstop)
 
 
 func _finish(outcome: StringName) -> void:
@@ -350,12 +354,6 @@ func _play_player(action: StringName, rate := 1.0) -> void:
 	player_age = 0.0
 	player_rate = rate
 	_hit = false
-
-
-func _play_boss(action: StringName, rate := 1.0) -> void:
-	boss_action = action
-	boss_age = 0.0
-	boss_rate = rate
 
 
 func _gap() -> Vector3:

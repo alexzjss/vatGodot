@@ -1,0 +1,405 @@
+extends "../side_encounter.gd"
+
+const PATH := "res://assets/data/hunts.json"
+
+var progress := {}
+var boss_position := Vector3.ZERO
+var boss_vulnerable := true
+var _catalog := {}
+var _mode: StringName
+var _case: StringName
+var _seen := {}
+var _targets := {}
+var _age := 0.0
+var _next := 0.0
+var _window := 0.0
+var _rod: Array[float] = [0.0, 0.0]
+var _carrying := false
+var _hp := 0.0
+var _max_hp := 0.0
+var _sky := {}
+var _strikes := 0
+var _horse := {}
+var _horse_cooldown := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(data: Dictionary = {}) -> void:
+	super.setup(data)
+	_catalog = load_data(PATH)
+	var row: Dictionary = _catalog.get("bosses", {}).get(boss_id, {})
+	if row.is_empty():
+		finish(&"invalid")
+		return
+	progress = data.get("progress", {"done": [], "spared": []}).duplicate(true)
+	_mode = &"camp" if boss_id == &"hunts" else &"look"
+	_case = &""
+	_seen = {}
+	_targets = {}
+	_age = 0.0
+	_next = 0.0
+	_window = 0.0
+	_rod = [0.0, 0.0]
+	_carrying = false
+	_sky = {}
+	_strikes = 0
+	_horse = {}
+	_horse_cooldown = 0.0
+	boss_position = data.get("boss_position", Vector3(0, 0, -7))
+	boss_vulnerable = true
+	_rng.seed = int(data.get("seed", 0))
+	var tune: Dictionary = row.tune
+	_max_hp = float(tune.get("hp", 0))
+	if _max_hp <= 0.0:
+		_max_hp = float(tune.phaseHp[0])
+	_hp = _max_hp
+	if boss_id == &"hunts" and player.has("max_hp"):
+		player.hp = player.max_hp
+	elif boss_id == &"serpent" or boss_id == &"raven":
+		_mode = &"intro"
+		_next = 4.4 if boss_id == &"serpent" else 6.2
+		hud.cinematic = true
+	_refresh()
+
+
+func _on_step(dt: float) -> void:
+	if _step_exit(dt):
+		return
+	if player.get("hp", 1.0) <= 0.0:
+		finish(&"defeat")
+		return
+	_age += dt
+	_window = maxf(0.0, _window - dt)
+	for i in _rod.size():
+		_rod[i] = maxf(0.0, _rod[i] - dt)
+	if _mode == &"intro" and _age >= _next:
+		hud.cinematic = false
+		_fight()
+	if _mode == &"look" and boss_id == &"wendigo" and _seen.size() >= 2 and _age >= _next:
+		_mode = &"rift"
+	if _mode == &"look" and boss_id == &"thunder" and _seen.size() >= 3 and _age >= _next:
+		_fight()
+	if _mode == &"fight":
+		_step_fight(dt)
+	elif _mode == &"sky":
+		_step_sky(dt)
+	if boss_id == &"frogman":
+		hud.pace = (.8 if _mode == &"look" else 1.0) * (1.0 if _dry(player.get("position", Vector3.ZERO)) else _catalog.tune.swamp.wade)
+	_refresh()
+
+
+func _step_fight(dt: float) -> void:
+	var t: Dictionary = _catalog.tune
+	match boss_id:
+		&"wendigo", &"frogman":
+			if _age >= _next:
+				var w := boss_id == &"wendigo"
+				var kind := &"wendling" if w else &"tadpole"
+				var rules: Dictionary = t.wendigo.brood if w else t.swamp.young
+				var alive := _targets.values().count(kind)
+				var limit := int(t.wendigo.brood.most) if w else 3
+				if alive < limit:
+					var key := StringName("%s_%s" % [kind, int(_age / STEP)])
+					_targets[key] = kind
+					emit_feedback(&"spawn", {"id": key, "kind": kind, "tune": rules})
+				_next = _age + float(t.wendigo.brood.every if w else t.swamp.every)
+		&"serpent":
+			_step_horse(dt)
+			if _seen.is_empty() and _hp > 0.0:
+				_hp = minf(_max_hp, _hp + t.serpent.regen * dt)
+			if _age >= _next and _age >= _horse_cooldown and boss_vulnerable and _horse.is_empty():
+				_charge(t.serpent.horse)
+				_horse_cooldown = _age + 8.0
+				_next = _age + float(t.serpent.horse.every)
+		&"primordial":
+			if _age >= _next:
+				emit_feedback(&"rider_wave", t.snow.rider)
+				_next += float(t.snow.troopEvery)
+
+
+func _fight() -> void:
+	_mode = &"fight"
+	_age = 0.0
+	var t: Dictionary = _catalog.tune
+	match boss_id:
+		&"wendigo": _next = float(t.wendigo.brood.every)
+		&"frogman":
+			_next = float(t.swamp.every)
+			for i in 3:
+				_targets[StringName("cocoon_%d" % i)] = int(t.swamp.cocoon)
+		&"serpent": _next = float(t.serpent.horse.first)
+		&"primordial": _next = float(t.snow.first)
+	emit_feedback(&"fight_start", {"boss": boss_id})
+
+
+func interact(action: StringName, key := &"", index := -1) -> bool:
+	if is_finished() or _outro >= 0.0:
+		return false
+	match action:
+		&"contract":
+			if _mode != &"camp" or not _catalog.routes.has(key) or _status(key) == &"shut":
+				return false
+			if _case != key:
+				_case = key
+				for row: Dictionary in _catalog.cases:
+					if row.id == key:
+						emit_feedback(&"clue", row)
+						break
+			else:
+				var leg: Dictionary = _catalog.routes[key].duplicate(true)
+				leg.merge({"walked": true, "progress": progress})
+				_begin_exit(1.5, leg)
+		&"examine":
+			if _mode != &"look" or boss_id not in [&"piasa", &"primordial", &"frogman"]:
+				return false
+			_fight()
+		&"trace":
+			if boss_id != &"wendigo" or _mode != &"look" or index not in [0, 1, 2] or _seen.has(index):
+				return false
+			_seen[index] = true
+			if _seen.size() == 2:
+				_next = _age + 2.4
+		&"rift", &"nest":
+			if boss_id != &"wendigo":
+				return false
+			if action == &"rift" and _mode == &"rift":
+				_mode = &"realm"
+			elif action == &"nest" and _mode == &"realm":
+				_fight()
+			else:
+				return false
+		&"salt":
+			if _mode != &"salt" or index < 0 or index >= 4 or _seen.has(index):
+				return false
+			_seen[index] = true
+		&"seal":
+			if _mode != &"salt" or _seen.size() != 4:
+				return false
+			_begin_exit(7.6, _catalog.river.merged({"progress": progress}, true))
+		&"post":
+			if boss_id != &"serpent" or _mode != &"fight" or index < 0 or index >= 3 or _seen.has(index):
+				return false
+			_seen[index] = true
+			if _seen.size() == 3:
+				_complete(&"hudson", true, 8.5)
+		&"horse":
+			if boss_id != &"serpent" or _mode != &"fight" or not _horse.is_empty() or _age < _horse_cooldown:
+				return false
+			_charge(_catalog.tune.serpent.horse)
+			_horse_cooldown = _age + 16.0
+			_next = _age + float(_catalog.tune.serpent.horse.every)
+		&"shoo":
+			if boss_id != &"thunder" or _mode != &"look" or _age < _next or _seen.size() >= 3:
+				return false
+			_seen[_seen.size()] = true
+			_next = _age + (1.2 if _seen.size() == 3 else 1.4)
+		&"take_egg", &"return_egg":
+			if boss_id != &"thunder" or _mode != &"fight" or _carrying == (action == &"take_egg"):
+				return false
+			_carrying = action == &"take_egg"
+			if not _carrying:
+				_complete(&"mine", true, 7.6)
+		&"rod":
+			if boss_id != &"piasa" or _mode != &"fight" or index not in [0, 1]:
+				return false
+			_rod[index] = float(_catalog.tune.piasa.stand)
+		&"lined_shot":
+			if boss_id != &"piasa" or _mode != &"fight" or _rod.min() <= 0.0:
+				return false
+			_rod = [0.0, 0.0]
+			_hp = maxf(1.0, _hp - _catalog.tune.piasa.shot)
+			_window = float(_catalog.tune.piasa.down)
+		&"frost":
+			if boss_id != &"primordial" or _mode != &"fight" or _age < float(_seen.get(key, 0.0)) or key == &"":
+				return false
+			_window = float(_catalog.tune.snow.frost)
+			_seen[key] = _age + float(_catalog.tune.snow.regrow)
+		&"parry", &"heavy":
+			return _sky_input(action)
+		_:
+			return false
+	_refresh()
+	return true
+
+
+func shock_water() -> bool:
+	if boss_id != &"frogman" or _mode != &"fight" or is_finished() or _outro >= 0.0:
+		return false
+	var wet := not _dry(player.get("position", Vector3.ZERO)) and float(player.get("altitude", 0.0)) < .4
+	if wet and player.has("hp"):
+		player.hp = maxf(0.0, player.hp - _catalog.tune.swamp.shock * _catalog.damage_multiplier)
+	emit_feedback(&"water_shock", {"hit_player": wet})
+	return wet
+
+
+func _dry(at: Vector3) -> bool:
+	for deck: Array in _catalog.swamp_decks:
+		if Vector2(at.x - deck[0], at.z - deck[1]).length() < float(deck[2]):
+			return true
+	return false
+
+
+func _charge(rules: Dictionary) -> void:
+	var point: Vector3 = player.get("position", Vector3(0, 0, 1))
+	var approach := boss_position - point
+	approach.y = 0.0
+	approach = approach.normalized() if not approach.is_zero_approx() else Vector3.FORWARD
+	var direction := Vector3(approach.z, 0, -approach.x) * (-1 if _rng.randf() < .5 else 1)
+	var start := boss_position + approach * .9 - direction * 20.0
+	_horse = {"position": start, "direction": direction, "age": 0.0, "swung": false, "hit": false,
+		"damage": rules.dmg, "posture": rules.post}
+	emit_feedback(&"horse_charge", _horse)
+
+
+func _step_horse(dt: float) -> void:
+	if _horse.is_empty():
+		return
+	_horse.age += dt
+	_horse.position += _horse.direction * 16.5 * dt
+	var distance: Vector3 = boss_position - _horse.position
+	var ahead := distance.dot(_horse.direction)
+	if ahead < 4.4 and not _horse.swung:
+		_horse.swung = true
+		emit_feedback(&"horse_swing")
+	if ahead < .9 and not _horse.hit:
+		_horse.hit = true
+		if boss_vulnerable and distance.length() < 4.5:
+			emit_feedback(&"horse_hit", {"target": boss_id, "posture": _horse.posture})
+			on_damage(boss_id, _horse.damage, {"heavy": true})
+	if not _horse.is_empty() and _horse.age > 2.4:
+		_horse.clear()
+
+
+func _step_sky(dt: float) -> void:
+	var rules: Dictionary = _catalog.tune.storm.sky
+	var move: Vector2 = player.get("flight_input", Vector2.ZERO)
+	if _age > 4.2:
+		var offset: Vector2 = _sky.offset
+		offset += move * Vector2(1.0, .7) * float(rules.speed) * dt
+		_sky.offset = offset.clamp(Vector2(-rules.box[0], -rules.box[1]), Vector2(rules.box[0], rules.box[1]))
+	if _sky.attack == &"" and _age >= _next:
+		_sky.attack = &"parry"
+		_sky.age = 0.0
+	elif _sky.attack != &"":
+		_sky.age += dt
+		var limit: float = rules.len if _sky.attack == &"parry" else rules.len * .8
+		if _sky.age > limit * (1.06 if _sky.attack == &"parry" else 1.08):
+			if _sky.attack == &"parry" and player.has("hp"):
+				player.hp = maxf(0.0, player.hp - float(rules.dive))
+			_next = _age + 3.4
+			_sky.attack = &""
+
+
+func _sky_input(action: StringName) -> bool:
+	if _mode != &"sky" or _sky.attack != action:
+		return false
+	var rules: Dictionary = _catalog.tune.storm.sky
+	var timing: float = _sky.age / (rules.len if action == &"parry" else rules.len * .8)
+	if timing <= rules.window or timing >= (1.04 if action == &"parry" else 1.06):
+		return false
+	if action == &"parry":
+		_sky.attack = &"heavy"
+		_sky.age = 0.0
+	else:
+		_strikes += 1
+		_sky.attack = &""
+		_next = _age + 4.0
+		if _strikes == 3:
+			_complete(&"storm", false, 8.8)
+	return true
+
+
+func on_damage(target: StringName, amount: float, details := {}) -> void:
+	if is_finished() or _outro >= 0.0 or _mode != &"fight" or amount <= 0.0:
+		return
+	if _targets.get(target) is int:
+		_targets[target] -= 1
+		if _targets[target] <= 0:
+			_targets.erase(target)
+			emit_feedback(&"rescued", {"id": target})
+	elif target == boss_id:
+		var t: Dictionary = _catalog.tune
+		var scale := 1.0
+		match boss_id:
+			&"piasa": scale = float(t.piasa.soft if _window > 0.0 else t.piasa.scales)
+			&"primordial": scale = float(t.snow.chest if _window > 0.0 else t.snow.hide)
+			&"raven": scale = float(t.storm.eye if details.get("eye", false) else t.storm.hide)
+		_hp = maxf(0.0, _hp - amount * scale)
+		if _hp == 0.0 or (boss_id == &"raven" and _hp < _max_hp * t.storm.half):
+			on_kill(target)
+	super.on_damage(target, amount, details)
+	_refresh()
+
+
+func on_kill(target: StringName, details := {}) -> void:
+	if is_finished() or _outro >= 0.0:
+		return
+	if _targets.get(target) is StringName:
+		_targets.erase(target)
+		super.on_kill(target, details)
+		return
+	if _mode != &"fight" or target != boss_id:
+		return
+	match boss_id:
+		&"wendigo":
+			_mode = &"salt"
+			_seen.clear()
+		&"serpent": _complete(&"hudson", false, 6.0)
+		&"thunder":
+			_hp = _max_hp * .5
+			emit_feedback(&"stunned", {"boss": boss_id})
+		&"piasa": _complete(&"piasa", false, 5.6)
+		&"primordial": _complete(&"snow", false, 5.6)
+		&"frogman":
+			for item in _targets:
+				if _targets[item] is int:
+					emit_feedback(&"rescued", {"id": item})
+			_complete(&"swamp", true, 6.4)
+		&"raven":
+			if _hp <= 0.0:
+				_hp = _max_hp * _catalog.tune.storm.half * .98
+			_mode = &"sky"
+			_age = 0.0
+			_next = 4.2 + 6.5
+			_sky = {"attack": &"", "age": 0.0, "offset": Vector2.ZERO}
+	super.on_kill(target, details)
+	_refresh()
+
+
+func _complete(key: StringName, spared: bool, delay: float) -> void:
+	var done: Array = progress.get_or_add("done", [])
+	var spared_cases: Array = progress.get_or_add("spared", [])
+	if key not in done:
+		done.append(key)
+	spared_cases.erase(key)
+	if spared:
+		spared_cases.append(key)
+	_targets.clear()
+	_horse.clear()
+	emit_feedback(&"case_closed", {"id": key, "spared": spared, "progress": progress})
+	var leg := {}
+	if key != &"storm" and not context.get("standalone", false):
+		leg = {"boss": &"hunts", "arena": &"camp", "task": &"Camp", "walked": true, "mark": null, "progress": progress}
+	_begin_exit(delay, leg)
+
+
+func _status(key: StringName) -> StringName:
+	if key in progress.get("spared", []):
+		return &"spared"
+	if key in progress.get("done", []):
+		return &"done"
+	if key == &"storm":
+		for first in _catalog.initial_cases:
+			if first not in progress.get("done", []):
+				return &"shut"
+	return &"open"
+
+
+func _refresh() -> void:
+	var statuses := {}
+	if _mode == &"camp":
+		for row: Dictionary in _catalog.cases:
+			statuses[row.id] = _status(StringName(row.id))
+	set_objective(&"hunt", {"state": _mode, "contract": _case, "cases": statuses,
+		"count": _seen.size(), "rods": _rod, "window": _window, "carrying": _carrying,
+		"hp": _hp, "targets": _targets, "sky": _sky, "strikes": _strikes, "horse": _horse})

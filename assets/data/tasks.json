@@ -1,0 +1,6269 @@
+{
+  "source_commit": "0d488df27261ab7819b9e170372f1e2eaa8a766b",
+  "difficulty": {
+    "dmg": 1.25,
+    "win": 0.86,
+    "slip": 0.94,
+    "wit": 1.15
+  },
+  "bosses": {
+    "trovao": {
+      "id": "Flight",
+      "source": "src/combat/slash.js",
+      "scope": "root",
+      "arena": "babel",
+      "phases": [
+        [
+          "Torre de Babel",
+          "A Adaga do Dragão Branco"
+        ],
+        [
+          "Charlie atende ao chamado",
+          "Cavaleiro e Dragão"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          4700,
+          5600
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.44,
+        "rate": [
+          1.05,
+          1.1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.8
+          ],
+          [
+            0.4,
+            0.7
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "rift": {
+          "r": 2.1,
+          "delay": 0.78,
+          "dmg": 16
+        },
+        "lane": {
+          "w": 1.6,
+          "delay": 0.85,
+          "dmg": 16
+        },
+        "dive": {
+          "w": 2.6,
+          "delay": 1.05,
+          "dmg": 20
+        },
+        "bolt": {
+          "w": 1.5,
+          "delay": 0.62,
+          "dmg": 16
+        }
+      }
+    },
+    "ritual": {
+      "id": "Duo",
+      "source": "src/combat/ato2/ouroboros.js",
+      "scope": "ato2",
+      "arena": "spire",
+      "legs": [
+        "hall",
+        "descent",
+        "bunker"
+      ],
+      "phases": [
+        [
+          "O círculo está traçado",
+          "Omega"
+        ],
+        [
+          "O livro responde",
+          "Serpente Esmeralda"
+        ],
+        [
+          "A serpente morde a cauda",
+          "Ouroboros"
+        ]
+      ],
+      "tune": {
+        "hp": 9000,
+        "winAt": 0.3,
+        "steps": [
+          0.78,
+          0.54
+        ],
+        "postureDecay": 2.6,
+        "strikePosture": 0.42,
+        "rate": [
+          1.06,
+          1.14,
+          1.22
+        ],
+        "gap": [
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.32,
+            0.6
+          ],
+          [
+            0.16,
+            0.4
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.38,
+        "rift": {
+          "r": 2.3,
+          "delay": 0.72,
+          "dmg": 17
+        },
+        "lane": {
+          "w": 1.5,
+          "delay": 0.82,
+          "dmg": 16
+        },
+        "mirror": {
+          "n": 4,
+          "at": 5.6,
+          "dmg": 320,
+          "posture": 48
+        },
+        "fill": {
+          "held": 0.010526315789473684,
+          "free": 0.017241379310344827,
+          "chant": 0.0625
+        },
+        "calm": 2.5,
+        "push": 0.000014285714285714285,
+        "snap": 0.06,
+        "poise": 40,
+        "book": [
+          4.5,
+          7
+        ],
+        "diff": 0.4,
+        "fall": 12,
+        "below": 20,
+        "serpent": {
+          "v": 11,
+          "dmg": 11,
+          "turn": 1.15,
+          "turnFor": 1.2
+        }
+      }
+    },
+    "azazel": {
+      "id": "Reaping",
+      "source": "src/combat/azazel.js",
+      "scope": "root",
+      "arena": "hall",
+      "phases": [
+        [
+          "Ele respondeu",
+          "Azazel"
+        ],
+        [
+          "O chão sangra",
+          "O Ouvinte"
+        ],
+        [
+          "Nem um som",
+          "O Coro"
+        ]
+      ],
+      "tune": {
+        "hp": 8600,
+        "winAt": 0.35,
+        "steps": [
+          0.8,
+          0.58
+        ],
+        "weak": 0.8,
+        "postureDecay": 2.4,
+        "strikePosture": 0.44,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.75
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.42,
+        "rift": {
+          "r": 1.4,
+          "delay": 0.7,
+          "dmg": 15
+        },
+        "root": {
+          "r": 1.35,
+          "delay": 0.66,
+          "dmg": 14
+        },
+        "vein": {
+          "v": 7.6,
+          "dmg": 13,
+          "turn": 2.3,
+          "life": 3.4
+        },
+        "choke": {
+          "reach": 14,
+          "delay": 1,
+          "drain": 5,
+          "slam": 12,
+          "hold": 3.2,
+          "posture": 22
+        },
+        "bell": {
+          "n": 3,
+          "at": 6.2,
+          "rings": 2.2,
+          "fly": 0.6,
+          "dmg": 130,
+          "cut": 3,
+          "posture": 34
+        }
+      }
+    },
+    "guardian": {
+      "id": "Binding",
+      "source": "src/combat/guardian.js",
+      "scope": "root",
+      "arena": "styx",
+      "legs": [
+        "starfall"
+      ],
+      "phases": [
+        [
+          "Quatro correntes o prendem",
+          "O Guardião do Estige"
+        ],
+        [
+          "Ele aprendeu o trovão",
+          "Três Correntes"
+        ],
+        [
+          "O rio responde a ele",
+          "Duas Correntes"
+        ],
+        [
+          "O vento é dele",
+          "A Última Corrente"
+        ]
+      ],
+      "tune": {
+        "hp": 7600,
+        "winAt": 0,
+        "steps": [
+          0.75,
+          0.5,
+          0.25
+        ],
+        "postureDecay": 1.5,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.05,
+          1.1,
+          1.16
+        ],
+        "gap": [
+          [
+            0.8,
+            1.25
+          ],
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.55,
+            0.9
+          ],
+          [
+            0.4,
+            0.75
+          ]
+        ],
+        "brokenFor": 7,
+        "brokenDmg": 1.25,
+        "tell": 0.5,
+        "leash": 3.6,
+        "slam": {
+          "r": 2.9,
+          "dmg": 21
+        },
+        "fissure": {
+          "r": 1.15,
+          "delay": 0.92,
+          "dmg": 17
+        },
+        "crack": {
+          "len": 9.6,
+          "w": 1.5,
+          "dmg": 19
+        },
+        "bolt": {
+          "r": 1.65,
+          "delay": 0.85,
+          "dmg": 13
+        },
+        "tide": {
+          "v": 10,
+          "delay": 1.25,
+          "dmg": 18
+        },
+        "gale": {
+          "pull": 4.6
+        },
+        "pull": {
+          "reach": 13,
+          "slip": 0.16,
+          "time": 5
+        }
+      },
+      "goal": "Puxe as quatro correntes"
+    },
+    "crono": {
+      "id": "Stardust",
+      "source": "src/combat/crono.js",
+      "scope": "root",
+      "arena": "starfall",
+      "phases": [
+        [
+          "A distância não significa nada",
+          "Cronos"
+        ],
+        [
+          "Ele escreve no ar",
+          "Os Selos"
+        ],
+        [
+          "A cidade responde a ele",
+          "As Seis Torres"
+        ]
+      ],
+      "tune": {
+        "hp": 7400,
+        "winAt": 0.12,
+        "steps": [
+          0.7,
+          0.4
+        ],
+        "postureDecay": 2,
+        "strikePosture": 0.46,
+        "rate": [
+          0.96,
+          1.03,
+          1.09
+        ],
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 4.4,
+        "tell": 0.48,
+        "poise": 40,
+        "gust": {
+          "v": 13,
+          "dmg": 9,
+          "big": 14
+        },
+        "flame": {
+          "r": 1.45,
+          "delay": 0.85,
+          "dmg": 13
+        },
+        "bind": {
+          "delay": 1,
+          "hold": 2.2
+        },
+        "carve": {
+          "r": 3.4,
+          "life": 7,
+          "pace": 0.45
+        },
+        "glare": {
+          "v": 11,
+          "max": 19,
+          "dmg": 10,
+          "blind": 2.6
+        },
+        "ray": {
+          "w": 1.6,
+          "delay": 0.85,
+          "dmg": 13
+        }
+      },
+      "goal": "Faça-o recuar"
+    },
+    "mamon": {
+      "id": "Contempt",
+      "source": "src/combat/mamon.js",
+      "scope": "root",
+      "arena": "starfall",
+      "phases": [
+        [
+          "Um braço basta",
+          "Mamon"
+        ],
+        [
+          "Ele ergue a outra mão",
+          "Dois Dedos"
+        ],
+        [
+          "Ele está gostando disso",
+          "O Altar"
+        ]
+      ],
+      "tune": {
+        "hp": 8200,
+        "winAt": 0.35,
+        "steps": [
+          0.8,
+          0.58
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.44,
+        "rate": [
+          1.02,
+          1.08,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 4,
+        "tell": 0.4,
+        "taunt": [
+          0.2,
+          1.5
+        ],
+        "toss": {
+          "v": 17,
+          "dmg": 9,
+          "big": 14
+        },
+        "net": {
+          "w": 1.3,
+          "gap": 1.75,
+          "delay": 0.85,
+          "altar": 0.8,
+          "dmg": 13
+        },
+        "flame": {
+          "w": 2,
+          "lock": 0.42,
+          "dmg": 20,
+          "after": 10
+        }
+      },
+      "goal": "Faça-o levar você a sério",
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 11.4,
+        "boss": [
+          0,
+          0,
+          -5
+        ],
+        "boss_hidden": true,
+        "wait": 0.7,
+        "cues": [
+          [
+            0,
+            "sky_open"
+          ],
+          [
+            0.5,
+            "phase_card"
+          ],
+          [
+            2.1,
+            "eyes_closed"
+          ],
+          [
+            2.55,
+            "landing_ray"
+          ],
+          [
+            2.62,
+            "boss_arrived"
+          ],
+          [
+            4.8,
+            "dialogue",
+            {
+              "who": "Mamon",
+              "line": "Aquele foge de tudo. E vocês o deixaram ir."
+            }
+          ],
+          [
+            7.4,
+            "show"
+          ],
+          [
+            8.1,
+            "demonstration"
+          ],
+          [
+            8.7,
+            "dialogue",
+            {
+              "who": "Mamon",
+              "line": "Me mostre alguma coisa. Um braço é mais do que você precisa."
+            }
+          ]
+        ]
+      },
+      "outro": [
+        [
+          0.9,
+          "boss_behind",
+          {
+            "distance": 1.35
+          }
+        ],
+        [
+          1.7,
+          "dialogue",
+          {
+            "who": "Mamon",
+            "line": "Chega. Você ainda não está maduro."
+          }
+        ],
+        [
+          4.4,
+          "dialogue",
+          {
+            "who": "Mamon",
+            "line": "Viva um pouco mais. Seria um desperdício colher você agora."
+          }
+        ],
+        [
+          5.6,
+          "farewell"
+        ],
+        [
+          7.3,
+          "boss_departed"
+        ],
+        [
+          7.75,
+          "sky_closed"
+        ],
+        [
+          9,
+          "bell"
+        ],
+        [
+          10.6,
+          "darken"
+        ]
+      ],
+      "victory": {
+        "when": "boss_yield",
+        "delay": 11.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "vanish_on_win": true
+    },
+    "square": {
+      "id": "Square",
+      "source": "src/combat/square.js",
+      "scope": "root",
+      "arena": "city",
+      "phases": [
+        [
+          "Segure a praça",
+          "Guarda da Cidade"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          290
+        ],
+        "guards": 8,
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 24,
+        "calm": 7,
+        "threat": 2.2,
+        "gapIn": 2.2,
+        "shame": 12,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.2,
+            0.55
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "shield": "shield",
+      "archetype": "waves",
+      "waves": [
+        {
+          "count": 8,
+          "initial": [
+            [
+              0,
+              -5.5,
+              0
+            ],
+            [
+              -4.4,
+              -4.4,
+              0.5
+            ],
+            [
+              4.6,
+              -4.2,
+              -0.5
+            ]
+          ],
+          "first_gap": 0,
+          "gap": 2.2,
+          "down_gap": 1,
+          "active_limit": 3
+        }
+      ],
+      "pool": 4,
+      "moves": [
+        {
+          "id": "swing",
+          "from": 2.9,
+          "w": 3
+        },
+        {
+          "id": "jab",
+          "from": 3.1,
+          "w": 2
+        },
+        {
+          "id": "ram",
+          "from": 5.6,
+          "w": 2,
+          "shield": 1
+        },
+        {
+          "id": "slam",
+          "from": 2.6,
+          "w": 2
+        }
+      ],
+      "entry": {
+        "points": [
+          [
+            19,
+            0,
+            15
+          ],
+          [
+            -17,
+            0,
+            -17
+          ],
+          [
+            -13,
+            0,
+            20
+          ],
+          [
+            21,
+            0,
+            -3
+          ]
+        ],
+        "furthest": 2,
+        "furthest_weight": 0.6,
+        "goal_radius": 11.5
+      },
+      "citizens": {
+        "places": [
+          [
+            -8.6,
+            -2.6,
+            1.2
+          ],
+          [
+            -7.4,
+            -4,
+            0.8
+          ],
+          [
+            8.4,
+            -1.2,
+            -1.5
+          ],
+          [
+            9.4,
+            -2.6,
+            -1.1
+          ],
+          [
+            2.6,
+            -11,
+            0
+          ],
+          [
+            -1.6,
+            -11.4,
+            0.2
+          ]
+        ],
+        "route": [
+          [
+            -13.4,
+            0,
+            3.2
+          ],
+          [
+            -18.4,
+            0,
+            3.2
+          ]
+        ],
+        "speed": 5,
+        "pace": [
+          0.92,
+          1.08
+        ],
+        "delay": 0.25,
+        "arrival": 0.5,
+        "hunt_speed": 3.4,
+        "hunt_reach": 1.7,
+        "hunt_recover": 0.12
+      },
+      "victory": {
+        "when": "waves_and_citizens_resolved",
+        "delay": 6.2,
+        "next": {
+          "boss": "one",
+          "arena": "city",
+          "retry": "Tentar de novo a partir de The One"
+        }
+      },
+      "defeat": {
+        "when": "player_down_or_all_citizens_lost"
+      },
+      "outro": [
+        [
+          0.7,
+          "bell"
+        ],
+        [
+          1.6,
+          "arena_phase",
+          {
+            "index": 1
+          }
+        ],
+        [
+          2.2,
+          "bell"
+        ],
+        [
+          2.4,
+          "phase_card",
+          {
+            "title": "O sino dobra",
+            "line": "Avisaram a ele"
+          }
+        ],
+        [
+          3.7,
+          "bell"
+        ],
+        [
+          5.2,
+          "darken"
+        ]
+      ]
+    },
+    "one": {
+      "id": "Reign",
+      "source": "src/combat/one.js",
+      "scope": "root",
+      "arena": "city",
+      "phases": [
+        [
+          "A cidade tem uma só voz",
+          "The One"
+        ],
+        [
+          "Os olhos dele ficam vermelhos",
+          "Acima da lei"
+        ],
+        [
+          "Ele não sabe perder",
+          "Céu Vermelho"
+        ]
+      ],
+      "tune": {
+        "hp": 9200,
+        "winAt": 0.25,
+        "steps": [
+          0.76,
+          0.5
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.75
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "rift": {
+          "r": 2,
+          "delay": 0.7,
+          "dmg": 14
+        },
+        "sky": 11,
+        "height": 4,
+        "shelter": 2.6,
+        "beam": {
+          "aim": 1.05,
+          "folk": 3,
+          "v": 25,
+          "dmg": 14,
+          "back": 260
+        },
+        "dive": {
+          "aim": 1.7,
+          "lock": 0.45,
+          "w": 2.2,
+          "v": 34,
+          "dmg": 20,
+          "crash": 320
+        },
+        "cape": {
+          "hold": 0.6,
+          "near": 2.7,
+          "high": 12,
+          "n": 4,
+          "need": 3,
+          "beat": 0.95,
+          "first": 1.2,
+          "blow": 60,
+          "hurt": 7,
+          "throw": 220
+        },
+        "stomp": {
+          "r": 3.2,
+          "delay": 1.05,
+          "dmg": 18
+        },
+        "grab": {
+          "drain": 4,
+          "slam": 13,
+          "hold": 3,
+          "posture": 22
+        },
+        "half": {
+          "end": 0.02,
+          "miss": 0.4,
+          "rate": 1.1,
+          "gap": 0.6,
+          "blind": 1.2
+        },
+        "wake": {
+          "gold": 1.15,
+          "wind": 0.8
+        },
+        "beat": {
+          "from": 0.74,
+          "to": 1.12,
+          "eye": 1.25,
+          "team": 1.05,
+          "burn": 24,
+          "again": 8,
+          "back": 0.14
+        }
+      }
+    },
+    "mamonfury": {
+      "id": "Wildfire",
+      "source": "src/combat/gloam.js",
+      "scope": "root",
+      "arena": "summit",
+      "legs": [
+        "blackwood",
+        "hexspire"
+      ],
+      "phases": [
+        [
+          "Sem lâmina, sem paciência",
+          "Mamon"
+        ],
+        [
+          "As raízes respondem a ele",
+          "O Bosque Negro"
+        ],
+        [
+          "Ele incendeia tudo",
+          "Incêndio"
+        ]
+      ],
+      "tune": {
+        "hp": 8800,
+        "winAt": 0,
+        "steps": [
+          0.66,
+          0.34
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.42,
+        "rate": [
+          1.04,
+          1.1,
+          1.18
+        ],
+        "gap": [
+          [
+            0.5,
+            0.9
+          ],
+          [
+            0.35,
+            0.65
+          ],
+          [
+            0.2,
+            0.45
+          ]
+        ],
+        "brokenFor": 4,
+        "tell": 0.4,
+        "roots": {
+          "r": 1.25,
+          "delay": 0.72,
+          "step": 0.07,
+          "dmg": 15
+        },
+        "snare": {
+          "r": 1.5,
+          "delay": 0.85,
+          "slip": 0.22,
+          "hold": 2.6,
+          "crush": 16
+        },
+        "pyre": {
+          "r": 2.1,
+          "delay": 0.9,
+          "dmg": 14
+        },
+        "fire": {
+          "near": 1.1,
+          "every": 0.7,
+          "dmg": 5
+        }
+      },
+      "goal": "Não deixe que ele leve você junto"
+    },
+    "blackring": {
+      "id": "Summons",
+      "source": "src/combat/blackring.js",
+      "scope": "root",
+      "arena": "hexspire",
+      "phases": [
+        [
+          "Ele está por trás de todos",
+          "Inimigo Sombrio"
+        ],
+        [
+          "Sob as placas",
+          "A Máquina"
+        ],
+        [
+          "Apagam-se as luzes",
+          "Eclipse"
+        ]
+      ],
+      "tune": {
+        "hp": 9400,
+        "winAt": 0,
+        "steps": [
+          0.68,
+          0.36
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.42,
+        "rate": [
+          1.02,
+          1.08,
+          1.15
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.45,
+            0.8
+          ],
+          [
+            0.3,
+            0.55
+          ]
+        ],
+        "brokenFor": 4,
+        "tell": 0.4,
+        "beam": {
+          "w": 1.3,
+          "delay": 0.85,
+          "dmg": 16
+        },
+        "stab": 14
+      },
+      "goal": "Não vire as costas"
+    },
+    "kansas": {
+      "id": "Approach",
+      "source": "src/combat/kansas.js",
+      "scope": "root",
+      "arena": "woods",
+      "legs": [
+        "parlor",
+        "blaze"
+      ],
+      "phases": [
+        [
+          "Kansas, muito depois da meia-noite",
+          "A Casa"
+        ]
+      ],
+      "tune": {}
+    },
+    "reaper": {
+      "id": "LongTable",
+      "source": "src/combat/reaper.js",
+      "scope": "root",
+      "arena": "parlor",
+      "phases": [
+        [
+          "Ele guardou um lugar para você",
+          "Azazel"
+        ],
+        [
+          "A mesa se parte",
+          "O Anfitrião"
+        ],
+        [
+          "Agora não há nada entre vocês",
+          "O Ceifador"
+        ]
+      ],
+      "tune": {
+        "hp": 8800,
+        "winAt": 0.22,
+        "steps": [
+          0.76,
+          0.48
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.44,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.4,
+            0.75
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.42,
+        "rift": {
+          "r": 1.4,
+          "delay": 0.7,
+          "dmg": 15
+        },
+        "back": 0.36,
+        "thorn": {
+          "r": 1.2,
+          "delay": 0.7,
+          "dmg": 14
+        },
+        "row": {
+          "r": 0.82,
+          "delay": 0.52,
+          "step": 0.055,
+          "gap": 1.35,
+          "dmg": 13
+        },
+        "cage": {
+          "r": 2.3,
+          "delay": 1.05,
+          "dmg": 17
+        },
+        "chair": {
+          "lift": 0.5,
+          "v": 14,
+          "dmg": 12
+        },
+        "room": {
+          "chair": 75,
+          "lamp": 60,
+          "v": 20,
+          "posture": 9,
+          "burn": 13,
+          "fire": 5.5,
+          "r": 1.9,
+          "shield": 5,
+          "cool": 0.8
+        },
+        "dark": {
+          "first": 20,
+          "every": [
+            [
+              24,
+              30
+            ],
+            [
+              20,
+              26
+            ],
+            [
+              16,
+              22
+            ]
+          ],
+          "pace": 0.34,
+          "creak": 3.4,
+          "tread": 0.62,
+          "stride": 1.25,
+          "tell": 0.62,
+          "r": 1.5,
+          "dmg": 20,
+          "max": 9
+        }
+      }
+    },
+    "shade": {
+      "id": "Umbra",
+      "source": "src/combat/shade.js",
+      "scope": "root",
+      "arena": "blaze",
+      "phases": [
+        [
+          "Veste a armadura de ninguém",
+          "Sombra do Mal"
+        ],
+        [
+          "Ela corta, e depois a sombra dela corta",
+          "O Eco"
+        ],
+        [
+          "O teto quase se foi",
+          "Última Noite em Kansas"
+        ]
+      ],
+      "tune": {
+        "hp": 7600,
+        "winAt": 0.03,
+        "steps": [
+          0.72,
+          0.4
+        ],
+        "postureDecay": 2.3,
+        "strikePosture": 0.46,
+        "rate": [
+          1,
+          1.08,
+          1.16
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.4,
+        "rift": {
+          "r": 2,
+          "delay": 0.7,
+          "dmg": 14
+        },
+        "lane": {
+          "w": 1.5,
+          "delay": 0.86,
+          "dmg": 14
+        },
+        "echo": {
+          "delay": 0.62,
+          "dmg": 9
+        },
+        "roof": {
+          "every": [
+            [
+              5,
+              7
+            ],
+            [
+              3.6,
+              5.2
+            ],
+            [
+              2.4,
+              3.8
+            ]
+          ],
+          "delay": 1.15,
+          "r": 1.45,
+          "dmg": 13
+        },
+        "wall": {
+          "near": 0.85,
+          "every": 0.75,
+          "dmg": 2
+        },
+        "light": {
+          "near": 1.7,
+          "need": 0.45,
+          "time": 9,
+          "again": 7,
+          "frail": 1.3,
+          "posture": 16
+        }
+      }
+    },
+    "cell": {
+      "id": "Cell",
+      "source": "src/combat/cell.js",
+      "scope": "root",
+      "arena": "oubliette",
+      "phases": [
+        [
+          "Ela não quer você aqui",
+          "A Besta na Cela"
+        ],
+        [
+          "A corrente cede",
+          "Desespero"
+        ]
+      ],
+      "tune": {
+        "hp": 5200,
+        "winAt": 0.06,
+        "steps": [
+          0.55
+        ],
+        "postureDecay": 1.6,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.12
+        ],
+        "gap": [
+          [
+            0.7,
+            1.15
+          ],
+          [
+            0.45,
+            0.8
+          ]
+        ],
+        "brokenFor": 5,
+        "brokenDmg": 1.35,
+        "tell": 0.48,
+        "cry": {
+          "v": 11,
+          "dmg": 8,
+          "stun": 1.7,
+          "mash": 0.11,
+          "cut": 22
+        }
+      },
+      "goal": "Acalme a besta"
+    },
+    "sick_thomas": {
+      "id": "Turned",
+      "source": "src/combat/turned.js",
+      "scope": "root",
+      "arena": "oubliette",
+      "phases": [
+        [
+          "Há algo nele que não é ele",
+          "Thomas, Doente"
+        ],
+        [
+          "A febre o toma",
+          "Olho Verde"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0.06,
+        "steps": [
+          0.5
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.12
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.4,
+            0.7
+          ]
+        ],
+        "brokenFor": 4.5,
+        "brokenDmg": 1.35,
+        "tell": 0.44,
+        "frail": 1.35
+      },
+      "goal": "Traga-o de volta",
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.6,
+        "boss": [
+          0,
+          0,
+          -1.6
+        ],
+        "player": [
+          0.6,
+          0,
+          3.6
+        ],
+        "wait": 0.7
+      },
+      "outro": [
+        [
+          1.8,
+          "sickness_leaves"
+        ],
+        [
+          3.7,
+          "bell"
+        ],
+        [
+          4,
+          "dialogue",
+          {
+            "actor": "thomas",
+            "line": "Minha cabeça... aquilo era eu?"
+          }
+        ],
+        [
+          6.4,
+          "beast_calm"
+        ],
+        [
+          7.6,
+          "dialogue",
+          {
+            "actor": "player",
+            "line": "Escuta. Parou de chorar."
+          }
+        ],
+        [
+          9.8,
+          "darken"
+        ]
+      ],
+      "victory": {
+        "when": "boss_yield",
+        "delay": 11,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "story_opponent": "thomas",
+      "eye_fade": [
+        2,
+        3.6
+      ],
+      "cough_attack": "cough"
+    },
+    "sick_shinkai": {
+      "id": "Turned",
+      "source": "src/combat/turned.js",
+      "scope": "root",
+      "arena": "oubliette",
+      "phases": [
+        [
+          "Há algo nele que não é ele",
+          "Shinkai, Doente"
+        ],
+        [
+          "A febre o toma",
+          "Olho Verde"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0.06,
+        "steps": [
+          0.5
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.12
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.4,
+            0.7
+          ]
+        ],
+        "brokenFor": 4.5,
+        "brokenDmg": 1.35,
+        "tell": 0.44,
+        "frail": 1.35
+      },
+      "goal": "Traga-o de volta",
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.6,
+        "boss": [
+          0,
+          0,
+          -1.6
+        ],
+        "player": [
+          0.6,
+          0,
+          3.6
+        ],
+        "wait": 0.7
+      },
+      "outro": [
+        [
+          1.8,
+          "sickness_leaves"
+        ],
+        [
+          3.7,
+          "bell"
+        ],
+        [
+          4,
+          "dialogue",
+          {
+            "actor": "shinkai",
+            "line": "Minha cabeça... aquilo era eu?"
+          }
+        ],
+        [
+          6.4,
+          "beast_calm"
+        ],
+        [
+          7.6,
+          "dialogue",
+          {
+            "actor": "player",
+            "line": "Escuta. Parou de chorar."
+          }
+        ],
+        [
+          9.8,
+          "darken"
+        ]
+      ],
+      "victory": {
+        "when": "boss_yield",
+        "delay": 11,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "story_opponent": "shinkai",
+      "eye_fade": [
+        2,
+        3.6
+      ],
+      "cough_attack": "cough"
+    },
+    "sick_mikhail": {
+      "id": "Turned",
+      "source": "src/combat/turned.js",
+      "scope": "root",
+      "arena": "oubliette",
+      "phases": [
+        [
+          "Há algo nele que não é ele",
+          "Mikhail, Doente"
+        ],
+        [
+          "A febre o toma",
+          "Olho Verde"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0.06,
+        "steps": [
+          0.5
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.12
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.4,
+            0.7
+          ]
+        ],
+        "brokenFor": 4.5,
+        "brokenDmg": 1.35,
+        "tell": 0.44,
+        "frail": 1.35
+      },
+      "goal": "Traga-o de volta",
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.6,
+        "boss": [
+          0,
+          0,
+          -1.6
+        ],
+        "player": [
+          0.6,
+          0,
+          3.6
+        ],
+        "wait": 0.7
+      },
+      "outro": [
+        [
+          1.8,
+          "sickness_leaves"
+        ],
+        [
+          3.7,
+          "bell"
+        ],
+        [
+          4,
+          "dialogue",
+          {
+            "actor": "mikhail",
+            "line": "Minha cabeça... aquilo era eu?"
+          }
+        ],
+        [
+          6.4,
+          "beast_calm"
+        ],
+        [
+          7.6,
+          "dialogue",
+          {
+            "actor": "player",
+            "line": "Escuta. Parou de chorar."
+          }
+        ],
+        [
+          9.8,
+          "darken"
+        ]
+      ],
+      "victory": {
+        "when": "boss_yield",
+        "delay": 11,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "story_opponent": "mikhail",
+      "eye_fade": [
+        2,
+        3.6
+      ],
+      "cough_attack": "cough"
+    },
+    "beast": {
+      "id": "Harbour",
+      "source": "src/combat/suffering.js",
+      "scope": "root",
+      "arena": "harbour",
+      "legs": [
+        "within"
+      ],
+      "phases": [
+        [
+          "Ela se alimenta do sofrimento",
+          "A Besta de Kansas"
+        ],
+        [
+          "Ela sentiu o seu cheiro",
+          "A Névoa que Ronda"
+        ],
+        [
+          "A torre caiu",
+          "Luz Vermelha"
+        ],
+        [
+          "Não sobrou nada de pé",
+          "O Céu de Sangue"
+        ]
+      ],
+      "tune": {
+        "hp": 9000,
+        "winAt": 0.14,
+        "steps": [
+          0.8,
+          0.56,
+          0.34
+        ],
+        "postureDecay": 1.1,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.05,
+          1.1,
+          1.14
+        ],
+        "power": [
+          0.92,
+          0.92,
+          0.88,
+          0.8
+        ],
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.45,
+            0.75
+          ],
+          [
+            0.4,
+            0.65
+          ]
+        ],
+        "brokenFor": 6.5,
+        "brokenDmg": 1.35,
+        "tell": 0.52,
+        "keep": 25,
+        "far": 0.5,
+        "headDmg": 1.25,
+        "open": {
+          "hand": 2.3,
+          "head": 2.4,
+          "tail": 2.2,
+          "parry": 2.8,
+          "ray": 4
+        },
+        "slam": {
+          "r": 3.7,
+          "dmg": 20
+        },
+        "claw": {
+          "r": 5
+        },
+        "bite": {
+          "w": 4.6,
+          "dmg": 22
+        },
+        "sweep": {
+          "dmg": 17
+        },
+        "spear": {
+          "r": 1.75,
+          "dmg": 14
+        },
+        "pounce": {
+          "dmg": 22
+        },
+        "mist": {
+          "dmg": 12
+        },
+        "ray": {
+          "w": 2.6,
+          "dmg": 26
+        },
+        "read": [
+          99,
+          3.4,
+          3,
+          2.6
+        ],
+        "forget": 0.04,
+        "feed": {
+          "scale": 1,
+          "each": 0.03,
+          "fade": 170,
+          "rate": 0.14,
+          "harm": 0.32,
+          "time": 13,
+          "after": 0.32
+        },
+        "kin": {
+          "r": 4.6,
+          "first": 16,
+          "every": [
+            32,
+            44
+          ],
+          "save": 0.15,
+          "loss": 0.34
+        },
+        "climb": {
+          "time": 6.6,
+          "beats": [
+            1.6,
+            3.6,
+            5.4
+          ],
+          "ring": 1.15,
+          "slips": 2,
+          "dmg": 9,
+          "light": 26,
+          "heavy": 78,
+          "tail": 120,
+          "end": 420,
+          "ease": 0.18
+        },
+        "cam": {
+          "dist": 9.4,
+          "near": 7.2,
+          "height": 3.5,
+          "look": 5.6,
+          "fov": 62
+        }
+      },
+      "goal": "Expulse-a do porto"
+    },
+    "prison": {
+      "id": "Descend",
+      "source": "src/combat/prison.js",
+      "scope": "root",
+      "arena": "prison",
+      "legs": [
+        "den",
+        "abyss"
+      ],
+      "phases": [
+        [
+          "Sete voltas abaixo",
+          "A Prisão Enterrada"
+        ]
+      ],
+      "tune": {}
+    },
+    "eclipse": {
+      "id": "Pit",
+      "source": "src/combat/mine.js",
+      "scope": "root",
+      "arena": "icemine",
+      "legs": [
+        "warcamp"
+      ],
+      "phases": [
+        [
+          "Algo dorme no gelo",
+          "O Congelado"
+        ],
+        [
+          "O frio se levanta com ele",
+          "Geada"
+        ]
+      ],
+      "tune": {
+        "hp": 4800,
+        "winAt": 0.02,
+        "steps": [
+          0.52
+        ],
+        "postureDecay": 1.6,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.45,
+            0.8
+          ]
+        ],
+        "brokenFor": 4.4,
+        "brokenDmg": 1.3,
+        "tell": 0.5,
+        "block": 0.1,
+        "dents": 4,
+        "low": 5.2,
+        "turn": [
+          1.7,
+          2.5
+        ],
+        "crash": 260,
+        "run": {
+          "aim": [
+            1.15,
+            0.95
+          ],
+          "lock": 0.34,
+          "v": 15.5,
+          "w": 2.3,
+          "dmg": 18
+        },
+        "lance": {
+          "r": 1.05,
+          "delay": 0.5,
+          "dmg": 10
+        },
+        "breath": {
+          "len": 9.5,
+          "w": 3.4,
+          "time": 1.05,
+          "dmg": 7
+        }
+      },
+      "goal": "Tire a porta dele do caminho"
+    },
+    "camp": {
+      "id": "Camp",
+      "source": "src/combat/camp.js",
+      "scope": "root",
+      "arena": "warcamp",
+      "phases": [
+        [
+          "Resista até o eclipse",
+          "O Acampamento"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          250
+        ],
+        "waves": [
+          5,
+          6,
+          7
+        ],
+        "at": [
+          3,
+          3,
+          4
+        ],
+        "span": [
+          44,
+          48,
+          52
+        ],
+        "fast": 5,
+        "gang": [
+          1,
+          1,
+          2
+        ],
+        "calm": 7,
+        "gapIn": 1.6,
+        "tower": {
+          "blow": 0.05
+        },
+        "zone": {
+          "r": 2.7,
+          "life": 9,
+          "fill": 0.3
+        },
+        "air": [
+          0.006,
+          0.013,
+          0.021
+        ],
+        "bite": {
+          "pace": 0.62,
+          "drain": 1.6,
+          "until": 0.3,
+          "least": 6
+        },
+        "fire": {
+          "warm": 3.6,
+          "melt": 0.34,
+          "near": 2,
+          "light": 1.5,
+          "stamp": 2.6
+        },
+        "block": 1,
+        "beside": 0.7,
+        "parried": 34,
+        "postureDecay": 9,
+        "rate": [
+          1.02
+        ],
+        "gap": [
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "goal": "Resista até o eclipse"
+    },
+    "hooded": {
+      "id": "Rift",
+      "source": "src/combat/rift.js",
+      "scope": "root",
+      "arena": "warcamp",
+      "phases": [
+        [
+          "Ele veio buscar a hora",
+          "O Encapuzado"
+        ],
+        [
+          "Qual deles respira?",
+          "Quatro Capuzes"
+        ],
+        [
+          "Nada fica no chão",
+          "A Brecha Aberta"
+        ]
+      ],
+      "tune": {
+        "hp": 6600,
+        "winAt": 0.03,
+        "steps": [
+          0.68,
+          0.36
+        ],
+        "postureDecay": 2.1,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.07,
+          1.13
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.45,
+            0.8
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "beat": 1.15,
+        "still": {
+          "n": 9,
+          "r": 1.9,
+          "delay": 0.95,
+          "dmg": 15
+        },
+        "many": {
+          "spin": 1.3,
+          "gap": 0.62,
+          "r": 4.6,
+          "dmg": 15,
+          "posture": 34
+        },
+        "slit": {
+          "n": 3,
+          "aim": 1,
+          "run": 0.55,
+          "dmg": 13,
+          "posture": 16
+        },
+        "hostage": {
+          "every": [
+            34,
+            44
+          ],
+          "time": 3,
+          "grace": 0.9,
+          "near": 2.6,
+          "price": 6
+        },
+        "pull": {
+          "every": [
+            10,
+            15
+          ],
+          "time": 3.6,
+          "v": 2.6,
+          "near": 1.9,
+          "dmg": 12
+        },
+        "ward": {
+          "r": 4.2,
+          "melt": 0.22,
+          "falls": 0.2,
+          "time": 28
+        },
+        "air": [
+          0.004,
+          0.007,
+          0.011
+        ]
+      },
+      "goal": "Escute os relógios"
+    },
+    "x09": {
+      "id": "Unbound",
+      "source": "src/combat/x09.js",
+      "scope": "root",
+      "arena": "den",
+      "phases": [
+        [
+          "Nada o prende agora",
+          "Módulo T"
+        ],
+        [
+          "Uma luz vermelha que não é dele",
+          "X09"
+        ],
+        [
+          "A besta quer sair",
+          "Fúria Emprestada"
+        ]
+      ],
+      "tune": {
+        "hp": 8600,
+        "winAt": 0.1,
+        "steps": [
+          0.7,
+          0.4
+        ],
+        "bonds": 3,
+        "postureDecay": 1.8,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 5,
+        "brokenDmg": 1.35,
+        "tell": 0.46,
+        "ram": {
+          "aim": [
+            1.25,
+            1.1,
+            0.95
+          ],
+          "lock": 0.34,
+          "v": 19,
+          "w": 2.2,
+          "dmg": 20,
+          "snared": 420,
+          "hang": 15
+        },
+        "burst": {
+          "r": 1.5,
+          "delay": 0.85,
+          "dmg": 13
+        },
+        "rock": {
+          "v": 16,
+          "dmg": 13
+        }
+      },
+      "goal": "Leve a investida dele até as correntes"
+    },
+    "depths": {
+      "id": "Brink",
+      "source": "src/combat/depths.js",
+      "scope": "root",
+      "arena": "abyss",
+      "phases": [
+        [
+          "Ela desceu antes de você",
+          "Sombra do Mal"
+        ],
+        [
+          "Menos chão para pisar",
+          "A Borda Aberta"
+        ],
+        [
+          "Está atrás de você",
+          "Três Sombras"
+        ]
+      ],
+      "tune": {
+        "hp": 7800,
+        "winAt": 0.04,
+        "steps": [
+          0.68,
+          0.36
+        ],
+        "postureDecay": 2.1,
+        "strikePosture": 0.46,
+        "rate": [
+          1,
+          1.08,
+          1.15
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.42,
+            0.75
+          ],
+          [
+            0.28,
+            0.55
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "toss": 1.45,
+        "crumble": 1.9,
+        "fall": 13,
+        "grasp": {
+          "delay": 1,
+          "reach": 3.6,
+          "slip": 0.22,
+          "hold": 3.6,
+          "drain": 4,
+          "posture": 26
+        }
+      },
+      "goal": "Fique longe da borda"
+    },
+    "akademia": {
+      "id": "Assault",
+      "source": "src/combat/akademia.js",
+      "scope": "root",
+      "arena": "akademia",
+      "legs": [
+        "study",
+        "stadium"
+      ],
+      "phases": [
+        [
+          "A escola na colina",
+          "O pátio"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          320
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 36,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.25,
+            0.6
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      }
+    },
+    "headmaster": {
+      "id": "Tyranny",
+      "source": "src/combat/headmaster.js",
+      "scope": "root",
+      "arena": "study",
+      "phases": [
+        [
+          "A sala do diretor",
+          "Azazel"
+        ],
+        [
+          "Ele toma o que foi dado a você",
+          "Sem Dons"
+        ],
+        [
+          "O teto se foi",
+          "Chuva Vermelha"
+        ]
+      ],
+      "tune": {
+        "hp": 8000,
+        "winAt": 0.15,
+        "steps": [
+          0.7,
+          0.42
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.44,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.45,
+            0.8
+          ],
+          [
+            0.25,
+            0.55
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "rift": {
+          "r": 1.4,
+          "delay": 0.7,
+          "dmg": 15
+        },
+        "salt": 5,
+        "spike": {
+          "r": 1.3,
+          "delay": 0.68,
+          "dmg": 13
+        },
+        "pyre": {
+          "v": 9,
+          "dmg": 16,
+          "turn": 1.7,
+          "turnFor": 1.5
+        },
+        "hurl": {
+          "r": 1.5,
+          "delay": 0.95,
+          "dmg": 14,
+          "up": 7.5,
+          "speed": 11
+        },
+        "deluge": {
+          "r": 1.15,
+          "delay": 0.95,
+          "dmg": 11
+        }
+      }
+    },
+    "engine": {
+      "id": "Judgement",
+      "source": "src/combat/judgement.js",
+      "scope": "root",
+      "arena": "stadium",
+      "phases": [
+        [
+          "O estádio, sob o portão aberto",
+          "O Motor"
+        ],
+        [
+          "As rodas estão soltas",
+          "A Hora que Tritura"
+        ],
+        [
+          "Sem tempo",
+          "A Última Hora"
+        ]
+      ],
+      "tune": {
+        "hp": 9000,
+        "winAt": 0.08,
+        "steps": [
+          0.68,
+          0.38
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.42,
+        "rate": [
+          0.94,
+          1,
+          1.08
+        ],
+        "gap": [
+          [
+            0.75,
+            1.15
+          ],
+          [
+            0.55,
+            0.9
+          ],
+          [
+            0.4,
+            0.7
+          ]
+        ],
+        "brokenFor": 4.2,
+        "tell": 0.48,
+        "cog": {
+          "v": 14,
+          "dmg": 10,
+          "big": 15
+        },
+        "rain": {
+          "r": 1.5,
+          "delay": 0.9,
+          "dmg": 12
+        },
+        "grind": {
+          "w": 2.4,
+          "delay": 0.95,
+          "v": 19,
+          "dmg": 17
+        },
+        "gate": {
+          "r": 2.1,
+          "delay": 1.25,
+          "dmg": 15
+        },
+        "fill": [
+          36,
+          30,
+          25
+        ],
+        "drain": 0.4,
+        "rod": 11,
+        "zap": 90,
+        "lock": 230,
+        "aid": {
+          "every": 12,
+          "dmg": 120,
+          "post": 16
+        },
+        "feed": 0.03,
+        "back": 0.16
+      },
+      "goal": "Pare os três"
+    },
+    "castle": {
+      "id": "Ward",
+      "source": "src/combat/castle.js",
+      "scope": "root",
+      "arena": "dungeon",
+      "legs": [
+        "dome",
+        "crypt",
+        "gallery"
+      ],
+      "phases": [
+        [
+          "Sob o castelo, à noite",
+          "As Masmorras"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          270
+        ],
+        "groups": [
+          3,
+          3
+        ],
+        "gapIn": 1.8,
+        "block": 1,
+        "beside": 0.7,
+        "parried": 34,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.35,
+            0.8
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "archetype": "waves",
+      "pool": 4,
+      "moves": [
+        {
+          "id": "thrust",
+          "from": 4,
+          "w": 3
+        },
+        {
+          "id": "sweep",
+          "from": 3.5,
+          "w": 3
+        },
+        {
+          "id": "chop",
+          "from": 2.9,
+          "w": 2
+        },
+        {
+          "id": "ram",
+          "from": 6.4,
+          "w": 2
+        }
+      ],
+      "waves": [
+        {
+          "count": 3,
+          "initial": [
+            [
+              0,
+              -5.5,
+              0
+            ],
+            [
+              -3.4,
+              -4,
+              0.5
+            ],
+            [
+              3.5,
+              -6.6,
+              -0.4
+            ]
+          ]
+        },
+        {
+          "count": 3,
+          "initial": [],
+          "starts_at_live": 1,
+          "first_gap": 1.5,
+          "gap": 1.8,
+          "down_gap": 0.5,
+          "active_limit": 3
+        }
+      ],
+      "entry": {
+        "pattern": "lanes",
+        "points": [
+          [
+            0,
+            0,
+            13.4
+          ]
+        ],
+        "goals": [
+          [
+            0,
+            0,
+            9
+          ]
+        ],
+        "from_jitter_x": 0.6,
+        "goal_jitter_x": 2.6
+      },
+      "bounds": [
+        6.65,
+        10.65
+      ],
+      "passing_z": 10.4,
+      "victory": {
+        "when": "waves_cleared",
+        "delay": 4.2,
+        "next": {
+          "boss": "claw",
+          "arena": "dungeon",
+          "retry": "Tentar de novo a partir da última cela"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": [
+        [
+          0.9,
+          "knock"
+        ],
+        [
+          1.2,
+          "dungeon_dim"
+        ],
+        [
+          1.7,
+          "knock"
+        ],
+        [
+          2.3,
+          "knock"
+        ],
+        [
+          2.5,
+          "roar"
+        ],
+        [
+          3.3,
+          "darken"
+        ]
+      ]
+    },
+    "muster": {
+      "id": "Muster",
+      "source": "src/combat/hall.js",
+      "scope": "root",
+      "arena": "dome",
+      "phases": [
+        [
+          "Sob o vidro, à meia-noite",
+          "O Salão da Cúpula"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          240
+        ],
+        "all": 6,
+        "first": 2,
+        "at": 3,
+        "gapIn": 1.5,
+        "block": 1,
+        "beside": 0.7,
+        "parried": 34,
+        "postureDecay": 9,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.35,
+            0.75
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "archetype": "waves",
+      "pool": 4,
+      "moves": [
+        {
+          "id": "thrust",
+          "from": 4,
+          "w": 3
+        },
+        {
+          "id": "sweep",
+          "from": 3.5,
+          "w": 3
+        },
+        {
+          "id": "chop",
+          "from": 2.9,
+          "w": 2
+        },
+        {
+          "id": "ram",
+          "from": 6.4,
+          "w": 3
+        }
+      ],
+      "waves": [
+        {
+          "count": 6,
+          "initial": [
+            [
+              -2.1,
+              -5,
+              0
+            ],
+            [
+              2.1,
+              -6,
+              0
+            ]
+          ],
+          "first_gap": 0,
+          "gap": 1.5,
+          "down_gap": 0.5,
+          "active_limit": 3
+        }
+      ],
+      "entry": {
+        "pattern": "lanes",
+        "points": [
+          [
+            17.6,
+            0,
+            1.077689183249671e-15
+          ],
+          [
+            -17.6,
+            0,
+            -3.2330675497490124e-15
+          ]
+        ],
+        "goals": [
+          [
+            8.6,
+            0,
+            5.265981236333618e-16
+          ],
+          [
+            -8.6,
+            0,
+            -1.5797943709000855e-15
+          ]
+        ],
+        "goal_jitter_z": 1.4
+      },
+      "intro": {
+        "on_leg": true,
+        "duration": 4,
+        "player": [
+          0,
+          0,
+          9.5
+        ],
+        "walk": {
+          "speed": -2,
+          "until": 2.6,
+          "stop_z": 4.5
+        },
+        "cues": [
+          [
+            1.9,
+            "army_raised"
+          ],
+          [
+            2.4,
+            "phase_card"
+          ],
+          [
+            2.7,
+            "army_step"
+          ]
+        ]
+      },
+      "victory": {
+        "when": "waves_cleared",
+        "delay": 4.2,
+        "next": {
+          "boss": "bruce",
+          "arena": "dome",
+          "retry": "Tentar de novo a partir de Bruce"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": [
+        [
+          0.9,
+          "army_raised"
+        ],
+        [
+          1.5,
+          "army_lowered"
+        ],
+        [
+          1.9,
+          "dialogue",
+          {
+            "who": "Bruce",
+            "line": "Chega. Este é meu."
+          }
+        ],
+        [
+          3.4,
+          "darken"
+        ]
+      ]
+    },
+    "bruce": {
+      "id": "Duelist",
+      "source": "src/combat/hall.js",
+      "scope": "root",
+      "arena": "dome",
+      "phases": [
+        [
+          "A espada do príncipe",
+          "Bruce"
+        ],
+        [
+          "Dois dedos erguidos",
+          "O pátio responde"
+        ]
+      ],
+      "tune": {
+        "hp": 4300,
+        "winAt": 0.03,
+        "steps": [
+          0.54
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.02,
+          1.1
+        ],
+        "gap": [
+          [
+            0.5,
+            0.9
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.4,
+        "from": 5.4,
+        "knife": {
+          "v": 19,
+          "dmg": 9
+        },
+        "volley": {
+          "w": 1.3,
+          "delay": 1,
+          "gap": 0.42,
+          "dmg": 14
+        }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "on_leg": true,
+        "duration": 3.9,
+        "boss": [
+          0,
+          0,
+          -5.5
+        ],
+        "player": [
+          0,
+          0,
+          4.5
+        ],
+        "cues": [
+          [
+            0.8,
+            "dialogue",
+            {
+              "who": "Bruce",
+              "line": "Seis homens. Ele só mandou seis."
+            }
+          ],
+          [
+            2.5,
+            "phase_card"
+          ]
+        ],
+        "queue": [
+          "three",
+          "knives"
+        ],
+        "wait": 0.2
+      },
+      "outro": [
+        [
+          0.3,
+          "dialogue",
+          {
+            "who": "Bruce",
+            "line": "Você bate como quem tem gente esperando. Desça, então. Ela não é mais ela mesma."
+          }
+        ],
+        [
+          1.2,
+          "army_lowered"
+        ],
+        [
+          2.7,
+          "boss_departed"
+        ],
+        [
+          3.4,
+          "door_open"
+        ],
+        [
+          5.6,
+          "darken"
+        ]
+      ],
+      "victory": {
+        "when": "boss_yield",
+        "delay": 6.5,
+        "next": {
+          "boss": "alkor",
+          "arena": "crypt",
+          "retry": "Tentar de novo a partir da cripta"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "next_mode": "castle",
+      "ambient": {
+        "phase": 1,
+        "first": 3,
+        "every": [
+          4,
+          7
+        ],
+        "cue": "army_step"
+      }
+    },
+    "agouro": {
+      "id": "Omen",
+      "source": "src/combat/omen.js",
+      "scope": "root",
+      "arena": "crypt",
+      "legs": [
+        "crypt",
+        "gallery"
+      ],
+      "phases": [
+        [
+          "Um presságio em preto e branco",
+          "Príncipe Agouro"
+        ],
+        [
+          "Ninguém às costas dele",
+          "Sem ela"
+        ]
+      ],
+      "tune": {
+        "hp": 5600,
+        "winAt": 0.03,
+        "steps": [
+          0.35
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.12
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.3,
+            0.6
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "quill": 9,
+        "lane": {
+          "w": 0.9,
+          "delay": 1,
+          "dmg": 13
+        },
+        "alice": {
+          "light": 0.055,
+          "heavy": 0.12,
+          "mend": 0.03,
+          "again": 0.55,
+          "drift": 1.5,
+          "rush": 7
+        },
+        "vine": {
+          "r": 1.35,
+          "delay": 1,
+          "gap": 0.28,
+          "every": [
+            6.5,
+            9.5
+          ],
+          "dmg": 11
+        },
+        "grip": {
+          "first": 13,
+          "every": [
+            21,
+            28
+          ],
+          "delay": 1.25,
+          "hold": 5.5,
+          "drain": 3.2,
+          "slam": 14,
+          "after": 0.7
+        },
+        "beat": 1,
+        "recoil": 7
+      },
+      "goal": "Derrube a guarda de Alice"
+    },
+    "alkor": {
+      "id": "Crypt",
+      "source": "src/combat/alkor.js",
+      "scope": "root",
+      "arena": "crypt",
+      "phases": [
+        [
+          "Um príncipe e o que ele alimenta",
+          "Alkor"
+        ],
+        [
+          "Ele para de fingir",
+          "A espada escondida"
+        ]
+      ],
+      "tune": {
+        "hp": 5000,
+        "winAt": 0.03,
+        "steps": [
+          0.55
+        ],
+        "postureDecay": 2,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.08
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.4,
+            0.75
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "star": {
+          "v": 17,
+          "dmg": 8
+        },
+        "moon": {
+          "time": 1.9,
+          "dmg": 13
+        },
+        "bolt": {
+          "v": 15,
+          "turn": 0.9,
+          "dmg": 9
+        },
+        "sigil": {
+          "r": 1.5,
+          "delay": 0.95,
+          "gap": 0.24,
+          "dmg": 13
+        },
+        "skull": {
+          "first": 9,
+          "every": [
+            15,
+            21
+          ],
+          "idle": 0.022,
+          "drink": 0.16,
+          "take": 0.15,
+          "dark": 13,
+          "starved": 11,
+          "energy": 7,
+          "back": 30,
+          "posture": 34
+        },
+        "blast": {
+          "r": 9.4,
+          "delay": 2.7,
+          "dmg": 34
+        }
+      },
+      "goal": "Apague as quatro luzes"
+    },
+    "claw": {
+      "id": "Turnkey",
+      "source": "src/combat/castle.js",
+      "scope": "root",
+      "arena": "dungeon",
+      "phases": [
+        [
+          "Ninguém tem a chave",
+          "A Servante"
+        ],
+        [
+          "Mãos nuas",
+          "Ela está com sua arma"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          1500,
+          1900
+        ],
+        "postureDecay": 1.8,
+        "strikePosture": 0.55,
+        "rate": [
+          1,
+          1.08
+        ],
+        "gap": [
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.45,
+            0.8
+          ]
+        ],
+        "brokenFor": 4,
+        "tell": 0.44,
+        "clutch": {
+          "at": 1.5,
+          "r": 2.3,
+          "dmg": 7
+        },
+        "grip": 170,
+        "back": 0.42,
+        "loosen": 24
+      },
+      "goal": "Não deixe que ela tome sua arma"
+    },
+    "trent": {
+      "id": "Crossing",
+      "source": "src/combat/trent.js",
+      "scope": "root",
+      "arena": "bridge",
+      "legs": [
+        "heights",
+        "keep"
+      ],
+      "phases": [
+        [
+          "Na ponte, na neve",
+          "Trent"
+        ],
+        [
+          "A respiração dele acelera",
+          "Trovão Vermelho"
+        ],
+        [
+          "Algo ronda lá em cima",
+          "A Sombra Negra"
+        ]
+      ],
+      "tune": {
+        "hp": 10600,
+        "winAt": 0.3,
+        "steps": [
+          0.78,
+          0.54
+        ],
+        "postureDecay": 2.6,
+        "strikePosture": 0.4,
+        "rate": [
+          1.04,
+          1.11,
+          1.18
+        ],
+        "gap": [
+          [
+            0.45,
+            0.8
+          ],
+          [
+            0.3,
+            0.6
+          ],
+          [
+            0.18,
+            0.42
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.42,
+        "poise": 70,
+        "choke": 20,
+        "arrow": {
+          "n": [
+            3,
+            4,
+            5
+          ],
+          "v": 18,
+          "dmg": 11
+        },
+        "rain": {
+          "r": 1.7,
+          "delay": 0.85,
+          "dmg": 14
+        },
+        "hail": {
+          "n": 7,
+          "r": 6.2,
+          "gap": 0.44,
+          "v": 15
+        }
+      }
+    },
+    "wyrm": {
+      "id": "Skies",
+      "source": "src/combat/sky.js",
+      "scope": "root",
+      "arena": "heights",
+      "phases": [
+        [
+          "Sobre a ponte",
+          "Branco contra Negro"
+        ],
+        [
+          "As nuvens ficam vermelhas",
+          "Fogo e Flechas"
+        ],
+        [
+          "A tempestade responde a ele",
+          "Céu Vermelho"
+        ]
+      ],
+      "tune": {
+        "hp": 11500,
+        "winAt": 0.02,
+        "steps": [
+          0.68,
+          0.36
+        ],
+        "postureDecay": 1.4,
+        "strikePosture": 1,
+        "rate": [
+          1,
+          1.1,
+          1.2
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "brokenDmg": 1.25,
+        "move": 11.5,
+        "box": [
+          8.5,
+          4.6
+        ],
+        "bolt": {
+          "dmg": 17,
+          "every": 0.21,
+          "v": 46
+        },
+        "beam": {
+          "full": 0.95,
+          "dmg": [
+            55,
+            200
+          ]
+        },
+        "ult": 500,
+        "stun": 3,
+        "cut": 62,
+        "wait": [
+          1.15,
+          0.85,
+          0.6
+        ],
+        "bite": 18,
+        "breath": {
+          "dmg": 12,
+          "inhale": 1.45,
+          "burn": 2.3,
+          "v": [
+            4.4,
+            5.4,
+            6.2
+          ],
+          "r": 2
+        },
+        "rush": 20,
+        "ball": {
+          "dmg": 11,
+          "v": 17
+        },
+        "arrow": {
+          "dmg": 9,
+          "v": 21
+        },
+        "storm": {
+          "dmg": 14,
+          "r": 1.6,
+          "delay": 1.05
+        },
+        "beat": {
+          "max": 1.3,
+          "from": 0.74,
+          "to": 1.12,
+          "back": 0.14
+        }
+      },
+      "goal": ""
+    },
+    "fallen": {
+      "id": "Stand",
+      "source": "src/combat/keep.js",
+      "scope": "root",
+      "arena": "keep",
+      "phases": [
+        [
+          "De volta às ruínas",
+          "A Guarda Emprestada"
+        ],
+        [
+          "Cronos chama suas sombras",
+          "Mãos na Neve"
+        ],
+        [
+          "Cronos quer acabar com isso",
+          "Meia-Noite Vermelha"
+        ]
+      ],
+      "tune": {
+        "hp": 4700,
+        "winAt": 0.02,
+        "steps": [
+          0.68,
+          0.36
+        ],
+        "postureDecay": 2.6,
+        "strikePosture": 0.4,
+        "rate": [
+          1.06,
+          1.13,
+          1.2
+        ],
+        "gap": [
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.35,
+            0.65
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 4.2,
+        "tell": 0.42,
+        "poise": 70,
+        "choke": 20,
+        "ward": {
+          "cut": 0.3,
+          "wear": 1300,
+          "parry": 0.05,
+          "fin": 0.1,
+          "choke": 0.16,
+          "back": 0.45,
+          "open": 15
+        },
+        "aid": [
+          [
+            8,
+            10.5
+          ],
+          [
+            6.5,
+            8.5
+          ],
+          [
+            5.5,
+            7.5
+          ]
+        ],
+        "crack": {
+          "n": [
+            2,
+            3,
+            4
+          ],
+          "w": 1.15,
+          "delay": 1.25,
+          "open": 2.4,
+          "dmg": 10,
+          "tick": 0.8
+        },
+        "shade": {
+          "n": [
+            0,
+            2,
+            3
+          ],
+          "v": 3.7,
+          "life": 10,
+          "dmg": 4,
+          "hold": 2.4
+        },
+        "wave": {
+          "delay": 1.5,
+          "v": 17,
+          "dmg": 7,
+          "blind": 2.4
+        },
+        "beat": {
+          "max": 1.05,
+          "gap": 1.2,
+          "from": 0.72,
+          "to": 1.14
+        }
+      },
+      "goal": "Quebre a defesa dele"
+    },
+    "trickster": {
+      "id": "Mischief",
+      "source": "src/combat/trickster.js",
+      "scope": "root",
+      "arena": "village",
+      "phases": [
+        [
+          "Adivinha quem!",
+          "O Trapaceiro"
+        ],
+        [
+          "Agora ficou bobo",
+          "Saco de Truques"
+        ],
+        [
+          "Regras são para os outros",
+          "Força de Desenho Animado"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          1900,
+          2200,
+          2600
+        ],
+        "gap": [
+          [
+            0.45,
+            0.8
+          ],
+          [
+            0.3,
+            0.6
+          ],
+          [
+            0.18,
+            0.42
+          ]
+        ],
+        "rate": [
+          1,
+          1.1,
+          1.2
+        ]
+      }
+    },
+    "hunts": {
+      "id": "Camp",
+      "source": "src/combat/hunts/camp.js",
+      "scope": "hunts",
+      "arena": "camp",
+      "legs": [
+        "hudson",
+        "mine",
+        "swamp",
+        "cliffs",
+        "snow",
+        "dakota"
+      ],
+      "phases": [
+        [
+          "Uma parede de casos abertos",
+          "As Caçadas"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          3000
+        ],
+        "hp": 0
+      }
+    },
+    "wild": {
+      "id": "Land",
+      "source": "src/combat/wild/task.js",
+      "scope": "wild",
+      "arena": "wild",
+      "phases": [
+        [
+          "Nenhuma estrada marcada",
+          "O Mundo Aberto"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          1000
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      }
+    },
+    "sata": {
+      "id": "Hollow",
+      "source": "src/combat/wild/bosses.js",
+      "scope": "wild",
+      "arena": "wild",
+      "phases": [
+        [
+          "Ele esperava de joelhos",
+          "Satã"
+        ],
+        [
+          "A terra lembra dos seus mortos",
+          "O Senhor de Joelhos"
+        ],
+        [
+          "A última noite da guerra",
+          "Armadura Negra"
+        ]
+      ],
+      "tune": {
+        "hp": 7800,
+        "winAt": 0.02,
+        "steps": [
+          0.72,
+          0.4
+        ],
+        "postureDecay": 2.3,
+        "strikePosture": 0.46,
+        "rate": [
+          0.98,
+          1.06,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.4,
+        "rift": {
+          "r": 2,
+          "delay": 0.7,
+          "dmg": 14
+        },
+        "lane": {
+          "w": 1.5,
+          "delay": 0.86,
+          "dmg": 14
+        },
+        "echo": {
+          "delay": 0.62,
+          "dmg": 9
+        },
+        "roof": {
+          "every": [
+            [
+              5,
+              7
+            ],
+            [
+              3.6,
+              5.2
+            ],
+            [
+              2.4,
+              3.8
+            ]
+          ],
+          "delay": 1.15,
+          "r": 1.45,
+          "dmg": 13
+        },
+        "wall": {
+          "near": 0.85,
+          "every": 0.75,
+          "dmg": 2
+        },
+        "light": {
+          "near": 1.7,
+          "need": 0.45,
+          "time": 9,
+          "again": 7,
+          "frail": 1.3,
+          "posture": 16
+        }
+      }
+    },
+    "mamonwild": {
+      "id": "Square",
+      "source": "src/combat/wild/bosses.js",
+      "scope": "wild",
+      "arena": "wild",
+      "phases": [
+        [
+          "Ficou com um e jogou dois fora",
+          "Mamon"
+        ],
+        [
+          "Ele ergue a outra mão",
+          "Dois Dedos"
+        ],
+        [
+          "Ele parou de rir",
+          "Tudo de Uma Vez"
+        ]
+      ],
+      "tune": {
+        "hp": 9400,
+        "winAt": 0.02,
+        "steps": [
+          0.7,
+          0.36
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.44,
+        "rate": [
+          1.02,
+          1.08,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 4,
+        "tell": 0.4,
+        "taunt": [
+          0.2,
+          1.5
+        ],
+        "toss": {
+          "v": 17,
+          "dmg": 9,
+          "big": 14
+        },
+        "net": {
+          "w": 1.3,
+          "gap": 1.75,
+          "delay": 0.85,
+          "altar": 0.8,
+          "dmg": 13
+        },
+        "flame": {
+          "w": 2,
+          "lock": 0.42,
+          "dmg": 20,
+          "after": 10
+        }
+      }
+    },
+    "rhadamanthus": {
+      "id": "Judgement",
+      "source": "src/combat/rhadamanthus.js",
+      "scope": "frontier",
+      "arena": "pass",
+      "legs": [
+        "gate",
+        "throne"
+      ],
+      "phases": [
+        [
+          "Ele julga nos portões",
+          "Rhadamanthus"
+        ],
+        [
+          "A ponte está condenada",
+          "Os Mortos que Ele Guarda"
+        ],
+        [
+          "Sentença final",
+          "O Pássaro-Trovão Negro"
+        ]
+      ],
+      "tune": {
+        "hp": 8200,
+        "winAt": 0.02,
+        "steps": [
+          0.66,
+          0.34
+        ],
+        "postureDecay": 1.4,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 6,
+        "brokenDmg": 1.35,
+        "tell": 0.5,
+        "far": 0.5,
+        "headDmg": 1.25,
+        "open": {
+          "hand": 2.6,
+          "parry": 3
+        },
+        "slam": {
+          "r": 2.5,
+          "dmg": 18
+        },
+        "claw": {
+          "r": 3.6
+        },
+        "sentence": {
+          "r": 1.5,
+          "delay": 0.95,
+          "dmg": 13
+        },
+        "quake": {
+          "back": 5
+        },
+        "echo": {
+          "lead": 1.25,
+          "reach": 3.4,
+          "hit": 16,
+          "self": 18,
+          "bolt": 13,
+          "dmg": 260,
+          "posture": 22
+        },
+        "bird": {
+          "lead": 1.5,
+          "w": 2.4,
+          "dmg": 17,
+          "dmgBack": 420
+        },
+        "fall": 14,
+        "cam": {
+          "dist": 6.4,
+          "near": 5,
+          "height": 3.3,
+          "look": 3.7,
+          "fov": 60
+        }
+      },
+      "goal": "Passar"
+    },
+    "royal": {
+      "id": "Gate",
+      "source": "src/combat/court.js",
+      "scope": "frontier",
+      "arena": "gate",
+      "legs": [
+        "throne"
+      ],
+      "phases": [
+        [
+          "No portão do castelo",
+          "Guarda Real"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2100
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 70,
+        "postureDecay": 9,
+        "rate": [
+          1.05
+        ],
+        "gap": [
+          [
+            0.35,
+            0.75
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      }
+    },
+    "sirius": {
+      "id": "Audience",
+      "source": "src/combat/sirius.js",
+      "scope": "frontier",
+      "arena": "throne",
+      "phases": [
+        [
+          "O filho dourado",
+          "Sirius"
+        ],
+        [
+          "Os olhos dele ficam vermelhos",
+          "O Herói Perfeito"
+        ],
+        [
+          "Ninguém pode deixá-lo",
+          "Estrela do Cão"
+        ]
+      ],
+      "tune": {
+        "hp": 10400,
+        "winAt": 0.02,
+        "steps": [
+          0.66,
+          0.34
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.42,
+        "rate": [
+          1.04,
+          1.12,
+          1.2
+        ],
+        "gap": [
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.32,
+            0.6
+          ],
+          [
+            0.2,
+            0.45
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "beam": {
+          "v": 24,
+          "dmg": 12,
+          "back": 260
+        },
+        "sweep": {
+          "wind": 0.85,
+          "run": 1,
+          "arc": 1.25,
+          "dmg": 17
+        },
+        "cross": {
+          "n": 5,
+          "gap": 0.34,
+          "w": 1.3,
+          "delay": 0.9,
+          "dmg": 15
+        },
+        "throw": {
+          "dmg": 14,
+          "slip": 6,
+          "laser": 12
+        }
+      }
+    },
+    "colray": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Primeira luta de 7",
+          "Ray Dux, campeão do Vento"
+        ]
+      ],
+      "tune": {
+        "hp": 3400,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colkung": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Segunda luta de 7",
+          "Kung Lee, kung fu"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.05
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colallan": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Terceira luta de 7",
+          "Allan Vance, boxe"
+        ]
+      ],
+      "tune": {
+        "hp": 3300,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.06
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colconnor": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Quarta luta de 7",
+          "Connor, só uma regra"
+        ]
+      ],
+      "tune": {
+        "hp": 3600,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colbowie": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Quinta luta de 7",
+          "Bowie Wick, a dança"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colclint": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Sexta luta de 7",
+          "Clint, o grandalhão"
+        ]
+      ],
+      "tune": {
+        "hp": 4200,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.34,
+        "rate": [
+          0.96
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colgracie": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Sétima luta de 7",
+          "Gracie, jiu-jitsu"
+        ]
+      ],
+      "tune": {
+        "hp": 3400,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      }
+    },
+    "colazrael": {
+      "id": "Bout",
+      "source": "src/combat/coliseum.js",
+      "scope": "frontier",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Fora da lista",
+          "Azrael"
+        ],
+        [
+          "Ele para de brincar",
+          "Raio Vermelho"
+        ],
+        [
+          "A água lembra da corrente",
+          "O Dilúvio"
+        ]
+      ],
+      "tune": {
+        "hp": 8200,
+        "winAt": 0.1,
+        "steps": [
+          0.68,
+          0.38
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.42,
+        "rate": [
+          1.02,
+          1.1,
+          1.16
+        ],
+        "gap": [
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.38,
+            0.66
+          ],
+          [
+            0.28,
+            0.52
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.42
+      }
+    },
+    "gadreel": {
+      "id": "Thicket",
+      "source": "src/combat/gadreel.js",
+      "scope": "root",
+      "arena": "bloodwood",
+      "phases": [
+        [
+          "Ele guardou o presente",
+          "Gadreel"
+        ],
+        [
+          "A floresta responde a ele",
+          "O Matagal Vermelho"
+        ],
+        [
+          "Nenhum céu o aceita de volta",
+          "Caído"
+        ]
+      ],
+      "tune": {
+        "hp": 8400,
+        "winAt": 0.03,
+        "steps": [
+          0.7,
+          0.38
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.46,
+        "rate": [
+          1.04,
+          1.12,
+          1.2
+        ],
+        "gap": [
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.26,
+            0.5
+          ],
+          [
+            0.14,
+            0.36
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.4,
+        "rift": {
+          "r": 1.4,
+          "delay": 0.7,
+          "dmg": 14
+        },
+        "ray": {
+          "w": 1.4,
+          "delay": 0.8,
+          "dmg": 15
+        },
+        "spike": {
+          "r": 1.3,
+          "delay": 0.72,
+          "dmg": 13
+        },
+        "lash": {
+          "delay": 1.25,
+          "dmg": 14,
+          "posture": 22,
+          "hurt": 70
+        },
+        "snare": {
+          "delay": 1.1,
+          "drain": 4,
+          "hold": 2.6,
+          "dmg": 12
+        },
+        "cage": {
+          "ring": 2.4,
+          "r": 0.95,
+          "core": 1.5,
+          "delay": 0.95,
+          "after": 0.55
+        },
+        "wild": [
+          [
+            7,
+            10
+          ],
+          [
+            4.5,
+            7
+          ]
+        ],
+        "heal": {
+          "n": 3,
+          "at": 8.5,
+          "hp": 3,
+          "rate": 45,
+          "hurt": 120,
+          "dry": 18
+        }
+      },
+      "goal": "Separe-o da floresta"
+    },
+    "redgiant": {
+      "id": "Stand",
+      "source": "src/combat/redgiant.js",
+      "scope": "root",
+      "arena": "redcoliseum",
+      "phases": [
+        [
+          "Armadura sem ponto fraco",
+          "O Gigante Vermelho"
+        ],
+        [
+          "A areia lembra dele",
+          "Fúria Vermelha"
+        ]
+      ],
+      "tune": {
+        "hp": 9500,
+        "winAt": 0.08,
+        "steps": [
+          0.52
+        ],
+        "postureDecay": 1.8,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.8,
+            1.2
+          ],
+          [
+            0.5,
+            0.85
+          ]
+        ],
+        "brokenFor": 4.2,
+        "tell": 0.5
+      },
+      "goal": "Sem brecha na armadura"
+    },
+    "nightslasher": {
+      "id": "Opening",
+      "source": "src/combat/prologoA.js",
+      "scope": "root",
+      "arena": "domino",
+      "legs": [
+        "domino",
+        "dominoStreet",
+        "ponte",
+        "trilhaCogumelos",
+        "subidaArvore",
+        "cogumelos",
+        "cachoeira",
+        "arvore"
+      ],
+      "phases": [
+        [
+          "Prólogo A",
+          "A floresta sob a cúpula"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          3000
+        ],
+        "hp": 0
+      }
+    },
+    "voidwolf": {
+      "id": "Meet",
+      "source": "src/combat/prologoA.js",
+      "scope": "root",
+      "arena": "cogumelos",
+      "phases": [
+        [
+          "Ele fareja vocês",
+          "Lobo do Void"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.7,
+            1.2
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          1700
+        ],
+        "hp": 0
+      }
+    },
+    "redfury": {
+      "id": "Meet",
+      "source": "src/combat/prologoA.js",
+      "scope": "root",
+      "arena": "cachoeira",
+      "phases": [
+        [
+          "Ele fica invisível",
+          "Red Fury"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.6,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          2100
+        ],
+        "hp": 0
+      }
+    },
+    "nsblade": {
+      "id": "Night",
+      "source": "src/combat/prologoA.js",
+      "scope": "root",
+      "arena": "arvore",
+      "phases": [
+        [
+          "Guardião de artefatos amaldiçoados",
+          "Nightslasher"
+        ],
+        [
+          "Ekklai caiu",
+          "A árvore em chamas"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.45,
+            0.8
+          ]
+        ],
+        "rate": [
+          1,
+          1.1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          2300,
+          2700
+        ],
+        "hp": 0
+      }
+    },
+    "sol": {
+      "id": "Aula",
+      "source": "src/combat/ato1/sol.js",
+      "scope": "ato1",
+      "arena": "camaraJade",
+      "legs": [
+        "campoNeve"
+      ],
+      "phases": [
+        [
+          "Capítulo 1.3",
+          "Castelo do Sol Primordial"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          1
+        ],
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "pecado": {
+      "id": "Horda",
+      "source": "src/combat/ato1/pecado.js",
+      "scope": "ato1",
+      "arena": "distritoPecado",
+      "legs": [
+        "mansaoYae",
+        "bibliotecaYae",
+        "forjaYae"
+      ],
+      "phases": [
+        [
+          "A cidade encheu de Onis",
+          "Onis Recém-Nascidos"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          260
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 30,
+        "postureDecay": 9,
+        "rate": [
+          1.05
+        ],
+        "gap": [
+          [
+            0.35,
+            0.75
+          ]
+        ],
+        "brokenFor": 1
+      },
+      "archetype": "waves",
+      "waves": [
+        {
+          "count": 10,
+          "initial": [
+            [
+              0,
+              -6,
+              0
+            ],
+            [
+              -4,
+              -8,
+              0
+            ],
+            [
+              4,
+              -8,
+              0
+            ]
+          ],
+          "first_gap": 2,
+          "gap": 1.6,
+          "active_limit": 3
+        }
+      ],
+      "pool": 3,
+      "moves": [
+        {
+          "id": "rake",
+          "from": 2.7,
+          "w": 3
+        },
+        {
+          "id": "pounce",
+          "from": 5,
+          "w": 1
+        }
+      ],
+      "entry": {
+        "points": [
+          [
+            -3.5,
+            0,
+            -12
+          ],
+          [
+            3.5,
+            0,
+            -12
+          ],
+          [
+            0,
+            0,
+            -13
+          ],
+          [
+            -3,
+            0,
+            12
+          ],
+          [
+            3,
+            0,
+            12
+          ]
+        ],
+        "furthest": 2,
+        "z_scale": 0.55,
+        "x_limit": 4.9
+      },
+      "bounds": [
+        5.800000000000001,
+        14.4
+      ],
+      "victory": {
+        "when": "waves_cleared",
+        "delay": 3.8,
+        "next": {
+          "boss": "possuido",
+          "arena": "mansaoYae",
+          "last": 1,
+          "task": "Cena",
+          "scene": "chegada",
+          "to": {
+            "boss": "possuido",
+            "arena": "bibliotecaYae",
+            "last": 1,
+            "task": "Cena",
+            "scene": "codex",
+            "to": {
+              "boss": "possuido",
+              "arena": "forjaYae",
+              "last": 1,
+              "task": "Cena",
+              "scene": "forja",
+              "to": {
+                "boss": "possuido",
+                "arena": "forjaYae",
+                "retry": "Tentar de novo a partir de Mikhail",
+                "task": "Possuido"
+              }
+            }
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": [
+        [
+          0.6,
+          "dialogue",
+          {
+            "line": "Acabaram. Por enquanto."
+          }
+        ],
+        [
+          2.8,
+          "darken"
+        ]
+      ]
+    },
+    "possuido": {
+      "id": "Possuido",
+      "source": "src/combat/ato1/pecado.js",
+      "scope": "ato1",
+      "arena": "forjaYae",
+      "phases": [
+        [
+          "Ele não é ele",
+          "Mikhail Possuído"
+        ],
+        [
+          "O trovão não solta",
+          "Vento e Trovão"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          3000,
+          3300
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.45,
+        "rate": [
+          1.02,
+          1.12
+        ],
+        "gap": [
+          [
+            0.5,
+            0.9
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 3.8,
+        "lane": {
+          "w": 1.5,
+          "delay": 0.8,
+          "dmg": 15
+        }
+      }
+    },
+    "vale": {
+      "id": "Valley",
+      "source": "src/combat/ato1/vale.js",
+      "scope": "ato1",
+      "arena": "valeAmanhecer",
+      "legs": [
+        "pentagrama",
+        "cemiterioFalso",
+        "ferraria"
+      ],
+      "phases": [
+        [
+          "Ele ergue um escudo de cristal",
+          "O lobo do vale"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.7,
+            1.2
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          4200
+        ],
+        "hp": 0
+      }
+    },
+    "norte": {
+      "id": "Voo",
+      "source": "src/combat/ato1/norte.js",
+      "scope": "ato1",
+      "arena": "cidadeNorte",
+      "legs": [
+        "cidadeNorte",
+        "barVelas",
+        "academia",
+        "temploAr",
+        "temploTrono"
+      ],
+      "phases": [
+        [
+          "1.2",
+          "Cidade do Norte"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "postureDecay": 7,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.85
+          ]
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.42,
+        "brokenFor": 2.4
+      }
+    },
+    "jack": {
+      "id": "Inquiry",
+      "source": "src/combat/ato2/whitechapel.js",
+      "scope": "ato2",
+      "arena": "whitechapel",
+      "legs": [
+        "casaHarry"
+      ],
+      "phases": [
+        [
+          "Whitechapel",
+          "A caçada ao Jack"
+        ],
+        [
+          "Ele some na névoa",
+          "Jack, o Assassino"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.6,
+            1.05
+          ],
+          [
+            0.4,
+            0.8
+          ]
+        ],
+        "rate": [
+          1,
+          1.08
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          1900,
+          2200
+        ],
+        "hp": 0
+      }
+    },
+    "garras": {
+      "id": "Shogun",
+      "source": "src/combat/ato2/vanagard.js",
+      "scope": "ato2",
+      "arena": "vanagardPorto",
+      "legs": [
+        "navioTempestade"
+      ],
+      "phases": [
+        [
+          "Espada numa hora, garras na outra",
+          "Samurai de Garras"
+        ],
+        [
+          "Ele troca de arma sem parar",
+          "Espada e Garras"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          3000,
+          3200
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.35,
+            0.7
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 3.6
+      }
+    },
+    "serraria": {
+      "id": "Vila",
+      "source": "src/combat/ato2/serraria.js",
+      "scope": "ato2",
+      "arena": "vilaFantasma",
+      "legs": [
+        "serraria"
+      ],
+      "phases": [
+        [
+          "Os mortos estão de pé",
+          "A vila fantasma"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          210
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 36,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.6,
+            1.2
+          ]
+        ],
+        "brokenFor": 1
+      }
+    },
+    "renegado": {
+      "id": "Serragem",
+      "source": "src/combat/ato2/serraria.js",
+      "scope": "ato2",
+      "arena": "serraria",
+      "phases": [
+        [
+          "Ele anda na sombra",
+          "O Renegado das Sombras"
+        ],
+        [
+          "As serras voltam a girar",
+          "Serras girando"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          3000,
+          3200
+        ],
+        "postureDecay": 5,
+        "strikePosture": 0.5,
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.6,
+            1.05
+          ],
+          [
+            0.4,
+            0.8
+          ]
+        ],
+        "brokenFor": 3
+      }
+    },
+    "infinito": {
+      "id": "Passagem",
+      "source": "src/combat/ato2/infinito.js",
+      "scope": "ato2",
+      "arena": "casaHarry",
+      "legs": [
+        "casaHarry",
+        "infinitoMansao",
+        "infinito",
+        "waverly",
+        "waverlyPatio",
+        "waverlyAla",
+        "arquimedes",
+        "casebre"
+      ],
+      "phases": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "infinitoOni": {
+      "id": "Castelo",
+      "source": "src/combat/ato2/infinito.js",
+      "scope": "ato2",
+      "arena": "infinito",
+      "phases": [
+        [
+          "O reino dos Onis",
+          "Castelo Infinito"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          170
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 40,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.3,
+            0.7
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      }
+    },
+    "infinitoOniFogo": {
+      "id": "Castelo",
+      "source": "src/combat/ato2/infinito.js",
+      "scope": "ato2",
+      "arena": "infinito",
+      "phases": [
+        [
+          "O reino dos Onis",
+          "Castelo Infinito"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          420
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 40,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.3,
+            0.7
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      }
+    },
+    "infinitoLobo": {
+      "id": "Matilha",
+      "source": "src/combat/ato2/infinito.js",
+      "scope": "ato2",
+      "arena": "waverlyPatio",
+      "phases": [
+        [
+          "Só o luar os alcança",
+          "Lobos espectrais"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.5,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 0,
+        "postureDecay": 9,
+        "brokenFor": 1,
+        "phaseHp": [
+          240
+        ]
+      }
+    },
+    "brok": {
+      "id": "Chao",
+      "source": "src/combat/ato2/infinito.js",
+      "scope": "ato2",
+      "arena": "arquimedes",
+      "phases": [
+        [
+          "Setenta toneladas de gelo",
+          "Brok"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          4600
+        ],
+        "postureDecay": 1.6,
+        "strikePosture": 0.4,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            1,
+            1.7
+          ]
+        ],
+        "brokenFor": 4.6,
+        "tell": 0.6
+      }
+    },
+    "venganza": {
+      "id": "Rio",
+      "source": "src/combat/ato2/venganza.js",
+      "scope": "ato2",
+      "arena": "travessiaRio",
+      "legs": [
+        "estradaLadrilhos",
+        "sanVenganza",
+        "cemiterioVenganza",
+        "temploEnigmas",
+        "florestaGunnyrld"
+      ],
+      "phases": [
+        [
+          "Ele se ergue das águas",
+          "O Guardião dos Rios"
+        ],
+        [
+          "Uma bolha o cerca",
+          "Os arcos d’água"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          4200,
+          4400
+        ],
+        "hp": 0,
+        "gap": [
+          [
+            1,
+            1.5
+          ],
+          [
+            0.7,
+            1.1
+          ]
+        ],
+        "rate": [
+          1,
+          1.08
+        ],
+        "tell": 0.5,
+        "strikePosture": 0.8
+      }
+    },
+    "vg_chamas": {
+      "id": "Xadrez",
+      "source": "src/combat/ato2/venganza.js",
+      "scope": "ato2",
+      "arena": "temploEnigmas",
+      "phases": [
+        [
+          "Ele só se move como peça",
+          "O Cavaleiro das Chamas"
+        ],
+        [
+          "Todas as casas são dele",
+          "As diagonais"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2800,
+          3000
+        ],
+        "gap": [
+          [
+            0.9,
+            1.4
+          ],
+          [
+            0.6,
+            1.1
+          ]
+        ],
+        "rate": [
+          1,
+          1.1
+        ],
+        "tell": 0.46
+      }
+    },
+    "orion": {
+      "id": "Treino",
+      "source": "src/combat/tutorial.js",
+      "scope": "root",
+      "arena": "campo",
+      "phases": [
+        [
+          "Antes de tudo",
+          "Treino ao luar"
+        ]
+      ],
+      "tune": {
+        "hp": 5200,
+        "winAt": 0.2,
+        "steps": [],
+        "rate": [
+          1.34
+        ],
+        "gap": [
+          [
+            0.3,
+            0.6
+          ]
+        ],
+        "tell": 0.3,
+        "postureDecay": 3,
+        "brokenFor": 3,
+        "rift": {
+          "r": 2.1,
+          "delay": 0.7,
+          "dmg": 9
+        },
+        "lane": {
+          "w": 1.4,
+          "delay": 0.8,
+          "dmg": 9
+        }
+      }
+    },
+    "procession": {
+      "id": "Parade",
+      "source": "src/combat/parade.js",
+      "scope": "root",
+      "arena": "kai",
+      "legs": [
+        "roofs",
+        "belfry"
+      ],
+      "phases": [
+        [
+          "Appel-Kai",
+          "O Desfile"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          250
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 24,
+        "calm": 7,
+        "threat": 3,
+        "mend": 0.1,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.3,
+            0.7
+          ]
+        ],
+        "tell": 0.5,
+        "brokenFor": 1,
+        "pool": 4,
+        "speed": 2.1,
+        "move": 0.5,
+        "first": 3.2,
+        "aim": 1.6,
+        "reach": 1.35,
+        "bullet": 14,
+        "shot": 0.15,
+        "club": 0.1,
+        "black": 0.34,
+        "crossfire": 9.5,
+        "ring": 0.95,
+        "patience": 9
+      }
+    },
+    "marksman": {
+      "id": "Tower",
+      "source": "src/combat/tower.js",
+      "scope": "root",
+      "arena": "belfry",
+      "phases": [
+        [
+          "Sob o relógio",
+          "O Atirador"
+        ],
+        [
+          "Outra coisa olha pelos olhos dele",
+          "A Outra Mão"
+        ]
+      ],
+      "tune": {
+        "hp": 6200,
+        "winAt": 0.05,
+        "steps": [
+          0.55
+        ],
+        "postureDecay": 2.6,
+        "strikePosture": 0.45,
+        "rate": [
+          1.02,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.9
+          ],
+          [
+            0.3,
+            0.6
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "rift": {
+          "r": 2.2,
+          "delay": 0.75,
+          "dmg": 15
+        },
+        "lane": {
+          "w": 1.4,
+          "delay": 0.85,
+          "dmg": 15
+        }
+      },
+      "goal": "Liberte-o"
+    },
+    "yggdrasil": {
+      "id": "Raizes",
+      "source": "src/combat/ato2/yggdrasil.js",
+      "scope": "ato2",
+      "arena": "raizesYggdrasil",
+      "legs": [
+        "salaoOmega",
+        "temploTyr",
+        "forjaSindri",
+        "fugaJormungandr",
+        "visaoSvartalfheim"
+      ],
+      "phases": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "cavazul": {
+      "id": "Salao",
+      "source": "src/combat/ato2/yggdrasil.js",
+      "scope": "ato2",
+      "arena": "salaoOmega",
+      "phases": [
+        [
+          "Guardião do salão",
+          "Lança e escudo"
+        ],
+        [
+          "O escudo cai",
+          "Só a lança"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2100,
+          2300
+        ],
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.4,
+            0.75
+          ]
+        ],
+        "rate": [
+          1,
+          1.12
+        ]
+      }
+    },
+    "deuses": {
+      "id": "Passagem",
+      "source": "src/combat/ato3/deuses.js",
+      "scope": "ato3",
+      "arena": "temploDeuses",
+      "legs": [
+        "salaRoleta"
+      ],
+      "phases": [
+        [
+          "Templo dos Deuses",
+          "A roleta de cores"
+        ]
+      ],
+      "tune": {
+        "hp": 100,
+        "steps": [],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      },
+      "goal": "Os olhos"
+    },
+    "ventarok": {
+      "id": "Olhos",
+      "source": "src/combat/ato3/deuses.js",
+      "scope": "ato3",
+      "arena": "temploDeuses",
+      "phases": [
+        [
+          "O vento tem olhos",
+          "Ventarok"
+        ],
+        [
+          "Resta um olho",
+          "Ventarok"
+        ]
+      ],
+      "tune": {
+        "hp": 3400,
+        "steps": [
+          0.5
+        ],
+        "gap": [
+          [
+            0.5,
+            0.9
+          ],
+          [
+            0.3,
+            0.6
+          ]
+        ],
+        "rate": [
+          1,
+          1.1
+        ]
+      },
+      "goal": "Os olhos"
+    },
+    "elementaltrevas": {
+      "id": "Tempestades",
+      "source": "src/combat/ato3/deuses.js",
+      "scope": "ato3",
+      "arena": "temploDeuses",
+      "phases": [
+        [
+          "Trevas e tempestade",
+          "Os dois elementais"
+        ]
+      ],
+      "tune": {
+        "hp": 1600,
+        "steps": [],
+        "gap": [
+          [
+            0.5,
+            0.9
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      },
+      "goal": "Os olhos"
+    },
+    "elementaltempestade": {
+      "id": "Olhos",
+      "source": "src/combat/ato3/deuses.js",
+      "scope": "ato3",
+      "arena": "temploDeuses",
+      "phases": [
+        [
+          "Trevas e tempestade",
+          "Elemental da Tempestade"
+        ]
+      ],
+      "tune": {
+        "hp": 1600,
+        "steps": [],
+        "gap": [
+          [
+            0.5,
+            0.9
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      },
+      "goal": "Os olhos"
+    },
+    "cinzeiro": {
+      "id": "Cinzas",
+      "source": "src/combat/ato3/cinzeiro.js",
+      "scope": "ato3",
+      "arena": "cinzeiroArautos",
+      "legs": [
+        "navioVoador",
+        "cavernaMemorias"
+      ],
+      "phases": [
+        [
+          "",
+          ""
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "trovao2": {
+      "id": "Duelo",
+      "source": "src/combat/ato3/cinzeiro.js",
+      "scope": "ato3",
+      "arena": "cavernaMemorias",
+      "phases": [
+        [
+          "Caverna das memórias",
+          "Flechas e golpes"
+        ],
+        [
+          "Ele tira a flauta",
+          "Oceano Cinza"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          3100,
+          3300
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.44,
+        "rate": [
+          1.02,
+          1.1
+        ],
+        "gap": [
+          [
+            0.6,
+            1
+          ],
+          [
+            0.45,
+            0.8
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 3.6
+      }
+    },
+    "estrela": {
+      "id": "Torres",
+      "source": "src/combat/ato3/estrela.js",
+      "scope": "ato3",
+      "arena": "starfall",
+      "legs": [
+        "starfall"
+      ],
+      "phases": [
+        [
+          "Diante da torre verde",
+          "Torre verde"
+        ],
+        [
+          "Diante da torre azul",
+          "Torre azul"
+        ],
+        [
+          "Diante da torre vermelha",
+          "Torre vermelha"
+        ],
+        [
+          "Diante da torre branca",
+          "Torre branca"
+        ],
+        [
+          "Diante da torre roxa",
+          "Torre roxa"
+        ],
+        [
+          "Diante da torre dourada",
+          "Torre dourada"
+        ],
+        [
+          "No centro da cidade",
+          "O centro"
+        ]
+      ],
+      "tune": {
+        "hp": 7600,
+        "winAt": 0,
+        "steps": [
+          0.91,
+          0.82,
+          0.73,
+          0.64,
+          0.55,
+          0.46
+        ],
+        "postureDecay": 1.5,
+        "strikePosture": 0.55,
+        "tell": 0.44,
+        "rate": [
+          1,
+          1,
+          1.03,
+          1.05,
+          1.08,
+          1.08,
+          1.12
+        ],
+        "gap": [
+          [
+            0.9,
+            1.35
+          ],
+          [
+            0.85,
+            1.3
+          ],
+          [
+            0.8,
+            1.2
+          ],
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.65,
+            1
+          ],
+          [
+            0.6,
+            0.95
+          ],
+          [
+            0.5,
+            0.85
+          ]
+        ],
+        "brokenFor": 6,
+        "brokenDmg": 1.25
+      },
+      "goal": "Acenda as seis torres"
+    },
+    "regime": {
+      "id": "Chegada",
+      "source": "src/combat/ato3/regime.js",
+      "scope": "ato3",
+      "arena": "city",
+      "legs": [
+        "celaSetimo",
+        "prisaoGelo",
+        "ruaRestaurante"
+      ],
+      "phases": [
+        [
+          "A cidade do The One",
+          "A praça"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "visitantes": {
+      "id": "Chegada",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "torreSino",
+      "legs": [
+        "torreSino",
+        "torreSinoAlto",
+        "marMonstro",
+        "pocoAssombrado",
+        "florestaObscura",
+        "dojoTatame"
+      ],
+      "phases": [
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "monstrooceano": {
+      "id": "Mar",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "marMonstro",
+      "phases": [
+        [
+          "No dorso do monstro",
+          "As escamas de exaustão"
+        ],
+        [
+          "A carne está exposta",
+          "Monstro do Oceano"
+        ]
+      ],
+      "tune": {
+        "rate": [
+          1,
+          1.06
+        ],
+        "gap": [
+          [
+            1,
+            1.5
+          ],
+          [
+            0.8,
+            1.25
+          ]
+        ],
+        "tell": 0.46,
+        "postureDecay": 3,
+        "strikePosture": 0.45,
+        "brokenFor": 3.4,
+        "hp": 2400,
+        "winAt": 0,
+        "steps": []
+      }
+    },
+    "vinganca": {
+      "id": "Obscura",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "florestaObscura",
+      "phases": [
+        [
+          "Floresta Obscura",
+          "Corrente e fogo"
+        ],
+        [
+          "Ele chama o fogo",
+          "Tornado de fogo"
+        ]
+      ],
+      "tune": {
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.45,
+            0.85
+          ]
+        ],
+        "tell": 0.46,
+        "postureDecay": 3,
+        "strikePosture": 0.45,
+        "brokenFor": 3.4,
+        "phaseHp": [
+          2500,
+          2700
+        ]
+      }
+    },
+    "visitantes2": {
+      "id": "Velorio",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "funerariaSalao",
+      "legs": [
+        "funerariaSalao",
+        "cemiterioVelas"
+      ],
+      "phases": [
+        [
+          "",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "maximillian": {
+      "id": "Snape",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "cemiterioVelas",
+      "phases": [
+        [
+          "O túmulo errado",
+          "Espadas flutuantes"
+        ],
+        [
+          "Todas de uma vez",
+          "Maximillian solto"
+        ]
+      ],
+      "tune": {
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.45,
+            0.85
+          ]
+        ],
+        "tell": 0.46,
+        "postureDecay": 3,
+        "strikePosture": 0.45,
+        "brokenFor": 3.4,
+        "phaseHp": [
+          2500,
+          2500
+        ]
+      }
+    },
+    "shinkaipossuido": {
+      "id": "Possesso",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "funerariaSalao",
+      "phases": [
+        [
+          "O sangue de Lúcifer",
+          "Shinkai"
+        ],
+        [
+          "Raio negro",
+          "O demônio em Shinkai"
+        ]
+      ],
+      "tune": {
+        "rate": [
+          1.04,
+          1.14
+        ],
+        "gap": [
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.45,
+            0.85
+          ]
+        ],
+        "tell": 0.46,
+        "postureDecay": 3.4,
+        "strikePosture": 0.45,
+        "brokenFor": 3.4,
+        "hp": 4200,
+        "winAt": 0.28,
+        "steps": [
+          0.62
+        ]
+      }
+    },
+    "azazelcova": {
+      "id": "Azazel",
+      "source": "src/combat/ato3/visitantes.js",
+      "scope": "ato3",
+      "arena": "cemiterioVelas",
+      "phases": [
+        [
+          "Cemitério",
+          "Azazel"
+        ],
+        [
+          "Cemitério",
+          "Azazel"
+        ]
+      ],
+      "tune": {
+        "hp": 8600,
+        "winAt": 0,
+        "steps": [],
+        "weak": 0.8,
+        "postureDecay": 2.4,
+        "strikePosture": 0.44,
+        "rate": [
+          1.06
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.42,
+        "rift": {
+          "r": 1.4,
+          "delay": 0.7,
+          "dmg": 15
+        },
+        "root": {
+          "r": 1.35,
+          "delay": 0.66,
+          "dmg": 14
+        },
+        "vein": {
+          "v": 7.6,
+          "dmg": 13,
+          "turn": 2.3,
+          "life": 3.4
+        },
+        "choke": {
+          "reach": 14,
+          "delay": 1,
+          "drain": 5,
+          "slam": 12,
+          "hold": 3.2,
+          "posture": 22
+        },
+        "bell": {
+          "n": 3,
+          "at": 6.2,
+          "rings": 2.2,
+          "fly": 0.6,
+          "dmg": 130,
+          "cut": 3,
+          "posture": 34
+        },
+        "phaseHp": [
+          1000
+        ]
+      }
+    },
+    "ira": {
+      "id": "Furia",
+      "source": "src/combat/ato3/hades.js",
+      "scope": "ato3",
+      "arena": "styx",
+      "legs": [
+        "styx"
+      ],
+      "phases": [
+        [
+          "“Minhas garras”",
+          "Pecado da Ira"
+        ],
+        [
+          "Ele não sente mais nada além dela",
+          "A Ira Solta"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2600,
+          2900
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.4,
+        "rate": [
+          1,
+          1.1
+        ],
+        "gap": [
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.4,
+            0.75
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 3.6
+      }
+    },
+    "sabedoria": {
+      "id": "Chegada",
+      "source": "src/combat/ato3/sabedoria.js",
+      "scope": "ato3",
+      "arena": "cabanaDentro",
+      "legs": [
+        "rioGelado",
+        "crateraMeteoro",
+        "salaoTronos",
+        "cavernaNucleo",
+        "torreOlho",
+        "lagoSentinela"
+      ],
+      "phases": [
+        [
+          "Monte da Sabedoria",
+          "A cabana"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          100
+        ],
+        "gap": [
+          [
+            1,
+            1
+          ]
+        ],
+        "rate": [
+          1
+        ]
+      }
+    },
+    "lobomonte": {
+      "id": "Cabana",
+      "source": "src/combat/ato3/sabedoria.js",
+      "scope": "ato3",
+      "arena": "cabanaDentro",
+      "phases": [
+        [
+          "A fera na porta",
+          "Lobisomem do Monte"
+        ],
+        [
+          "A cabana é pequena para os dois",
+          "A Fome"
+        ]
+      ],
+      "tune": {
+        "hp": 4200,
+        "winAt": 0,
+        "steps": [
+          0.5
+        ],
+        "postureDecay": 2,
+        "strikePosture": 0.45,
+        "gap": [
+          [
+            0.75,
+            1.15
+          ],
+          [
+            0.5,
+            0.9
+          ]
+        ],
+        "rate": [
+          1,
+          1.08
+        ],
+        "tell": 0.44,
+        "brokenFor": 3.4,
+        "brokenDmg": 1.35
+      }
+    },
+    "cadaver": {
+      "id": "Rio",
+      "source": "src/combat/ato3/sabedoria.js",
+      "scope": "ato3",
+      "arena": "rioGelado",
+      "phases": [
+        [
+          "Sob a lua cheia",
+          "O que saiu do cadáver"
+        ],
+        [
+          "A carne não para",
+          "Sem pele"
+        ]
+      ],
+      "tune": {
+        "hp": 4600,
+        "winAt": 0,
+        "steps": [
+          0.5
+        ],
+        "postureDecay": 2,
+        "strikePosture": 0.42,
+        "gap": [
+          [
+            0.7,
+            1.05
+          ],
+          [
+            0.45,
+            0.8
+          ]
+        ],
+        "rate": [
+          1,
+          1.1
+        ],
+        "tell": 0.44,
+        "brokenFor": 3.4,
+        "brokenDmg": 1.35
+      }
+    },
+    "cerbero": {
+      "id": "Tronos",
+      "source": "src/combat/ato3/sabedoria.js",
+      "scope": "ato3",
+      "arena": "salaoTronos",
+      "phases": [
+        [
+          "Seja forte",
+          "Cérbero"
+        ],
+        [
+          "Encontre o caído",
+          "Cérbero"
+        ],
+        [
+          "Encare o seu medo",
+          "Cérbero"
+        ]
+      ],
+      "tune": {
+        "hp": 7000,
+        "winAt": 0,
+        "steps": [
+          0.66,
+          0.33
+        ],
+        "postureDecay": 1.8,
+        "strikePosture": 0.45,
+        "gap": [
+          [
+            0.85,
+            1.3
+          ],
+          [
+            0.65,
+            1.05
+          ],
+          [
+            0.5,
+            0.85
+          ]
+        ],
+        "rate": [
+          1,
+          1.05,
+          1.1
+        ],
+        "tell": 0.44,
+        "brokenFor": 4,
+        "brokenDmg": 1.3
+      }
+    },
+    "soldadone": {
+      "id": "Soldados",
+      "source": "src/combat/ato3/sabedoria.js",
+      "scope": "ato3",
+      "arena": "lagoSentinela",
+      "phases": [
+        [
+          "A margem do lago",
+          "Soldados do The One"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          380
+        ],
+        "guards": 8,
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 24,
+        "calm": 7,
+        "threat": 2.2,
+        "gapIn": 2.2,
+        "shame": 12,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.2,
+            0.55
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,510 @@
+{
+  "cases": [
+    {
+      "id": "hudson",
+      "name": "O Wendigo e a Serpente",
+      "place": "O Hudson",
+      "text": "Uma floresta muda, um córrego de água salgada e um rio cheio de peixes mortos. Dois campistas achados com as costelas abertas. Há um cheiro de podre e terra molhada.",
+      "hint": "Um círculo de sal e o selo 封 fecham um ninho. Um espírito do rio pode ser libertado em vez de morto."
+    },
+    {
+      "id": "mine",
+      "name": "A Mina de Hemlock",
+      "place": "Uma tempestade que gira sobre si",
+      "text": "Um pássaro das tempestades ronda o poço e não vai embora. Os mineiros saem chorando e deitam para dormir onde estão.",
+      "hint": "Tiraram algo do pássaro. Armas não fazem nada nele. Quem chora na mina não quer mal a ninguém, mas não pode ficar."
+    },
+    {
+      "id": "swamp",
+      "name": "O Homem-Sapo",
+      "place": "Um pântano em Ohio",
+      "text": "Casas sobre palafitas, coaxar a noite inteira e gente sumida da cama. Sob as tábuas, sacos de sangue cheios de girinos.",
+      "hint": "Ele luta com hastes que carregam raios. A água também carrega: cuidado onde você pisa quando cair."
+    },
+    {
+      "id": "piasa",
+      "name": "O Pássaro Piasa",
+      "place": "Os penhascos de Illinois",
+      "text": "Pintado na rocha muito antes da cidade: escamas, galhada de cervo, um rosto quase de gente e uma cauda que dá duas voltas no corpo.",
+      "hint": "A pintura antiga mostra um tiro longo atravessando dois raios."
+    },
+    {
+      "id": "snow",
+      "name": "O Primordial",
+      "place": "Minnesota, fora de época",
+      "text": "Neve num mês que não tem neve. Uma cabana vazia com um totem de ossos na porta, pedras azuis no chão e rastros de muitos cavalos.",
+      "hint": "O peito é o ponto fraco, e só depois que o frio 冷 o tomar. As pedras azuis gelam até os ossos."
+    },
+    {
+      "id": "storm",
+      "name": "A Tempestade Negra",
+      "place": "Um vilarejo em Dakota",
+      "text": "Um pássaro escuro de olhos vermelhos derruba as torres com raios. Ninguém nunca viu um céu assim.",
+      "hint": "O olho é o ponto fraco. Uma dívida paga na mina pode voltar para ajudar."
+    }
+  ],
+  "initial_cases": [
+    "hudson",
+    "mine",
+    "swamp",
+    "piasa",
+    "snow"
+  ],
+  "routes": {
+    "hudson": {
+      "boss": "wendigo",
+      "arena": "hudson",
+      "task": "HudsonWoods"
+    },
+    "mine": {
+      "boss": "thunder",
+      "arena": "mine",
+      "task": "MineHunt"
+    },
+    "swamp": {
+      "boss": "frogman",
+      "arena": "swamp",
+      "task": "SwampHunt"
+    },
+    "piasa": {
+      "boss": "piasa",
+      "arena": "cliffs",
+      "task": "PiasaHunt"
+    },
+    "snow": {
+      "boss": "primordial",
+      "arena": "snow",
+      "task": "SnowHunt"
+    },
+    "storm": {
+      "boss": "raven",
+      "arena": "dakota",
+      "task": "StormHunt"
+    }
+  },
+  "bosses": {
+    "hunts": {
+      "name": "As Caçadas",
+      "task": "Camp",
+      "arena": "camp",
+      "phases": [
+        [
+          "Uma parede de casos abertos",
+          "As Caçadas"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "phaseHp": [
+          3000
+        ],
+        "hp": 0
+      },
+      "then": [
+        "wendigo",
+        "wendling",
+        "serpent",
+        "horseman",
+        "thunder",
+        "frogman",
+        "citizen",
+        "citizena",
+        "piasa",
+        "primordial",
+        "raven"
+      ],
+      "attacks": []
+    },
+    "wendigo": {
+      "name": "Wendigo",
+      "arena": "hudson",
+      "phases": [
+        [
+          "As Caçadas",
+          "Wendigo"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "phaseHp": [
+          5200
+        ]
+      },
+      "attacks": [
+        "rake",
+        "flurry",
+        "kick2",
+        "leap",
+        "pierce",
+        "howl"
+      ]
+    },
+    "serpent": {
+      "name": "Serpente do Hudson",
+      "arena": "hudson",
+      "phases": [
+        [
+          "As Caçadas",
+          "Serpente do Hudson"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "phaseHp": [
+          6200
+        ]
+      },
+      "attacks": [
+        "bite",
+        "twin",
+        "wave",
+        "coil",
+        "spit",
+        "dive"
+      ]
+    },
+    "thunder": {
+      "name": "Pássaro-Trovão",
+      "arena": "mine",
+      "phases": [
+        [
+          "As Caçadas",
+          "Pássaro-Trovão"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "phaseHp": [
+          5600
+        ]
+      },
+      "attacks": [
+        "swoop",
+        "talons",
+        "gust",
+        "storm",
+        "dive"
+      ]
+    },
+    "frogman": {
+      "name": "Homem-Sapo",
+      "arena": "swamp",
+      "phases": [
+        [
+          "As Caçadas",
+          "Homem-Sapo"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "phaseHp": [
+          6000
+        ]
+      },
+      "attacks": [
+        "combo",
+        "flurry",
+        "lunge",
+        "zap",
+        "pounce",
+        "tongue"
+      ]
+    },
+    "piasa": {
+      "name": "Piasa",
+      "arena": "cliffs",
+      "phases": [
+        [
+          "As Caçadas",
+          "Piasa"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "phaseHp": [
+          5000
+        ]
+      },
+      "attacks": [
+        "bite",
+        "claws",
+        "whip",
+        "gore",
+        "gust",
+        "dive",
+        "soar"
+      ]
+    },
+    "primordial": {
+      "name": "Wendigo Primordial",
+      "arena": "snow",
+      "phases": [
+        [
+          "As Caçadas",
+          "Wendigo Primordial"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "phaseHp": [
+          6400
+        ]
+      },
+      "attacks": [
+        "rake",
+        "flurry",
+        "kick2",
+        "leap",
+        "pierce",
+        "breath",
+        "troop",
+        "herd"
+      ]
+    },
+    "raven": {
+      "name": "Pássaro-Trovão Negro",
+      "arena": "dakota",
+      "phases": [
+        [
+          "As Caçadas",
+          "Pássaro-Trovão Negro"
+        ]
+      ],
+      "tune": {
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "rate": [
+          1
+        ],
+        "tell": 0.46,
+        "strikePosture": 0.46,
+        "hp": 0,
+        "lane": {
+          "w": 1.5,
+          "delay": 0.85,
+          "dmg": 16
+        },
+        "phaseHp": [
+          7000
+        ]
+      },
+      "attacks": [
+        "swoop",
+        "talons",
+        "gust",
+        "storm",
+        "dive",
+        "lanes"
+      ]
+    }
+  },
+  "tune": {
+    "gap": [
+      [
+        0.55,
+        0.95
+      ]
+    ],
+    "tell": 0.46,
+    "posture": 0.46,
+    "wendigo": {
+      "hp": 5200,
+      "brood": {
+        "every": 13,
+        "most": 2,
+        "hp": 34,
+        "dmg": 7,
+        "speed": 4.6
+      },
+      "tree": 2.6
+    },
+    "serpent": {
+      "hp": 6200,
+      "horse": {
+        "first": 7,
+        "every": 15,
+        "dmg": 260,
+        "post": 34
+      },
+      "regen": 9
+    },
+    "mine": {
+      "bird": 5600,
+      "sorrow": 0.34,
+      "calm": 0.14,
+      "sleep": 2.4
+    },
+    "swamp": {
+      "frog": 6000,
+      "shock": 18,
+      "wade": 0.72,
+      "every": 14,
+      "cocoon": 3,
+      "young": {
+        "hp": 24,
+        "dmg": 6,
+        "speed": 5
+      }
+    },
+    "piasa": {
+      "bird": 5000,
+      "scales": 0.55,
+      "soft": 1.25,
+      "stand": 13,
+      "shot": 700,
+      "down": 7
+    },
+    "snow": {
+      "hp": 6400,
+      "hide": 0.35,
+      "chest": 1.9,
+      "frost": 9,
+      "regrow": 12,
+      "first": 14,
+      "troopEvery": 26,
+      "herdEvery": 30,
+      "rider": {
+        "warn": 1.1,
+        "v": 19,
+        "w": 1.3,
+        "gap": 1.7,
+        "dmg": 15
+      },
+      "herd": {
+        "warn": 2,
+        "v": 15,
+        "dmg": 24,
+        "boss": 320
+      }
+    },
+    "storm": {
+      "hp": 7000,
+      "half": 0.5,
+      "hide": 0.7,
+      "eye": 1.8,
+      "sky": {
+        "speed": 7.5,
+        "box": [
+          6,
+          2.6
+        ],
+        "every": 2.4,
+        "bolt": 13,
+        "len": 1.5,
+        "window": 0.74,
+        "dive": 20,
+        "zap": 34
+      }
+    }
+  },
+  "river": {
+    "boss": "serpent",
+    "arena": "hudson",
+    "task": "HudsonRiver",
+    "walked": 1,
+    "retry": "Tentar de novo: o rio"
+  },
+  "swamp_decks": [
+    [
+      0,
+      0,
+      3.1
+    ],
+    [
+      -7.4,
+      -4.6,
+      2.7
+    ],
+    [
+      7.6,
+      -3.8,
+      2.7
+    ],
+    [
+      -0.6,
+      8.6,
+      2.6
+    ]
+  ],
+  "damage_multiplier": 1.25
+}

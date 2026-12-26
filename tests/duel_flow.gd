@@ -48,7 +48,8 @@ func _run() -> void:
 	fight.queue_action(&"heavy")
 	for i in range(140):
 		fight.step(DT, Vector3.ZERO, false)
-	_check(is_equal_approx(before - fight.boss_hp, 56 * float(data.shinkai.power)), "golpe pesado")
+	var variety: float = 1.0 + data.tune.habit.fresh
+	_check(is_equal_approx(before - fight.boss_hp, 56 * float(data.shinkai.power) * variety), "golpe pesado após leve recebe bônus de variedade")
 	var parry := Simulation.new(data, setup, attacks)
 	parry.player_position = Vector3(0, 0, 2.0)
 	parry.posture = 90.0
