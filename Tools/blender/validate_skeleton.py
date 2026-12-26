@@ -17,6 +17,7 @@ import vat_skeleton_spec as spec
 from generate_master_skeleton import REPO, RIGGING, bl, bl_quat
 
 MODELS = REPO/"Assets/_Project/Art/Models"
+UNRIGGED = ("Weapon_", "Accessory_")
 REQUIRED = ["Hips", "Spine", "Head"]+[f"{b}_{s}" for b in ("UpperArm", "LowerArm", "Hand", "UpperLeg",
                                                           "LowerLeg", "Foot") for s in "LR"]
 ALIASES = {"Spine1": "Chest", "Spine2": "UpperChest", "LeftEye": "Eye_L", "RightEye": "Eye_R"}
@@ -387,6 +388,15 @@ def check_poses(rig, report, preset, master):
     rig.apply(preset, {"angles": {}})
 
 
+def missing_for_poses(rig, master):
+    if not master:
+        return [name for name in REQUIRED if name not in rig.bones]+[
+            name for name, bone in rig.sockets.items() if not bone.parent]
+    return [name for name, _ in spec.BONES if name not in rig.bones]+[
+        name for name, parent, *_ in spec.SOCKETS
+        if name not in rig.sockets or not rig.sockets[name].parent or rig.sockets[name].parent.name != parent]
+
+
 def validate(path):
     report = Report(path)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -395,7 +405,10 @@ def validate(path):
     armatures = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
     if not armatures:
         report.check("zero NaN na malha", meshes_finite()[0], path.name)
-        report.warnings.append("sem armadura (arma/acessório): apenas NaN verificado")
+        if path.stem.startswith(UNRIGGED) and not path.is_relative_to(RIGGING):
+            report.warnings.append("sem armadura (arma/acessório): apenas NaN verificado")
+        else:
+            report.check("armadura presente", False, "FBX de personagem/rig sem armadura")
         return report
     report.check("uma única armadura", len(armatures) == 1, len(armatures))
 
@@ -408,7 +421,10 @@ def validate(path):
     check_structure(rig, report, preset, master)
     if master:
         check_unity_axes(path, report, preset)
-    if all(name in rig.bones for name in REQUIRED):
+    missing = missing_for_poses(rig, master)
+    if missing:
+        report.warnings.append(f"poses não avaliadas; faltam: {', '.join(missing[:6])}")
+    else:
         check_poses(rig, report, preset, master)
     return report
 

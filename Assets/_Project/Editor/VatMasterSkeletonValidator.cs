@@ -33,8 +33,8 @@ namespace VAT.Editor
                 if (model == null) continue;
                 var root = model.transform;
                 var bones = RigBones.Collect(root);
-                // Armas e cenários não têm quadril.
-                if (!bones.ContainsKey("Hips")) continue;
+                // Armas e cenários não têm quadril; rigs e modelos Humanoid precisam ter.
+                if (!bones.ContainsKey("Hips") && !IsCharacter(path)) continue;
 
                 characters++;
                 var issues = Check(path, root, bones);
@@ -47,6 +47,10 @@ namespace VAT.Editor
             }
             Debug.Log($"VAT: {characters} personagem(ns) validado(s), {failed} com erro.");
         }
+
+        private static bool IsCharacter(string path) =>
+            path.StartsWith(ArtFolder + "/Rigging/", StringComparison.Ordinal) ||
+            AssetImporter.GetAtPath(path) is ModelImporter { animationType: ModelImporterAnimationType.Human };
 
         private static List<string> Check(string path, Transform root, Dictionary<string, Transform> bones)
         {
