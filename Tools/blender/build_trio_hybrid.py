@@ -389,8 +389,11 @@ def refine_face(mesh, materials, skin, mouth, hero):
     eye = {i for p in mesh.polygons if p.material_index in slots for i in p.vertices}
     skin_vertices = {i for p in mesh.polygons if p.material_index == skin for i in p.vertices}
     mouth_vertices = {i for p in mesh.polygons if p.material_index == mouth for i in p.vertices}
-    eye_scale = {"Shinkai": .81, "Thomas": .85, "Mikhail": .76}[hero]
-    chin_strength = {"Shinkai": .009, "Thomas": .008, "Mikhail": .010}[hero]
+    eye_scale, eye_slant, chin_strength = {
+        "Shinkai": (.78, .13, .008),
+        "Thomas": (.85, .09, .008),
+        "Mikhail": (1.03, .09, .009),
+    }[hero]
 
     layers = [mesh.vertices]
     if mesh.shape_keys:
@@ -400,10 +403,11 @@ def refine_face(mesh, materials, skin, mouth, hero):
             p = layer[i].co
             x, y, z = p
             if y > .065:
-                bridge = exp(-(x/.014)**2-((z-1.593)/.028)**2)
+                bridge = exp(-(x/.016)**2-((z-1.591)/.031)**2)
+                tip = exp(-(x/.011)**2-((z-1.569)/.009)**2)
                 muzzle = exp(-(x/.032)**2-((z-1.540)/.012)**2)
                 if i in skin_vertices:
-                    p.y += .009*bridge+.006*muzzle
+                    p.y += .010*bridge+.006*tip+.004*muzzle
                     p.x *= 1+.14*exp(-(x/.038)**2-((z-1.540)/.017)**2)
                 else:
                     p.x *= 1.24
@@ -411,13 +415,14 @@ def refine_face(mesh, materials, skin, mouth, hero):
             if p.y > .04 and p.z < 1.57:
                 chin = exp(-((p.z-1.514)/.033)**2)
                 jaw = min(1., abs(p.x)/.085)
-                p.z -= chin_strength*chin*(1-.64*jaw)
+                p.z -= chin_strength*chin*(1-.52*jaw)
                 p.y += .007*chin*(1-jaw)
+                p.x *= 1-.09*chin*jaw
             if p.y > .035 and abs(p.x) > .076:
-                p.x *= 1-.19*min(1., (abs(p.x)-.076)/.04)
+                p.x *= 1-.23*min(1., (abs(p.x)-.076)/.04)
         for i in eye:
             p = layer[i].co
-            p.z = 1.603 + (p.z-1.603)*eye_scale + (abs(p.x)-.04)*(.12 if hero == "Mikhail" else .08)
+            p.z = 1.603 + (p.z-1.603)*eye_scale + (abs(p.x)-.04)*eye_slant
     mesh.update()
 
 

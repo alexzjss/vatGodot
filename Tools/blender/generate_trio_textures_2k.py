@@ -24,9 +24,9 @@ SIDE_VIEWS = {
     "Mikhail": ((404, 43, 549, 737), (1136, 41, 1326, 462)),
 }
 HAIR_PIGMENTS = {
-    "Shinkai": ((19, 24, 37), (45, 58, 79), (95, 117, 146)),
-    "Thomas": ((117, 130, 150), (210, 222, 234), (250, 251, 253)),
-    "Mikhail": ((22, 21, 25), (54, 48, 51), (110, 96, 91)),
+    "Shinkai": ((20, 25, 36), (40, 48, 64), (92, 112, 144)),
+    "Thomas": ((131, 143, 165), (226, 231, 241), (255, 255, 255)),
+    "Mikhail": ((24, 23, 25), (57, 55, 56), (103, 99, 103)),
 }
 
 
@@ -59,21 +59,17 @@ def as_rgb(pixels):
 
 
 def hair_map(hero):
-    u, v = np.meshgrid(np.linspace(0, 1, TILE, dtype=np.float32),
+    u, v = np.meshgrid(np.linspace(0, 1, SIZE, dtype=np.float32),
                        np.linspace(0, 1, SIZE, dtype=np.float32))
-    ridge = np.exp(-((u-.31)/.30)**2)
-    break_line = .44+.06*np.sin(u*41)+.022*np.sin(u*137)
-    band = np.clip(1-abs(v-break_line)/(.045+.065*ridge), 0, 1)**.65*ridge
-    profile = np.maximum(0, np.sin(np.pi*np.minimum(v+.10, 1)))
-    value = (.27+.51*ridge)*profile**.65
-    value += ridge*(.026*np.cos(u*89)+.012*np.cos(u*151))
-    image = Image.new("RGB", (SIZE, SIZE))
-    for slot, palette in enumerate((HAIR_PIGMENTS[hero], HAIR_PIGMENTS["Shinkai"])):
-        shadow, pigment, gloss = np.asarray(palette, dtype=np.float32)
-        diffuse = shadow + value[..., None]*(pigment-shadow)
-        lit = diffuse + (band*.68)[..., None]*(gloss-diffuse)
-        image.paste(as_rgb(lit), (slot*TILE, 0))
-    return image
+    ridge = np.exp(-((u-.31)/.36)**2)
+    edge = .72+.13*np.sin(np.pi*u)+.03*np.cos(27*u)
+    value = (.37+.58*ridge)*(.52+.48*np.clip((edge-v)*75, 0, 1))
+    value *= .76+.24*np.clip((v-.07)*7, 0, 1)
+    fracture = abs((u*9+.17*np.sin(u*43)) % 1-.5)*2
+    band = np.clip((.065-.045*fracture-abs(v-.39-.23*(u-.30)**2))*155, 0, 1)*ridge**3
+    shadow, pigment, gloss = np.asarray(HAIR_PIGMENTS[hero], dtype=np.float32)
+    diffuse = shadow + value[..., None]*(pigment-shadow)
+    return as_rgb(diffuse + (band*.52)[..., None]*(gloss-diffuse))
 
 
 def face_maps(hero):
@@ -105,35 +101,28 @@ def face_maps(hero):
             [(.202, .421), (.244, .391), (.290, .388), (.342, .407), (.393, .432),
              (.375, .435), (.327, .418), (.280, .410), (.241, .410)])
     if not intense:
-        brow = [(x, y+.046) for x, y in brow]
+        brow = [(x, y+.031+(x-.2)*.14) for x, y in brow]
     lash = [(.222, .531), (.255, .512), (.297, .506), (.337, .515), (.374, .534)]
     for mirror in (False, True):
         def point(x, y):
             return (1-x if mirror else x, y)
 
         draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in (point(*p) for p in brow)], fill=ink)
-        stroke([point(*p) for p in lash], ink, 10)
+        stroke([point(*p) for p in lash], ink, 15 if intense else 10)
         stroke([point(.225, .532), point(.207, .524), point(.195, .511)], ink, 7)
-    stroke([(.523, .592), (.514, .652), (.499, .678), (.525, .684)], (143, 87, 75), 9)
+        if intense:
+            stroke([point(.216, .548), point(.237, .576), point(.265, .588),
+                    point(.295, .594), point(.331, .589)], ink, 9)
+    stroke([(.512, .614), (.505, .649), (.495, .677), (.519, .685)], (146, 91, 74), 8)
     mouth = {
-        "Shinkai": [(.394, .793), (.436, .780), (.483, .781), (.520, .778), (.574, .785), (.612, .794)],
-        "Thomas": [(.394, .786), (.441, .779), (.483, .783), (.521, .780), (.570, .782), (.609, .785)],
-        "Mikhail": [(.385, .805), (.437, .789), (.481, .775), (.516, .776), (.565, .790), (.612, .805)],
+        "Shinkai": [(.411, .793), (.454, .783), (.485, .785), (.522, .782), (.565, .785), (.595, .793)],
+        "Thomas": [(.405, .786), (.451, .790), (.486, .792), (.525, .790), (.567, .784), (.602, .775)],
+        "Mikhail": [(.404, .781), (.440, .786), (.482, .789), (.525, .790), (.570, .783), (.599, .775)],
     }[hero]
     lip = [(.563, .796), (.528, .811), (.492, .815), (.447, .801)]
     draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in mouth+lip], fill=(206, 143, 119))
     stroke(mouth, (97, 52, 54), 14 if intense else 12)
     stroke([(.462, .816), (.502, .820), (.544, .813)], (176, 113, 98), 8)
-    if hero == "Mikhail":
-        for points in (
-            [(.148, .560), (.197, .574), (.231, .603), (.288, .614), (.324, .639)],
-            [(.172, .608), (.210, .630), (.244, .636), (.263, .658), (.298, .672)],
-            [(.380, .577), (.435, .552), (.487, .545), (.532, .557), (.571, .579), (.618, .589)],
-            [(.678, .640), (.707, .616), (.757, .604), (.792, .569), (.844, .554)],
-        ):
-            stroke([(x, y+.006) for x, y in points], (247, 181, 150), 23)
-            stroke(points, (118, 51, 52), 14)
-            stroke([(x, y-.003) for x, y in points], (144, 65, 59), 5)
     # Signed thresholds for mirrored left/right key light. Carve around the bridge and cheek.
     bridge = .15*np.exp(-((v-.20)/.24)**2)
     brow = .07*np.exp(-((v+.36)/.13)**2)

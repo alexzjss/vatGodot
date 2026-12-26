@@ -1,6 +1,6 @@
 """Sculpted Bézier locks with a flat, ridged bevel and tapered tips."""
 
-from math import cos, pi, sin
+from math import cos, pi, sin, sqrt
 
 import bmesh
 import bpy
@@ -11,12 +11,12 @@ from mathutils.geometry import interpolate_bezier
 # Coordinates are in centimeters relative to the crown's center, in front-facing Blender space.
 FRINGE = {
     "Shinkai": [
-        ((-1, 4, 11), (-6, 8, 10), (-8, 10, 4), (-10, 9, 0), 2.2),
-        ((1, 5, 11), (-2, 9, 8), (-5, 11, 2), (-7, 11, -2), 2.3),
-        ((3, 3, 12), (1, 8, 11), (-1, 11, 1), (-3, 12, -3), 2.4),
-        ((4, 4, 11), (5, 9, 9), (2, 11, 2), (.4, 12, -3.6), 2.2),
-        ((3, 4, 11), (7, 7, 9), (6, 11, 2), (3.6, 12, -.7), 2.1),
-        ((5, 3, 10), (8, 7, 8), (9, 9, 3), (7, 10, -2), 2.2),
+        ((-1, 4, 11), (-6, 8, 10), (-10, 9, 4), (-11, 8, 1), 2.7),
+        ((1, 5, 11), (-3, 8, 9), (-5, 11, 2), (-7.8, 10.5, -.4), 2.6),
+        ((3, 3, 12), (1, 8, 11), (-1, 11, 2), (-4.1, 11.5, -2), 2.3),
+        ((3, 5, 11), (4, 8, 8), (1.5, 12, 1), (-.7, 12, -3.3), 2.3),
+        ((4, 4, 11), (7, 8, 8), (6, 11, 1), (3.1, 11.6, -1.7), 2.2),
+        ((5, 3, 10), (8, 7, 8), (9, 9, 3), (7.2, 10, -2.8), 2.5),
         ((5, 1, 10), (10, 4, 8), (10, 7, 4), (11, 6, -.8), 2.1),
     ],
     "Thomas": [
@@ -26,13 +26,14 @@ FRINGE = {
         ((3, 5, 11), (3, 9, 9), (1, 11, 3), (2, 12, -1.5), 2.6),
         ((3, 4, 11), (7, 7, 10), (8, 9, 5), (6, 11, -1), 2.7),
         ((4, 3, 10), (8, 5, 10), (11, 8, 6), (10, 8, 1), 2.4),
-        ((-.4, 7, 13), (-6, 11, 6), (-1, 12.4, 4), (2.3, 12.5, 3.7), 1.28),
+        ((.6, 6, 12), (-5, 9, 12), (-4, 12.1, 4), (1.1, 13.1, 2.2), 1.7),
+        ((.7, 6, 12.2), (4, 8.6, 14), (6, 11.8, 7), (3.8, 12.3, 3.2), 1.35),
     ],
     "Mikhail": [
         ((-1, 5, 12), (-7, 8, 11), (-9, 10, 3), (-10, 8, -2.2), 2.3),
         ((-1, 5, 11), (-6, 10, 9), (-6, 11, 3), (-7, 11, -.7), 1.8),
-        ((-.5, 6, 12), (-3, 9, 10), (-2, 12, 0), (-.8, 12, -3.3), 1.6),
-        ((.2, 6, 12), (2, 9, 11), (1.9, 12, 0), (1.2, 12, -3.8), 1.6),
+        ((-1.4, 6, 11.5), (-2.9, 10, 9.5), (-2.6, 12.7, -.1), (.05, 12.8, -3.9), 2.15),
+        ((.3, 6.3, 12), (.1, 10.5, 10.3), (1, 13, .2), (2.1, 12.5, -3.2), 1.95),
         ((1, 5, 11), (5, 9, 10), (6, 11, 5), (6.5, 11, .2), 2),
         ((1, 4, 11), (7, 7, 10), (9, 9, 4), (9.7, 8, -3.5), 2.4),
         ((2, 2, 10), (8, 4, 9), (11, 5, 3), (11, 5, -2), 2.2),
@@ -68,12 +69,13 @@ CREST = {
         ((-1, -5, 11), (1, -3, 15), (-2, -1, 16), (-3, -1.5, 18), 1.8),
     ],
     "Thomas": [
-        ((2, -3, 11), (4, -3, 16), (1, -.5, 18), (-1, .8, 17), 2.45),
+        ((-.5, 2, 11.9), (-6, .5, 13.5), (-6, 1, 17.5), (-3.8, 1.8, 20.9), 2.45),
+        ((.5, 1.8, 12), (1, 1, 17.5), (5, .5, 20), (8, -.4, 19.6), 2.6),
         ((-1, -4, 11), (-5, -4, 14), (-7, -4, 13), (-9, -3.5, 15.5), 2.6),
         ((3, -3, 11), (7, -3, 13), (9, -1.5, 12), (12, -1.5, 14.5), 2.2),
     ],
     "Mikhail": [
-        ((-3, -4, 11), (-.5, -3, 14), (2, -2, 13.5), (3.8, -1.5, 17.5), 2.55),
+        ((-2, 1, 11), (.5, 1, 14), (3.5, -.5, 15), (3.8, -3, 17.9), 2.55),
         ((-3, -5, 11), (2, -5, 14), (6, -3, 12.5), (8.4, -3, 15.7), 2.4),
         ((2, -4, 11), (-1, -4, 14), (-5, -3, 13), (-8, -2, 15), 2.45),
     ],
@@ -81,6 +83,11 @@ CREST = {
 ORIGIN = Vector((0, .036, 1.631))
 PROFILE = ((1, 0), (.76, .51), (.41, .83), (0, 1), (-.41, .83), (-.76, .51),
            (-1, 0), (-.68, -.40), (0, -.58), (.68, -.40))
+NAPE = {
+    "Shinkai": (9, -7.1, .18),
+    "Thomas": (12, -7.8, .30),
+    "Mikhail": (11, -8.0, .23),
+}
 
 
 def crown_locks(hero):
@@ -90,18 +97,40 @@ def crown_locks(hero):
             a = 2*pi*(index+.5*(row % 2))/count + turn
             if sin(a) > (.45 if row == 0 else .66):
                 continue
-            spread = (13.9, 14.7, 11.6)[row] + 1.15*sin(index*2.1+row)
-            tip = tip_z + lift*sin(index*2.67+row)*.48
+            spread = (12.5, 13.1, 10.9)[row] + 1.35*sin(index*2.1+row)
+            tip = tip_z + lift*sin(index*2.67+row)*.59
             flow = (sweep+.11*sin(index*1.8))*(-1 if hero == "Thomas" else 1)
 
             def polar(radius, angle, height):
-                depth = 1.05 if sin(angle) < 0 else .96
+                depth = 1.11+.16*max(0, -sin(angle)) if sin(angle) < 0 else .96
                 return (radius*cos(angle), radius*depth*sin(angle), height)
 
             yield (polar(2.7, a-flow, 10.5+row*.9),
                    polar(6.8, a-flow*.75, 11.6+row*1.5),
-                   polar(spread-1, a-flow, tip-2.8 if row == 2 else tip+2.6),
-                   polar(spread, a, tip), 2.25+(.35*sin(index*2.3)))
+                   polar(spread-2, a-flow*.37, tip-2.5 if row == 2 else tip+1.8),
+                   polar(spread, a+flow*.23, tip), 2.65+(.45*sin(index*2.3)))
+
+
+def cap_section(angle, radius):
+    back = max(0, -sin(angle))
+    front = max(0, sin(angle))
+    return ((10+1.9*back)*radius*cos(angle), (9.2+8.1*back-.9*front)*radius*sin(angle))
+
+
+def nape_locks(hero):
+    count, low, sweep = NAPE[hero]
+    for i in range(count):
+        a = pi + .22 + (pi-.44)*i/(count-1)
+        span = sin(a-pi)
+        tip = low + 3.2*(1-span) + .67*sin(i*3.4)
+        turn = sweep*(1 if a > 1.5*pi else -1)
+
+        def point(offset, angle, z):
+            radius = sqrt(1-(z/13)**2)*offset
+            return (*cap_section(angle, radius), z)
+
+        yield (point(.93, a-turn, 9.3), point(1.11, a-turn, 5.9),
+               point(1.17, a-turn*.4, tip+3), point(1.04, a, tip), 2.25+.22*sin(i*2.6))
 
 
 def anime_hair(hero):
@@ -112,14 +141,16 @@ def anime_hair(hero):
         uv_faces.append(uv)
 
     # The close-fitted hair beneath the locks only closes seams on the back and temples.
-    steps, rows = 40, 12
+    steps, rows = 80, 14
     for row in range(rows+1):
         t = row/rows
         for col in range(steps):
             a = 2*pi*col/steps
-            end = 2.00-.81*max(0, sin(a))+.13*max(0, -sin(a))
+            back = max(0, -sin(a))
+            front = max(0, sin(a))
+            end = 1.94-.82*front+.16*back + .034*back*cos(26*a)
             b = .012+(end-.012)*t
-            verts.append(ORIGIN + Vector((.089*sin(b)*cos(a), .102*sin(b)*sin(a), .120*cos(b))))
+            verts.append(ORIGIN + .01*Vector((*cap_section(a, sin(b)), 13*cos(b))))
     for row in range(rows):
         for col in range(steps):
             c = (col+1) % steps
@@ -127,13 +158,12 @@ def anime_hair(hero):
     face(tuple(reversed(range(steps))), ((.23, .96),)*steps)
     face(tuple(range(rows*steps, (rows+1)*steps)), ((.23, .96),)*steps)
 
-    crown = list(crown_locks(hero)) + CREST[hero]
+    crown = list(nape_locks(hero)) + list(crown_locks(hero)) + CREST[hero]
     crown += SIDE_NAPE[hero]
     for *handles, width in SIDE_NAPE[hero]:
         crown.append(tuple((-x, y-.65*(n/3), z+.65*(n/3)) for n, (x, y, z) in enumerate(handles))
                      + (width*.94,))
     for i, (*handles, width) in enumerate(crown + FRINGE[hero]):
-        black = hero == "Thomas" and i == len(crown)+len(FRINGE[hero])-1
         points = interpolate_bezier(*(Vector(p) for p in handles), 20)
         base = len(verts)
         gleam = .029*sin(i*2.3)
@@ -145,11 +175,11 @@ def anime_hair(hero):
             normal = across.cross(direction)
             taper = max(.009, (1-t)**.79*(.58+1.2*sin(pi*t)))
             for x, y in PROFILE:
-                pos = p + width*taper*(x*across + .39*y*normal)
+                pos = p + width*taper*(x*across + .52*y*normal)
                 verts.append(ORIGIN + .01*pos)
 
         def uv(t, k):
-            return ((.51 if black else .01)+.48*k/len(PROFILE), .035+.89*(1-t)+gleam)
+            return (.02+.96*k/len(PROFILE), .035+.89*(1-t)+gleam)
 
         ring = len(PROFILE)
         for j in range(len(points)-1):
