@@ -25,14 +25,21 @@ ROWS = {
 }
 
 
+def load_font(path, size):
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.load_default()
+
+
 def compose(legacy, previews, output):
     width, row = 2160, 540
     board = Image.new("RGB", (width, 170 + row*len(ROWS)), "#141922")
     draw = ImageDraw.Draw(board)
-    title = ImageFont.truetype("DejaVuSans-Bold.ttf", 58)
-    name = ImageFont.truetype("DejaVuSans-Bold.ttf", 40)
-    desc = ImageFont.truetype("DejaVuSans.ttf", 26)
-    label = ImageFont.truetype("DejaVuSans-Bold.ttf", 23)
+    title = load_font("DejaVuSans-Bold.ttf", 58)
+    name = load_font("DejaVuSans-Bold.ttf", 40)
+    desc = load_font("DejaVuSans.ttf", 26)
+    label = load_font("DejaVuSans-Bold.ttf", 23)
     draw.text((48,24), "VÍNCULOS ALÉM DO TEMPO   /   CHEFES", "#e8e5df", font=title)
     draw.text((50,106), "VATBATTLES · REFERÊNCIAS   /   VROID CC0 · RENDERS BLENDER", "#8fbad0", font=label)
 
