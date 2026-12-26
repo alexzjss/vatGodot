@@ -15,6 +15,7 @@ const Pose := preload("res://scripts/anim/pose.gd")
 const Hero := preload("res://scripts/anim/hero_poses.gd")
 const HAIR_SHAPES := [&"HairSwayX", &"HairSwayY", &"HairSwayZ"]
 const HAIR_MORPH_METRES := 0.1
+const Options := preload("res://scripts/progress/options_store.gd")
 const FOLEY := {
 	&"light_hit": "clash_0", &"heavy_hit": "punch_3", &"perfect": "bell_1",
 	&"guard": "guard_3", &"hurt": "knock_2", &"break": "rock_3",
@@ -50,6 +51,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.resume_requested.connect(_resume)
+	hud.options_closed.connect(_apply_sfx_volume)
 	if _tuning.is_empty() or _duel_assets.is_empty():
 		hud.show_overlay("Assets ausentes. Execute tools/convert_assets.mjs e importe o projeto.", false)
 		set_physics_process(false)
@@ -58,9 +60,10 @@ func _ready() -> void:
 	camera.fov = _tuning.tune.camera.fov
 	camera.current = true
 	add_child(camera)
+	audio = AudioStreamPlayer.new()
+	add_child(audio)
+	_apply_sfx_volume()
 	if DisplayServer.get_name() != "headless":
-		audio = AudioStreamPlayer.new()
-		add_child(audio)
 		for kind in FOLEY:
 			foley[kind] = load(SessionState.ASSETS + "sounds/" + FOLEY[kind] + ".mp3")
 	session.encounter_shifted.connect(_enter_leg)
@@ -159,7 +162,8 @@ func _load_fighter(slot: String, id: StringName, figure: Variant, materials: Art
 
 
 func _physics_process(dt: float) -> void:
-	if Input.is_action_just_pressed(&"pause_game") and stage != &"end":
+	var capture_blocks_pause := hud.blocks_pause_toggle()
+	if not capture_blocks_pause and Input.is_action_just_pressed(&"pause_game") and stage != &"end":
 		if paused:
 			_resume()
 		else:
@@ -309,6 +313,14 @@ func _fight_finished(result: StringName) -> void:
 func _resume() -> void:
 	paused = false
 	hud.hide_overlay()
+	_apply_sfx_volume()
+
+
+func _apply_sfx_volume() -> void:
+	if audio == null:
+		return
+	var sfx := float(Options.load_options().get("sfx", 0.8))
+	audio.volume_db = -80.0 if sfx <= 0.0 else linear_to_db(sfx)
 
 
 func _load_scene(id: String) -> Node3D:
@@ -531,7 +543,7 @@ func _feedback(kind: StringName) -> void:
 func _finish(result: StringName) -> void:
 	stage = &"end"
 	session.finish_encounter(result)
-	if fight.boss.id == &"cronos":
-		hud.show_overlay("Fim da hora" if result == &"victory" else "O tempo acabou", false)
+	if result == &"defeat":
+		hud.show_defeat(fight.active_hero_id)
 	else:
-		hud.show_overlay("Vitória" if result == &"victory" else "Derrota", false)
+		hud.show_overlay("Fim da hora" if fight.boss.id == &"cronos" else "Vitória", false)

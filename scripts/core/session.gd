@@ -40,6 +40,10 @@ func show_menu() -> void:
 	_change_route(&"menu")
 
 
+func show_title() -> void:
+	_change_route(&"title")
+
+
 func start_duel(input: Variant = {}) -> bool:
 	var descriptor: Dictionary = {"party": input} if input is Array else input
 	var next := DEFAULT_DUEL.merged(descriptor, true)
@@ -106,6 +110,12 @@ func _validate_encounter(descriptor: Dictionary) -> bool:
 
 func start_trio_duel() -> void:
 	start_duel([&"shinkai", &"thomas", &"mikhail"])
+
+
+func retry_encounter() -> void:
+	if route == &"combat" and last_result == &"defeat":
+		last_result = &""
+		route_changed.emit(route)
 
 
 func finish_encounter(result: StringName) -> void:
