@@ -4,8 +4,11 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using VAT.Core.Rigging;
 using VAT.Core.Story;
+using VAT.Runtime.Characters;
 using VAT.Runtime.Combat;
+using VAT.Runtime.Rigging;
 using VAT.Runtime.Story;
 using VAT.Runtime.VerticalSlice;
 
@@ -32,6 +35,14 @@ namespace VAT.Editor
                 battlesSeed == null || ground == null || rock == null)
             {
                 Debug.LogError("VAT: não foi possível carregar o shader, um FBX, um seed ou uma textura CC0.");
+                return;
+            }
+
+            var mannequin = Load<GameObject>("Art/Rigging/VAT_HumanoidMasterRig_Preview.fbx");
+            var controller = VatAnimatorBuilder.Build();
+            if (mannequin == null || controller == null)
+            {
+                Debug.LogError("VAT: falta o manequim do esqueleto mestre ou o Animator Controller.");
                 return;
             }
 
@@ -63,9 +74,9 @@ namespace VAT.Editor
             var enemySpawn = Anchor("Entrada de Ômega", arena.transform, new Vector3(0, .02f, 3.4f));
             var heroes = new PrologueVerticalSliceController.HeroActor[models.Length];
             for (int i = 0; i < models.Length; i++)
-                heroes[i] = CreateHero(HeroNames[i], models[i], shader, arena.transform, heroSpawn.position);
+                heroes[i] = CreateHero(HeroNames[i], models[i], shader, controller, arena.transform, heroSpawn.position);
             var enemy = CreateFighter("Ômega", arena.transform, enemySpawn.position, out var enemyVisual);
-            CreateBossVisual(enemyVisual, enemyMaterial, flameMaterial);
+            CreateBossVisual(enemy, enemyVisual, mannequin, controller, enemyMaterial, flameMaterial);
 
             var stage = new GameObject("Palco dos prólogos");
             stage.transform.position = new Vector3(0, 0, -48);
@@ -76,13 +87,16 @@ namespace VAT.Editor
             var director = stage.AddComponent<DialogueStageDirector>();
 
             var proxy = Anchor("Modelo temporário de NPC", stage.transform, Vector3.zero);
-            Primitive("Corpo", PrimitiveType.Capsule, proxy, new Vector3(0, .77f, 0),
-                new Vector3(.34f, .65f, .24f), cloth, false);
-            Primitive("Capuz", PrimitiveType.Sphere, proxy, new Vector3(0, 1.48f, 0),
-                new Vector3(.26f, .30f, .25f), cloth, false);
+            CreateMannequin(mannequin, proxy, controller, cloth);
             proxy.gameObject.SetActive(false);
-            var templates = heroes.Select(hero => new DialogueStageDirector.ActorTemplate
-                { Id = hero.Id, Visual = hero.Visual.gameObject }).ToArray();
+            // Cópias inativas: os atores do palco despertam em pose de bind, não no meio de um golpe.
+            var templates = heroes.Select(hero =>
+            {
+                var template = UnityEngine.Object.Instantiate(hero.Visual.gameObject, stage.transform);
+                template.name = $"Ator {hero.Id}";
+                template.SetActive(false);
+                return new DialogueStageDirector.ActorTemplate { Id = hero.Id, Visual = template };
+            }).ToArray();
             var locations = prologues.Chapters.SelectMany((chapter, index) =>
             {
                 var backdrop = CreateStageBackdrop(stage.transform, shader, ground, rock, index);
@@ -152,7 +166,7 @@ namespace VAT.Editor
         }
 
         private static PrologueVerticalSliceController.HeroActor CreateHero(string name, GameObject model,
-            Shader shader, Transform parent, Vector3 position)
+            Shader shader, RuntimeAnimatorController controller, Transform parent, Vector3 position)
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
             var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
@@ -167,6 +181,7 @@ namespace VAT.Editor
                 }).ToArray();
                 renderer.sharedMaterials = palette;
             }
+            BindCharacter(fighter, Rig(skin, controller));
             return new PrologueVerticalSliceController.HeroActor
                 { Id = name.ToLowerInvariant(), Fighter = fighter, Visual = visual };
         }
@@ -212,20 +227,49 @@ namespace VAT.Editor
             return root.gameObject.AddComponent<FighterController>();
         }
 
-        private static void CreateBossVisual(Transform parent, Material armor, Material energy)
+        private static Animator Rig(GameObject skin, RuntimeAnimatorController controller)
         {
-            Primitive("Armadura", PrimitiveType.Capsule, parent, new Vector3(0, .92f, 0),
-                new Vector3(.59f, .79f, .36f), armor, false);
-            Primitive("Elmo", PrimitiveType.Sphere, parent, new Vector3(0, 1.72f, 0),
-                new Vector3(.34f, .39f, .32f), armor, false);
-            Primitive("Brasa azul", PrimitiveType.Sphere, parent, new Vector3(0, 1.24f, .14f),
-                new Vector3(.23f, .28f, .13f), energy, false);
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var arm = Primitive("Braço", PrimitiveType.Capsule, parent, new Vector3(.40f * side, 1f, 0),
-                    new Vector3(.22f, .43f, .22f), armor, false);
-                arm.transform.localRotation = Quaternion.Euler(0, 0, side * 18);
-            }
+            var animator = skin.GetComponent<Animator>();
+            if (animator == null) animator = skin.AddComponent<Animator>();
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
+            skin.AddComponent<SkeletonSocketBinder>();
+            skin.AddComponent<JointConstraintEnforcer>();
+            return animator;
+        }
+
+        private static void BindCharacter(FighterController fighter, Animator animator)
+        {
+            var driver = fighter.gameObject.AddComponent<VatCharacterAnimator>();
+            driver.Bind(animator);
+            fighter.BindAnimator(driver);
+        }
+
+        private static GameObject CreateMannequin(GameObject model, Transform parent,
+            RuntimeAnimatorController controller, Material material)
+        {
+            var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(_ => material).ToArray();
+            Rig(skin, controller);
+            return skin;
+        }
+
+        private static void CreateBossVisual(FighterController boss, Transform parent, GameObject mannequin,
+            RuntimeAnimatorController controller, Material armor, Material energy)
+        {
+            var skin = CreateMannequin(mannequin, parent, controller, armor);
+            skin.transform.localScale *= HumanoidSkeletonSpec.Preset("Boss_Tall").Height /
+                HumanoidSkeletonSpec.Preset(HumanoidSkeletonSpec.DefaultPreset).Height;
+            BindCharacter(boss, skin.GetComponent<Animator>());
+
+            var flame = new GameObject("Brasa azul");
+            Primitive("Núcleo", PrimitiveType.Sphere, flame.transform, new Vector3(0, 0, .05f),
+                new Vector3(.20f, .24f, .10f), energy, false);
+            var binder = skin.GetComponent<SkeletonSocketBinder>();
+            binder.Refresh();
+            binder.Attach(flame, EquipmentKind.ChestEffect);
         }
 
         private static GameObject CreateStageBackdrop(Transform stage, Shader shader, Texture2D ground,

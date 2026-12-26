@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using VAT.Core.Combat;
 using VAT.Core.World;
+using VAT.Runtime.Characters;
 
 namespace VAT.Runtime.World
 {
@@ -14,6 +16,7 @@ namespace VAT.Runtime.World
         [SerializeField, Min(0)] private float horseSpeed = 12;
         [SerializeField, Min(0)] private float swimSpeed = 3;
         [SerializeField] private bool readPlayerInput = true;
+        [SerializeField] private VatCharacterAnimator character;
 
         private readonly HashSet<Collider> waterVolumes = new HashSet<Collider>();
         private CharacterController body;
@@ -26,6 +29,8 @@ namespace VAT.Runtime.World
         public bool CanAttack => State.CanAttack;
 
         private void Awake() => body = GetComponent<CharacterController>();
+
+        public void BindAnimator(VatCharacterAnimator driver) => character = driver;
 
         public void SetMove(Vector2 input, bool sprintHeld)
         {
@@ -88,8 +93,18 @@ namespace VAT.Runtime.World
 
             body.Move((direction * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
             if (direction.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(direction);
+            if (character != null) Animate(direction.magnitude * speed);
             var position = transform.position;
             Map.UpdatePlayer(new System.Numerics.Vector3(position.x, position.y, position.z), transform.eulerAngles.y);
+        }
+
+        // Cavalgar e nadar ainda não têm clipes.
+        private void Animate(float speed)
+        {
+            if (speed < .1f || State.Mode == TravelMode.Horse || State.Mode == TravelMode.Swim)
+                character.Play(CombatAnimationCatalog.Idle.Name);
+            else
+                character.Locomote(speed, Mathf.Max(1, speed / CombatAnimationCatalog.NinjaRunSpeed));
         }
 
         private void OnTriggerEnter(Collider other)

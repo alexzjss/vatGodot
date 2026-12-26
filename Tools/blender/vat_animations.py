@@ -477,9 +477,15 @@ CLIPS = [
     Clip("Uppercut", "Gancho ascendente", False, uppercut, "Demon Slayer", hit=10),
     Clip("Palm_Strike", "Palma dupla", False, palm_strike, "Naruto Storm", hit=12),
     Clip("Kick_Roundhouse", "Chute giratório", False, roundhouse, "Genshin Impact", hit=11),
-    Clip("Hand_Seals", "Selos de mão", False, hand_seals, "Naruto"),
+    Clip("Hand_Seals", "Selos de mão", False, hand_seals, "Naruto", hit=54),
 ]
 CLIP = {clip.name: clip for clip in CLIPS}
+
+
+def manifest():
+    """Duração, impacto e loop de cada clipe, conferidos pelo teste xUnit do catálogo C#."""
+    return [{"name": c.name, "frames": len(c.build())-1, "contact": c.hit or 0, "loop": c.loop,
+             "speed": round(c.speed*1.8, 2)} for c in CLIPS]
 
 
 def solve_clip(name, preset=spec.DEFAULT_PRESET):

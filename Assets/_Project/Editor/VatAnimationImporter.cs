@@ -1,6 +1,7 @@
 using System;
-using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
+using VAT.Core.Combat;
 
 namespace VAT.Editor
 {
@@ -8,11 +9,6 @@ namespace VAT.Editor
     public sealed class VatAnimationImporter : AssetPostprocessor
     {
         private const string Folder = "Assets/_Project/Art/Animations/Humanoid/";
-
-        private static readonly HashSet<string> Looping = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "Idle", "Idle_Breathing", "Combat_Idle", "Walk", "Run", "Ninja_Run"
-        };
 
         private void OnPreprocessAnimation()
         {
@@ -27,7 +23,7 @@ namespace VAT.Editor
             foreach (var clip in clips)
             {
                 clip.name = name;
-                clip.loopTime = Looping.Contains(name);
+                clip.loopTime = CombatAnimationCatalog.All.Any(info => info.Name == name && info.Loop);
                 clip.lockRootRotation = true;
                 clip.lockRootHeightY = true;
                 clip.lockRootPositionXZ = true;

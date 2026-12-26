@@ -7,7 +7,7 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 1. Instale o editor **6000.0.32f1** pelo [Unity Hub](https://unity.com/download). No Hub, em **Projects → Add → Add project from disk**, selecione a raiz deste repositório (a pasta que contém `Assets`, `Packages` e `ProjectSettings`).
 2. Abra o projeto e aguarde a importação. O pipeline padrão em **Project Settings → Graphics** é `Assets/_Project/URP.asset`, com o **Universal Renderer** em modo **Forward**.
 3. Em **Edit → Project Settings → Player → Active Input Handling**, selecione **Input System Package (New)**. Reinicie o editor se solicitado. O UGUI 2.0 inclui TextMesh Pro; se for usá-lo, importe os recursos essenciais em **Window → TextMeshPro → Import TMP Essential Resources**.
-4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio usa os FBXs próprios; Ômega, os NPCs e a cenografia ainda são provisórios.
+4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio usa os FBXs próprios; Ômega e os NPCs usam o manequim do esqueleto mestre, e a cenografia ainda é provisória.
 
 | Ação | Teclado / mouse | Controle (nomes Xbox) |
 |---|---|---|
@@ -21,7 +21,9 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 
 O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo carrega acertando golpes. Tentar novamente reinicia a batalha sem repetir os prólogos.
 
-Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
+O bootstrap gera `Art/Animations/VAT_Character.controller` (também em **VAT → Build Character Animator**; um controller existente é mantido, então apague-o para regerar) e põe em cada modelo o Animator, o `SkeletonSocketBinder` e o `JointConstraintEnforcer`. O `VatCharacterAnimator`, na raiz do lutador, toca os clipes; `Core/Combat/CombatAnimationCatalog.cs` diz qual clipe corresponde a cada estado e golpe. Cada clipe de ação é acelerado para caber na janela de recuperação existente, e o dano sai no quadro de contato do clipe, sem eventos de animação: dash, esquiva ou dano recebido antes disso cancelam o golpe. Hitstun, queda e morte ainda não têm clipe próprio e seguem com a inclinação procedural sobre a guarda.
+
+Sem o `VatCharacterAnimator`, vale o contrato anterior: um Animator no mesmo objeto do `FighterController` com `CombatState` e `Strike` inteiros, `Grounded` booleano e `Action` trigger, e os eventos de animação `Strike` e `EndRecovery`.
 
 ## Materiais
 
@@ -42,7 +44,7 @@ Todos os modelos humanos devem partir de `Assets/_Project/Art/Rigging/VAT_Humano
 
 - Sockets: +Y é o eixo do item (lâmina, topo) e +Z a frente/fio. A origem do item é o ponto de encaixe.
 - Unity: `SkeletonSocketBinder` acopla equipamentos, `JointConstraintEnforcer` limita as rotações e **VAT → Validate Character Skeletons** confere os FBXs importados.
-- Os modelos atuais de `Art/Models/` ainda usam o rig anterior.
+- Os modelos atuais de `Art/Models/` ainda usam o rig anterior; os clipes chegam a eles por retargeting Humanoid. As katanas continuam como malhas do próprio modelo, presas ao quadril, fora dos sockets.
 
 ```sh
 # FBXs, manifesto e renders (depois de alterar a especificação Python)
@@ -55,7 +57,7 @@ python3 Tools/blender/build_skeleton_preview.py previa/vat_skeleton_preview.html
 
 ### Animações padrão
 
-14 clipes no lugar (sem root motion), 30 fps, em `Art/Animations/Humanoid/VAT_HumanoidMasterRig@<Clipe>.fbx`: idle (calmo, respiração, guarda), andar, correr, corrida ninja, arrancada, pulo, jab, cruzado, gancho, palma dupla, chute giratório e selos de mão. São originais, inspirados no estilo de Demon Slayer, Genshin Impact e Naruto Storm. A fonte é `Tools/blender/vat_animations.py`; `Editor/VatAnimationImporter.cs` configura nome e loop na importação. Ainda não estão ligados a um Animator Controller.
+14 clipes no lugar (sem root motion), 30 fps, em `Art/Animations/Humanoid/VAT_HumanoidMasterRig@<Clipe>.fbx`: idle (calmo, respiração, guarda), andar, correr, corrida ninja, arrancada, pulo, jab, cruzado, gancho, palma dupla, chute giratório e selos de mão. São originais, inspirados no estilo de Demon Slayer, Genshin Impact e Naruto Storm. A fonte é `Tools/blender/vat_animations.py`; `Editor/VatAnimationImporter.cs` configura nome e loop na importação.
 
 ```sh
 # Auditoria de todos os clipes em todos os presets

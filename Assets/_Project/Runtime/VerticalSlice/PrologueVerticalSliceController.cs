@@ -78,6 +78,7 @@ namespace VAT.Runtime.VerticalSlice
                 trio = flow.Trio.Select(kit => actors.Single(actor => actor.Id == kit.Id)).ToArray();
                 if (trio.Any(actor => actor.Fighter == null || actor.Visual == null))
                     throw new InvalidOperationException("Falta um lutador ou modelo do trio.");
+                enemy.Struck += OnEnemyStruck;
                 arena.SetActive(false);
                 stage.SetActive(true);
                 cameraRig.SetTargets(null, null);
@@ -151,8 +152,8 @@ namespace VAT.Runtime.VerticalSlice
                 fighter.Combat.TryDrinkFlask();
 
             TickEnemy(fighter);
-            Pose(Active.Visual, fighter.Combat.State, false);
-            Pose(enemyVisual, enemy.Combat.State, true);
+            Pose(Active.Visual, fighter.Combat.State, false, fighter.HasClips);
+            Pose(enemyVisual, enemy.Combat.State, true, enemy.HasClips);
         }
 
         private void StartArena()
@@ -167,12 +168,12 @@ namespace VAT.Runtime.VerticalSlice
                 actor.Fighter.BindCombat(flow.Party.Heroes[i].Combat, flow.Party.Heroes[i].Combo);
                 actor.Fighter.PlaceAt(heroStart.position);
                 actor.Fighter.Configure(enemy, cameraRig.transform, false);
-                Pose(actor.Visual, CombatState.Idle, false);
+                Pose(actor.Visual, CombatState.Idle, false, actor.Fighter.HasClips);
             }
             enemy.BindCombat(flow.Boss, new ComboSystem());
             enemy.enabled = true;
             enemy.PlaceAt(enemyStart.position);
-            Pose(enemyVisual, CombatState.Idle, true);
+            Pose(enemyVisual, CombatState.Idle, true, enemy.HasClips);
             enemyCooldown = 0.8f;
             enemyStrike = 0;
             guardHeld = false;
@@ -243,20 +244,24 @@ namespace VAT.Runtime.VerticalSlice
             var plane = new Vector2(delta.x, delta.z);
             enemy.SetMove(plane.sqrMagnitude > 2.05f * 2.05f ? plane.normalized : Vector2.zero);
             if (enemyCooldown > 0 || plane.sqrMagnitude > 2.25f * 2.25f || !enemy.Combat.IsFree) return;
-            if (enemy.TryAttack(enemyStrike % 3 == 2 ? ComboInput.Heavy : ComboInput.Light))
-            {
-                enemyStrike++;
-                enemyCooldown = 1.05f;
-                if (target.Combat.State == CombatState.PerfectParry)
-                {
-                    enemy.ReceiveHit(12, 0);
-                    enemyCooldown = 1.5f;
-                }
-            }
+            var cooldown = enemyCooldown;
+            enemyCooldown = 1.05f;
+            if (enemy.TryAttack(enemyStrike % 3 == 2 ? ComboInput.Heavy : ComboInput.Light)) enemyStrike++;
+            else enemyCooldown = cooldown;
         }
 
-        private static void Pose(Transform visual, CombatState state, bool boss)
+        private void OnEnemyStruck(HitResult result)
         {
+            if (result != HitResult.PerfectParry) return;
+            enemy.ReceiveHit(12, 0);
+            enemyCooldown = 1.5f;
+        }
+
+        // Com clipes, só as reações sem animação própria continuam inclinando o modelo.
+        private static void Pose(Transform visual, CombatState state, bool boss, bool animated)
+        {
+            if (animated && state != CombatState.Hitstun && state != CombatState.Knockdown && state != CombatState.Dead)
+                state = CombatState.Idle;
             float walking = Mathf.Sin(Time.time * 14);
             var tilt = state switch
             {

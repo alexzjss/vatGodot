@@ -3,6 +3,7 @@
 blender -b --factory-startup --python-exit-code 1 --python Tools/blender/bake_animations.py -- [--renders DIR] [clipe ...]
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from generate_master_skeleton import (REPO, apply_pose, build_rig, figure, floor
 
 ANIMATIONS = REPO/"Assets/_Project/Art/Animations/Humanoid"
 PREFIX = "VAT_HumanoidMasterRig@"
+MANIFEST = REPO/"Assets/_Project/Data/Seed/animation_clips.json"
 
 
 def bake(clip, poses):
@@ -80,6 +82,7 @@ def main():
     parser.add_argument("--renders", type=Path)
     parser.add_argument("--renders-only", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    MANIFEST.write_text(json.dumps(animations.manifest(), indent=2)+"\n", encoding="utf-8")
     for name in args.clips or [clip.name for clip in animations.CLIPS]:
         clip = animations.CLIP[name]
         poses = animations.solve_clip(name)
