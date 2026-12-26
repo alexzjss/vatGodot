@@ -281,7 +281,23 @@ func _persistence() -> void:
 	_check(loaded.persist() == ERR_INVALID_DATA, "Caminhos absolutos não são persistidos")
 	DirAccess.remove_absolute(SLOT)
 	_check(loaded.restore() == ERR_FILE_NOT_FOUND, "Save ausente usa estado inicial")
+	_rest_persistence()
 	print("PROGRESSO: %d espécies nas amostras; atributos, receita e ciclo de save." % species.size())
+
+
+func _rest_persistence() -> void:
+	var original := Save.new(SLOT)
+	original.state.souls = 123
+	_check(original.persist() == OK, "Criar save existente para o teste de acampamento")
+	var before := FileAccess.get_file_as_string(SLOT)
+	var temporary := Task.new(SLOT, null, false)
+	_check(temporary.state.souls != 123 and temporary.rest("farm") and temporary.state.camp == "farm",
+		"Modo não persistente não carrega o save e descansa em memória")
+	_check(FileAccess.get_file_as_string(SLOT) == before, "Descanso não persistente preserva o save existente")
+	var persistent := Task.new(SLOT)
+	_check(persistent.state.souls == 123 and persistent.rest("farm"), "Modo persistente carrega o save e descansa")
+	_check(original.restore() == OK and original.state.camp == "farm", "Descanso persistente atualiza o disco")
+	DirAccess.remove_absolute(SLOT)
 
 
 func _run() -> void:

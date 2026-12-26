@@ -32,11 +32,13 @@ var find_cache := {}
 var _f_cell := Vector2i.MAX
 var groups := []
 var _g_cell := Vector2i.MAX
+var _persistent: bool
 
 
-func _init(slot: String = Save.PATH, session: Node = null, restore: bool = true) -> void:
+func _init(slot: String = Save.PATH, session: Node = null, persistent: bool = true) -> void:
+	_persistent = persistent
 	save_game = Save.new(slot)
-	if restore:
+	if _persistent:
 		save_game.restore()
 	state = save_game.state
 	secrets = Secrets.new(state)
@@ -161,7 +163,8 @@ func rest(id: String) -> bool:
 		return false
 	allies.rest()
 	field.defeated.clear()
-	save_game.persist()
+	if _persistent:
+		save_game.persist()
 	return true
 
 
