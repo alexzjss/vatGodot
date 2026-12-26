@@ -6,7 +6,8 @@ URP_LIT = "933532a4fcc9baf4fa0491de14d08ed7"
 
 
 def guid(path):
-    return uuid5(NAMESPACE_URL, "vatGodot/campaign-weapons/"+str(path)).hex
+    rel_path=str(path).replace("\\","/")
+    return uuid5(NAMESPACE_URL, "vatGodot/campaign-weapons/"+rel_path).hex
 
 
 def write_meta(path, importer):
