@@ -48,6 +48,17 @@ func _ready() -> void:
 	add_child(confirm)
 	confirm.grab_focus()
 	if not is_title:
+		var story := Button.new()
+		story.text = "História   ›"
+		story.flat = true
+		story.add_theme_font_size_override(&"font_size", 38)
+		story.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		story.anchor_left = 0.68
+		story.anchor_right = 0.92
+		story.anchor_top = 0.32
+		story.anchor_bottom = 0.43
+		story.pressed.connect(Session.show_story)
+		add_child(story)
 		var detail := Label.new()
 		detail.text = "Shinkai × Cronos · Pátio em ruínas"
 		detail.add_theme_font_size_override(&"font_size", 24)

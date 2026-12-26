@@ -29,6 +29,8 @@ Tab/R3 para fixar a câmera, stick direito para orbitar; Esc/P/Start para pausar
 
 ```sh
 godot --headless --path . --fixed-fps 120 --script tests/duel_flow.gd
+godot --headless --path . --fixed-fps 120 --script tests/story_flow.gd
 ```
 
 [Arquitetura e fronteiras do port](docs/ARCHITECTURE.md).
+[Campanha e direção de cenas](docs/CAMPANHA.md).

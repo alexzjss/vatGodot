@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bakeDuel } from './bake_duel.mjs';
+import { bakeStory } from './bake_story.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const source = resolve(process.argv[2] ?? join(root, '../vatBattles'));
@@ -92,6 +93,7 @@ try {
   await writeData('tuning.json', { tune: TUNE, diff: DIFF, moves: MOVES, rules: RULES, shinkai: attrOf(shinkai.attr) });
   await writeData('chapters.json', { acts: ATOS, chapters: CAPITULOS });
   await writeData('scenes.json', CENAS);
+  await writeData('story.json', await bakeStory({ dep, io, staging, source, chapters: CAPITULOS, scenes: CENAS }));
   await writeData('cronos.json', ATTACKS);
   await writeData('duel.json', await bakeDuel({ dep, web, io, staging }));
   await writeData('source.json', { schema: 1, commit: git('rev-parse', 'HEAD').trim(),
