@@ -317,6 +317,24 @@ func _rest_persistence() -> void:
 	DirAccess.remove_absolute(SLOT)
 
 
+func _strafe(world: Node3D) -> void:
+	for yaw in [0.0, PI * 0.5]:
+		world.camera_yaw = yaw
+		world._update_camera(1.0)
+		for action in [&"move_right", &"move_left"]:
+			var before: Vector3 = world.player.position
+			var right: Vector3 = world.camera.global_basis.x
+			Input.action_press(action)
+			for _i in 4:
+				await physics_frame
+			Input.action_release(action)
+			var delta: Vector3 = world.player.position - before
+			delta.y = 0
+			var direction := 1.0 if action == &"move_right" else -1.0
+			_check(delta.length() > 0.05 and direction * delta.normalized().dot(right) > 0.95,
+				"%s segue o lado correto da câmera (yaw %.2f)" % [action, yaw])
+
+
 func _run() -> void:
 	_secrets()
 	_dungeons()
@@ -338,6 +356,7 @@ func _run() -> void:
 		"Cena integrada e relógio de física")
 	_check(absf(world.player.position.y - Land.floor(world.player.position.x, world.player.position.z)) < 0.8,
 		"Jogador na malha do terreno")
+	await _strafe(world)
 	for id in ["d_well", "d_engine"]:
 		if id == "d_well":
 			world.task.switch_hero("mikhail")

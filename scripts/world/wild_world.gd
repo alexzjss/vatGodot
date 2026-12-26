@@ -245,7 +245,7 @@ func _physics_process(dt: float) -> void:
 	var wish := Vector3.ZERO
 	if InputMap.has_action("move_forward"):
 		var stick := Input.get_vector("move_left", "move_right", "move_back", "move_forward")
-		wish = Vector3(stick.x, 0, stick.y).rotated(Vector3.UP, camera_yaw)
+		wish = Vector3(-stick.x, 0, stick.y).rotated(Vector3.UP, camera_yaw + YAW_OFFSET)
 		camera_yaw = wrapf(camera_yaw + Input.get_axis("look_right", "look_left") * dt * 1.8, -PI, PI)
 		camera_pitch = clampf(camera_pitch + Input.get_axis("look_up", "look_down") * dt * 1.5, -0.65, 1.1)
 	simulate(dt, wish, Input.is_physical_key_pressed(KEY_SHIFT), Input.is_physical_key_pressed(KEY_SPACE))
