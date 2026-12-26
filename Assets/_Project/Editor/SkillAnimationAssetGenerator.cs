@@ -135,12 +135,21 @@ namespace VAT.Editor
                 AssetDatabase.CreateAsset(timeline, path);
             }
             var tracks = new List<TrackAsset>(timeline.GetRootTracks());
-            foreach (var track in tracks) timeline.DeleteTrack(track);
+            AnimationTrack animation = null;
+            foreach (var track in tracks)
+            {
+                if (animation == null && track is AnimationTrack humanoid && track.name == "Humanoid")
+                    animation = humanoid;
+                else
+                    timeline.DeleteTrack(track);
+            }
 
             timeline.name = spec.DisplayName;
             timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
             timeline.fixedDuration = spec.TotalDurationSeconds;
-            var animation = timeline.CreateTrack<AnimationTrack>(null, "Humanoid");
+            animation ??= timeline.CreateTrack<AnimationTrack>(null, "Humanoid");
+            foreach (var existingClip in new List<TimelineClip>(animation.GetClips()))
+                animation.DeleteClip(existingClip);
             var animationClip = animation.CreateClip(clip);
             animationClip.displayName = spec.DisplayName;
             animationClip.duration = spec.TotalDurationSeconds;
