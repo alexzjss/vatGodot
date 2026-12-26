@@ -132,11 +132,14 @@ namespace VAT.Editor
 
         private static void SavePrefab(string name, System.Action<GameObject> configure)
         {
+            var assetPath = $"{Folder}/{name}.prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(assetPath) != null) return;
+
             var obj = new GameObject(name);
             try
             {
                 configure(obj);
-                PrefabUtility.SaveAsPrefabAsset(obj, $"{Folder}/{name}.prefab");
+                PrefabUtility.SaveAsPrefabAsset(obj, assetPath);
             }
             finally
             {
