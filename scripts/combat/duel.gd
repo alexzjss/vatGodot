@@ -212,4 +212,7 @@ func _feedback(kind: StringName) -> void:
 func _finish(result: StringName) -> void:
 	stage = &"end"
 	Session.finish_encounter(result)
-	hud.show_overlay("Fim da hora" if result == &"victory" else "O tempo acabou", false)
+	if result == &"victory":
+		hud.show_overlay("Fim da hora", false)
+	else:
+		hud.show_defeat(Session.encounter.party[0])
