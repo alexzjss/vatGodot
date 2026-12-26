@@ -343,12 +343,12 @@ namespace VAT.Runtime.Combat
             body.Move(delta.normalized * Mathf.Clamp(delta.magnitude - stop, 0, distance));
         }
 
-        private bool HasRoomAt(Vector3 position)
+        private bool HasRoomAt(Vector3 position, FighterController passThrough = null)
         {
             GetBodyCapsule(position, out var bottom, out var top, out var radius);
             foreach (var collider in Physics.OverlapCapsule(bottom, top, radius,
                 Physics.AllLayers, QueryTriggerInteraction.Ignore))
-                if (BlocksBody(collider))
+                if (BlocksBody(collider) && (passThrough == null || collider.GetComponentInParent<FighterController>() != passThrough))
                     return false;
             return true;
         }
@@ -386,18 +386,19 @@ namespace VAT.Runtime.Combat
         {
             if (step.sqrMagnitude < .000001f) return false;
             var start = transform.position;
-            var end = start + step;
-            if (!HasHoundPathTo(end))
+            float distance = step.magnitude;
+            var direction = step / distance;
+            GetBodyCapsule(start, out var bottom, out var top, out var radius);
+            foreach (var hit in Physics.CapsuleCastAll(bottom, top, radius, direction, distance,
+                Physics.AllLayers, QueryTriggerInteraction.Ignore))
             {
-                body.Move(step);
-                end = transform.position;
+                if (!BlocksBody(hit.collider) || (opponent != null && hit.collider.GetComponentInParent<FighterController>() == opponent))
+                    continue;
+                distance = Mathf.Min(distance, Mathf.Max(0, hit.distance - .001f));
             }
-            else if (HasRoomAt(end)) PlaceAt(end);
-            else
-            {
-                body.Move(step);
-                end = transform.position;
-            }
+            var end = start + direction * distance;
+            if (!HasRoomAt(end, opponent)) return false;
+            if (distance > 0) PlaceAt(end);
             if (!canHit || opponent == null) return false;
             var path = Vector3.ProjectOnPlane(end - start, Vector3.up);
             var toTarget = opponent.transform.position - start;
