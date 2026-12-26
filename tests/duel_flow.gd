@@ -25,6 +25,13 @@ func _run() -> void:
 		return
 	_check(duel.models.shinkai.anim.has_animation(&"heavy"), "clipe importado: Shinkai pesado")
 	_check(duel.models.cronos.anim.has_animation(&"jab3"), "clipe importado: Cronos jab3")
+	_check(duel.get_node("ArenaStage").arena_id == "courtyard", "arena do encontro carregada")
+	for id in ["shinkai", "cronos"]:
+		var model: Node3D = duel.models[id].node
+		var body := model.find_child("body", true, false) as MeshInstance3D
+		var shadow := model.get_node_or_null("ContactShadow") as MeshInstance3D
+		_check(body != null and body.get_active_material(0) is ShaderMaterial
+			and shadow != null and shadow.material_override is ShaderMaterial, "material cel e sombra: " + id)
 	_check(is_equal_approx(duel.camera.fov, 50), "FOV da câmera")
 	while duel.stage == &"intro":
 		await physics_frame
@@ -34,6 +41,19 @@ func _run() -> void:
 		await physics_frame
 	Input.action_release(&"move_forward")
 	_check(duel.fight.player_position.distance_to(initial) > 0.4, "movimento via InputMap")
+	duel.fight.player_position = Vector3(0, 0, 1.5)
+	duel.fight.boss_position = Vector3.ZERO
+	duel.fight.boss_wait = 5.0
+	duel.fight.queue_action(&"light")
+	var hero_trail := duel.get_node("VfxManager/Trail_shinkai") as VfxTrail
+	var boss_trail := duel.get_node("VfxManager/Trail_cronos") as VfxTrail
+	var hero_traced := false
+	var sparks := false
+	for i in range(90):
+		await physics_frame
+		hero_traced = hero_traced or hero_trail.visible
+		sparks = sparks or not duel.vfx.find_children("Effect_light_hit_*", "", false, false).is_empty()
+	_check(hero_traced and sparks, "Shinkai: trilha da arma e faíscas de contato")
 	var data: Dictionary = session.read_data("data/tuning.json")
 	var setup: Dictionary = session.read_data("data/duel.json")
 	var attacks: Dictionary = session.read_data("data/cronos.json")
@@ -113,8 +133,11 @@ func _run() -> void:
 	duel.fight.boss_position = Vector3.ZERO
 	duel.fight.boss_yaw = 0
 	duel.fight._start_boss_attack(&"jab3")
+	var boss_traced := false
 	for i in range(110):
 		await physics_frame
+		boss_traced = boss_traced or boss_trail.visible
+	_check(boss_traced, "Cronos: trilha do membro em movimento")
 	_check(duel.stage == &"end" and session.last_result == &"defeat", "derrota encerra a sessão")
 	duel.hud.back.pressed.emit()
 	_check(session.route == &"menu", "volta ao menu")
