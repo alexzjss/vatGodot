@@ -12,7 +12,7 @@ using VAT.Runtime.VerticalSlice;
 
 namespace VAT.Editor
 {
-    public static class VatProjectBootstrap
+    public static partial class VatProjectBootstrap
     {
         private const string Root = "Assets/_Project";
         private const string SceneFolder = Root + "/Scenes";
@@ -116,6 +116,10 @@ namespace VAT.Editor
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
             runtime.Configure(campaignSeed, trioSeed, battlesSeed, director, rig, stageView, stage, arena,
                 heroes, enemy, enemyVisual, heroSpawn, enemySpawn);
+            var training = arena.AddComponent<TrainingSandboxUI>();
+            training.Configure(heroes.Select(hero => hero.Fighter).ToArray(), System.Array.Empty<TrainingSandboxUI.ImportedCharacter>(),
+                enemy, rig, enemySpawn, runtime);
+            runtime.SetTrainingPanel(training);
             arena.SetActive(false);
 
             var path = AssetDatabase.GenerateUniqueAssetPath($"{SceneFolder}/VerticalSlice.unity");
@@ -237,10 +241,10 @@ namespace VAT.Editor
             var body = skin.GetComponentsInChildren<Renderer>(true).FirstOrDefault(renderer => renderer.name == "body");
             if (body != null)
                 skin.transform.position += visual.up * (visual.position.y - body.bounds.min.y);
-            MikhailMotionBuilder.SetReadyPose(visual, bones);
             var weapon = bones.FirstOrDefault(bone => bone.name == "weapon");
             if (right != null && weapon != null && weapon.TryGetComponent<MeshFilter>(out var blade) && blade.sharedMesh != null)
                 MikhailMotionBuilder.MountWeapon(visual, right, weapon, out _);
+            MikhailMotionBuilder.SetReadyPose(visual, bones);
             MikhailMotionBuilder.MountSheath(visual, bones);
         }
 

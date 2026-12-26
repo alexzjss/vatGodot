@@ -37,6 +37,8 @@ namespace VAT.Runtime.Combat
         private float comboGrace;
         private bool comboCanContinue;
         private float silverUntil;
+        private bool trainingControls;
+        private bool allowMouseAttack;
         internal bool IsSilver => Time.time < silverUntil;
         private readonly float[] nextSkill = new float[5];
         private static readonly float[] SkillCooldowns = { 4, 3, 10, 8, 18 };
@@ -80,6 +82,14 @@ namespace VAT.Runtime.Combat
             opponent = target;
             cameraReference = view;
             readPlayerInput = playerControlled;
+        }
+
+        internal void ConfigureTrainingInput(FighterController target, Transform view, bool playerControlled, bool mouseAttack)
+        {
+            Configure(target, view, playerControlled);
+            if (!playerControlled && trainingControls) Combat.ReleaseGuard();
+            trainingControls = true;
+            allowMouseAttack = mouseAttack;
         }
 
         public void BindCombat(CombatStateMachine combat, ComboSystem combo)
@@ -245,6 +255,18 @@ namespace VAT.Runtime.Combat
             nextSkill[index] = Time.time + SkillCooldowns[index];
             BeginRecovery(recoverySeconds, damage: SkillDamage[index], clip: MikhailMotion.SkillNames[index]);
             return true;
+        }
+
+        internal void ClearSkillCooldowns() => System.Array.Clear(nextSkill, 0, nextSkill.Length);
+
+        internal float SkillCooldownLeft(int index) => Mathf.Max(0, nextSkill[index] - Time.time);
+
+        internal void ResetTrainingDummy(Vector3 position)
+        {
+            Combat.StartFight();
+            BindCombat(Combat, new ComboSystem());
+            tickCombat = true;
+            PlaceAt(position);
         }
 
         public bool TrySkill(SkillDataSO skill)
@@ -616,21 +638,37 @@ namespace VAT.Runtime.Combat
                 Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed)));
             SetSprint(keyboard.leftCtrlKey.isPressed);
 
-            if (keyboard.qKey.wasPressedThisFrame) Combat.TryStartGuard();
-            if (keyboard.qKey.wasReleasedThisFrame) Combat.ReleaseGuard();
-            if (keyboard.jKey.wasPressedThisFrame || Mouse.current?.leftButton.wasPressedThisFrame == true)
+            var mouse = Mouse.current;
+            if (trainingControls)
+            {
+                bool guard = keyboard.qKey.isPressed || keyboard.eKey.isPressed;
+                if (guard && Combat.IsFree) Combat.TryStartGuard();
+                if (!guard && Combat.State == CombatState.Guard) Combat.ReleaseGuard();
+                if (moveDirection.sqrMagnitude > .001f || guard) motion?.StopPreview();
+            }
+            else
+            {
+                if (keyboard.qKey.wasPressedThisFrame) Combat.TryStartGuard();
+                if (keyboard.qKey.wasReleasedThisFrame) Combat.ReleaseGuard();
+            }
+            if (keyboard.jKey.wasPressedThisFrame || ((!trainingControls || allowMouseAttack) &&
+                mouse?.leftButton.wasPressedThisFrame == true))
                 TryAttack(ComboInput.Light);
-            if (keyboard.kKey.wasPressedThisFrame) TryAttack(ComboInput.Heavy);
+            if (keyboard.kKey.wasPressedThisFrame ||
+                (trainingControls && allowMouseAttack && mouse?.rightButton.wasPressedThisFrame == true))
+                TryAttack(ComboInput.Heavy);
             if (keyboard.leftShiftKey.wasPressedThisFrame) TryDash();
             if (keyboard.spaceKey.wasPressedThisFrame)
             {
-                if (HasBasicMotion) TryJump();
+                if (HasBasicMotion || trainingControls) TryJump();
                 else TryDash(true);
             }
             if (keyboard.hKey.wasPressedThisFrame) Combat.TryDrinkFlask();
-            if (keyboard.eKey.wasPressedThisFrame && data != null && data.Skills?.Length > 0) TrySkill(data.Skills[0]);
-            for (int i = 0; i < SkillCount; i++)
-                if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) TryTechnique(i);
+            if (!trainingControls && keyboard.eKey.wasPressedThisFrame && data != null && data.Skills?.Length > 0)
+                TrySkill(data.Skills[0]);
+            if (!trainingControls || !HasMikhailSkills)
+                for (int i = 0; i < SkillCount; i++)
+                    if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) TryTechnique(i);
             if (keyboard.rKey.wasPressedThisFrame) TryUltimate();
             if (keyboard.fKey.wasPressedThisFrame) TryRise();
         }

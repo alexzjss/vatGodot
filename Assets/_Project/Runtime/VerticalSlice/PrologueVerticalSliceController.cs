@@ -33,6 +33,7 @@ namespace VAT.Runtime.VerticalSlice
         [SerializeField] private Transform enemyVisual;
         [SerializeField] private Transform heroStart;
         [SerializeField] private Transform enemyStart;
+        [SerializeField] private TrainingSandboxUI training;
 
         private PrologueSliceFlow flow;
         private HeroActor[] trio;
@@ -43,6 +44,20 @@ namespace VAT.Runtime.VerticalSlice
         private GUIStyle wrapped;
 
         private HeroActor Active => trio[flow.Party.ActiveIndex];
+        internal FighterController TrainingFighter => flow?.State == PrologueSliceState.BattleActive ? Active.Fighter : null;
+
+        public void SetTrainingPanel(TrainingSandboxUI panel) => training = panel;
+
+        internal bool TryTrainingSwap(FighterController fighter)
+        {
+            if (TrainingFighter == null) return false;
+            var old = Active.Fighter;
+            if (old == fighter) return true;
+            int index = Array.FindIndex(trio, hero => hero.Fighter == fighter);
+            if (index < 0 || !flow.Party.TrySwap(index)) return false;
+            ApplySwap(old);
+            return true;
+        }
 
         public void Configure(TextAsset campaign, TextAsset kits, TextAsset battles,
             DialogueStageDirector stageDirector, ArenaCameraRig camera, Transform stageView, GameObject stageRoot,
@@ -117,6 +132,12 @@ namespace VAT.Runtime.VerticalSlice
             if (flow.State != PrologueSliceState.BattleActive)
             {
                 StopArena();
+                return;
+            }
+
+            if (training != null && training.IsOpen)
+            {
+                guardHeld = false;
                 return;
             }
 
@@ -285,6 +306,7 @@ namespace VAT.Runtime.VerticalSlice
 
         private void OnGUI()
         {
+            if (training != null && training.IsOpen) return;
             if (flow == null && string.IsNullOrEmpty(error)) return;
             wrapped ??= new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 17 };
             if (flow == null)

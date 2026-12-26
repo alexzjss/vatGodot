@@ -43,6 +43,7 @@ namespace VAT.Runtime.Combat
         private Quaternion weaponGripRotation;
         private string current;
         private bool acting;
+        private bool previewing;
         private bool wasAirborne;
         private float settleUntil;
         private FighterController fighter;
@@ -72,6 +73,7 @@ namespace VAT.Runtime.Combat
 
         public float Act(string name)
         {
+            StopPreview();
             float duration = Duration(name);
             if (duration <= 0) return 0;
             ClearCannon();
@@ -93,6 +95,7 @@ namespace VAT.Runtime.Combat
 
         public void ReturnToMovement()
         {
+            StopPreview();
             acting = false;
             if (trail != null) trail.emitting = false;
             ClearWakaze();
@@ -116,6 +119,7 @@ namespace VAT.Runtime.Combat
 
         public void Move(Vector3 velocity, bool airborne, bool guarding, bool knockedDown)
         {
+            if (previewing) return;
             bool landed = wasAirborne && !airborne;
             wasAirborne = airborne;
             if (acting || guarding || knockedDown || airborne || Time.time < settleUntil || landed)
@@ -171,6 +175,33 @@ namespace VAT.Runtime.Combat
 
         private float Duration(string name) => player != null ? player.GetClip(name)?.length ?? 0 :
             durations.TryGetValue(name, out float duration) ? duration : 0;
+
+        internal bool Preview(string name)
+        {
+            if (acting || Duration(name) <= 0) return false;
+            previewing = true;
+            SetVisualDirection(Vector3.zero, true);
+            if (player == null && (name is "Idle" or "Walk" or "Run" or "Sprint"))
+            {
+                animator.SetFloat("Speed", name == "Walk" ? walk : name == "Run" ? run : name == "Sprint" ? sprint : 0);
+                animator.SetFloat("StrideRate", 1);
+                animator.Play("Base Layer.Locomotion", 0, 0);
+                current = name;
+            }
+            else
+            {
+                if (player != null) player[name].speed = 1;
+                Play(name, .04f);
+            }
+            return true;
+        }
+
+        internal void StopPreview()
+        {
+            if (!previewing) return;
+            previewing = false;
+            current = null;
+        }
 
         private void Play(string name, float fade)
         {
