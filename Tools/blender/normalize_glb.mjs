@@ -4,7 +4,7 @@ import { dequantize } from '@gltf-transform/functions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 
-const [source, destination] = process.argv.slice(2);
+const [source, destination, look] = process.argv.slice(2);
 if (!source || !destination) {
   throw new Error('Uso: node normalize_glb.mjs ENTRADA.glb SAÍDA.glb');
 }
@@ -21,6 +21,25 @@ for (const texture of root.listTextures()) {
   }
 }
 await document.transform(dequantize());
+if (look === '--web-look') {
+  for (const mesh of root.listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const materials = primitive.getAttribute('_MAT');
+      if (!materials || primitive.getAttribute('TEXCOORD_1') || primitive.getAttribute('TEXCOORD_2')) continue;
+      const count = materials.getCount();
+      const kinds = new Float32Array(count * 2);
+      for (let i = 0; i < count; i++) {
+        // In Blender/FBX, V = 1 - glTF V. V=1 is the VAT surface channel marker.
+        kinds.set([materials.getScalar(i), 0], i * 2);
+      }
+      const buffer = materials.getBuffer();
+      const uv = (name, array) => document.createAccessor(name, buffer).setType('VEC2').setArray(array);
+      if (!primitive.getAttribute('TEXCOORD_0'))
+        primitive.setAttribute('TEXCOORD_0', uv('Base UV', new Float32Array(count * 2)));
+      primitive.setAttribute('TEXCOORD_1', uv('VAT Surface', kinds));
+    }
+  }
+}
 for (const node of root.listNodes()) {
   const skin = node.getSkin(), mesh = node.getMesh();
   if (!skin || !mesh) continue;

@@ -1,10 +1,12 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using VAT.Core.Animation;
 
 namespace VAT.Runtime.Combat
 {
-    [RequireComponent(typeof(Animation), typeof(FighterController))]
+    [RequireComponent(typeof(FighterController))]
     public sealed class MikhailMotion : MonoBehaviour
     {
         public const string Hound = "Passo_do_Cão_de_Caça", Blade = "Lâmina_de_Vento",
@@ -13,9 +15,14 @@ namespace VAT.Runtime.Combat
         private const float CannonBeamDuration = .66f;
 
         [SerializeField] private Animation player;
+        [SerializeField] private Animator animator;
+        [SerializeField] private Transform visual;
+        [SerializeField] private bool hasSkills;
+        [SerializeField] private float walk = 1.8f, run = 4.8f, sprint = 7.3f;
         [SerializeField] private Transform weaponSocket;
         [SerializeField] private TrailRenderer trail;
         [SerializeField] private Transform leftHand;
+        [SerializeField] private Transform rightForearm;
         [SerializeField] private Transform leftFoot;
         [SerializeField] private Transform rightFoot;
         [SerializeField] private Transform rightHand;
@@ -31,45 +38,57 @@ namespace VAT.Runtime.Combat
         private LineRenderer[] cannonSparks;
         private LineRenderer beamHalo;
         private LineRenderer beamCore;
-        private Transform weaponGrip;
+        private bool carryingWeapon;
         private Vector3 weaponGripPosition;
         private Quaternion weaponGripRotation;
         private string current;
         private bool acting;
+        private bool wasAirborne;
+        private float settleUntil;
         private FighterController fighter;
+        private readonly Dictionary<string, float> durations = new();
+        public bool HasSkills => hasSkills;
+        public bool IsLanding => !acting && current == "Land" && Time.time < settleUntil;
 
-        public void Configure(Animation animationPlayer, Transform socket, TrailRenderer bladeTrail)
+        public void Configure(Animation animationPlayer, Animator controller, Transform modelPivot,
+            Transform socket, TrailRenderer bladeTrail, bool useSkills, float walkSpeed, float runSpeed, float sprintSpeed)
         {
             player = animationPlayer;
+            animator = controller;
+            visual = modelPivot;
             weaponSocket = socket;
             trail = bladeTrail;
+            hasSkills = useSkills;
+            (walk, run, sprint) = (walkSpeed, runSpeed, sprintSpeed);
         }
 
-        private void Awake() => fighter = GetComponent<FighterController>();
+        private void Awake()
+        {
+            fighter = GetComponent<FighterController>();
+            if (player == null && animator != null)
+                foreach (var clip in animator.runtimeAnimatorController.animationClips)
+                    durations[clip.name] = clip.length;
+        }
 
         public float Act(string name)
         {
-            var clip = player.GetClip(name);
-            if (clip == null || clip.length <= 0) return 0;
+            float duration = Duration(name);
+            if (duration <= 0) return 0;
             ClearCannon();
-            current = name;
+            Play(name, .055f);
             acting = true;
             if (name == Cannon && weaponCarry != null)
             {
-                weaponGrip = weaponSocket.parent;
+                carryingWeapon = true;
                 weaponGripPosition = weaponSocket.localPosition;
                 weaponGripRotation = weaponSocket.localRotation;
-                weaponSocket.SetParent(weaponCarry, false);
-                weaponSocket.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
             if (trail != null)
             {
                 trail.Clear();
                 trail.emitting = name.StartsWith("Attack_", StringComparison.Ordinal) || name == Blade;
             }
-            player[name].time = 0;
-            player.CrossFade(name, .055f);
-            return clip.length;
+            return duration;
         }
 
         public void ReturnToMovement()
@@ -80,14 +99,99 @@ namespace VAT.Runtime.Combat
             ClearCannon();
         }
 
-        public void Move(float speed, bool airborne)
+        internal void BeginProceduralTechnique()
         {
+            ReturnToMovement();
+            SetVisualDirection(Vector3.zero, true);
+        }
+
+        public float BeginJump()
+        {
+            float startup = Duration("Jump_Start");
+            settleUntil = Time.time + startup;
+            SetVisualDirection(Vector3.zero, true);
+            Play("Jump_Start", .045f);
+            return startup;
+        }
+
+        public void Move(Vector3 velocity, bool airborne, bool guarding, bool knockedDown)
+        {
+            bool landed = wasAirborne && !airborne;
+            wasAirborne = airborne;
+            if (acting || guarding || knockedDown || airborne || Time.time < settleUntil || landed)
+                SetVisualDirection(Vector3.zero, acting);
             if (acting) return;
-            string next = airborne ? "Jump" : speed > 4.2f ? "Run" : speed > .12f ? "Walk" : "Idle";
-            if (current == next && player.IsPlaying(next)) return;
-            current = next;
-            player[next].time = 0;
-            player.CrossFade(next, .11f);
+            if (knockedDown)
+            {
+                if (current != "Knockdown") Play("Knockdown", .055f);
+                return;
+            }
+            if (guarding)
+            {
+                if (current != "Guard_Loop") Play("Guard_Loop", .075f);
+                return;
+            }
+            if (airborne)
+            {
+                if (current != "Jump_Air") Play("Jump_Air", .065f);
+                return;
+            }
+            if (landed)
+            {
+                Play("Land", .045f);
+                settleUntil = Time.time + Duration("Land");
+                return;
+            }
+            if (Time.time < settleUntil) return;
+
+            float speed = velocity.magnitude;
+            float gait = speed < .12f ? 0 : speed < (walk + run) / 2 ? walk : speed < (run + sprint) / 2 ? run : sprint;
+            string next = gait == 0 ? "Idle" : gait == walk ? "Walk" : gait == run ? "Run" : "Sprint";
+            SetVisualDirection(gait == 0 ? Vector3.zero : velocity);
+            if (player != null)
+            {
+                if (Duration(next) <= 0) return;
+                float phase = current is "Walk" or "Run" or "Sprint" ? player[current].normalizedTime % 1 : 0;
+                if (current != next || !player.IsPlaying(next))
+                {
+                    Play(next, .09f);
+                    player[next].normalizedTime = phase;
+                }
+                player[next].speed = gait == 0 ? 1 : speed / gait;
+            }
+            else if (animator != null)
+            {
+                animator.SetFloat("Speed", gait);
+                animator.SetFloat("StrideRate", gait == 0 ? 1 : speed / gait);
+                if (current is not ("Idle" or "Walk" or "Run" or "Sprint"))
+                    animator.CrossFadeInFixedTime("Base Layer.Locomotion", .09f, 0, 0);
+                current = next;
+            }
+        }
+
+        private float Duration(string name) => player != null ? player.GetClip(name)?.length ?? 0 :
+            durations.TryGetValue(name, out float duration) ? duration : 0;
+
+        private void Play(string name, float fade)
+        {
+            if (Duration(name) <= 0) return;
+            current = name;
+            if (player != null)
+            {
+                player[name].time = 0;
+                player.CrossFade(name, fade);
+            }
+            else if (animator != null)
+                animator.CrossFadeInFixedTime("Base Layer." + name, fade, 0, 0);
+        }
+
+        private void SetVisualDirection(Vector3 direction, bool snap = false)
+        {
+            if (visual == null) return;
+            var facing = direction.sqrMagnitude > .001f
+                ? Quaternion.Inverse(transform.rotation) * Quaternion.LookRotation(direction) : Quaternion.identity;
+            visual.localRotation = snap ? facing :
+                Quaternion.Slerp(visual.localRotation, facing, 1 - Mathf.Exp(-24 * Time.deltaTime));
         }
 
         public void OnMikhailImpact(string name)
@@ -101,9 +205,10 @@ namespace VAT.Runtime.Combat
             if (acting && current == name) fighter.MoveMikhailForSkill(name);
         }
 
-        public void SetSkillBones(Transform palm, Transform footL, Transform footR)
+        public void SetRigBones(Transform palm, Transform forearm, Transform footL, Transform footR)
         {
             leftHand = palm;
+            rightForearm = forearm;
             leftFoot = footL;
             rightFoot = footR;
         }
@@ -125,12 +230,29 @@ namespace VAT.Runtime.Combat
         {
             if (acting && current == Cannon && rightHand != null)
                 UpdateCannon(player[Cannon]);
+            if (carryingWeapon)
+                weaponSocket.SetPositionAndRotation(weaponCarry.position, weaponCarry.rotation);
             if (trail == null) return;
             if (acting && current == Wakaze && player[Wakaze].time < .31f && trail.sharedMaterial != null)
                 ChargeWakaze(player[Wakaze].time / .31f);
+            if (rightForearm != null && !carryingWeapon &&
+                (!hasSkills || (current != Wakaze && Array.IndexOf(SkillNames, current) < 0)))
+                KeepBladeAhead(weaponSocket, rightForearm);
             previousTip = trail.transform.position;
             hasPreviousTip = true;
-            if (trail.sharedMaterial != null) UpdateSilver();
+            if (hasSkills && trail.sharedMaterial != null) UpdateSilver();
+        }
+
+        public static void KeepBladeAhead(Transform socket, Transform forearm)
+        {
+            var arm = (socket.position - forearm.position).normalized;
+            float back = -Mathf.Sin(HumanoidJointLimits.GripBack * Mathf.Deg2Rad);
+            float alignment = Vector3.Dot(socket.up, arm);
+            if (alignment >= back) return;
+            var across = Vector3.ProjectOnPlane(socket.up, arm).normalized;
+            if (across.sqrMagnitude < .001f) across = Vector3.ProjectOnPlane(socket.forward, arm).normalized;
+            var blade = across * Mathf.Sqrt(1 - back * back) + arm * back;
+            socket.rotation = Quaternion.FromToRotation(socket.up, blade) * socket.rotation;
         }
 
         public void EmitTakeoff(Vector3 direction)
@@ -292,10 +414,9 @@ namespace VAT.Runtime.Combat
             if (beamHalo != null) Destroy(beamHalo.gameObject);
             if (beamCore != null) Destroy(beamCore.gameObject);
             beamHalo = beamCore = null;
-            if (weaponGrip == null) return;
-            weaponSocket.SetParent(weaponGrip, false);
+            if (!carryingWeapon) return;
             weaponSocket.SetLocalPositionAndRotation(weaponGripPosition, weaponGripRotation);
-            weaponGrip = null;
+            carryingWeapon = false;
         }
 
         private IEnumerator SeedTornado(Vector3 hand, Vector3 ground, float damage)
@@ -415,6 +536,8 @@ namespace VAT.Runtime.Combat
         {
             current = null;
             hasPreviousTip = false;
+            wasAirborne = false;
+            settleUntil = 0;
             ReturnToMovement();
         }
     }

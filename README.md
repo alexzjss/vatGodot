@@ -7,7 +7,7 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 1. Instale o editor **6000.0.32f1** pelo [Unity Hub](https://unity.com/download). No Hub, em **Projects → Add → Add project from disk**, selecione a raiz deste repositório (a pasta que contém `Assets`, `Packages` e `ProjectSettings`).
 2. Abra o projeto e aguarde a importação. O pipeline padrão em **Project Settings → Graphics** é `Assets/_Project/URP.asset`, com o **Universal Renderer** em modo **Forward**.
 3. Em **Edit → Project Settings → Player → Active Input Handling**, selecione **Input System Package (New)**. Reinicie o editor se solicitado. O UGUI 2.0 inclui TextMesh Pro; se for usá-lo, importe os recursos essenciais em **Window → TextMeshPro → Import TMP Essential Resources**.
-4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio usa os FBXs próprios; Ômega, os NPCs e a cenografia ainda são provisórios.
+4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio e Ômega usam os modelos originais importados; os NPCs e a geometria da cenografia ainda são provisórios.
 
 | Ação | Teclado / mouse | Controle (nomes Xbox) |
 |---|---|---|
@@ -25,7 +25,8 @@ Para ligar um Animator no mesmo objeto do `FighterController`, configure `Combat
 
 ## Materiais
 
-- `VAT/AnimeCelLit`: duas ou três faixas com limiares, suavidade e tintas de sombra ajustáveis. A cor usa a luz direcional principal e o ambiente das sondas. Use o contorno apenas em malhas fechadas com normais suavizadas; a espessura é em unidades do mundo.
+- `VAT/AnimeCelLit`: shader anime URP com sombra quente em duas ou três faixas, modo suave para o rosto, recorte de luz quente/frio, brilho de cabelo e contorno de nanquim. A espessura do contorno é em unidades do mundo com compensação limitada por distância. Nas faces com atlas, o recorte alfa fica ativo e o contorno fica desativado.
+- `Settings/VAT_AnimeVolumeProfile.asset`: perfil global da cena gerada, com ACES, Bloom para acentos HDR e gradação discreta. Piso, rochas e cenografia usam URP Lit com mapas CC0 de cor, normal e oclusão e com brilho baixo.
 - `VAT/Anime VFX Trail`: atribua a um Trail Renderer ou à malha de um golpe. UV.x percorre o traço, UV.y vai de uma borda à outra. Use **Additive** para energia ou **Alpha** para tinta; a textura modula cor e opacidade.
 
 ## Testes do Core
@@ -35,6 +36,8 @@ Instale o **SDK .NET 8** e execute na raiz. Os testes xUnit rodam sem o Editor U
 ```sh
 dotnet test Tests/VAT.Core.Tests/VAT.Core.Tests.csproj
 ```
+
+A verificação estática do visual usa o SDK .NET 8, Python 3 e PyYAML: `python3 Tools/validate_anime_visual.py`. Para compilar as variantes do shader e conferir o resultado renderizado, abra a cena no Unity.
 
 ## Pipeline gratuito
 
@@ -49,7 +52,7 @@ blender --background --factory-startup --python-exit-code 1 \
   ../vatBattles/fighters/shinkai/model.glb AssetDownloads/models/shinkai.fbx
 ```
 
-Use **Blender 3.0.1 ou compatível**. O **Node.js 22+** é necessário somente para GLBs compactados como os de `vatBattles`: a etapa converte meshopt, atributos quantizados e WebP antes de importar. No Ubuntu 22.04, o Blender instalado via APT também precisa do pacote `python3-numpy` para importar glTF. O conversor aplica rotação e escala em malhas estáticas e preserva os transforms de hierarquias animadas. Confira escala, normais, skin e clipes no Unity antes de aprovar o FBX em `Assets/_Project/Art/Models/`.
+Use **Blender 3.0.1 ou compatível**. O **Node.js 22+** é necessário para GLBs compactados e para o modo `--web-model`: a etapa converte meshopt, atributos quantizados e WebP antes de importar. No Ubuntu 22.04, o Blender instalado via APT também precisa do pacote `python3-numpy` para importar glTF. O conversor aplica rotação e escala em malhas estáticas e preserva os transforms de hierarquias animadas. Confira escala, normais, skin e clipes no Unity antes de aprovar o FBX em `Assets/_Project/Art/Models/`.
 
 ### Modelos originais do jogo web
 
@@ -61,9 +64,9 @@ python3 Tools/blender/import_web_models.py ../vatBattles/fighters
 
 As cores de vértice, UVs, atlas embutidos, pesos e formas faciais são dados dos modelos; os painéis de tecido mantêm a cor externa declarada no GLB. Na conversão, o Blender descarta triângulos sobrepostos com os mesmos índices e oito máscaras faciais que já eram um único ponto no original, sem superfície visível. O FBX não carrega o shader cel do navegador, os mapas externos de pregas, a simulação de tecido nem as animações feitas em código. Algumas variantes do jogo antigo reaproveitam outro modelo ou montam o corpo em JavaScript em vez de usar um GLB próprio; elas não ganham um FBX novo nesta conversão. Os trajes e os FBXs do elenco ficam disponíveis para integração sem substituir os assets já ligados às cenas.
 
-O importador Unity aplica `VAT/AnimeCelLit` aos materiais internos dos FBXs dessa pasta e habilita as cores de vértice nas malhas pintadas. O atlas facial usa recorte alfa e os tecidos sem pintura de vértice usam a cor do material, sem multiplicação.
+O importador Unity aplica `VAT/AnimeCelLit` aos materiais internos dos FBXs dessa pasta e habilita as cores de vértice nas malhas pintadas. Os FBXs de Mikhail, Shinkai, Thomas e Ômega também guardam em UV1 os IDs originais de superfície (cabelo, pele, metal, olhos, emissivos e tecido/couro), porque o FBX agrupa essas regiões em uma mesma malha. Essa UV não altera o atlas facial nem a geometria. O atlas usa recorte alfa e os tecidos sem pintura de vértice usam a cor do material, sem multiplicação.
 
-Reexecute **VAT → Bootstrap Vertical Slice Scene** para gerar os kits do trio. O bootstrap gera 17 clipes de Mikhail a partir de `Art/Animations/MikhailMotion.txt`, com eventos de movimento e impacto, e configura as poses procedurais de Shinkai e Thomas. Mikhail também pula com **Espaço** e dá dash com **Shift**.
+Reexecute **VAT → Bootstrap Vertical Slice Scene** para gerar os kits do trio. O bootstrap usa `Art/Animations/MikhailMotion.txt` para as animações básicas dos três heróis e as técnicas de Mikhail, e configura as poses procedurais das técnicas de Shinkai e Thomas. Os três pulam com **Espaço**, dão dash com **Shift** e correm com **Ctrl**.
 
 | Herói | Habilidades, na ordem das teclas numéricas | Supremo — R / RT |
 |---|---|---|

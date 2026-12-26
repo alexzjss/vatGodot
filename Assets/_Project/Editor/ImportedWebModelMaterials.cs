@@ -11,7 +11,9 @@ namespace VAT.Editor
         private const string Models = "Assets/_Project/Art/Models/ImportedFromWeb/";
         private const string ShaderPath = "Assets/_Project/Shaders/VAT_AnimeCelLit.shader";
 
-        public override uint GetVersion() => 2;
+        private enum Surface { Cloth = 0, Skin = 1, Hair = 3, Metal = 4, Emissive = 7, Iris = 9, Leather = 17 }
+
+        public override uint GetVersion() => 3;
 
         private void OnPostprocessModel(GameObject model)
         {
@@ -20,45 +22,53 @@ namespace VAT.Editor
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
             if (shader == null) return;
 
-            var slots = new List<(Renderer Renderer, Material[] Materials, bool Painted, bool Face)>();
-            var usage = new Dictionary<Material, int>();
+            bool omega = assetPath.StartsWith(Models + "omega/", StringComparison.Ordinal);
+            var slots = new List<(Renderer Renderer, Material[] Materials, Look?[] Looks)>();
+            var usage = new Dictionary<Material, HashSet<Look>>();
             foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
             {
                 var mesh = renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh
                     : renderer.GetComponent<MeshFilter>()?.sharedMesh;
                 if (mesh == null) continue;
                 var materials = renderer.sharedMaterials;
+                var looks = new Look?[materials.Length];
                 bool painted = mesh.HasVertexAttribute(VertexAttribute.Color);
-                bool face = renderer.name == "face";
-                foreach (var material in materials)
+                bool hasSurfaceIds = painted && mesh.HasVertexAttribute(VertexAttribute.TexCoord1) &&
+                    (renderer.name == "body" || renderer.name == "face" ||
+                     renderer.name == "weapon" || renderer.name == "sheath");
+                for (int i = 0; i < materials.Length; i++)
                 {
+                    var material = materials[i];
                     if (material == null) continue;
                     var materialPath = AssetDatabase.GetAssetPath(material);
                     if (!string.IsNullOrEmpty(materialPath) && materialPath != assetPath) continue;
-                    int mode = face && material.mainTexture != null ? 4 : painted ? 1 : 2;
-                    usage.TryGetValue(material, out var flags);
-                    usage[material] = flags | mode;
+                    bool face = string.Equals(renderer.name, "face", StringComparison.OrdinalIgnoreCase);
+                    bool atlas = face && material.mainTexture != null;
+                    var look = new Look(Classify(renderer.name, material.name), painted && !atlas, face, atlas, hasSurfaceIds);
+                    looks[i] = look;
+                    if (!usage.TryGetValue(material, out var presets))
+                        usage.Add(material, presets = new HashSet<Look>());
+                    presets.Add(look);
                 }
-                slots.Add((renderer, materials, painted, face));
+                slots.Add((renderer, materials, looks));
             }
 
-            var variants = new Dictionary<(Material Source, int Mode), Material>();
+            var variants = new Dictionary<(Material Source, Look Preset), Material>();
             int variantIndex = 0;
             foreach (var pair in usage)
             {
                 var source = pair.Key;
-                if (pair.Value == 1 || pair.Value == 2 || pair.Value == 4)
-                    Configure(source, shader, pair.Value);
-                else
+                foreach (var look in pair.Value)
                 {
-                    for (int mode = 1; mode <= 4; mode *= 2)
+                    if (pair.Value.Count == 1)
                     {
-                        if ((pair.Value & mode) == 0) continue;
-                        var variant = new Material(source) { name = source.name + " (VAT " + mode + ")" };
-                        Configure(variant, shader, mode);
-                        context.AddObjectToAsset("VAT Material " + variantIndex++, variant);
-                        variants.Add((source, mode), variant);
+                        Configure(source, shader, look, omega);
+                        continue;
                     }
+                    var variant = new Material(source) { name = source.name + " (VAT " + look.Kind + ")" };
+                    Configure(variant, shader, look, omega);
+                    context.AddObjectToAsset("VAT Material " + variantIndex++, variant);
+                    variants.Add((source, look), variant);
                 }
             }
 
@@ -66,23 +76,53 @@ namespace VAT.Editor
             {
                 for (int i = 0; i < slot.Materials.Length; i++)
                 {
-                    var material = slot.Materials[i];
-                    int mode = slot.Face && material != null && material.mainTexture != null ? 4 : slot.Painted ? 1 : 2;
-                    if (material != null && variants.TryGetValue((material, mode), out var variant))
+                    if (slot.Looks[i] is Look look && variants.TryGetValue((slot.Materials[i], look), out var variant))
                         slot.Materials[i] = variant;
                 }
                 slot.Renderer.sharedMaterials = slot.Materials;
             }
         }
 
-        private static void Configure(Material material, Shader shader, int mode)
+        private static Surface Classify(string renderer, string material)
+        {
+            var names = (renderer + " " + material).ToLowerInvariant();
+            if (names.Contains("emissive") || names.Contains("glow")) return Surface.Emissive;
+            if (names.Contains("iris") || names.Contains("eye")) return Surface.Iris;
+            if (names.Contains("hair")) return Surface.Hair;
+            if (names.Contains("face") || names.Contains("skin")) return Surface.Skin;
+            if (names.Contains("weapon") || names.Contains("metal") || names.Contains("blade")) return Surface.Metal;
+            if (names.Contains("leather")) return Surface.Leather;
+            return Surface.Cloth;
+        }
+
+        private readonly struct Look : IEquatable<Look>
+        {
+            public readonly Surface Kind;
+            public readonly bool Painted, Face, Atlas, SurfaceIds;
+
+            public Look(Surface kind, bool painted, bool face, bool atlas, bool surfaceIds)
+            {
+                Kind = kind;
+                Painted = painted;
+                Face = face;
+                Atlas = atlas;
+                SurfaceIds = surfaceIds;
+            }
+
+            public bool Equals(Look other) => Kind == other.Kind && Painted == other.Painted &&
+                Face == other.Face && Atlas == other.Atlas && SurfaceIds == other.SurfaceIds;
+            public override bool Equals(object obj) => obj is Look other && Equals(other);
+            public override int GetHashCode() => HashCode.Combine(Kind, Painted, Face, Atlas, SurfaceIds);
+        }
+
+        private static void Configure(Material material, Shader shader, Look look, bool omega)
         {
             var atlas = material.mainTexture;
             var color = material.color;
             var scale = material.mainTextureScale;
             var offset = material.mainTextureOffset;
             var renderType = material.GetTag("RenderType", false);
-            bool cutout = mode == 4 || renderType == "TransparentCutout" || renderType == "Transparent" ||
+            bool cutout = look.Atlas || renderType == "TransparentCutout" || renderType == "Transparent" ||
                 material.IsKeywordEnabled("_ALPHATEST_ON") ||
                 (material.HasProperty("_AlphaClip") && material.GetFloat("_AlphaClip") > .5f) ||
                 (material.HasProperty("_Surface") && material.GetFloat("_Surface") > .5f);
@@ -91,10 +131,20 @@ namespace VAT.Editor
             material.mainTexture = atlas;
             material.mainTextureScale = scale;
             material.mainTextureOffset = offset;
-            material.color = mode == 4 || (mode == 1 && atlas == null) ? Color.white : color;
-            material.SetFloat("_UseVertexColor", mode == 1 ? 1 : 0);
+            material.color = look.Atlas || (look.Painted && atlas == null) ? Color.white : color;
+            material.SetFloat("_UseVertexColor", look.Painted ? 1 : 0);
             material.SetFloat("_AlphaClip", cutout ? 1 : 0);
             material.SetFloat("_Cutoff", Mathf.Clamp(cutoff, .01f, 1));
+            material.SetFloat("_UseSurfaceIds", look.SurfaceIds ? 1 : 0);
+            material.SetFloat("_SurfaceStyle", (float)look.Kind);
+            material.SetFloat("_FaceMode", look.Face ? 1 : 0);
+            material.SetFloat("_HairSpecularEnabled", look.Kind == Surface.Hair || look.SurfaceIds ? 1 : 0);
+            material.SetFloat("_EmissionStrength", omega ? 4.2f : look.Kind == Surface.Emissive ? 3.4f : .20f);
+            material.SetFloat("_OutlineEnabled", look.Face ? 0 : 1);
+            material.SetFloat("_OutlineWidth", look.Kind == Surface.Metal ? .0019f : .0038f);
+            material.SetFloat("_OutlineMinDistance", 2f);
+            material.SetFloat("_OutlineMaxDistance", 10f);
+            material.SetFloat("_OutlineDistanceScale", .12f);
             material.SetOverrideTag("RenderType", cutout ? "TransparentCutout" : "Opaque");
             material.renderQueue = cutout ? (int)RenderQueue.AlphaTest : (int)RenderQueue.Geometry;
         }
