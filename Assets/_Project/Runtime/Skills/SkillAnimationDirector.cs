@@ -1,14 +1,39 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
 using VAT.Core.Skills;
 
 namespace VAT.Runtime.Skills
 {
+    [Serializable]
+    public sealed class SkillClipBinding
+    {
+        [SerializeField] private string skillId;
+        [SerializeField] private AnimationClip clip;
+        [SerializeField] private TimelineAsset timeline;
+
+        public SkillClipBinding(string id, AnimationClip animationClip, TimelineAsset timelineAsset)
+        {
+            skillId = id;
+            clip = animationClip;
+            timeline = timelineAsset;
+        }
+
+        public string SkillId => skillId;
+        public AnimationClip Clip => clip;
+        public TimelineAsset Timeline => timeline;
+    }
+
     [DisallowMultipleComponent]
     public sealed class SkillAnimationDirector : MonoBehaviour
     {
         [SerializeField] private SkillCharacterId character;
         [SerializeField] private Animator animator;
+        [SerializeField] private PlayableDirector timelinePlayer;
+        [SerializeField] private List<SkillClipBinding> clipBindings = new();
         [SerializeField] private CharacterController controller;
         [SerializeField] private Transform weaponPivot;
 
@@ -26,6 +51,24 @@ namespace VAT.Runtime.Skills
         private float hitStopRemaining;
         private float cameraRemaining;
         private bool ownsFreeze;
+        private PlayableGraph clipGraph;
+        private AnimationClipPlayable clipPlayable;
+        private double clipLength;
+        private bool playingTimeline;
+        private bool savedApplyRootMotion;
+        private AnimatorCullingMode savedCulling;
+
+        public void ConfigureOwner(SkillCharacterId owner) => character = owner;
+
+        public void ConfigureClips(Animator target, PlayableDirector player,
+            IEnumerable<SkillClipBinding> bindings)
+        {
+            animator = target;
+            timelinePlayer = player;
+            clipBindings = new List<SkillClipBinding>(bindings);
+        }
+
+        public SkillCharacterId Character => character;
 
         public SkillAnimationSpec Current { get; private set; }
         public float ElapsedSeconds { get; private set; }
@@ -44,12 +87,10 @@ namespace VAT.Runtime.Skills
 
         public bool TryPlay(string id)
         {
-            if (!isActiveAndEnabled || Current != null || !SkillCatalog.TryGetById(id, out var spec)) return false;
-            var allowed = false;
-            foreach (var owner in spec.Characters) allowed |= owner == character;
-            if (!allowed) return false;
+            if (!CanPlay(id) || !SkillCatalog.TryGetById(id, out var spec)) return false;
 
-            if (animator != null && animator.isHuman && animator.avatar != null && animator.avatar.isValid)
+            if (animator != null && animator.isHuman && animator.avatar != null && animator.avatar.isValid &&
+                !StartBoundPlayback(id))
             {
                 poseHandler = new HumanPoseHandler(animator.avatar, animator.transform);
                 poseHandler.GetHumanPose(ref restPose);
@@ -65,8 +106,60 @@ namespace VAT.Runtime.Skills
             nextEvent = 0;
             sequence++;
             Current = spec;
+            SamplePlayback();
             PhaseChanged?.Invoke(spec.Phases[0]);
             return true;
+        }
+
+        public bool CanPlay(string id) => Current == null && SupportsSkill(id);
+
+        public bool SupportsSkill(string id)
+        {
+            if (!isActiveAndEnabled || !SkillCatalog.TryGetById(id, out var spec)) return false;
+            foreach (var owner in spec.Characters)
+                if (owner == character) return true;
+            return false;
+        }
+
+        private bool StartBoundPlayback(string id)
+        {
+            var binding = clipBindings.Find(entry => entry != null && entry.SkillId == id);
+            var track = FindHumanoidTrack(binding?.Timeline);
+            playingTimeline = timelinePlayer != null && track != null;
+            if (!playingTimeline && (binding?.Clip == null || !binding.Clip.humanMotion)) return false;
+
+            savedApplyRootMotion = animator.applyRootMotion;
+            savedCulling = animator.cullingMode;
+            // The catalog moves the fighter. The animation supplies the pose only.
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            if (playingTimeline)
+            {
+                timelinePlayer.playableAsset = binding.Timeline;
+                timelinePlayer.SetGenericBinding(track, animator);
+                timelinePlayer.timeUpdateMode = DirectorUpdateMode.Manual;
+                timelinePlayer.extrapolationMode = DirectorWrapMode.Hold;
+                timelinePlayer.Play();
+            }
+            else
+            {
+                clipLength = binding.Clip.length;
+                clipGraph = PlayableGraph.Create("VAT Skill");
+                clipGraph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                clipPlayable = AnimationClipPlayable.Create(clipGraph, binding.Clip);
+                clipPlayable.SetSpeed(0);
+                AnimationPlayableOutput.Create(clipGraph, "Humanoid", animator).SetSourcePlayable(clipPlayable);
+                clipGraph.Play();
+            }
+            return true;
+        }
+
+        private static AnimationTrack FindHumanoidTrack(TimelineAsset timeline)
+        {
+            if (timeline == null) return null;
+            foreach (var track in timeline.GetOutputTracks())
+                if (track is AnimationTrack animation && animation.name == "Humanoid") return animation;
+            return null;
         }
 
         public bool CanCancel(bool intoSkill)
@@ -81,6 +174,11 @@ namespace VAT.Runtime.Skills
             if (!CanCancel(intoSkill)) return false;
             EndPlayback(true);
             return true;
+        }
+
+        public void Interrupt()
+        {
+            if (Current != null) EndPlayback(true);
         }
 
         public bool SkipCinematic()
@@ -130,7 +228,22 @@ namespace VAT.Runtime.Skills
 
         private void LateUpdate()
         {
-            if (Current == null) return;
+            if (Current != null && poseHandler != null) SamplePlayback();
+        }
+
+        private void SamplePlayback()
+        {
+            if (playingTimeline)
+            {
+                timelinePlayer.time = ElapsedSeconds;
+                timelinePlayer.Evaluate();
+            }
+            else if (clipGraph.IsValid())
+            {
+                clipPlayable.SetTime(clipLength * ElapsedSeconds / Current.TotalDurationSeconds);
+                clipGraph.Evaluate(0);
+            }
+            if (poseHandler == null && weaponPivot == null) return;
             var pose = Current.Keyframes.Sample(ElapsedSeconds / Current.TotalDurationSeconds);
             if (poseHandler != null)
             {
@@ -166,6 +279,7 @@ namespace VAT.Runtime.Skills
                     controller.Move(step);
             }
 
+            SamplePlayback();
             if (CurrentPhase != oldPhase) PhaseChanged?.Invoke(CurrentPhase);
         }
 
@@ -201,6 +315,21 @@ namespace VAT.Runtime.Skills
             var hadCinematic = cameraRemaining > 0;
             Current = null;
             ReleaseFreeze();
+            if (playingTimeline || clipGraph.IsValid())
+            {
+                if (playingTimeline)
+                {
+                    timelinePlayer.Stop();
+                    var track = FindHumanoidTrack(timelinePlayer.playableAsset as TimelineAsset);
+                    if (track != null) timelinePlayer.ClearGenericBinding(track);
+                    timelinePlayer.playableAsset = null;
+                    playingTimeline = false;
+                }
+                else clipGraph.Destroy();
+                animator.applyRootMotion = savedApplyRootMotion;
+                animator.cullingMode = savedCulling;
+                animator.Rebind();
+            }
             if (poseHandler != null)
             {
                 poseHandler.SetHumanPose(ref restPose);
@@ -214,7 +343,7 @@ namespace VAT.Runtime.Skills
 
         private void OnDisable()
         {
-            if (Current != null) EndPlayback(true);
+            Interrupt();
         }
     }
 }

@@ -4,8 +4,10 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using VAT.Core.Skills;
 using VAT.Core.Story;
 using VAT.Runtime.Combat;
+using VAT.Runtime.Skills;
 using VAT.Runtime.Story;
 using VAT.Runtime.VerticalSlice;
 
@@ -36,6 +38,7 @@ namespace VAT.Editor
             }
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            SkillAnimationAssetGenerator.Generate();
             if (!AssetDatabase.IsValidFolder(SceneFolder)) AssetDatabase.CreateFolder(Root, "Scenes");
             var prologues = LoreSeedLoader.LoadCampaignJson(campaignSeed.text).Acts.Single(act => act.Id == "prologos");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -98,6 +101,12 @@ namespace VAT.Editor
             lens.fieldOfView = 54;
             lens.farClipPlane = 38;
             view.AddComponent<AudioListener>();
+            var closeUp = new GameObject("Câmera cinematográfica das habilidades").AddComponent<Camera>();
+            closeUp.CopyFrom(lens);
+            closeUp.depth = lens.depth + 1;
+            closeUp.enabled = false;
+            foreach (var hero in heroes)
+                hero.Fighter.GetComponent<SkillVfxTimelineBridge>().ConfigureCinematic(closeUp, RenderSettings.sun);
             var rig = view.AddComponent<ArenaCameraRig>();
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
             runtime.Configure(campaignSeed, trioSeed, battlesSeed, director, rig, stageView, stage, arena,
@@ -156,6 +165,10 @@ namespace VAT.Editor
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
             var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+            var director = fighter.gameObject.AddComponent<SkillAnimationDirector>();
+            director.ConfigureOwner(Enum.Parse<SkillCharacterId>(name));
+            SkillAnimationAssetGenerator.BindDirector(director);
+            fighter.gameObject.AddComponent<SkillVfxTimelineBridge>();
             foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
             {
                 var palette = renderer.sharedMaterials.Select(source =>

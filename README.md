@@ -16,6 +16,7 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 | Golpes leve / pesado | J ou clique esquerdo / K | X / Y |
 | Guarda / aparo | Q | LB |
 | Trocar de herói | Tab | RB |
+| Selecionar / usar habilidade | C / E | → no direcional / B |
 | Supremo / frasco / levantar | R / H / F | RT / ↑ no direcional / A |
 | Desistir com o trio caído / tentar novamente após derrota | Enter / Enter | Select / A |
 
@@ -42,23 +43,26 @@ O catálogo reúne 56 técnicas de Shinkai, Thomas, Mikhail e Kaiser. As quatro 
 compartilhadas têm um único ID cada. Os nomes de forma no catálogo identificam as
 técnicas disponíveis naquela forma (não são comandos de transformação).
 
-- **Cena:** adicione `SkillAnimationDirector` ao ator e indique o personagem, seu
-  Animator Humanoid, o CharacterController (opcional) e o pivô da arma (opcional).
-  Chame `TryPlay(id)`; `TryCancel(intoSkill)` respeita a janela do catálogo.
-  O diretor executa pose, deslocamento, fases, hit-stop e eventos. Controle de
-  custos, aplicação de dano e regras de equipe ficam a cargo do chamador.
+- **Cena:** o bootstrap vincula `SkillAnimationDirector` e `SkillVfxTimelineBridge`
+  a cada herói do trio. `FighterController` usa energia ou a barra de supremo e
+  aplica dano nos eventos de impacto. A regra de sincronização entre aliados
+  não é implementada pela reprodução do clipe individual.
+- **Reprodução:** o diretor amostra a Timeline ou o clipe Humanoid vinculado;
+  sem vínculo, usa as poses do catálogo. O catálogo continua sendo a fonte de
+  deslocamento, fases, cancelamento, hit-stop e eventos.
 - **Efeitos:** adicione `SkillVfxTimelineBridge` e associe partículas, trilhas e a
   fonte/clipes de áudio às chaves de evento desejadas. Indique uma câmera de
   close dedicada, com prioridade de renderização sobre a câmera de jogo, e as
   luzes da arena a atenuar. Deixe a luz de recorte dos lutadores fora dessa
   lista. Use `SkipCinematic()` para pular somente o corte.
 - **Editor:** `VAT → Skills → Generate Humanoid AnimationClips & Timelines`
-  gera arquivos `.anim` e `.playable` em `Assets/_Project/GeneratedSkills`.
-  Em um PlayableDirector, vincule a faixa **Humanoid** ao Animator do ator.
-  Os marcadores anotam fases, cancelamento e eventos; a reprodução com efeitos
-  em jogo usa o diretor acima, não as duas fontes de pose simultaneamente.
-  As curvas de Kaiser usam o avatar de Shinkai como referência de escala
-  enquanto não há um FBX de Kaiser no projeto; são retargetáveis.
+  gera `Assets/_Project/Art/Animations/Skills/VAT_Skills.controller` e as
+  timelines em `Assets/_Project/GeneratedSkills`. Prefere os FBXs Humanoid
+  daquela pasta e gera um `.anim` procedural apenas quando um FBX não existe.
+  Para outro ator, configure seu personagem no diretor e use
+  `SkillAnimationAssetGenerator.BindDirector(director)` no Editor.
+  O catálogo e o controller incluem Kaiser, que ainda não tem modelo nem
+  participação jogável na vertical slice.
 
 Referências de movimento: [o passo de Zenitsu](https://tamashiiweb.com/item/15285/?wovn=en),
 [a esfera de Rasengan](https://naruto-official.com/en/news/01_1802),

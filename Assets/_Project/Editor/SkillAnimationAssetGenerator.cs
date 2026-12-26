@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using UnityEngine.Timeline;
 using VAT.Core.Skills;
@@ -14,6 +18,8 @@ namespace VAT.Editor
     {
         private const string Project = "Assets/_Project";
         private const string OutputFolder = Project + "/GeneratedSkills";
+        private const string FbxFolder = Project + "/Art/Animations/Skills";
+        private const string ControllerPath = FbxFolder + "/VAT_Skills.controller";
         private const int FrameRate = 60;
 
         [MenuItem("VAT/Skills/Generate Humanoid AnimationClips & Timelines")]
@@ -22,26 +28,106 @@ namespace VAT.Editor
             if (!AssetDatabase.IsValidFolder(OutputFolder))
                 AssetDatabase.CreateFolder(Project, "GeneratedSkills");
 
-            var referenceScene = EditorSceneManager.NewPreviewScene();
+            if (!AssetDatabase.IsValidFolder(FbxFolder))
+                AssetDatabase.CreateFolder(Project + "/Art/Animations", "Skills");
+
+            var referenceScene = default(Scene);
             try
             {
                 var reference = new Dictionary<SkillCharacterId, (Vector3 Body, Quaternion Rotation, float Scale)>();
-                foreach (var character in new[] { SkillCharacterId.Shinkai, SkillCharacterId.Thomas, SkillCharacterId.Mikhail })
-                    reference.Add(character, ReadRig(character, referenceScene));
-                reference.Add(SkillCharacterId.Kaiser, reference[SkillCharacterId.Shinkai]);
-
+                var clips = new Dictionary<string, AnimationClip>();
                 foreach (var spec in SkillCatalog.All)
                 {
-                    var clip = GenerateClip(spec, reference[spec.PrimaryCharacter]);
+                    var clip = ImportClip(spec.Id);
+                    if (clip == null)
+                    {
+                        var owner = spec.PrimaryCharacter == SkillCharacterId.Kaiser
+                            ? SkillCharacterId.Shinkai : spec.PrimaryCharacter;
+                        if (!reference.TryGetValue(owner, out var rig))
+                        {
+                            if (!referenceScene.IsValid()) referenceScene = EditorSceneManager.NewPreviewScene();
+                            reference.Add(owner, rig = ReadRig(owner, referenceScene));
+                        }
+                        clip = GenerateClip(spec, rig);
+                    }
+                    clips.Add(spec.Id, clip);
                     GenerateTimeline(spec, clip);
                 }
+                GenerateController(clips);
                 AssetDatabase.SaveAssets();
                 Debug.Log($"VAT: {SkillCatalog.All.Count} clips Humanoid e timelines gerados em {OutputFolder}.");
             }
             finally
             {
-                EditorSceneManager.ClosePreviewScene(referenceScene);
+                if (referenceScene.IsValid()) EditorSceneManager.ClosePreviewScene(referenceScene);
             }
+        }
+
+        private static AnimationClip ImportClip(string id)
+        {
+            var path = $"{FbxFolder}/{id}.fbx";
+            if (!File.Exists(path)) return null;
+            if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
+                throw new InvalidOperationException("FBX não importado: " + path);
+            if (importer.animationType != ModelImporterAnimationType.Human ||
+                importer.avatarSetup != ModelImporterAvatarSetup.CreateFromThisModel || !importer.importAnimation)
+            {
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                importer.importAnimation = true;
+                importer.SaveAndReimport();
+            }
+            var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+                .SingleOrDefault(asset => asset.humanMotion && !asset.name.StartsWith("__preview__", StringComparison.Ordinal));
+            if (clip == null)
+                throw new InvalidOperationException("FBX sem clipe Humanoid válido: " + path);
+            return clip;
+        }
+
+        private static void GenerateController(Dictionary<string, AnimationClip> clips)
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            var machine = controller.layers[0].stateMachine;
+            var idle = machine.states.Select(child => child.state).FirstOrDefault(state => state.name == "Idle");
+            if (idle == null) idle = machine.AddState("Idle");
+            machine.defaultState = idle;
+            foreach (var entry in clips)
+            {
+                var state = machine.states.Select(child => child.state).FirstOrDefault(item => item.name == entry.Key);
+                if (state == null) state = machine.AddState(entry.Key);
+                state.motion = entry.Value;
+                EditorUtility.SetDirty(state);
+            }
+            EditorUtility.SetDirty(machine);
+            EditorUtility.SetDirty(controller);
+        }
+
+        public static void BindDirector(SkillAnimationDirector director)
+        {
+            var animator = director.GetComponentInChildren<Animator>(true);
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (animator == null || controller == null)
+                throw new InvalidOperationException("VAT: para vincular as habilidades, gere o controller e use um ator Humanoid.");
+            var states = controller.layers[0].stateMachine.states.ToDictionary(child => child.state.name, child => child.state);
+            var bindings = new List<SkillClipBinding>();
+            foreach (var spec in SkillCatalog.All)
+            {
+                var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>($"{OutputFolder}/{spec.Id}.playable");
+                if (!states.TryGetValue(spec.Id, out var state) || state.motion is not AnimationClip clip || timeline == null)
+                    throw new InvalidOperationException("Binding incompleto para a habilidade: " + spec.Id);
+                bindings.Add(new SkillClipBinding(spec.Id, clip, timeline));
+            }
+            var player = director.GetComponent<PlayableDirector>();
+            if (player == null) player = director.gameObject.AddComponent<PlayableDirector>();
+            player.playOnAwake = false;
+            animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
+            director.ConfigureClips(animator, player, bindings);
+            EditorUtility.SetDirty(player);
+            EditorUtility.SetDirty(animator);
+            EditorUtility.SetDirty(director);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
         }
 
         private static (Vector3, Quaternion, float) ReadRig(SkillCharacterId character, Scene scene)
@@ -153,6 +239,7 @@ namespace VAT.Editor
             var animationClip = animation.CreateClip(clip);
             animationClip.displayName = spec.DisplayName;
             animationClip.duration = spec.TotalDurationSeconds;
+            animationClip.timeScale = clip.length / spec.TotalDurationSeconds;
 
             var phases = timeline.CreateTrack<MarkerTrack>(null, "Fases / cancelamento");
             foreach (var phase in spec.Phases) Mark(phases, phase.StartSeconds, phase.PhaseType.ToString(), 0, phase.DurationSeconds);
@@ -166,6 +253,7 @@ namespace VAT.Editor
                     cues[cue.Kind] = track = timeline.CreateTrack<MarkerTrack>(null, cue.Kind.ToString());
                 Mark(track, cue.TimeSeconds, cue.Tag, cue.Intensity, cue.DurationSeconds);
             }
+            EditorUtility.SetDirty(animation);
             EditorUtility.SetDirty(timeline);
         }
 

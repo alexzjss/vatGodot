@@ -61,6 +61,12 @@ namespace VAT.Runtime.Skills
         private readonly HashSet<Light> activeLights = new();
         private float[] trailEnds;
 
+        public void ConfigureCinematic(Camera closeUp, Light arenaLight)
+        {
+            cinematicCamera = closeUp;
+            arenaLights = arenaLight == null ? Array.Empty<Light>() : new[] { arenaLight };
+        }
+
         private void OnEnable()
         {
             director = GetComponent<SkillAnimationDirector>();
