@@ -73,7 +73,8 @@ namespace VAT.Editor
             volume.sharedProfile = profile;
 
             var arena = new GameObject("Arena de testes");
-            var floor = CreateEnvironmentMaterial(lit, "Treino Piso PBR", new Color(.68f, .70f, .74f), floorMaps, new Vector2(10, 10));
+            var floor = CreateEnvironmentMaterial(lit, "Treino Piso PBR", new Color(.70f, .72f, .73f),
+                floorMaps, new Vector2(5, 5), refresh: true);
             var border = CreateMaterial(lit, "Treino Limites", new Color(.21f, .24f, .29f));
             Primitive("Piso", PrimitiveType.Plane, arena.transform, Vector3.zero, new Vector3(3, 1, 3), floor);
             for (int side = -1; side <= 1; side += 2)

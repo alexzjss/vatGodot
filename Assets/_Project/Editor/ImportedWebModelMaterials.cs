@@ -14,7 +14,7 @@ namespace VAT.Editor
 
         private enum Surface { Cloth = 0, Skin = 1, Hair = 3, Metal = 4, Emissive = 7, Iris = 9, Leather = 17 }
 
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;
 
         private void OnPostprocessModel(GameObject model)
         {
@@ -169,7 +169,7 @@ namespace VAT.Editor
             material.SetFloat("_OutlineWidth", look.Kind == Surface.Metal ? .0015f : .0028f);
             material.SetFloat("_OutlineMinDistance", 2f);
             material.SetFloat("_OutlineMaxDistance", 10f);
-            material.SetFloat("_OutlineDistanceScale", .12f);
+            material.SetFloat("_OutlineDistanceScale", .16f);
             material.SetOverrideTag("RenderType", cutout ? "TransparentCutout" : "Opaque");
             material.renderQueue = cutout ? (int)RenderQueue.AlphaTest : (int)RenderQueue.Geometry;
         }

@@ -153,7 +153,7 @@ namespace VAT.Editor
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = .91f;
-            sun.intensity = 1.65f;
+            sun.intensity = 1.77f;
             sun.color = new Color(1f, .88f, .72f);
             sun.transform.rotation = Quaternion.Euler(23, -52, 0);
             RenderSettings.sun = sun;
@@ -174,7 +174,7 @@ namespace VAT.Editor
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = sky.GetColor("_Horizon");
-            RenderSettings.fogDensity = .061f;
+            RenderSettings.fogDensity = .05f;
         }
 
         private static Transform Anchor(string name, Transform parent, Vector3 localPosition)
@@ -322,7 +322,7 @@ namespace VAT.Editor
         }
 
         private static Material CreateEnvironmentMaterial(Shader shader, string name, Color tint,
-            (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) maps, Vector2 repeat)
+            (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) maps, Vector2 repeat, bool refresh = false)
         {
             return CreateMaterial(shader, name, tint, material =>
             {
@@ -336,19 +336,22 @@ namespace VAT.Editor
                 material.EnableKeyword("_OCCLUSIONMAP");
                 material.SetFloat("_Metallic", 0);
                 material.SetFloat("_Smoothness", .18f);
-            });
+            }, refresh);
         }
 
         private static Material CreateMaterial(Shader shader, string name, Color color,
-            System.Action<Material> initialize = null)
+            System.Action<Material> initialize = null, bool refresh = false)
         {
             var path = $"{SceneFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null) return material;
-            material = new Material(shader) { name = name };
+            bool existing = material != null;
+            if (existing && !refresh) return material;
+            if (!existing) material = new Material(shader) { name = name };
+            material.shader = shader;
             material.SetColor("_BaseColor", color);
             initialize?.Invoke(material);
-            AssetDatabase.CreateAsset(material, path);
+            if (existing) EditorUtility.SetDirty(material);
+            else AssetDatabase.CreateAsset(material, path);
             return material;
         }
     }

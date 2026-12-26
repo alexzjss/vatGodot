@@ -31,18 +31,18 @@ Shader "VAT/AnimeCelLit"
         [HDR] _EmissionColor("Emission Tint", Color) = (1, 1, 1, 1)
         _EmissionStrength("HDR Emission Strength", Range(0, 12)) = 0
         [HDR] _RimColor("Rim Color", Color) = (1, 0.84, 0.72, 1)
-        _RimStrength("Rim Strength", Range(0, 2)) = 0.36
+        _RimStrength("Rim Strength", Range(0, 2)) = 0.40
         _RimPower("Rim Power", Range(1, 12)) = 2.2
         _RimThreshold("Rim Cut", Range(0, 1)) = 0.47
         _RimSoftness("Rim Edge Softness", Range(0.001, 0.2)) = 0.01
         [HDR] _CoolRimColor("Opposite Rim Color", Color) = (0.46, 0.62, 0.87, 1)
-        _CoolRimStrength("Opposite Rim Strength", Range(0, 1)) = 0.12
+        _CoolRimStrength("Opposite Rim Strength", Range(0, 1)) = 0.16
         [Toggle] _OutlineEnabled("Ink Outline", Float) = 0
         _OutlineColor("Ink Color", Color) = (0.035, 0.024, 0.031, 1)
         _OutlineWidth("Ink Width (World Units)", Range(0, 0.05)) = 0.0035
         _OutlineMinDistance("Ink Near Distance", Float) = 2
         _OutlineMaxDistance("Ink Far Distance", Float) = 10
-        _OutlineDistanceScale("Ink Distance Compensation", Range(0, 0.3)) = 0.12
+        _OutlineDistanceScale("Ink Distance Compensation", Range(0, 0.3)) = 0.16
     }
 
     SubShader
@@ -261,6 +261,7 @@ Shader "VAT/AnimeCelLit"
                     || (surface >= 10.0h && surface < 14.0h) || (surface >= 16.0h && surface <= 20.0h);
                 half darkSurface = (fabric || hair > 0.5h ? 1.0h - skinRegion : 0.0h)
                     * (1.0h - smoothstep(0.02h, 0.18h, Luminance(albedo)));
+                ambient += half3(0.036h, 0.043h, 0.060h) * (fabric ? darkSurface * (1.0h - lit) : 0.0h);
                 half3 lifted = albedo + half3(0.045h, 0.053h, 0.069h) * darkSurface;
                 lifted = lerp(lifted, pow(max(lifted, 0.0h), 0.86h), skinRegion * (1.0h - eye));
                 half3 color = lifted * (tones * key.color * key.distanceAttenuation + ambient);
@@ -365,7 +366,7 @@ Shader "VAT/AnimeCelLit"
             #pragma fragment NoColor
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             float3 _LightDirection;
             float3 _LightPosition;
