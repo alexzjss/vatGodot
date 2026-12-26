@@ -9,33 +9,33 @@ Shader "VAT/AnimeCelLit"
         _Cutoff("Alpha Cutoff", Range(0, 1)) = 0.5
         [Normal] _BumpMap("Fabric Normal", 2D) = "bump" {}
         _BumpScale("Fabric Relief", Range(0, 1)) = 0.3
-        _ShadowColor("Warm Shadow Tint", Color) = (0.67, 0.45, 0.48, 1)
-        _SkinShadowColor("Skin Shadow Tint", Color) = (0.74, 0.46, 0.45, 1)
-        _MidColor("Midtone Tint", Color) = (0.84, 0.66, 0.62, 1)
-        _DeepShadowColor("Deep Shadow Tint", Color) = (0.38, 0.27, 0.33, 1)
+        _ShadowColor("Warm Shadow Tint", Color) = (0.81, 0.76, 0.82, 1)
+        _SkinShadowColor("Skin Shadow Tint", Color) = (1, 0.73, 0.68, 1)
+        _MidColor("Midtone Tint", Color) = (0.94, 0.89, 0.91, 1)
+        _DeepShadowColor("Deep Shadow Tint", Color) = (0.68, 0.65, 0.76, 1)
         _DeepShadowThreshold("Deep Shadow Cut", Range(-1, 0)) = -0.28
         [Toggle] _UseMidTone("Use Midtone (Three Bands)", Float) = 1
         _ShadowThreshold("Shadow Threshold", Range(0, 1)) = 0.16
         _LightThreshold("Light Threshold", Range(0, 1)) = 0.32
-        _BandSoftness("Band Softness", Range(0, 0.15)) = 0.014
-        _AmbientStrength("Probe Ambient", Range(0, 1)) = 0.24
+        _BandSoftness("Band Softness", Range(0, 0.15)) = 0.01
+        _AmbientStrength("Probe Ambient", Range(0, 1)) = 0.46
         [Toggle] _FaceMode("Clean Face Shadow", Float) = 0
-        _FaceShadowSoftness("Face Terminator Softness", Range(0.005, 0.3)) = 0.09
+        _FaceShadowSoftness("Face Terminator Softness", Range(0.005, 0.3)) = 0.026
         _FaceNormalFlatten("Face Vertical Normal Reduction", Range(0, 1)) = 0.85
         [Enum(Cloth,0,Skin,1,Hair,3,Metal,4,Emissive,7,Iris,9,Leather,17)] _SurfaceStyle("Surface Style", Float) = 0
         [HideInInspector] _UseSurfaceIds("Use Mesh Surface IDs (UV1)", Float) = 0
         [Toggle] _HairSpecularEnabled("Anime Hair Highlight", Float) = 0
-        [HDR] _HairSpecColor("Hair Sheen Color", Color) = (0.67, 0.75, 0.92, 1)
-        _HairSpecStrength("Hair Sheen Strength", Range(0, 1)) = 0.32
-        _HairSpecWidth("Hair Sheen Width", Range(0.01, 0.4)) = 0.12
+        [HDR] _HairSpecColor("Hair Sheen Color", Color) = (0.78, 0.87, 1, 1)
+        _HairSpecStrength("Hair Sheen Strength", Range(0, 1)) = 0.46
+        _HairSpecWidth("Hair Sheen Width", Range(0.01, 0.4)) = 0.10
         _HairSpecOffset("Hair Sheen Offset", Range(-1, 1)) = 0.17
         [HDR] _EmissionColor("Emission Tint", Color) = (1, 1, 1, 1)
         _EmissionStrength("HDR Emission Strength", Range(0, 12)) = 0
         [HDR] _RimColor("Rim Color", Color) = (1, 0.84, 0.72, 1)
-        _RimStrength("Rim Strength", Range(0, 2)) = 0.23
+        _RimStrength("Rim Strength", Range(0, 2)) = 0.36
         _RimPower("Rim Power", Range(1, 12)) = 2.2
-        _RimThreshold("Rim Cut", Range(0, 1)) = 0.39
-        _RimSoftness("Rim Edge Softness", Range(0.001, 0.2)) = 0.035
+        _RimThreshold("Rim Cut", Range(0, 1)) = 0.47
+        _RimSoftness("Rim Edge Softness", Range(0.001, 0.2)) = 0.01
         [HDR] _CoolRimColor("Opposite Rim Color", Color) = (0.46, 0.62, 0.87, 1)
         _CoolRimStrength("Opposite Rim Strength", Range(0, 1)) = 0.12
         [Toggle] _OutlineEnabled("Ink Outline", Float) = 0
@@ -226,29 +226,32 @@ Shader "VAT/AnimeCelLit"
                 half3 faceNormal = geometricNormal - up * dot(up, geometricNormal) * _FaceNormalFlatten;
                 half faceFacing = dot(faceNormal, key.direction);
                 half litSignal = ndl - (1.0h - key.shadowAttenuation) * 0.78h;
-                half lit = CelBand(litSignal, lerp(_ShadowThreshold, _LightThreshold, _UseMidTone), _BandSoftness);
-                half faceLit = CelBand(faceFacing, -0.04h, _FaceShadowSoftness) * lerp(0.72h, 1.0h, key.shadowAttenuation);
-                half3 warm = lerp(_ShadowColor.rgb, _SkinShadowColor.rgb, max(skin, _FaceMode));
+                half middle = CelBand(litSignal, _ShadowThreshold, _BandSoftness);
+                half lit = CelBand(litSignal, max(_ShadowThreshold, _LightThreshold), _BandSoftness);
+                half faceLit = CelBand(faceFacing, -0.04h, _FaceShadowSoftness) * lerp(0.82h, 1.0h, key.shadowAttenuation);
+                half skinRegion = max(skin, _FaceMode);
+                half3 warm = lerp(_ShadowColor.rgb, _SkinShadowColor.rgb, skinRegion);
                 half deep = CelBand(ndl, _DeepShadowThreshold, _BandSoftness);
-                half3 shade = lerp(_DeepShadowColor.rgb, lerp(warm, _MidColor.rgb, 0.24h), deep);
-                half3 tones = lerp(lerp(warm, shade, _UseMidTone), 1.0h, lit);
+                half3 shade = lerp(lerp(_DeepShadowColor.rgb, warm, deep), _MidColor.rgb, middle);
+                half3 tones = lerp(lerp(warm, 1.0h, middle), lerp(shade, 1.0h, lit), _UseMidTone);
+                tones = lerp(tones, lerp(warm, 1.0h, lit), skin);
                 tones = lerp(tones, lerp(warm, 1.0h, max(faceLit, eye * 0.8h)), _FaceMode);
-                half3 ambient = max(SampleSH(geometricNormal), 0.0h) * _AmbientStrength;
+                half3 ambient = max(SampleSH(geometricNormal), half3(0.30h, 0.36h, 0.48h)) * _AmbientStrength;
                 bool fabric = surface == 0.0h || surface == 5.0h || surface == 6.0h
                     || (surface >= 10.0h && surface < 14.0h) || (surface >= 16.0h && surface <= 20.0h);
-                half darkFabric = fabric ? (1.0h - _FaceMode)
-                    * (1.0h - smoothstep(0.015h, 0.10h, dot(albedo, half3(0.30h, 0.55h, 0.15h)))) : 0.0h;
-                albedo += half3(0.011h, 0.012h, 0.018h) * darkFabric;
-                ambient = max(ambient, 0.12h * darkFabric);
-                half3 color = albedo * (tones * key.color * key.distanceAttenuation + ambient);
+                half darkSurface = (fabric || hair > 0.5h ? 1.0h - skinRegion : 0.0h)
+                    * (1.0h - smoothstep(0.02h, 0.18h, Luminance(albedo)));
+                half3 lifted = albedo + half3(0.045h, 0.053h, 0.069h) * darkSurface;
+                lifted = lerp(lifted, pow(max(lifted, 0.0h), 0.86h), skinRegion * (1.0h - eye));
+                half3 color = lifted * (tones * key.color * key.distanceAttenuation + ambient);
 
                 half3 halfDir = SafeNormalize(key.direction + view);
                 half3 strand = up - geometricNormal * dot(up, geometricNormal);
                 half strandLen = length(strand);
                 half hairAngle = dot(strand / max(strandLen, 0.01h), halfDir);
                 half hairEdge = abs(hairAngle - _HairSpecOffset);
-                half hairBand = (1.0h - CelBand(hairEdge, _HairSpecWidth, 0.018h))
-                    * smoothstep(0.15h, 0.65h, dot(geometricNormal, halfDir)) * smoothstep(0.15h, 0.45h, strandLen);
+                half hairBand = (1.0h - CelBand(hairEdge, _HairSpecWidth, 0.012h))
+                    * CelBand(dot(geometricNormal, halfDir), 0.42h, 0.02h) * smoothstep(0.15h, 0.45h, strandLen);
                 half sheen = hair * _HairSpecularEnabled * hairBand * _HairSpecStrength;
                 half glint = metal * CelBand(dot(normal, halfDir), 0.88h, 0.018h) * 0.42h;
                 half leatherSheen = leather * CelBand(dot(normal, halfDir), 0.91h, 0.035h) * 0.055h;
@@ -257,9 +260,10 @@ Shader "VAT/AnimeCelLit"
 
                 half fresnel = pow(1.0h - saturate(dot(geometricNormal, view)), _RimPower);
                 half rim = CelBand(fresnel, _RimThreshold, _RimSoftness);
-                half sunSide = smoothstep(-0.08h, 0.48h, dot(geometricNormal, key.direction)) * key.shadowAttenuation;
-                half backSide = smoothstep(0.02h, 0.58h, -dot(geometricNormal, key.direction));
-                color += rim * lerp(1.0h, 0.06h, _FaceMode) * (0.22h + albedo * 0.78h)
+                half rimFacing = dot(geometricNormal, key.direction);
+                half sunSide = CelBand(rimFacing, 0.24h, 0.018h) * key.shadowAttenuation;
+                half backSide = CelBand(-rimFacing, 0.36h, 0.035h);
+                color += rim * lerp(1.0h, 0.06h, _FaceMode) * (0.30h + lifted * 0.70h)
                     * (_RimColor.rgb * _RimStrength * sunSide + _CoolRimColor.rgb * _CoolRimStrength * backSide);
                 half chroma = Max3(albedo.r, albedo.g, albedo.b) - Min3(albedo.r, albedo.g, albedo.b);
                 half glowMask = max(emissive, iris * smoothstep(0.10h, 0.37h, chroma));

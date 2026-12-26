@@ -54,8 +54,8 @@ namespace VAT.Editor
             volume.sharedProfile = profile;
 
             var arena = new GameObject("Ataque ao bunker");
-            var groundMaterial = CreateEnvironmentMaterial(lit, "Arena Ground", new Color(.72f, .72f, .74f), ground, new Vector2(8, 8));
-            var rockMaterial = CreateEnvironmentMaterial(lit, "Arena Rock", new Color(.54f, .56f, .60f), rock, new Vector2(3, 2));
+            var groundMaterial = CreateEnvironmentMaterial(lit, "Arena Ground", new Color(.89f, .88f, .84f), ground, new Vector2(8, 8));
+            var rockMaterial = CreateEnvironmentMaterial(lit, "Arena Rock", new Color(.67f, .71f, .77f), rock, new Vector2(3, 2));
             var cloth = CreateMaterial(shader, "Stage Cast Proxy", new Color(.29f, .28f, .33f));
             Primitive("Chão", PrimitiveType.Plane, arena.transform, Vector3.zero, new Vector3(3, 1, 3), groundMaterial);
             Primitive("Muro do bunker", PrimitiveType.Cube, arena.transform, new Vector3(0, 1.5f, 8),
@@ -108,6 +108,8 @@ namespace VAT.Editor
             lens.fieldOfView = 54;
             lens.farClipPlane = 38;
             lens.allowHDR = true;
+            lens.clearFlags = CameraClearFlags.SolidColor;
+            lens.backgroundColor = new Color(.52f, .72f, .91f);
             lens.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             view.AddComponent<AudioListener>();
             var rig = view.AddComponent<ArenaCameraRig>();
@@ -139,12 +141,12 @@ namespace VAT.Editor
             var sun = new GameObject("Luz da arena").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
-            sun.intensity = 1.16f;
-            sun.color = new Color(1f, .92f, .83f);
-            sun.transform.rotation = Quaternion.Euler(40, -35, 0);
+            sun.intensity = 1.48f;
+            sun.color = new Color(1f, .97f, .93f);
+            sun.transform.rotation = Quaternion.Euler(42, -26, 0);
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.45f, .47f, .54f);
+            RenderSettings.ambientLight = new Color(.63f, .70f, .82f);
         }
 
         private static Transform Anchor(string name, Transform parent, Vector3 localPosition)
@@ -225,7 +227,7 @@ namespace VAT.Editor
             (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) ground,
             (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) rock, int index)
         {
-            var palette = new[] { new Color(.38f, .47f, .49f), new Color(.51f, .49f, .54f), new Color(.52f, .43f, .39f) };
+            var palette = new[] { new Color(.63f, .74f, .75f), new Color(.74f, .71f, .77f), new Color(.76f, .68f, .61f) };
             var backdrop = Anchor($"Cenografia do Prólogo {(char)('A' + index)}", stage, Vector3.zero).gameObject;
             var backdropMaterial = CreateEnvironmentMaterial(shader, $"Stage {index + 1} Backdrop", palette[index],
                 rock, new Vector2(3, 2));
@@ -255,32 +257,31 @@ namespace VAT.Editor
         private static Material CreateEnvironmentMaterial(Shader shader, string name, Color tint,
             (Texture2D Color, Texture2D Normal, Texture2D AO, bool IsValid) maps, Vector2 repeat)
         {
-            var material = CreateMaterial(shader, name, tint);
-            material.SetTexture("_BaseMap", maps.Color);
-            material.SetTextureScale("_BaseMap", repeat);
-            material.SetTexture("_BumpMap", maps.Normal);
-            material.SetFloat("_BumpScale", .48f);
-            material.EnableKeyword("_NORMALMAP");
-            material.SetTexture("_OcclusionMap", maps.AO);
-            material.SetFloat("_OcclusionStrength", .62f);
-            material.EnableKeyword("_OCCLUSIONMAP");
-            material.SetFloat("_Metallic", 0);
-            material.SetFloat("_Smoothness", .18f);
-            return material;
+            return CreateMaterial(shader, name, tint, material =>
+            {
+                material.SetTexture("_BaseMap", maps.Color);
+                material.SetTextureScale("_BaseMap", repeat);
+                material.SetTexture("_BumpMap", maps.Normal);
+                material.SetFloat("_BumpScale", .48f);
+                material.EnableKeyword("_NORMALMAP");
+                material.SetTexture("_OcclusionMap", maps.AO);
+                material.SetFloat("_OcclusionStrength", .48f);
+                material.EnableKeyword("_OCCLUSIONMAP");
+                material.SetFloat("_Metallic", 0);
+                material.SetFloat("_Smoothness", .18f);
+            });
         }
 
-        private static Material CreateMaterial(Shader shader, string name, Color color)
+        private static Material CreateMaterial(Shader shader, string name, Color color,
+            System.Action<Material> initialize = null)
         {
             var path = $"{SceneFolder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
-            {
-                material = new Material(shader) { name = name };
-                AssetDatabase.CreateAsset(material, path);
-            }
-            else material.shader = shader;
+            if (material != null) return material;
+            material = new Material(shader) { name = name };
             material.SetColor("_BaseColor", color);
-            EditorUtility.SetDirty(material);
+            initialize?.Invoke(material);
+            AssetDatabase.CreateAsset(material, path);
             return material;
         }
     }

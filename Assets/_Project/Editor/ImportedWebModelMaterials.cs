@@ -14,7 +14,7 @@ namespace VAT.Editor
 
         private enum Surface { Cloth = 0, Skin = 1, Hair = 3, Metal = 4, Emissive = 7, Iris = 9, Leather = 17 }
 
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         private void OnPostprocessModel(GameObject model)
         {
@@ -70,6 +70,7 @@ namespace VAT.Editor
             foreach (var pair in usage)
             {
                 var source = pair.Key;
+                Look? preferred = null;
                 foreach (var look in pair.Value)
                 {
                     if (pair.Value.Count == 1)
@@ -81,7 +82,12 @@ namespace VAT.Editor
                     Configure(variant, shader, look, omega, faceAtlas);
                     context.AddObjectToAsset("VAT Material " + variantIndex++, variant);
                     variants.Add((source, look), variant);
+                    if (!look.Painted) continue;
+                    if (!preferred.HasValue || (look.SurfaceIds && !preferred.Value.SurfaceIds) ||
+                        (look.SurfaceIds == preferred.Value.SurfaceIds && look.Kind == Surface.Cloth))
+                        preferred = look;
                 }
+                if (preferred is Look painted) Configure(source, shader, painted, omega, faceAtlas);
             }
 
             foreach (var slot in slots)
@@ -160,7 +166,7 @@ namespace VAT.Editor
             material.SetFloat("_HairSpecularEnabled", look.Kind == Surface.Hair || look.SurfaceIds ? 1 : 0);
             material.SetFloat("_EmissionStrength", omega ? 4.2f : look.Kind == Surface.Emissive ? 3.4f : .20f);
             material.SetFloat("_OutlineEnabled", look.Face ? 0 : 1);
-            material.SetFloat("_OutlineWidth", look.Kind == Surface.Metal ? .0019f : .0038f);
+            material.SetFloat("_OutlineWidth", look.Kind == Surface.Metal ? .0015f : .0028f);
             material.SetFloat("_OutlineMinDistance", 2f);
             material.SetFloat("_OutlineMaxDistance", 10f);
             material.SetFloat("_OutlineDistanceScale", .12f);
