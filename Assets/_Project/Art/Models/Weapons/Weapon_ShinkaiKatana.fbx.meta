@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: 449ffa93208d5d65ad44aa71e51257d1
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VAT_Weapon_ShinkaiKatana
+    second: {fileID: 2100000, guid: d215906fff1d5ceca79abfe45283d5dd, type: 2}
+  materials:
+    materialImportMode: 2
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 1
+    weldVertices: 1
+  tangentSpace:
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  animationType: 0
+  avatarSetup: 0

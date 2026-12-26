@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: c8ce9b9d66b950028ad99283ab3bfbd2
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VAT_Weapon_EspadaOsso
+    second: {fileID: 2100000, guid: f8154638522c53b5a498983bc2616549, type: 2}
+  materials:
+    materialImportMode: 2
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 1
+    weldVertices: 1
+  tangentSpace:
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  animationType: 0
+  avatarSetup: 0
