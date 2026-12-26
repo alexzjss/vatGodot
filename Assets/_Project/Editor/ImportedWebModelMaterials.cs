@@ -11,7 +11,7 @@ namespace VAT.Editor
         private const string Models = "Assets/_Project/Art/Models/ImportedFromWeb/";
         private const string ShaderPath = "Assets/_Project/Shaders/VAT_AnimeCelLit.shader";
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         private void OnPostprocessModel(GameObject model)
         {
@@ -35,25 +35,31 @@ namespace VAT.Editor
                     if (material == null) continue;
                     var materialPath = AssetDatabase.GetAssetPath(material);
                     if (!string.IsNullOrEmpty(materialPath) && materialPath != assetPath) continue;
-                    int mode = UsePaint(material, painted, face) ? 1 : 2;
+                    int mode = face && material.mainTexture != null ? 4 : painted ? 1 : 2;
                     usage.TryGetValue(material, out var flags);
                     usage[material] = flags | mode;
                 }
                 slots.Add((renderer, materials, painted, face));
             }
 
-            var paintedVariants = new Dictionary<Material, Material>();
+            var variants = new Dictionary<(Material Source, int Mode), Material>();
+            int variantIndex = 0;
             foreach (var pair in usage)
             {
-                var original = pair.Key;
-                if (pair.Value == 3)
+                var source = pair.Key;
+                if (pair.Value == 1 || pair.Value == 2 || pair.Value == 4)
+                    Configure(source, shader, pair.Value);
+                else
                 {
-                    var variant = new Material(original) { name = original.name + " (vertex colors)" };
-                    Configure(variant, shader, true);
-                    context.AddObjectToAsset("VAT Vertex Color " + paintedVariants.Count, variant);
-                    paintedVariants.Add(original, variant);
+                    for (int mode = 1; mode <= 4; mode *= 2)
+                    {
+                        if ((pair.Value & mode) == 0) continue;
+                        var variant = new Material(source) { name = source.name + " (VAT " + mode + ")" };
+                        Configure(variant, shader, mode);
+                        context.AddObjectToAsset("VAT Material " + variantIndex++, variant);
+                        variants.Add((source, mode), variant);
+                    }
                 }
-                Configure(original, shader, pair.Value == 1);
             }
 
             foreach (var slot in slots)
@@ -61,29 +67,36 @@ namespace VAT.Editor
                 for (int i = 0; i < slot.Materials.Length; i++)
                 {
                     var material = slot.Materials[i];
-                    if (material != null && paintedVariants.TryGetValue(material, out var variant) &&
-                        UsePaint(material, slot.Painted, slot.Face))
+                    int mode = slot.Face && material != null && material.mainTexture != null ? 4 : slot.Painted ? 1 : 2;
+                    if (material != null && variants.TryGetValue((material, mode), out var variant))
                         slot.Materials[i] = variant;
                 }
                 slot.Renderer.sharedMaterials = slot.Materials;
             }
         }
 
-        private static bool UsePaint(Material material, bool painted, bool face) =>
-            painted && !(face && material.mainTexture != null);
-
-        private static void Configure(Material material, Shader shader, bool painted)
+        private static void Configure(Material material, Shader shader, int mode)
         {
             var atlas = material.mainTexture;
             var color = material.color;
             var scale = material.mainTextureScale;
             var offset = material.mainTextureOffset;
+            var renderType = material.GetTag("RenderType", false);
+            bool cutout = mode == 4 || renderType == "TransparentCutout" || renderType == "Transparent" ||
+                material.IsKeywordEnabled("_ALPHATEST_ON") ||
+                (material.HasProperty("_AlphaClip") && material.GetFloat("_AlphaClip") > .5f) ||
+                (material.HasProperty("_Surface") && material.GetFloat("_Surface") > .5f);
+            float cutoff = material.HasProperty("_Cutoff") ? material.GetFloat("_Cutoff") : .5f;
             material.shader = shader;
             material.mainTexture = atlas;
             material.mainTextureScale = scale;
             material.mainTextureOffset = offset;
-            material.color = painted && atlas == null ? Color.white : color;
-            material.SetFloat("_UseVertexColor", painted ? 1 : 0);
+            material.color = mode == 4 || (mode == 1 && atlas == null) ? Color.white : color;
+            material.SetFloat("_UseVertexColor", mode == 1 ? 1 : 0);
+            material.SetFloat("_AlphaClip", cutout ? 1 : 0);
+            material.SetFloat("_Cutoff", Mathf.Clamp(cutoff, .01f, 1));
+            material.SetOverrideTag("RenderType", cutout ? "TransparentCutout" : "Opaque");
+            material.renderQueue = cutout ? (int)RenderQueue.AlphaTest : (int)RenderQueue.Geometry;
         }
     }
 }
