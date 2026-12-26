@@ -339,6 +339,7 @@ namespace VAT.Runtime.Demo
         {
             var impact = session.Active?.Impact;
             if (impact == null) return;
+            bool huntingDash = session.Active.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca;
             Vector3 toward = dummy.Center - rig.transform.position;
             Vector3 flat = Vector3.ProjectOnPlane(toward, Vector3.up);
             float aim = Vector3.Dot(flat.normalized, rig.transform.forward);
@@ -352,7 +353,7 @@ namespace VAT.Runtime.Demo
                 inside = MikhailDemoHitGeometry.IsInsideTornado(GroundPoint(chest), facing, chest.y, TrainingDummyController.ChestRadius)
                     || MikhailDemoHitGeometry.IsInsideTornado(GroundPoint(head), facing, head.y, TrainingDummyController.HeadRadius);
             }
-            else if (!inside && session.Active.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca && Mathf.Abs(toward.y) < 2.5f)
+            else if (!inside && huntingDash && Mathf.Abs(toward.y) < 2.5f)
                 inside = MikhailDemoHitGeometry.IsWithinDashSweep(GroundPoint(huntingDashStart),
                     GroundPoint(rig.transform.position), GroundPoint(dummy.Center));
             var fired = session.TriggerAnimationEvent(eventName, inside, out bool hit);
@@ -364,7 +365,7 @@ namespace VAT.Runtime.Demo
             vfx.Dispatch(fired, origin, rig.transform.forward);
             if (hit)
             {
-                dummy.Impact(rig.transform.position);
+                dummy.Impact(huntingDash ? huntingDashStart : rig.transform.position);
                 rig.Animator.speed = 0;
             }
         }
