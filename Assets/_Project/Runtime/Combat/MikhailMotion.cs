@@ -6,29 +6,20 @@ namespace VAT.Runtime.Combat
     [RequireComponent(typeof(Animation), typeof(FighterController))]
     public sealed class MikhailMotion : MonoBehaviour
     {
-        [Serializable]
-        public struct Track
-        {
-            public string Name;
-            public float Length;
-        }
-
         public static readonly string[] SkillNames = { "Passo_do_Cão_de_Caça", "Lâmina_de_Vento", "Wakaze",
             "Canhão_de_Aura", "Tornado_Cinético", "Forma_Prateada" };
 
         [SerializeField] private Animation player;
         [SerializeField] private Transform weaponSocket;
-        [SerializeField] private Track[] tracks;
         [SerializeField] private TrailRenderer trail;
         private string current;
         private bool acting;
         private FighterController fighter;
 
-        public void Configure(Animation animationPlayer, Transform socket, Track[] clips, TrailRenderer bladeTrail)
+        public void Configure(Animation animationPlayer, Transform socket, TrailRenderer bladeTrail)
         {
             player = animationPlayer;
             weaponSocket = socket;
-            tracks = clips;
             trail = bladeTrail;
         }
 
@@ -36,8 +27,8 @@ namespace VAT.Runtime.Combat
 
         public float Act(string name)
         {
-            var track = Array.Find(tracks, entry => entry.Name == name);
-            if (track.Length <= 0) return 0;
+            var clip = player.GetClip(name);
+            if (clip == null || clip.length <= 0) return 0;
             current = name;
             acting = true;
             if (trail != null)
@@ -48,7 +39,7 @@ namespace VAT.Runtime.Combat
             }
             player[name].time = 0;
             player.CrossFade(name, .055f);
-            return track.Length;
+            return clip.length;
         }
 
         public void ReturnToMovement()

@@ -82,7 +82,6 @@ namespace VAT.Editor
             if (!AssetDatabase.IsValidFolder(ClipFolder))
                 AssetDatabase.CreateFolder("Assets/_Project/Scenes", "MikhailMotion");
 
-            var tracks = new List<MikhailMotion.Track>();
             foreach (var section in motion.text.Split('@').Skip(1))
             {
                 var lines = section.Split('\n', StringSplitOptions.RemoveEmptyEntries)
@@ -138,10 +137,9 @@ namespace VAT.Editor
                     UnityEngine.Object.DestroyImmediate(clip);
                 }
                 player.AddClip(asset, asset.name);
-                tracks.Add(new MikhailMotion.Track { Name = asset.name, Length = length });
             }
             var motionPlayer = fighter.gameObject.AddComponent<MikhailMotion>();
-            motionPlayer.Configure(player, socket, tracks.ToArray(), trail);
+            motionPlayer.Configure(player, socket, trail);
             motionPlayer.SetLeftHand(leftHand);
             player.clip = player.GetClip("Idle");
             player.clip.SampleAnimation(fighter.gameObject, 0);

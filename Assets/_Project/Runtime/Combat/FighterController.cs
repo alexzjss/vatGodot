@@ -32,7 +32,8 @@ namespace VAT.Runtime.Combat
         private MikhailMotion motion;
         private ComboInput? bufferedAttack;
         private float comboGrace;
-        private float silverTime;
+        private bool comboCanContinue;
+        private float silverUntil;
         private readonly float[] nextSkill = new float[6];
         private static readonly float[] SkillCooldowns = { 4, 3, 8, 10, 8, 18 };
         private static readonly float[] SkillDamage = { 22, 18, 32, 40, 28, 0 };
@@ -73,7 +74,8 @@ namespace VAT.Runtime.Combat
             moveDirection = dashDirection = Vector3.zero;
             verticalSpeed = recovery = pendingDamage = 0;
             bufferedAttack = null;
-            comboGrace = silverTime = 0;
+            comboGrace = silverUntil = 0;
+            comboCanContinue = false;
             System.Array.Clear(nextSkill, 0, nextSkill.Length);
             if (motion != null) motion.ReturnToMovement();
         }
@@ -92,7 +94,6 @@ namespace VAT.Runtime.Combat
         {
             var delta = Time.deltaTime;
             if (tickCombat) Combat.Tick(delta);
-            silverTime = Mathf.Max(0, silverTime - delta);
             if (comboGrace > 0)
             {
                 comboGrace -= delta;
@@ -113,7 +114,7 @@ namespace VAT.Runtime.Combat
             if (readPlayerInput) PollInput();
 
             var state = Combat.State;
-            var direction = Combat.IsFree ? moveDirection * moveSpeed * (silverTime > 0 ? 1.34f : 1) : Vector3.zero;
+            var direction = Combat.IsFree ? moveDirection * moveSpeed * (Time.time < silverUntil ? 1.34f : 1) : Vector3.zero;
             if (state == CombatState.Dash || state == CombatState.Dodge) direction = dashDirection * dashSpeed;
             if (body.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
             verticalSpeed += Physics.gravity.y * delta;
@@ -251,16 +252,33 @@ namespace VAT.Runtime.Combat
 
             var damage = pendingDamage;
             pendingDamage = 0;
-            if (skill == 5) silverTime = 15;
+            if (skill == 5) silverUntil = Time.time + 15;
             if (skill == 0 && opponent != null &&
                 (opponent.transform.position - transform.position).sqrMagnitude <= SkillRange[0] * SkillRange[0])
             {
                 var destination = opponent.transform.position + transform.forward * 1.2f;
-                body.Move(destination - transform.position);
-                origin = motion.transform.position + Vector3.up;
+                destination.y = transform.position.y;
+                if (HasRoomAt(destination))
+                {
+                    PlaceAt(destination);
+                    transform.rotation = Quaternion.LookRotation(-transform.forward);
+                    origin = transform.position + Vector3.up;
+                }
             }
             motion.EmitWind(skill, origin, transform.forward, opponent == null ? transform.position : opponent.transform.position);
             ApplyDamage(damage, skill == 0 ? strikeRange : SkillRange[skill], skill == 0);
+        }
+
+        private bool HasRoomAt(Vector3 position)
+        {
+            var center = transform.TransformPoint(body.center) + position - transform.position;
+            var segment = transform.up * Mathf.Max(0, body.height * .5f - body.radius);
+            var radius = Mathf.Max(.01f, body.radius - body.skinWidth);
+            foreach (var collider in Physics.OverlapCapsule(center - segment, center + segment, radius,
+                Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                if (collider != body && !Physics.GetIgnoreLayerCollision(gameObject.layer, collider.gameObject.layer))
+                    return false;
+            return true;
         }
 
         private void ApplyDamage(float damage, float range, bool behind = false)
@@ -269,7 +287,7 @@ namespace VAT.Runtime.Combat
                 (opponent.transform.position - transform.position).sqrMagnitude > range * range) return;
             if (motion != null && !behind &&
                 Vector3.Dot(transform.forward, opponent.transform.position - transform.position) < 0) return;
-            if (silverTime > 0) damage *= 1.4f;
+            if (Time.time < silverUntil) damage *= 1.4f;
             var result = opponent.ReceiveHit(damage, damage);
             if (result == HitResult.Hit || result == HitResult.Knockdown)
             {
@@ -284,8 +302,9 @@ namespace VAT.Runtime.Combat
             recovery = pendingDamage = 0;
             Combat.FinishAction();
             if (motion != null) motion.ReturnToMovement();
-            if (chain && motion != null && Combo.LightCount < 4) comboGrace = .34f;
+            if (chain && motion != null && comboCanContinue && Combo.LightCount < 4) comboGrace = .34f;
             else Combo.ResetChain();
+            comboCanContinue = false;
         }
 
         private bool HasAnimator => animator != null && animator.runtimeAnimatorController != null;
@@ -294,6 +313,7 @@ namespace VAT.Runtime.Combat
         {
             recovery = seconds;
             pendingDamage = damage;
+            comboCanContinue = strike == ComboStrike.Light || strike == ComboStrike.AirLight || strike == ComboStrike.Launcher;
             if (motion != null)
             {
                 if (clip != null)
