@@ -13,5 +13,7 @@
     <Compile Include="../../Assets/_Project/Core/**/*.cs" LinkBase="Core" />
     <None Include="../../Assets/_Project/Data/Seed/*.json" Link="Seed/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Assets/_Project/Art/Animations/MikhailMotion.txt" Link="MikhailMotion.txt"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -26,6 +26,8 @@ namespace VAT.Runtime.Combat
         private Vector3 moveDirection;
         private Vector3 dashDirection;
         private float verticalSpeed;
+        private float jumpStartup;
+        private bool sprintHeld;
         private float recovery;
         private float pendingDamage;
         private bool tickCombat = true;
@@ -48,7 +50,8 @@ namespace VAT.Runtime.Combat
         public CombatStateMachine Combat { get; private set; }
         public ComboSystem Combo { get; private set; }
         public bool IsInUltimate => Combat?.State == CombatState.Ultimate;
-        public bool HasMikhailMotion => motion != null;
+        public bool HasBasicMotion => motion != null;
+        public bool HasMikhailSkills => motion != null && motion.HasSkills;
 
         private void Awake()
         {
@@ -74,6 +77,8 @@ namespace VAT.Runtime.Combat
             tickCombat = false;
             moveDirection = dashDirection = Vector3.zero;
             verticalSpeed = recovery = pendingDamage = 0;
+            jumpStartup = 0;
+            sprintHeld = false;
             bufferedAttack = null;
             comboGrace = silverUntil = 0;
             comboCanContinue = false;
@@ -89,6 +94,7 @@ namespace VAT.Runtime.Combat
             transform.position = position;
             controller.enabled = wasEnabled;
             verticalSpeed = 0;
+            jumpStartup = 0;
         }
 
         private void Update()
@@ -115,10 +121,19 @@ namespace VAT.Runtime.Combat
             if (readPlayerInput) PollInput();
 
             var state = Combat.State;
-            var direction = Combat.IsFree ? moveDirection * moveSpeed * (IsSilver ? 1.34f : 1) : Vector3.zero;
+            if (jumpStartup > 0)
+            {
+                jumpStartup = Mathf.Max(0, jumpStartup - delta);
+                if (!Combat.IsFree) jumpStartup = 0;
+                else if (jumpStartup == 0) verticalSpeed = 5.1f;
+            }
+            var direction = Combat.IsFree && jumpStartup == 0 && motion?.IsLanding != true
+                ? moveDirection * moveSpeed * (sprintHeld ? 1.46f : 1) * (IsSilver ? 1.34f : 1)
+                : Vector3.zero;
             if (state == CombatState.Dash || state == CombatState.Dodge) direction = dashDirection * dashSpeed;
             if (body.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
             verticalSpeed += Physics.gravity.y * delta;
+            var beforeMove = transform.position;
             body.Move((direction + Vector3.up * verticalSpeed) * delta);
 
             if (Combat.IsStanding)
@@ -133,8 +148,12 @@ namespace VAT.Runtime.Combat
                 animator.SetInteger(StateParameter, (int)Combat.State);
                 animator.SetBool(GroundedParameter, body.isGrounded);
             }
-            if (motion != null) motion.Move(direction.magnitude, !body.isGrounded && (verticalSpeed > 0 || !Combat.IsFree ||
-                body.velocity.y < -.5f));
+            if (motion != null && delta > 0)
+            {
+                var velocity = Vector3.ProjectOnPlane((transform.position - beforeMove) / delta, Vector3.up);
+                motion.Move(velocity, !body.isGrounded,
+                    state == CombatState.Guard, state is CombatState.Knockdown or CombatState.Dead);
+            }
         }
 
         public void SetMove(Vector2 input)
@@ -146,6 +165,8 @@ namespace VAT.Runtime.Combat
             moveDirection = Vector3.ClampMagnitude(right * input.x + forward * input.y, 1);
             Combat.SetMoving(moveDirection.sqrMagnitude > 0.001f);
         }
+
+        public void SetSprint(bool value) => sprintHeld = value;
 
         public bool TryAttack(ComboInput input)
         {
@@ -174,8 +195,9 @@ namespace VAT.Runtime.Combat
 
         public bool TryJump()
         {
-            if (!body.isGrounded || !Combat.IsFree) return false;
-            verticalSpeed = 5.1f;
+            if (!body.isGrounded || !Combat.IsFree || jumpStartup > 0) return false;
+            jumpStartup = motion != null ? motion.BeginJump() : 0;
+            if (jumpStartup == 0) verticalSpeed = 5.1f;
             return true;
         }
 
@@ -185,13 +207,17 @@ namespace VAT.Runtime.Combat
             Combo.TryDashCancel();
             bufferedAttack = null;
             dashDirection = moveDirection.sqrMagnitude > 0.001f ? moveDirection.normalized : transform.forward;
-            BeginRecovery(recoverySeconds * 0.5f, clip: "Dash_Wind");
+            var local = transform.InverseTransformDirection(dashDirection);
+            string dash = Mathf.Abs(local.x) > Mathf.Abs(local.z)
+                ? (local.x > 0 ? "Dash_Side" : "Dash_Side_Left")
+                : (local.z < 0 ? "Dash_Back" : "Dash_Forward");
+            BeginRecovery(recoverySeconds * 0.5f, clip: dash);
             return true;
         }
 
         public bool TryMikhailSkill(int index)
         {
-            if (motion == null || index < 0 || index >= SkillCooldowns.Length || Time.time < nextSkill[index] ||
+            if (!HasMikhailSkills || index < 0 || index >= SkillCooldowns.Length || Time.time < nextSkill[index] ||
                 recovery > 0 || !Combat.TryStartAction(CombatState.Skill)) return false;
             Combo.ResetChain();
             nextSkill[index] = Time.time + SkillCooldowns[index];
@@ -212,18 +238,25 @@ namespace VAT.Runtime.Combat
         {
             if (!Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
             Combat.TryStartAction(CombatState.Ultimate);
-            BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2, clip: "Canhão_de_Aura");
+            BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2,
+                clip: HasMikhailSkills ? "Canhão_de_Aura" : null);
             return true;
         }
 
         public HitResult ReceiveHit(float damage, float guardDamage)
         {
+            bool guarding = Combat.State == CombatState.Guard;
             var result = Combat.ReceiveHit(damage, guardDamage);
             if (result == HitResult.Hit || result == HitResult.PerfectParry || result == HitResult.Knockdown)
             {
                 Combo.ResetChain();
                 bufferedAttack = null;
-                BeginRecovery(recoverySeconds);
+                BeginRecovery(recoverySeconds, clip: result switch
+                {
+                    HitResult.PerfectParry => "Parry",
+                    HitResult.Knockdown => "Knockdown",
+                    _ => guarding && Combat.Guard == 0 ? "Stagger" : "Hit_React"
+                });
             }
             return result;
         }
@@ -231,7 +264,7 @@ namespace VAT.Runtime.Combat
         public bool TryRise()
         {
             if (!Combat.TryRise()) return false;
-            BeginRecovery(recoverySeconds);
+            BeginRecovery(recoverySeconds, clip: "Knockdown_Getup");
             return true;
         }
 
@@ -344,7 +377,7 @@ namespace VAT.Runtime.Combat
             comboCanContinue = false;
         }
 
-        private bool HasAnimator => animator != null && animator.runtimeAnimatorController != null;
+        private bool HasAnimator => motion == null && animator != null && animator.runtimeAnimatorController != null;
 
         private void BeginRecovery(float seconds, ComboStrike strike = ComboStrike.None, float damage = 0, string clip = null)
         {
@@ -381,6 +414,7 @@ namespace VAT.Runtime.Combat
             if (keyboard == null) return;
             SetMove(new Vector2(Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed),
                 Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed)));
+            SetSprint(keyboard.leftCtrlKey.isPressed);
 
             if (keyboard.qKey.wasPressedThisFrame) Combat.TryStartGuard();
             if (keyboard.qKey.wasReleasedThisFrame) Combat.ReleaseGuard();
@@ -388,7 +422,11 @@ namespace VAT.Runtime.Combat
                 TryAttack(ComboInput.Light);
             if (keyboard.kKey.wasPressedThisFrame) TryAttack(ComboInput.Heavy);
             if (keyboard.leftShiftKey.wasPressedThisFrame) TryDash();
-            if (keyboard.spaceKey.wasPressedThisFrame) TryDash(true);
+            if (keyboard.spaceKey.wasPressedThisFrame)
+            {
+                if (HasBasicMotion) TryJump();
+                else TryDash(true);
+            }
             if (keyboard.hKey.wasPressedThisFrame) Combat.TryDrinkFlask();
             if (keyboard.eKey.wasPressedThisFrame && data != null && data.Skills?.Length > 0) TrySkill(data.Skills[0]);
             if (keyboard.rKey.wasPressedThisFrame) TryUltimate();

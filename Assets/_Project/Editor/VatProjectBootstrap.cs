@@ -75,7 +75,7 @@ namespace VAT.Editor
             for (int i = 0; i < models.Length; i++)
                 heroes[i] = CreateHero(HeroNames[i], models[i], arena.transform, heroSpawn.position, mikhailMotion);
             var enemy = CreateFighter("Ômega", arena.transform, enemySpawn.position, out var enemyVisual);
-            PlaceImportedModel(bossModel, enemyVisual);
+            PlaceImportedModel(InstantiateImportedModel(bossModel, enemyVisual), enemyVisual);
 
             var stage = new GameObject("Palco dos prólogos");
             stage.transform.position = new Vector3(0, 0, -48);
@@ -168,20 +168,23 @@ namespace VAT.Editor
             Transform parent, Vector3 position, TextAsset mikhailMotion)
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
-            if (name == "Mikhail")
-            {
-                var importedSkin = UnityEngine.Object.Instantiate(model, visual, false);
-                importedSkin.name = model.name;
-                MikhailMotionBuilder.Attach(fighter, importedSkin, mikhailMotion);
-            }
-            else PlaceImportedModel(model, visual);
+            var id = name.ToLowerInvariant();
+            var skin = InstantiateImportedModel(model, visual);
+            if (!MikhailMotionBuilder.Attach(fighter, skin, mikhailMotion, id))
+                PlaceImportedModel(skin, visual);
             return new PrologueVerticalSliceController.HeroActor
-                { Id = name.ToLowerInvariant(), Fighter = fighter, Visual = visual };
+                { Id = id, Fighter = fighter, Visual = visual };
         }
 
-        private static void PlaceImportedModel(GameObject model, Transform visual)
+        private static GameObject InstantiateImportedModel(GameObject model, Transform parent)
         {
-            var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+            var skin = UnityEngine.Object.Instantiate(model, parent, false);
+            skin.name = model.name;
+            return skin;
+        }
+
+        private static void PlaceImportedModel(GameObject skin, Transform visual)
+        {
             var bones = skin.GetComponentsInChildren<Transform>(true);
             var right = bones.FirstOrDefault(bone => bone.name == "haR");
             var left = bones.FirstOrDefault(bone => bone.name == "haL");
@@ -198,15 +201,7 @@ namespace VAT.Editor
             var weapon = bones.FirstOrDefault(bone => bone.name == "weapon");
             if (right != null && weapon != null && weapon.TryGetComponent<MeshFilter>(out var blade) && blade.sharedMesh != null)
                 MikhailMotionBuilder.MountWeapon(visual, right, weapon, out _);
-            var sheath = bones.FirstOrDefault(bone => bone.name == "sheath");
-            var hips = bones.FirstOrDefault(bone => bone.name == "hips");
-            if (hips != null && sheath != null && sheath.TryGetComponent<MeshFilter>(out var caseMesh) && caseMesh.sharedMesh != null)
-            {
-                var belt = Anchor("Bainha", hips, Vector3.zero);
-                belt.position += -.22f * visual.right + .06f * visual.up;
-                belt.rotation = Quaternion.LookRotation(visual.up, -.15f * visual.right - .46f * visual.up - visual.forward);
-                MikhailMotionBuilder.MountPiece(sheath, belt, visual.up, .65f);
-            }
+            MikhailMotionBuilder.MountSheath(visual, bones);
         }
 
         private static FighterController CreateFighter(string name, Transform parent, Vector3 worldPosition,
