@@ -148,6 +148,7 @@ namespace VAT.Core.Tests
         [InlineData("mil_trovoes", 6)]
         [InlineData("forma_dourada_azrael", 6)]
         [InlineData("cruz_do_sol_nascente", 2)]
+        [InlineData("passo_da_alvorada", 2)]
         public void MultiStrikeSkillsHaveDistinctDamageBeats(string id, int count)
         {
             var spec = SkillCatalog.GetById(id);
@@ -223,6 +224,25 @@ namespace VAT.Core.Tests
                 Assert.Equal(root.ForwardMeters * .5f, midpoint.Z, 4);
                 if (root.ForwardMeters != 0 || root.VerticalMeters != 0 || root.LateralMeters != 0)
                     Assert.True(root.PeakVelocityMps > 0);
+            }
+        }
+
+        [Fact]
+        public void BlinkSkillsReachTheirDestinationBeforeAnyDamageCue()
+        {
+            var blinkSkills = SkillCatalog.All.Where(spec => spec.RootMotion.TeleportsOrBlinks).ToArray();
+            Assert.Contains(blinkSkills, spec => spec.Id == "passo_da_alvorada");
+            foreach (var spec in blinkSkills)
+            {
+                var active = spec.Phases[1];
+                var blinkAt = active.StartSeconds + active.DurationSeconds * .5f;
+                foreach (var cue in spec.Events.Where(cue => cue.Kind == TimelineEventKind.DamageBox))
+                {
+                    Assert.True(cue.TimeSeconds > blinkAt, spec.Id + " dispara dano antes de concluir o teleporte.");
+                    var position = spec.SampleRootMotion(cue.TimeSeconds);
+                    Assert.Equal(spec.RootMotion.ForwardMeters, position.Z);
+                    Assert.Equal(spec.RootMotion.LateralMeters, position.X);
+                }
             }
         }
 

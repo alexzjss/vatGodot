@@ -196,7 +196,9 @@ namespace VAT.Core.Skills
 
             for (var i = 0; i < hits; i++)
             {
-                var t = windup + active * (hits == 1 ? (lateImpact ? .88f : .43f) : (.16f + .70f * i / (hits - 1)));
+                var impact = hits == 1 ? (lateImpact ? .88f : .43f) : (.16f + .70f * i / (hits - 1));
+                if (blink) impact = .5f + impact * .5f;
+                var t = windup + active * impact;
                 var final = i == hits - 1;
                 var tag = effect + (hits == 1 ? "" : "_" + (i + 1));
                 var impactPose = i % 2 == 1 && !final ? Mirror(poses[2]) : poses[2];
@@ -213,7 +215,7 @@ namespace VAT.Core.Skills
                 }
                 frames.Add(new SkillKeyframe(t / end, hitStop > 0 ? "Impacto " + (i + 1) : "Ativação", impactPose));
                 if (!final)
-                    frames.Add(new SkillKeyframe((t + active * .35f / (hits - 1)) / end, "Troca de apoio",
+                    frames.Add(new SkillKeyframe((t + active * (blink ? .175f : .35f) / (hits - 1)) / end, "Troca de apoio",
                         HumanoidPose.Lerp(poses[1], i % 2 == 0 ? Mirror(poses[2]) : poses[2], .27f)));
             }
 
