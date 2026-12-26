@@ -44,6 +44,23 @@ CROWN = {
     "Thomas": ([(13, 4, 2, .41), (9, 8, 5, .51), (6, 12, 5, .59)], -.11),
     "Mikhail": ([(13, 4, 3, .19), (11, 7, 5, .25), (8, 11, 4, .21)], .05),
 }
+SIDE_NAPE = {
+    "Shinkai": [
+        ((5, -3, 10), (8, -1, 8), (11.5, -1, 4), (13.7, -1, .5), 2.8),
+        ((5, -6, 8), (9, -5, 6), (10, -6, 2), (12, -6.5, -2.7), 2.65),
+        ((3, -7, 8), (7, -10, 5), (6, -11, -.8), (8, -13, -4.5), 2.85),
+    ],
+    "Thomas": [
+        ((5, -3, 10), (9, -1, 8), (12, 0, 3), (14.7, -.5, 3.8), 2.85),
+        ((5, -6, 8), (9, -6, 7), (11, -6, 1), (13.4, -7.2, 1), 2.85),
+        ((3, -7, 8), (7, -10, 7), (7, -12, -.5), (8.5, -13.5, -2.8), 2.65),
+    ],
+    "Mikhail": [
+        ((5, -3, 10), (10, -1, 7), (11, -1, 3), (14.5, -1.8, 2.1), 2.8),
+        ((6, -5, 9), (8, -5, 5), (11, -6, 0), (13, -7.5, -3.8), 2.7),
+        ((3, -7, 9), (6, -10, 6), (7, -12, 0), (8, -14, -5.1), 2.9),
+    ],
+}
 CREST = {
     "Shinkai": [
         ((-3, -4, 11), (-1, -3, 15), (4, -1, 14), (6, -2, 18), 2.5),
@@ -73,12 +90,13 @@ def crown_locks(hero):
             a = 2*pi*(index+.5*(row % 2))/count + turn
             if sin(a) > (.45 if row == 0 else .66):
                 continue
-            spread = (12.7, 13.4, 10.7)[row] + 1.15*sin(index*2.1+row)
+            spread = (13.9, 14.7, 11.6)[row] + 1.15*sin(index*2.1+row)
             tip = tip_z + lift*sin(index*2.67+row)*.48
             flow = (sweep+.11*sin(index*1.8))*(-1 if hero == "Thomas" else 1)
 
             def polar(radius, angle, height):
-                return (radius*cos(angle), radius*.96*sin(angle), height)
+                depth = 1.05 if sin(angle) < 0 else .96
+                return (radius*cos(angle), radius*depth*sin(angle), height)
 
             yield (polar(2.7, a-flow, 10.5+row*.9),
                    polar(6.8, a-flow*.75, 11.6+row*1.5),
@@ -110,6 +128,10 @@ def anime_hair(hero):
     face(tuple(range(rows*steps, (rows+1)*steps)), ((.23, .96),)*steps)
 
     crown = list(crown_locks(hero)) + CREST[hero]
+    crown += SIDE_NAPE[hero]
+    for *handles, width in SIDE_NAPE[hero]:
+        crown.append(tuple((-x, y-.65*(n/3), z+.65*(n/3)) for n, (x, y, z) in enumerate(handles))
+                     + (width*.94,))
     for i, (*handles, width) in enumerate(crown + FRINGE[hero]):
         black = hero == "Thomas" and i == len(crown)+len(FRINGE[hero])-1
         points = interpolate_bezier(*(Vector(p) for p in handles), 20)

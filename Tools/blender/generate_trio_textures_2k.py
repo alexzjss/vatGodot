@@ -80,13 +80,17 @@ def face_maps(hero):
     u, v = np.meshgrid(np.linspace(-1, 1, SIZE, dtype=np.float32),
                        np.linspace(-1, 1, SIZE, dtype=np.float32))
     cheeks = np.exp(-((np.abs(u)-.47)/.25)**2 - ((v-.32)/.32)**2)
-    nose = np.exp(-(u/.14)**2 - ((v-.19)/.28)**2)
-    nose_shadow = np.exp(-((u+.025)/.10)**2 - ((v-.275)/.058)**2)
+    nose = np.exp(-((u+.026)/.088)**2 - ((v-.226)/.22)**2)
+    nose_shadow = np.exp(-((u-.112)/.082)**2 - ((v-.232)/.175)**2)
+    nose_base = np.exp(-((u-.025)/.13)**2 - ((v-.39)/.060)**2)
+    lower_lip = np.exp(-(u/.195)**4 - ((v-.65)/.077)**2)
+    jaw = np.exp(-((v-.88+.25*u*u)/.11)**2)
     under = np.exp(-((v-.90)/.23)**2)
     color = np.array(SKIN[hero], dtype=np.float32)
-    color = color + cheeks[..., None]*[7, -10, -12] + nose[..., None]*[10, 10, 7]
-    color -= nose_shadow[..., None]*[14, 23, 24]
-    color -= under[..., None]*[11, 15, 17]
+    color = color + cheeks[..., None]*[7, -10, -12] + nose[..., None]*[16, 18, 17]
+    color -= nose_shadow[..., None]*[17, 27, 29] + nose_base[..., None]*[19, 29, 33]
+    color -= lower_lip[..., None]*[13, 21, 23]
+    color -= (under*.42+jaw*.58)[..., None]*[16, 24, 24]
     face = as_rgb(color)
     draw = ImageDraw.Draw(face)
 
@@ -110,11 +114,16 @@ def face_maps(hero):
         draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in (point(*p) for p in brow)], fill=ink)
         stroke([point(*p) for p in lash], ink, 10)
         stroke([point(.225, .532), point(.207, .524), point(.195, .511)], ink, 7)
-    stroke([(.511, .571), (.495, .611), (.504, .620), (.516, .620)], (140, 85, 72), 9)
-    mouth = ([(.439, .739), (.481, .724), (.516, .725), (.561, .742)] if intense else
-             [(.447, .731), (.479, .726), (.513, .728), (.553, .735)])
-    stroke(mouth, (106, 61, 60), 11)
-    stroke([(.474, .748), (.502, .754), (.526, .747)], (186, 122, 98), 7)
+    stroke([(.523, .592), (.514, .652), (.499, .678), (.525, .684)], (143, 87, 75), 9)
+    mouth = {
+        "Shinkai": [(.394, .793), (.436, .780), (.483, .781), (.520, .778), (.574, .785), (.612, .794)],
+        "Thomas": [(.394, .786), (.441, .779), (.483, .783), (.521, .780), (.570, .782), (.609, .785)],
+        "Mikhail": [(.385, .805), (.437, .789), (.481, .775), (.516, .776), (.565, .790), (.612, .805)],
+    }[hero]
+    lip = [(.563, .796), (.528, .811), (.492, .815), (.447, .801)]
+    draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in mouth+lip], fill=(206, 143, 119))
+    stroke(mouth, (97, 52, 54), 14 if intense else 12)
+    stroke([(.462, .816), (.502, .820), (.544, .813)], (176, 113, 98), 8)
     if hero == "Mikhail":
         for points in (
             [(.148, .560), (.197, .574), (.231, .603), (.288, .614), (.324, .639)],

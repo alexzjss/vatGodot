@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from math import pi
+from math import exp, pi
 from pathlib import Path
 import struct
 import sys
@@ -230,11 +230,11 @@ def projection_uv(obj, minimum, maximum, name="UVMap"):
     mesh.uv_layers.active = uv
 
 
-def planar_uv(obj, slot):
+def planar_uv(obj, skin, mouth):
     mesh = obj.data
     coords = array_coords(mesh)
-    polygons = [poly for poly in mesh.polygons if poly.material_index == slot]
-    indices = list({index for poly in polygons for index in poly.vertices})
+    polygons = [poly for poly in mesh.polygons if poly.material_index in {skin, mouth}]
+    indices = list({index for poly in polygons if poly.material_index == skin for index in poly.vertices})
     uv = mesh.uv_layers.active
     z_min = coords[indices, 2].min()
     z_span = coords[indices, 2].max()-z_min
@@ -333,7 +333,12 @@ def ink_material(name, color=(1, 1, 1, 1), image=None, sdf=None, alpha=None,
         face_shade.inputs[1].default_value = (1, 1, 1, 1)
         face_shade.inputs[2].default_value = (.76, .65, .64, 1)
         links.new(compare.outputs[0], face_shade.inputs[0])
-        shade = face_shade.outputs[0]
+        relief = nodes.new("ShaderNodeMixRGB")
+        relief.blend_type = "MULTIPLY"
+        relief.inputs[0].default_value = .26
+        links.new(face_shade.outputs[0], relief.inputs[1])
+        links.new(shade, relief.inputs[2])
+        shade = relief.outputs[0]
     multiply = nodes.new("ShaderNodeMixRGB")
     multiply.blend_type = "MULTIPLY"
     multiply.inputs[0].default_value = 1
@@ -378,19 +383,33 @@ def image_map(directory, name):
     return bpy.data.images.load(str(directory / f"{name}.png"), check_existing=True)
 
 
-def refine_face(mesh, materials, skin, hero):
+def refine_face(mesh, materials, skin, mouth, hero):
     eyebands = {"EyeIris", "EyeWhite", "FaceEyelash", "FaceEyeline", "EyeExtra"}
     slots = {i for i, mat in enumerate(materials) if mat.name.split("_")[3] in eyebands}
     eye = {i for p in mesh.polygons if p.material_index in slots for i in p.vertices}
     skin_vertices = {i for p in mesh.polygons if p.material_index == skin for i in p.vertices}
+    mouth_vertices = {i for p in mesh.polygons if p.material_index == mouth for i in p.vertices}
     eye_scale = {"Shinkai": .81, "Thomas": .85, "Mikhail": .76}[hero]
     chin_strength = {"Shinkai": .009, "Thomas": .008, "Mikhail": .010}[hero]
-    layers = [key.data for key in mesh.shape_keys.key_blocks] if mesh.shape_keys else [mesh.vertices]
+
+    layers = [mesh.vertices]
+    if mesh.shape_keys:
+        layers.extend(key.data for key in mesh.shape_keys.key_blocks)
     for layer in layers:
-        for i in skin_vertices:
+        for i in skin_vertices | mouth_vertices:
             p = layer[i].co
+            x, y, z = p
+            if y > .065:
+                bridge = exp(-(x/.014)**2-((z-1.593)/.028)**2)
+                muzzle = exp(-(x/.032)**2-((z-1.540)/.012)**2)
+                if i in skin_vertices:
+                    p.y += .009*bridge+.006*muzzle
+                    p.x *= 1+.14*exp(-(x/.038)**2-((z-1.540)/.017)**2)
+                else:
+                    p.x *= 1.24
+                    p.y += .006*muzzle
             if p.y > .04 and p.z < 1.57:
-                chin = np.exp(-((p.z-1.514)/.033)**2)
+                chin = exp(-((p.z-1.514)/.033)**2)
                 jaw = min(1., abs(p.x)/.085)
                 p.z -= chin_strength*chin*(1-.64*jaw)
                 p.y += .007*chin*(1-jaw)
@@ -406,9 +425,10 @@ def anime_face(obj, directory, hero):
     mesh = obj.data
     old = list(mesh.materials)
     skin = next(i for i, mat in enumerate(old) if "_Face_00_SKIN" in mat.name)
+    mouth = next(i for i, mat in enumerate(old) if "_FaceMouth_" in mat.name)
     iris = next(i for i, mat in enumerate(old) if "_EyeIris_" in mat.name)
-    refine_face(mesh, old, skin, hero)
-    painted = {i for i, mat in enumerate(old) if mat.name.split("_")[3] in {"FaceBrow", "FaceMouth", "EyeHighlight"}}
+    refine_face(mesh, old, skin, mouth, hero)
+    painted = {i for i, mat in enumerate(old) if mat.name.split("_")[3] in {"FaceBrow", "EyeHighlight"}}
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in painted], context="FACES")
@@ -416,13 +436,14 @@ def anime_face(obj, directory, hero):
                             angle_face_threshold=.95, angle_shape_threshold=.86)
     bm.to_mesh(mesh)
     bm.free()
-    planar_uv(obj, skin)
+    planar_uv(obj, skin, mouth)
     eye_projection(obj, iris)
+    face_material = ink_material("VAT_face", image=image_map(directory, "Face"),
+                                 sdf=image_map(directory, "FaceSDF"))
     for i, mat in enumerate(old):
         original = next((node.image for node in mat.node_tree.nodes if node.type == "TEX_IMAGE"), None)
-        if i == skin:
-            mesh.materials[i] = ink_material("VAT_face", image=image_map(directory, "Face"),
-                                             sdf=image_map(directory, "FaceSDF"))
+        if i in {skin, mouth}:
+            mesh.materials[i] = face_material
         elif i in painted:
             continue
         elif i == iris:
@@ -433,18 +454,20 @@ def anime_face(obj, directory, hero):
             if name in {"FaceEyelash", "FaceEyeline"}:
                 original = image_map(directory.parent, f"VRoid_{name}")
             mesh.materials[i] = ink_material(f"VAT_{name}", image=original, alpha=original)
-    # Reject the nostril/cheek dimples from the cel terminator by using a smooth facial normal field.
+    # Blend the directional normal field into the sculpted nose, jaw and lips.
     mesh.update()
     centered = Vector((0, .011, 1.622))
     normals = [normal.vector.copy() for normal in mesh.corner_normals]
     for poly in mesh.polygons:
-        if poly.material_index != skin:
+        if poly.material_index not in {skin, mouth}:
             continue
         poly.use_smooth = True
         for loop in poly.loop_indices:
-            co = mesh.vertices[mesh.loops[loop].vertex_index].co-centered
+            point = mesh.vertices[mesh.loops[loop].vertex_index].co
+            co = point-centered
             softened = Vector((co.x*.65, co.y*1.35, co.z*.4)).normalized()
-            normals[loop] = softened
+            relief = max(.12, .70*exp(-(co.x/.049)**2-((point.z-1.568)/.055)**2))
+            normals[loop] = softened.lerp(normals[loop], relief).normalized()
     mesh.normals_split_custom_set(normals)
     print(f"{hero} face: {sum(len(p.vertices) == 4 for p in mesh.polygons if p.material_index == skin)} skin quads")
     # Iris, sclera, highlights and lashes remain separate layers from the skin.
