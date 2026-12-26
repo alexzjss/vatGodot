@@ -37,6 +37,30 @@ func _run() -> void:
 	var data: Dictionary = session.read_data("data/tuning.json")
 	var setup: Dictionary = session.read_data("data/duel.json")
 	var attacks: Dictionary = session.read_data("data/cronos.json")
+	var lunge := Simulation.new(data, setup, attacks)
+	lunge.player_position = Vector3(0, 0, 5.5)
+	lunge.boss_wait = 0.0
+	lunge.step(DT, Vector3.ZERO, false)
+	_check(lunge.boss_action == &"lunge", "Cronos escolhe a estocada à distância")
+	for i in range(120):
+		lunge.step(DT, Vector3.ZERO, false)
+	_check(is_equal_approx(lunge.player_max - lunge.player_hp, attacks.lunge.hits[0].dmg * float(data.diff.dmg)), "estocada alcança Shinkai a 5,5 m")
+	var retreat := Simulation.new(data, setup, attacks)
+	retreat.player_position = Vector3(0, 0, 3.31)
+	retreat.boss_wait = 0.0
+	retreat.step(DT, Vector3.ZERO, false)
+	var jab: Dictionary = attacks.jab3.hits[0]
+	while retreat.boss_age * retreat.boss_rate < jab.t:
+		retreat.step(DT, Vector3.BACK, false)
+	_check(retreat._pending.is_empty() and retreat.player_position.distance_to(retreat.boss_position) < jab.s.r,
+		"Cronos só entra no alcance ao terminar o passo de impacto")
+	while retreat._pending.is_empty() and retreat.boss_age * retreat.boss_rate < jab.t + 0.07 * retreat.boss_rate:
+		retreat.step(DT, Vector3.BACK, false)
+	_check(not retreat._pending.is_empty(), "jab acerta em um passo posterior, ainda na janela ativa")
+	for i in range(16):
+		retreat.step(DT, Vector3.BACK, false)
+	_check(is_equal_approx(retreat.player_max - retreat.player_hp, jab.dmg * float(data.diff.dmg)),
+		"jab causa dano uma vez enquanto Shinkai recua")
 	var fight := Simulation.new(data, setup, attacks)
 	fight.player_position = Vector3(0, 0, 2.0)
 	fight.boss_wait = 10.0
@@ -68,6 +92,22 @@ func _run() -> void:
 	for i in range(85):
 		late.step(DT, Vector3.ZERO, false)
 	_check(is_equal_approx(late.player_max - late.player_hp, 10 * float(data.diff.dmg)), "dano recebido usa DIFF")
+	var simultaneous := Simulation.new(data, setup, attacks)
+	simultaneous.player_position = Vector3(0, 0, 2.0)
+	simultaneous.boss_wait = 10.0
+	simultaneous.phase = data.tune.boss.phaseHp.size() - 1
+	simultaneous.boss_hp = 1.0
+	simultaneous.player_hp = 1.0
+	simultaneous.queue_action(&"light")
+	simultaneous.step(DT, Vector3.ZERO, false)
+	simultaneous.player_age = simultaneous.moves.hits[0] / simultaneous.player_rate - DT / 2.0
+	simultaneous._receive(attacks.jab3.hits[0])
+	simultaneous._pending_until = simultaneous.clock + DT
+	var outcomes: Array[StringName] = []
+	simultaneous.finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
+	simultaneous.step(DT, Vector3.ZERO, false)
+	_check(outcomes == [&"victory"] and simultaneous.result == &"victory" and simultaneous.player_hp == 1.0,
+		"vitória encerra a luta antes de processar dano pendente")
 	duel.fight.player_hp = 1
 	duel.fight.player_position = Vector3(0, 0, 1.3)
 	duel.fight.boss_position = Vector3.ZERO

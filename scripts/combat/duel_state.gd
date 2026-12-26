@@ -4,6 +4,7 @@ signal feedback(kind: StringName)
 signal finished(result: StringName)
 
 const SOLO_ATTACKS := [&"jab3", &"lunge", &"kick2", &"slam", &"flurry"]
+const BOSS_HIT_WINDOW := 0.07
 
 var tune: Dictionary
 var diff: Dictionary
@@ -16,6 +17,7 @@ var radius: float
 
 var player_position := Vector3(0, 0, 5)
 var boss_position := Vector3.ZERO
+var boss_velocity := Vector3.ZERO
 var player_yaw := PI
 var boss_yaw := 0.0
 var velocity := Vector3.ZERO
@@ -92,6 +94,8 @@ func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 	if boss_action != &"broken":
 		posture = maxf(0, posture - tune.boss.postureDecay * dt)
 	_step_player(dt, wish, holding_heavy)
+	if result != &"":
+		return
 	if not _pending.is_empty() and clock >= _pending_until:
 		var hit := _pending
 		_pending = {}
@@ -246,19 +250,31 @@ func _step_boss(dt: float) -> void:
 	var id := boss_action
 	var move: Dictionary = attacks[id]
 	var clip_time := boss_age * boss_rate
+	if boss_hit_index < move.hits.size():
+		var lock_time: float = move.hits[boss_hit_index].t - 0.11
+		boss_yaw = _turn(boss_yaw, toward, (8.5 if clip_time < lock_time else 2.0) * dt)
+	var homing := false
 	for motion in move.get("moves", []):
-		if clip_time >= motion[0] and clip_time <= motion[1]:
-			boss_yaw = _turn(boss_yaw, toward, deg_to_rad(motion[3]) * dt)
-			var speed: float = motion[2] * boss_rate / (motion[1] - motion[0])
-			boss_position = _bounded(boss_position + _facing(boss_yaw) * minf(speed * dt, maxf(distance - 1.15, 0)))
-			_separate_player()
+		if clip_time >= motion[0] and clip_time < motion[1]:
+			var remaining := maxf((motion[1] - clip_time) / boss_rate, dt)
+			var speed := clampf((distance - motion[2]) / remaining, -2.0, motion[3] * boss_rate)
+			boss_velocity = direction * speed
+			homing = true
+	if not homing:
+		boss_velocity *= exp(-13.0 * dt)
 	while boss_action == id and boss_hit_index < move.hits.size() and clip_time >= move.hits[boss_hit_index].t:
 		var hit: Dictionary = move.hits[boss_hit_index]
-		boss_hit_index += 1
+		if clip_time >= hit.t + BOSS_HIT_WINDOW * boss_rate:
+			boss_hit_index += 1
+			continue
 		gap = _gap()
-		if gap.length() <= hit.s.r and (hit.s.type == "circle" or
-			_facing(boss_yaw).dot(-gap.normalized()) >= cos(deg_to_rad(hit.s.a))):
-			_receive(hit)
+		if gap.length() >= hit.s.r or (hit.s.type != "circle" and
+			_facing(boss_yaw).dot(-gap.normalized()) <= cos(deg_to_rad(hit.s.a))):
+			break
+		boss_hit_index += 1
+		_receive(hit)
+	boss_position = _bounded(boss_position + boss_velocity * dt)
+	_separate_player()
 	if boss_action == id and clip_time >= durations.cronos.durations[id]:
 		_play_boss(&"idle")
 		var interval: Array = tune.boss.gap[phase]
@@ -356,6 +372,7 @@ func _play_boss(action: StringName, rate := 1.0) -> void:
 	boss_action = action
 	boss_age = 0.0
 	boss_rate = rate
+	boss_velocity = Vector3.ZERO
 
 
 func _gap() -> Vector3:
