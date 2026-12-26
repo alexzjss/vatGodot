@@ -172,7 +172,7 @@ func _check_escape_capture() -> void:
 	Options.set_option("sfx", 0.5)
 	var duel: Node = (load("res://scenes/combat/duel.tscn") as PackedScene).instantiate()
 	root.add_child(duel)
-	_check(duel.audio != null and is_equal_approx(duel.audio.volume_db, linear_to_db(0.5)), "duelo aplica volume de efeitos ao iniciar")
+	_check(duel.audio != null and is_equal_approx(duel.audio.vol.sfx, 0.5), "duelo aplica volume de efeitos ao iniciar")
 	duel.paused = true
 	duel.hud.show_overlay("Pausa", true)
 	duel.hud.controls_button.pressed.emit()
@@ -194,10 +194,10 @@ func _check_escape_capture() -> void:
 	duel.hud.options_button.pressed.emit()
 	Options.set_option("sfx", 0.0)
 	duel.hud._front._go_back()
-	_check(duel.audio.volume_db == -80.0, "sair das Opções silencia os efeitos quando o volume é zero")
+	_check(duel.audio.vol.sfx == 0.0, "sair das Opções silencia os efeitos quando o volume é zero")
 	Options.set_option("sfx", 0.25)
 	duel.hud.resume.pressed.emit()
-	_check(is_equal_approx(duel.audio.volume_db, linear_to_db(0.25)), "retomar o duelo reaplica o volume salvo")
+	_check(is_equal_approx(duel.audio.vol.sfx, 0.25), "retomar o duelo reaplica o volume salvo")
 	duel.queue_free()
 	await process_frame
 

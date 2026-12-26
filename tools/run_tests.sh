@@ -8,7 +8,10 @@ if ! command -v "$godot" >/dev/null; then
 	exit 1
 fi
 
-suites=(duel_flow audio_flow parity_matrix)
+suites=(duel_flow duel_trio_flow combat_roster combat_simulation combat_anim_rig
+	boss_flow tasks_framework_flow campaign_tasks_flow hunts_coliseum_wild_flow
+	art_runtime story_flow ui_progress_saves world_flow world_terrain
+	world_places world_gameplay world_tacmap audio_flow parity_matrix)
 passed=0
 failed=()
 for suite in "${suites[@]}"; do

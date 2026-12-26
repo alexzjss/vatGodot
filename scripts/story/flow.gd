@@ -115,7 +115,7 @@ func confirm_party(party: Array) -> bool:
 
 func _begin(request: Dictionary) -> void:
 	_rank = -1
-	session.start_campaign_encounter(request)
+	session.start_encounter(request, &"world" if request.get("return_to_world", false) else &"story")
 
 
 func retry() -> bool:

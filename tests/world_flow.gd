@@ -60,8 +60,9 @@ func _run() -> void:
 	var duel: Node = main.active
 	var results := []
 	session.encounter_finished.connect(func(result: StringName) -> void: results.append(result))
-	duel.fight.phase = duel.fight.tune.boss.phaseHp.size() - 1
-	duel.fight._boss_damage(duel.fight.boss_hp + 1.0, 0.0, false)
+	duel.fight.boss._kneel()
+	duel.fight.boss.begin_execution()
+	duel.fight.boss.end_execution()
 	_check(duel.stage == &"end" and results == [&"victory"], "duelo entrega o resultado à sessão")
 	duel.hud.back.pressed.emit()
 	world = main.active

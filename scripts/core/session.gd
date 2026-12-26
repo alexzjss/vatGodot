@@ -52,6 +52,7 @@ func show_title() -> void:
 func start_world() -> void:
 	encounter = {}
 	world_state = {}
+	world_destination = {}
 	last_result = &""
 	return_route = &"world"
 	_change_route(&"world")
@@ -154,15 +155,6 @@ func open_story_world(destination: Dictionary) -> void:
 func arrive_story_destination(chapter: StringName) -> void:
 	if route == &"world":
 		story_destination_arrived.emit(chapter)
-
-
-func start_campaign_encounter(request: Dictionary) -> void:
-	encounter = request.duplicate(true)
-	last_result = &""
-	if route == &"combat":
-		route_changed.emit(route)
-	else:
-		_change_route(&"combat")
 
 
 func finish_encounter(result: StringName) -> void:

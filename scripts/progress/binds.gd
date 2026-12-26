@@ -50,6 +50,7 @@ const MENU := {
 const ACTIONS := {
 	"goU": &"move_forward", "goD": &"move_back", "goL": &"move_left", "goR": &"move_right",
 	"lock": &"lock_target", "pause": &"pause_game", "cycleBack": &"cycle_back",
+	"cycle": &"swap_next", "ult": &"ultimate", "awaken": &"forma",
 }
 const MOUSE := {
 	"Mouse0": MOUSE_BUTTON_LEFT, "Mouse1": MOUSE_BUTTON_RIGHT, "Mouse2": MOUSE_BUTTON_MIDDLE,

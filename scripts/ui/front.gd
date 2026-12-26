@@ -13,6 +13,7 @@ const Campaign := preload("res://scripts/progress/campaign_progress.gd")
 const GearData := preload("res://scripts/progress/gear.gd")
 
 signal launch_requested(setup: Dictionary)
+signal options_changed
 
 var confirm: Button
 var world: Button
@@ -99,7 +100,7 @@ func _menu() -> void:
 	UI.rect(logo, 0.68, 0.055, 0.95, 0.26)
 	var entries := UI.box(_page, false, 6)
 	UI.rect(entries, 0.68, 0.32, 0.94, 0.88)
-	_menu_item(entries, "História", open_screen.bind(&"story"))
+	_menu_item(entries, "História", Session.show_story)
 	confirm = _menu_item(entries, "Duelo", Session.start_duel)
 	trio = _menu_item(entries, "Duelo em trio", Session.start_trio_duel)
 	world = _menu_item(entries, "Mundo Aberto", Session.start_world)
@@ -260,7 +261,8 @@ func _slider(parent: Control, words: String, key: String, value: float, step: fl
 	percent.custom_minimum_size.x = 62
 	slider.value_changed.connect(func(amount: float) -> void:
 		percent.text = "%d%%" % roundi(amount * 100.0)
-		Options.set_option(key, amount))
+		Options.set_option(key, amount)
+		options_changed.emit())
 
 
 func _camp() -> void:

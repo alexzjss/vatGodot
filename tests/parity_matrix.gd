@@ -3,14 +3,19 @@ extends SceneTree
 const Score := preload("res://scripts/audio/score.gd")
 const ROOT := "res://assets/generated/"
 const COMMIT := "0d488df27261ab7819b9e170372f1e2eaa8a766b"
-const DATA_FILES := ["arenas", "chapters", "cronos", "duel", "scenes", "source", "tuning"]
+const DATA_FILES := ["actors", "arenas", "chapters", "cronos", "duel", "moods", "roster", "scenes", "source", "story", "textures", "tuning"]
 const REFERENCE := {
-	"arenas": "95057a3daab8bedfc3c9bab8a011a6c418de998cb5bba3fe12e733c3ca55b1d4",
+	"actors": "825e5361ed40e55ca167d96d82968f130acd14493a6869038667e02ea253f94c",
+	"arenas": "b67606ac5815d1887accf9eede3b149b7c5fe1f2f747b508ab0ded37c009d32a",
 	"chapters": "094c1a4183a5337c3fea622d20666a2d88b19d242afc4b390c219ccd6a4240c6",
 	"cronos": "030e9ba20b4fb803619299299c345837ce1beecf71cfda43046381d9548e2227",
-	"duel": "45440d2a604e368fdca67cc977cc0589a0c99775994944453dfc19c43e1eb5bb",
+	"duel": "c73ba3bb5f79ca214449f275496bdc760bd6ade74818cd779bd53ecbf15d8916",
+	"moods": "aa6e29ec7a5829c70c53d7da1174c4f313fb312c33cb0cdc0116a098070993aa",
+	"roster": "ae6c7ddb18b24873e7e6dd30108fb9768552e30c2a37e689dbd0ed5c5990944e",
 	"scenes": "10476c19195a53504795d64b77f3bf6b873f94375c158b6077b9376484b1f7ea",
-	"source": "d8f9bcb4d78cda94019fdef66b90de8276ac39146000321952965659372b9415",
+	"source": "f9de05ff8722fc01ae893bea5c3757d929c5c49a5240237d6e476da7f74e5cc7",
+	"story": "bd0af22a59c93c25333d5447167ab0acae3b9154f71919902dd03fa45b8c1cef",
+	"textures": "d72d752f40bac9d1abcba5a3e4b62e8d734012fd8ae7e9b81ca529e9f25fcb92",
 	"tuning": "869897e658ef88dd9cb8906bf7abe1a3937dc143f64346d84a29e89db1e885d3",
 }
 var _failures := 0
@@ -218,8 +223,7 @@ func _duel(setup: Dictionary, cronos: Dictionary, arenas: Dictionary, catalog: D
 	}, "descritor do duelo jogável")
 	session.show_menu()
 	print("Cenário exercitado ponta a ponta por duel_flow: duel / [shinkai] / cronos / courtyard.")
-	print("Cobertura por catálogo: %d arenas registradas; as %d fora do duelo e todos os capítulos aguardam integração (combate/elenco, chefes/missões e mundo/campanha)." % [
-		arenas.size(), maxi(0, arenas.size() - 1)])
+	print("Cobertura de dados: %d arenas cadastradas; a cobertura de runtime é verificada nas suítes de arte, campanha e mundo." % arenas.size())
 
 
 func _number(value: Variant) -> bool:

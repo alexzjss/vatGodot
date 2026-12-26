@@ -179,9 +179,11 @@ func _run() -> void:
 	while duel.stage == &"intro":
 		await physics_frame
 	duel.fight.boss._begin_phase()
+	duel.fight.boss.age = 3.2
 	duel.fight.boss._step_phase(3.2)
 	_check(duel.audio.level == 2, "trilha acompanha a segunda fase")
 	duel.fight.boss._begin_phase()
+	duel.fight.boss.age = 3.2
 	duel.fight.boss._step_phase(3.2)
 	_check(duel.audio.level == 3, "trilha acompanha a terceira fase")
 	duel.fight.boss._kneel()

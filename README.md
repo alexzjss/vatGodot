@@ -33,9 +33,9 @@ não estiver disponível, mantendo a arena anterior. O loader não altera a simu
 **Controles:** WASD/setas ou stick esquerdo; J/clique esquerdo ou X para leve; E/K/clique direito
 ou Y para pesado (segure para carregar); L/clique do meio ou B/LB para aparar; F ou A para esquivar;
 Tab/R3 para fixar a câmera, stick direito para orbitar; Esc/P/Start para pausar.
-No menu, **Duelo em trio** abre o novo combate. Q/direcional direito troca de herói,
-R/direcional para baixo usa o frasco, U/RB usa a primeira habilidade, C (segure) carrega
-aura e zênite, G ativa a forma (Shinkai ou Mikhail) e H executa o supremo.
+No menu, **Duelo em trio** abre o combate em grupo. No teclado, B troca de herói,
+H usa o frasco, Q/I usa a habilidade, R (segure) carrega aura e zênite,
+T ativa a forma e V executa o supremo. A tela **Controles** permite remapear os botões.
 
 ## Exportar para Windows e Linux
 

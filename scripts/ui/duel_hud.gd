@@ -31,6 +31,7 @@ var ink: Ink
 var flask: Flask
 var skill_slots: HBoxContainer
 var hero_id := "shinkai"
+var objective_label: Label
 var device := "kb"
 var _hero_name: Label
 var _slot_glyphs: Array[Label] = []
@@ -148,6 +149,28 @@ func set_hero(id: String) -> void:
 	_refresh_glyphs()
 
 
+func update_objectives(objectives: Dictionary) -> void:
+	if objectives.is_empty() and objective_label == null:
+		return
+	if objective_label == null:
+		objective_label = Label.new()
+		objective_label.add_theme_font_size_override(&"font_size", 24)
+		add_child(objective_label)
+		objective_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		objective_label.position = Vector2(48, 235)
+	var lines := PackedStringArray()
+	for key in objectives:
+		var item: Dictionary = objectives[key]
+		var caption := String(item.get("label", item.get("title", key)))
+		if item.has("remaining"):
+			caption += "  ·  %s" % item.remaining
+		elif item.has("progress"):
+			caption += "  ·  %d%%" % roundi(float(item.progress) * 100.0)
+		lines.append(caption)
+	objective_label.text = "\n".join(lines)
+	objective_label.visible = not lines.is_empty()
+
+
 func _input(event: InputEvent) -> void:
 	var next := UI.device(event, device)
 	if next != device:
@@ -231,7 +254,7 @@ func show_defeat(hero_id: String) -> void:
 	defeat.hero_id = hero_id
 	defeat.retry_requested.connect(Session.retry_encounter)
 	defeat.equipment_requested.connect(_open.bind(&"equip", false))
-	defeat.menu_requested.connect(Session.show_menu)
+	defeat.menu_requested.connect(Session.return_after_encounter)
 	add_child(defeat)
 	defeat.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	back = defeat.back_button

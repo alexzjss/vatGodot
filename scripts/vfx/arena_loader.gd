@@ -86,7 +86,8 @@ func _index_arenas() -> void:
 	var data: Variant = _read_data(ARENAS_DATA)
 	var entries: Array = data if data is Array else data.get("arenas", [])
 	for entry: Dictionary in entries:
-		_arena_index[entry.id] = entry
+		if entry.has("glb"):
+			_arena_index[entry.id] = entry
 
 
 func _read_data(path: String) -> Variant:

@@ -39,29 +39,16 @@ func scene_for(route: StringName) -> Node:
 			board.catalog = flow.catalog
 			return board
 		&"world":
-			var d: Dictionary = flow.session.world_destination
 			if world_factory.is_valid():
-				return world_factory.call(d)
-			var names := PackedStringArray()
-			for code: StringName in d.places:
-				names.append(String(flow.catalog.meta.get("locations", {}).get(code, code)))
-			var c := flow.catalog.chapter(d.chapter)
-			var destination: String = c.get("nome", "Nação da Natureza")
-			if not names.is_empty() and not c.has("abre"):
-				destination += "\n" + " · ".join(names)
-			return _status("Mundo aberto", destination + "\nO mapa jogável depende do módulo de exploração.")
+				return world_factory.call(flow.session.world_destination)
 		&"atlas":
 			if atlas_factory.is_valid():
 				return atlas_factory.call()
 			return _status("Mapa-múndi", "O mapa tático depende do módulo de exploração.")
 		&"combat":
 			var request: Dictionary = flow.session.encounter
-			if request.get("mode") == &"campaign":
-				if encounter_factory.is_valid():
-					return encounter_factory.call(request)
-				var c := flow.catalog.chapter(request.chapter)
-				return _status(c.nome, "Encontro %s · %s\nO combate deste capítulo depende do módulo de missões." %
-					[request.boss, request.arena])
+			if request.get("mode") == &"campaign" and encounter_factory.is_valid():
+				return encounter_factory.call(request)
 	return null
 
 

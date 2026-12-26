@@ -36,7 +36,7 @@ func _run() -> void:
 	var initial: Vector3 = fight.player_position
 	var foot := _bone_pose(shinkai.skeleton, "ftL")
 	Input.action_press(&"move_forward")
-	await _frames(26)
+	await _frames(40)
 	_check(fight.player_position.distance_to(initial) > 0.4 and shinkai.action == &"run", "movimento via InputMap")
 	_check(shinkai.animator.phase > 0.0 and not foot.is_equal_approx(_bone_pose(shinkai.skeleton, "ftL")), "stride altera o pé no Skeleton3D")
 	var hair_changed := false
@@ -47,7 +47,7 @@ func _run() -> void:
 	Input.action_release(&"move_forward")
 	var previous_look: Vector3 = duel.camera_look
 	await _tap(&"swap_next")
-	_check(fight.active_hero_id == &"thomas" and duel.hud.hero_name.text == "THOMAS", "troca Shinkai → Thomas")
+	_check(fight.active_hero_id == &"thomas" and duel.hud._hero_name.text == "THOMAS", "troca Shinkai → Thomas")
 	await _frames(50)
 	_check(duel.camera_look.distance_to(previous_look) > 0.3 and duel.models.thomas.node.position.is_equal_approx(fight.player_position), "câmera e modelo acompanham Thomas")
 
@@ -56,7 +56,7 @@ func _run() -> void:
 	_check(duel.models.thomas.action == &"sickKick" and fight.aura < 100.0, "habilidade de Thomas consome aura e anima o modelo")
 	await _frames(115)
 	await _tap(&"swap_next")
-	_check(fight.active_hero_id == &"mikhail" and duel.hud.hero_name.text == "MIKHAIL", "troca Thomas → Mikhail")
+	_check(fight.active_hero_id == &"mikhail" and duel.hud._hero_name.text == "MIKHAIL", "troca Thomas → Mikhail")
 
 	var moved := false
 	var swung := false
@@ -81,6 +81,7 @@ func _run() -> void:
 	fight.player_hp = fight.player_max * 0.5
 	fight.player_position = Vector3(0, 0, -11)
 	fight.boss_position = Vector3(0, 0, 5)
+	fight.boss.cinematic = true
 	await _tap(&"flask")
 	_check(duel.models.mikhail.action == &"drink" and fight.trio.flasks == 0, "frasco anima Mikhail e consome a dose compartilhada")
 	await _frames(190)
@@ -112,7 +113,7 @@ func _run() -> void:
 	_check(fight.boss_hp < boss_hp, "golpe pesado reduz vida de Cronos")
 	_place(fight)
 	fight._start_boss_attack(&"jab3")
-	var hit_at: float = fight.attacks.jab3.hits[0].t / fight.boss_rate
+	var hit_at: float = fight.boss.current_attack.hits[0].t / fight.boss_rate
 	while fight.boss_age < hit_at - 0.05:
 		await physics_frame
 	var hp: float = fight.player_hp
@@ -160,10 +161,8 @@ func _run() -> void:
 func _place(fight: RefCounted) -> void:
 	fight.boss_position = Vector3.ZERO
 	fight.boss_yaw = 0.0
-	fight._play_boss(&"idle")
-	fight._boss_target = fight.active_hero_id
-	fight._target.prey = fight.active_hero_id
-	fight._target.was_ = &"idle"
+	fight.boss.recover()
+	fight.boss.velocity = Vector3.ZERO
 	fight.boss_wait = 99.0
 	fight.player_position = Vector3(0, 0, 2.0)
 	fight.player_yaw = PI

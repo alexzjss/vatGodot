@@ -75,8 +75,18 @@ func _exit_tree() -> void:
 
 func _enter_leg(descriptor: Dictionary) -> void:
 	descriptor = SessionState.DEFAULT_DUEL.merged(descriptor, true)
+	var roster_data := session.read_data("data/roster.json")
+	var roster := Simulation.Roster.new(roster_data, _tuning)
+	var party: Variant = descriptor.party
+	if not party is Array or party.is_empty() or not party.all(func(id: Variant) -> bool:
+		return (id is String or id is StringName) and not roster.get_hero(StringName(id)).is_empty()
+	):
+		fight = null
+		hud.show_overlay("Elenco indisponível neste duelo.", false)
+		set_physics_process(false)
+		return
 	var catalog := session.boss_catalog if not session.boss_catalog.ids().is_empty() else null
-	fight = Simulation.new(_tuning, _duel_assets, {}, descriptor, catalog, session.read_data("data/roster.json"))
+	fight = Simulation.new(_tuning, _duel_assets, {}, descriptor, catalog, roster_data)
 	fight.retain_feedback = true
 	fight.feedback.connect(_feedback)
 	fight.player_hit.connect(_player_hit)
@@ -148,8 +158,7 @@ func _load_leg_view(arena_id: StringName) -> bool:
 	for member in fight.party_ids:
 		if not _load_fighter(String(member), member, null, arena.materials, poses):
 			return false
-	var cast: Dictionary = session.read_data("data/story.json").get("actors", {})
-	if not _load_fighter("cronos", fight.boss.id, fight.boss.entry.get("fig", cast.get(fight.boss.id, {}).get("body")), arena.materials, poses):
+	if not _load_fighter("cronos", fight.boss.id, fight.boss.entry.get("fig"), arena.materials, poses):
 		return false
 	vfx = VfxManager.new()
 	vfx.name = "VfxManager"
@@ -364,10 +373,17 @@ func _apply_sfx_volume() -> void:
 
 
 func _load_scene(id: String) -> Node3D:
-	var resource := SessionState.ASSETS + "duel/" + id + ".glb"
-	if not ResourceLoader.exists(resource, "PackedScene"):
-		return null
-	return (load(resource) as PackedScene).instantiate()
+	var cast: Dictionary = session.read_data("data/story.json").get("actors", {})
+	var spec: Dictionary = cast.get(id, {})
+	var paths := ["duel/%s.glb" % id]
+	if spec.has("mesh"):
+		paths.append("story/actors/%s.glb" % spec.mesh)
+	paths.append("fighters/%s/model.glb" % spec.get("body", id))
+	for path in paths:
+		var resource: String = SessionState.ASSETS + path
+		if ResourceLoader.exists(resource, "PackedScene"):
+			return (load(resource) as PackedScene).instantiate()
+	return null
 
 
 func _animation_player(node: Node) -> AnimationPlayer:

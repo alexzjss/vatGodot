@@ -134,6 +134,7 @@ func _init(data: Dictionary, duel: Dictionary, _cronos: Dictionary, descriptor :
 		trio.active().hp = minf(trio.active().max_hp, float(player.get("hp", trio.active().max_hp)))
 		trio.active().aura = aura
 		trio.active().stamina = stamina
+		trio.flasks = int(player.get("flask", trio.flasks))
 		for id in party_ids:
 			var actor: Player = trio.heroes[id]
 			if id != trio.active_id:
@@ -159,6 +160,15 @@ func apply_player(player: Dictionary) -> void:
 	aura = clampf(float(player.get("energy", aura)), 0.0, 100.0)
 	stamina = clampf(float(player.get("stamina", stamina)), 0.0, rules.stamina.max)
 	flask = int(player.get("flask", flask))
+	if trio != null:
+		trio.flasks = flask
+		var actor := trio.active()
+		actor.position = player_position
+		actor.yaw = player_yaw
+		actor.velocity = velocity
+		actor.hp = player_hp
+		actor.aura = aura
+		actor.stamina = stamina
 
 
 func resume_after_task(data: Dictionary) -> void:
@@ -307,12 +317,18 @@ func _sync_party() -> void:
 	player_action = active.action
 	player_age = active.age
 	player_rate = active.rate
+	velocity = actor.velocity
+	flask = trio.flasks
 
 
 func _party_damage(damage: float, guard: float, hit: Dictionary) -> void:
 	if result != &"":
 		return
-	boss.damage(damage, guard, hit)
+	if boss.state == &"kneel":
+		if boss.begin_execution():
+			boss.end_execution()
+	else:
+		boss.damage(damage, guard, hit)
 	if damage > 0.0:
 		feedback.emit(&"heavy_hit" if hit.get("heavy", false) else &"light_hit")
 	hitstop = maxf(hitstop, float(hit.get("hs", 0.0)))

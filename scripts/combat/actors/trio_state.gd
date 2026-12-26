@@ -26,7 +26,7 @@ var _turn := 0.0
 var _hard: Dictionary
 
 
-func _init(start: StringName = &"shinkai", data: Roster = null, lineup: Array = TEAM,
+func _init(start: StringName = &"shinkai", data: Roster = null, lineup: Array = [],
 		loadouts: Dictionary = {}, upgrades: int = 0, seed_value: int = 0) -> void:
 	roster = data if data != null else Roster.new()
 	_hard = roster.tuning.TUNE.get("hard", {})
@@ -35,10 +35,9 @@ func _init(start: StringName = &"shinkai", data: Roster = null, lineup: Array = 
 		return
 	active_id = start
 	var enrolled: Array = [start]
-	if start in TEAM:
-		for member in lineup:
-			if member in TEAM and member not in enrolled and not roster.get_hero(member).is_empty():
-				enrolled.append(member)
+	for member in (TEAM if lineup.is_empty() and start in TEAM else lineup):
+		if member not in enrolled and not roster.get_hero(member).is_empty():
+			enrolled.append(member)
 	for i in range(enrolled.size()):
 		var id: StringName = enrolled[i]
 		var actor := Player.new(id, roster, loadouts.get(id, {}), 0, _rng.randi())

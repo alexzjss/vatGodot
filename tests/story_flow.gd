@@ -74,7 +74,7 @@ func _run() -> void:
 
 	main.story.encounter_factory = func(request: Dictionary) -> Node:
 		captures.append(request)
-		return Node.new()
+		return (load("res://scenes/combat/duel.tscn") as PackedScene).instantiate()
 	main.story.world_factory = func(destination: Dictionary) -> Node:
 		arrivals.append(destination)
 		return Node.new()
@@ -103,6 +103,8 @@ func _run() -> void:
 	for i in view.lines.size():
 		view.advance()
 	_check(session.route == &"combat" and captures.size() == 1 and captures[0].boss == &"orion" and captures[0].party == [&"kaizerluz"], "abertura completa entrega encontro a Session")
+	_check(main.active.models.has("kaizerluz") and main.active.models.get("cronos", {}).get("asset") == "orion"
+		and main.active.arena_view.arena_id == String(captures[0].arena), "duelo carrega herói, chefe e arena da campanha")
 	session.finish_encounter(&"defeat")
 	_check(not flow.won.has(&"tutorial") and flow.retry() and captures.size() == 2 and not flow.waiting_for_scene, "derrota não salva; repetição sem abertura")
 	session.finish_encounter(&"victory")

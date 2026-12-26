@@ -1,11 +1,13 @@
 extends Node3D
 
 signal encounter_requested(descriptor: Dictionary)
+signal exploration_audio_changed(battle: int, zone: String)
 
 const Task = preload("res://scripts/world/task.gd")
 const Dungeons = preload("res://scripts/world/dungeons.gd")
 const Rooms = preload("res://scripts/world/rooms.gd")
 const Land = preload("res://scripts/world/land.gd")
+const Globe = preload("res://scripts/world/globe.gd")
 const Great = preload("res://scripts/world/great.gd")
 const Structures = preload("res://scripts/world/structures.gd")
 const Props = preload("res://scripts/world/props.gd")
@@ -70,6 +72,7 @@ var session: Node
 var resume_state := {}
 var encounter_result: StringName
 var tactical_map: Control
+var story_target := Vector3.INF
 
 
 func _ready() -> void:
@@ -104,9 +107,17 @@ func _ready() -> void:
 		resume_state = {}
 	_update_camera(1.0)
 	$Interface/Margem/Texto/Mapa.pressed.connect(_toggle_map)
+	if session != null:
+		for id in session.world_destination.get("places", []):
+			var place := Globe.place_of(String(id))
+			if not place.is_empty():
+				story_target = Data.point(place)
+				break
 
 
 func _on_encounter_requested(descriptor: Dictionary) -> void:
+	exploration_audio_changed.emit(1, task.zone)
+	descriptor["world_position"] = player.position
 	if task.field.battle:
 		session.world_state = {
 			"task": task, "life": life, "persistent": persistent,
@@ -192,6 +203,7 @@ func _floor(x: float, z: float) -> float:
 
 
 func _show_zone(at: Vector3) -> void:
+	exploration_audio_changed.emit(0, task.zone)
 	if is_instance_valid(terrain):
 		remove_child(terrain)
 		terrain.queue_free()
@@ -343,6 +355,9 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 		task.encounter_step(p, night)
 		_refresh_markers(p, night)
 		_refresh_hud()
+		if session != null and task.zone == "land" and story_target.is_finite() and Vector2(p.x, p.z).distance_to(Vector2(story_target.x, story_target.z)) < 20.0:
+			story_target = Vector3.INF
+			session.arrive_story_destination(session.world_destination.chapter)
 	_update_doors()
 	shot_left = maxf(shot_left - dt, 0.0)
 	_update_camera(dt)
@@ -717,6 +732,8 @@ func _toggle_map() -> void:
 	tactical_map.set_player(player.position if in_land else null, task.travel.yaw)
 	tactical_map.set_fog(task.state.seen)
 	var marks := [{"id": "arvore", "x": 0, "z": -140, "name": "A Árvore de Luz", "kind": "main"}]
+	if story_target.is_finite():
+		marks.append({"id": "historia", "x": story_target.x, "z": story_target.z, "name": "Destino da história", "kind": "main"})
 	for id: String in task.state.camps:
 		var camp := Road.camp(id)
 		if not camp.is_empty():
