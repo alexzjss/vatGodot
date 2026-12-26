@@ -32,10 +32,20 @@ func show_menu() -> void:
 	_change_route(&"menu")
 
 
+func show_title() -> void:
+	_change_route(&"title")
+
+
 func start_duel() -> void:
 	encounter = {"mode": &"duel", "party": [&"shinkai"], "boss": &"cronos", "arena": &"courtyard"}
 	last_result = &""
 	_change_route(&"combat")
+
+
+func retry_encounter() -> void:
+	if route == &"combat" and last_result == &"defeat":
+		last_result = &""
+		route_changed.emit(route)
 
 
 func finish_encounter(result: StringName) -> void:

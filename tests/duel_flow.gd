@@ -1,6 +1,9 @@
 extends SceneTree
 
 const Simulation := preload("res://scripts/combat/duel_state.gd")
+const ProgressChecks := preload("res://tests/progress_checks.gd")
+const GearChecks := preload("res://tests/gear_checks.gd")
+const MenuChecks := preload("res://tests/menu_checks.gd")
 const DT := 1.0 / 120.0
 var failures := 0
 
@@ -28,6 +31,15 @@ func _run() -> void:
 	_check(is_equal_approx(duel.camera.fov, 50), "FOV da câmera")
 	while duel.stage == &"intro":
 		await physics_frame
+	Input.action_press(&"pause_game")
+	await physics_frame
+	while not duel.paused:
+		await physics_frame
+	Input.action_release(&"pause_game")
+	duel.hud.loadout_button.pressed.emit()
+	_check(duel.hud._front.panel.mode == "view", "pausa abre ficha de consulta")
+	duel.hud._front._go_back()
+	duel.hud.resume.pressed.emit()
 	Input.action_press(&"move_forward")
 	var initial: Vector3 = duel.fight.player_position
 	for i in range(32):
@@ -116,11 +128,29 @@ func _run() -> void:
 	for i in range(110):
 		await physics_frame
 	_check(duel.stage == &"end" and session.last_result == &"defeat", "derrota encerra a sessão")
+	_check(is_instance_valid(duel.hud.defeat) and duel.hud.defeat.retry_button.has_focus(), "derrota abre escolhas com tentar novamente em foco")
+	duel.hud.defeat.equip_button.pressed.emit()
+	_check(duel.hud._front.panel.mode == "normal", "derrota abre equipamento editável")
+	duel.hud._front._go_back()
 	duel.hud.back.pressed.emit()
 	_check(session.route == &"menu", "volta ao menu")
+	main.active.confirm.pressed.emit()
+	var defeated: Node = main.active
+	defeated._finish(&"defeat")
+	defeated.hud.defeat.retry_button.pressed.emit()
+	_check(main.active != defeated and session.route == &"combat" and session.last_result == &"", "tentar novamente reinicia o mesmo encontro")
 	main.queue_free()
 	await process_frame
 	print("Duelo: %d falha(s)." % failures)
+	var duel_failures := failures
+	ProgressChecks.run(_check)
+	print("Persistência e controles: %d falha(s)." % (failures - duel_failures))
+	var progress_failures := failures
+	GearChecks.run(_check)
+	print("Equipamento e ícones: %d falha(s)." % (failures - progress_failures))
+	var gear_failures := failures
+	MenuChecks.run(root, _check)
+	print("Menus: %d falha(s)." % (failures - gear_failures))
 	quit.call_deferred(1 if failures else 0)
 
 

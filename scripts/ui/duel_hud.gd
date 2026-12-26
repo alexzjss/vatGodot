@@ -1,6 +1,18 @@
 extends CanvasLayer
 
+const Defeat := preload("res://scripts/ui/gameover_screen.gd")
+const Front := preload("res://scripts/ui/front.gd")
+const Ink := preload("res://scripts/ui/ink_prompt.gd")
+const Flask := preload("res://scripts/ui/flask_widget.gd")
+const UI := preload("res://scripts/ui/menu_ui.gd")
+const GearData := preload("res://scripts/progress/gear.gd")
+const Items := preload("res://scripts/ui/item_icons.gd")
+const Binds := preload("res://scripts/progress/binds.gd")
+const Wild := preload("res://scripts/progress/wild_save.gd")
+const PAD_SLOTS := ["light", "heavy", "parry"]
+
 signal resume_requested
+signal options_closed
 
 var bars: Array[ProgressBar] = []
 var phase: Label
@@ -11,6 +23,20 @@ var heading: Label
 var resume: Button
 var back: Button
 var react_time := 0.0
+var loadout_button: Button
+var controls_button: Button
+var options_button: Button
+var defeat: Control
+var ink: Ink
+var flask: Flask
+var skill_slots: HBoxContainer
+var hero_id := "shinkai"
+var device := "kb"
+var _hero_name: Label
+var _slot_glyphs: Array[Label] = []
+var _slot_icons: Array[TextureRect] = []
+var _front: CanvasLayer
+var _return_focus: Button
 
 
 func _ready() -> void:
@@ -28,7 +54,7 @@ func _ready() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	var right := _column(row, true)
-	_label(left, "SHINKAI", 26)
+	_hero_name = _label(left, "", 26)
 	bars.append(_meter(left, Color("#9a3847"), 18))
 	bars.append(_meter(left, Color("#688872"), 8))
 	bars.append(_meter(left, Color("#647fa9"), 8))
@@ -37,6 +63,7 @@ func _ready() -> void:
 	bars.append(_meter(right, Color("#9a3847"), 18))
 	bars.append(_meter(right, Color("#caaa74"), 8))
 	feedback = _label(left, "", 21)
+	_build_combat_widgets()
 	overlay = CenterContainer.new()
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
@@ -48,11 +75,99 @@ func _ready() -> void:
 	resume.text = "Continuar"
 	panel.add_child(resume)
 	resume.pressed.connect(func() -> void: resume_requested.emit())
+	loadout_button = Button.new()
+	loadout_button.text = "Ver equipamento"
+	loadout_button.pressed.connect(_open.bind(&"equip", true))
+	panel.add_child(loadout_button)
+	controls_button = Button.new()
+	controls_button.text = "Controles"
+	controls_button.pressed.connect(_open.bind(&"controls", true))
+	panel.add_child(controls_button)
+	options_button = Button.new()
+	options_button.text = "Opções"
+	options_button.pressed.connect(_open.bind(&"options", true))
+	panel.add_child(options_button)
 	back = Button.new()
 	back.text = "Voltar ao menu"
 	back.pressed.connect(Session.show_menu)
 	panel.add_child(back)
 	overlay.hide()
+
+
+func _build_combat_widgets() -> void:
+	var bottom := HBoxContainer.new()
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom.add_theme_constant_override(&"separation", 18)
+	add_child(bottom)
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	bottom.offset_left = 48
+	bottom.offset_top = -142
+	flask = Flask.new()
+	bottom.add_child(flask)
+	if Session.encounter.get("mode") == &"wild":
+		var saved := Wild.load_save()
+		flask.set_flask(saved.flask, saved.flasks)
+	skill_slots = HBoxContainer.new()
+	skill_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skill_slots.add_theme_constant_override(&"separation", 12)
+	bottom.add_child(skill_slots)
+	for i in range(GearData.ROOM.skills + 1):
+		var slot := VBoxContainer.new()
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.custom_minimum_size.x = 72
+		skill_slots.add_child(slot)
+		var icon := UI.portrait(slot, "")
+		icon.custom_minimum_size = Vector2(64, 64)
+		_slot_icons.append(icon)
+		var glyph := _label(slot, "", 20)
+		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		glyph.add_theme_color_override(&"font_outline_color", Color("#0c0910"))
+		glyph.add_theme_constant_override(&"outline_size", 6)
+		_slot_glyphs.append(glyph)
+	var party: Array = Session.encounter.get("party", [])
+	set_hero(party[0] if not party.is_empty() else hero_id)
+	ink = Ink.new()
+	add_child(ink)
+	ink.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func set_hero(id: String) -> void:
+	hero_id = id
+	if _hero_name == null:
+		return
+	var profile: Dictionary = GearData.HEROES.get(id, {})
+	_hero_name.text = String(profile.get("name", id)).to_upper()
+	var kit: Variant = GearData.loadout(id)
+	for i in range(_slot_icons.size()):
+		var item_id: Variant = null
+		if kit != null:
+			item_id = kit.skills[i] if i < GearData.ROOM.skills else kit.ult
+		var item: Dictionary = GearData.ITEMS.get(item_id, {})
+		_slot_icons[i].texture = Items.texture_for(item.get("icon", item_id if item_id != null else "none"))
+		_slot_icons[i].modulate.a = 1.0 if item_id != null else 0.45
+	_refresh_glyphs()
+
+
+func _input(event: InputEvent) -> void:
+	var next := UI.device(event, device)
+	if next != device:
+		device = next
+		_refresh_glyphs()
+
+
+func _refresh_glyphs() -> void:
+	var labels: Dictionary = Binds.LABELS[device]
+	for i in range(_slot_glyphs.size()):
+		var glyph: String = labels.get("ult", "")
+		if i < GearData.ROOM.skills:
+			if device in ["xbox", "ps"]:
+				glyph = "%s + %s" % [labels.get("skill", "–"), labels.get(PAD_SLOTS[i], "–")]
+			elif device == "touch":
+				glyph = "%s %d" % [labels.get("slots", ""), i + 1]
+			else:
+				glyph = labels.get("slot%d" % i, "")
+		_slot_glyphs[i].text = glyph
+	flask.set_device(device)
 
 
 func update_values(fight: RefCounted, dt: float) -> void:
@@ -79,6 +194,9 @@ func react(kind: StringName) -> void:
 func show_overlay(title: String, can_resume: bool) -> void:
 	heading.text = title
 	resume.visible = can_resume
+	loadout_button.visible = can_resume
+	controls_button.visible = can_resume
+	options_button.visible = can_resume
 	overlay.show()
 	if can_resume:
 		resume.grab_focus()
@@ -86,8 +204,60 @@ func show_overlay(title: String, can_resume: bool) -> void:
 		back.grab_focus()
 
 
+func blocks_pause_toggle() -> bool:
+	if not is_instance_valid(_front) or _front.screen != &"controls":
+		return false
+	var controls: Control = _front.panel
+	return controls.consume_capture_cancelled() or controls.listening
+
+
 func hide_overlay() -> void:
+	if is_instance_valid(_front):
+		remove_child(_front)
+		_front.queue_free()
+		_front = null
+	_refresh_glyphs()
 	overlay.hide()
+
+
+func show_defeat(hero_id: String) -> void:
+	ink.clear()
+	defeat = Defeat.new()
+	defeat.hero_id = hero_id
+	defeat.retry_requested.connect(Session.retry_encounter)
+	defeat.equipment_requested.connect(_open.bind(&"equip", false))
+	defeat.menu_requested.connect(Session.show_menu)
+	add_child(defeat)
+	defeat.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	back = defeat.back_button
+
+
+func _open(screen: StringName, view: bool) -> void:
+	_return_focus = {&"equip": loadout_button, &"controls": controls_button, &"options": options_button}[screen]
+	overlay.hide()
+	if is_instance_valid(defeat):
+		defeat.hide()
+	_front = Front.new()
+	_front.layer = layer + 1
+	add_child(_front)
+	var party: Array = Session.encounter.get("party", [hero_id])
+	_front.open_screen(screen, {"view": view, "team": party, "hero": hero_id, "close": _close_front})
+
+
+func _close_front() -> void:
+	var closed_options: bool = _front.screen == &"options"
+	remove_child(_front)
+	_front.queue_free()
+	_front = null
+	if is_instance_valid(defeat):
+		defeat.show()
+		defeat.equip_button.grab_focus()
+	else:
+		overlay.show()
+		_return_focus.grab_focus()
+	set_hero(hero_id)
+	if closed_options:
+		options_closed.emit()
 
 
 func _column(row: HBoxContainer, right: bool) -> VBoxContainer:
