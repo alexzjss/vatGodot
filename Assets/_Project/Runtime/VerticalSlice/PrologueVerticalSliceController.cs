@@ -213,6 +213,7 @@ namespace VAT.Runtime.VerticalSlice
 
         private void StopArena()
         {
+            Active.Fighter.EndRecovery();
             Active.Fighter.enabled = false;
             enemy.enabled = false;
         }
