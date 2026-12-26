@@ -13,7 +13,6 @@ Shader "VAT/AnimeCelLit"
         _SkinShadowColor("Skin Shadow Tint", Color) = (1, 0.73, 0.68, 1)
         _MidColor("Midtone Tint", Color) = (0.94, 0.89, 0.91, 1)
         _DeepShadowColor("Deep Shadow Tint", Color) = (0.68, 0.65, 0.76, 1)
-        _DeepShadowThreshold("Deep Shadow Cut", Range(-1, 0)) = -0.28
         [Toggle] _UseMidTone("Use Midtone (Three Bands)", Float) = 1
         _ShadowThreshold("Shadow Threshold", Range(0, 1)) = 0.16
         _LightThreshold("Light Threshold", Range(0, 1)) = 0.32
@@ -62,7 +61,7 @@ Shader "VAT/AnimeCelLit"
             half4 _DeepShadowColor, _SkinShadowColor, _HairSpecColor, _EmissionColor, _CoolRimColor;
             half _UseMidTone, _ShadowThreshold, _LightThreshold, _BandSoftness;
             half _AmbientStrength, _RimStrength, _RimPower, _OutlineEnabled;
-            half _DeepShadowThreshold, _FaceMode, _FaceShadowSoftness, _FaceNormalFlatten;
+            half _FaceMode, _FaceShadowSoftness, _FaceNormalFlatten;
             half _SurfaceStyle, _UseSurfaceIds, _HairSpecularEnabled, _HairSpecStrength, _HairSpecWidth, _HairSpecOffset;
             half _EmissionStrength, _RimThreshold, _RimSoftness, _CoolRimStrength;
             float _OutlineWidth, _OutlineMinDistance, _OutlineMaxDistance, _OutlineDistanceScale;
@@ -231,10 +230,9 @@ Shader "VAT/AnimeCelLit"
                 half faceLit = CelBand(faceFacing, -0.04h, _FaceShadowSoftness) * lerp(0.82h, 1.0h, key.shadowAttenuation);
                 half skinRegion = max(skin, _FaceMode);
                 half3 warm = lerp(_ShadowColor.rgb, _SkinShadowColor.rgb, skinRegion);
-                half deep = CelBand(ndl, _DeepShadowThreshold, _BandSoftness);
-                half3 shade = lerp(lerp(_DeepShadowColor.rgb, warm, deep), _MidColor.rgb, middle);
+                half3 shade = lerp(_DeepShadowColor.rgb, _MidColor.rgb, middle);
                 half3 tones = lerp(lerp(warm, 1.0h, middle), lerp(shade, 1.0h, lit), _UseMidTone);
-                tones = lerp(tones, lerp(warm, 1.0h, lit), skin);
+                tones = lerp(tones, lerp(warm, 1.0h, lerp(middle, lit, _UseMidTone)), skin);
                 tones = lerp(tones, lerp(warm, 1.0h, max(faceLit, eye * 0.8h)), _FaceMode);
                 half3 ambient = max(SampleSH(geometricNormal), half3(0.30h, 0.36h, 0.48h)) * _AmbientStrength;
                 bool fabric = surface == 0.0h || surface == 5.0h || surface == 6.0h
