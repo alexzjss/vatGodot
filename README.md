@@ -51,6 +51,16 @@ blender --background --factory-startup --python-exit-code 1 \
 
 Use **Blender 3.0.1 ou compatível**. O **Node.js 22+** é necessário somente para GLBs compactados como os de `vatBattles`: a etapa converte meshopt, atributos quantizados e WebP antes de importar. No Ubuntu 22.04, o Blender instalado via APT também precisa do pacote `python3-numpy` para importar glTF. O conversor aplica rotação e escala em malhas estáticas e preserva os transforms de hierarquias animadas. Confira escala, normais, skin e clipes no Unity antes de aprovar o FBX em `Assets/_Project/Art/Models/`.
 
+### Modelos originais do jogo web
+
+`Assets/_Project/Art/Models/ImportedFromWeb/<id>/model.fbx` contém as conversões dos 178 GLBs publicados em `vatBattles/fighters/<id>/model.glb`; os 25 trajes preservam os caminhos `<id>/gear/<traje>.fbx`. A origem é o commit `bd4cbd5666b755ca85132ad23fba4f75019a838f` de `vatBattles`. Não são modelos refeitos. Após instalar as dependências acima, reproduza a conversão com:
+
+```sh
+python3 Tools/blender/import_web_models.py ../vatBattles/fighters
+```
+
+As cores de vértice, UVs, atlas embutidos, pesos e formas faciais são dados dos modelos; os painéis de tecido mantêm a cor externa declarada no GLB. Na conversão, o Blender descarta triângulos sobrepostos com os mesmos índices e oito máscaras faciais que já eram um único ponto no original, sem superfície visível. O FBX não carrega o shader cel do navegador, os mapas externos de pregas, a simulação de tecido nem as animações feitas em código. Algumas variantes do jogo antigo reaproveitam outro modelo ou montam o corpo em JavaScript em vez de usar um GLB próprio; elas não ganham um FBX novo nesta conversão. Os trajes e os FBXs do elenco ficam disponíveis para integração sem substituir os assets já ligados às cenas.
+
 ### Texturas CC0
 
 ```sh

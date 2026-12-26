@@ -52,10 +52,43 @@ def prepare_mesh(obj):
     mesh.update()
 
 
+def expose_web_atlas(material):
+    if not material.use_nodes:
+        return
+    tree = material.node_tree
+    shader = next((node for node in tree.nodes if node.type == "BSDF_PRINCIPLED"), None)
+    if shader is None or not shader.inputs["Base Color"].is_linked:
+        return
+    mix = shader.inputs["Base Color"].links[0].from_node
+    if mix.type != "MIX_RGB" or mix.blend_type != "MULTIPLY":
+        return
+    sources = [link.from_node for socket in mix.inputs[1:] for link in socket.links]
+    if {node.type for node in sources} != {"TEX_IMAGE", "VERTEX_COLOR"}:
+        return
+    atlas = next(node for node in sources if node.type == "TEX_IMAGE")
+    tree.links.new(atlas.outputs["Color"], shader.inputs["Base Color"])
+    if shader.inputs["Alpha"].is_linked:
+        tree.links.new(atlas.outputs["Alpha"], shader.inputs["Alpha"])
+
+
+def apply_web_cloth_color(obj):
+    color = obj.data.get("colorOut")
+    if not obj.name.startswith("cloth_") or color is None or len(color) != 3:
+        return
+    material = bpy.data.materials.new(obj.name)
+    material.use_nodes = True
+    material.diffuse_color = (*color, 1)
+    shader = material.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = material.diffuse_color
+    shader.inputs["Roughness"].default_value = 1
+    obj.data.materials[0] = material
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--web-model", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     source = args.source.resolve()
     destination = args.destination.resolve()
@@ -71,10 +104,16 @@ def main():
     if not meshes:
         raise ValueError(f"não há malhas em {source}")
 
+    if args.web_model:
+        for material in bpy.data.materials:
+            expose_web_atlas(material)
+
     bpy.ops.object.select_all(action="DESELECT")
     for obj in meshes:
         if obj.data.users > 1:
             obj.data = obj.data.copy()
+        if args.web_model:
+            apply_web_cloth_color(obj)
         prepare_mesh(obj)
         if not (obj.children or obj.data.shape_keys or obj.find_armature() or is_animated(obj)):
             obj.select_set(True)

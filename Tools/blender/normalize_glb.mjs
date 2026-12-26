@@ -21,6 +21,22 @@ for (const texture of root.listTextures()) {
   }
 }
 await document.transform(dequantize());
+for (const node of root.listNodes()) {
+  const skin = node.getSkin(), mesh = node.getMesh();
+  if (!skin || !mesh) continue;
+  const joints = skin.getInverseBindMatrices()?.getArray();
+  if (!joints || joints[0] || joints[1] || joints[2]) continue;
+  const pointOnly = mesh.listPrimitives().every((primitive) => {
+    const positions = primitive.getAttribute('POSITION');
+    return positions && positions.getMin([]).every((value, i) => value === positions.getMax([])[i]);
+  });
+  if (pointOnly) {
+    console.log(`Ignorando malha colapsada sem superfície: ${node.getName()}`);
+    node.dispose();
+    if (mesh.listParents().every((parent) => parent === root)) mesh.dispose();
+    if (skin.listParents().every((parent) => parent === root)) skin.dispose();
+  }
+}
 const legacyExtensions = new Set(['EXT_meshopt_compression', 'EXT_texture_webp', 'KHR_mesh_quantization']);
 for (const extension of root.listExtensionsUsed()) {
   if (legacyExtensions.has(extension.extensionName)) extension.dispose();
