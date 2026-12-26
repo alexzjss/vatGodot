@@ -26,8 +26,10 @@ func _run() -> void:
 	_check(duel.models.shinkai.anim.has_animation(&"heavy"), "clipe importado: Shinkai pesado")
 	_check(duel.models.cronos.anim.has_animation(&"jab3"), "clipe importado: Cronos jab3")
 	_check(is_equal_approx(duel.camera.fov, 50), "FOV da câmera")
+	_check(duel.audio.level == -1, "trilha silenciosa durante a introdução")
 	while duel.stage == &"intro":
 		await physics_frame
+	_check(duel.audio.theme == "cronos" and duel.audio.level == 1, "duelo inicia o tema de Cronos")
 	Input.action_press(&"move_forward")
 	var initial: Vector3 = duel.fight.player_position
 	for i in range(32):
@@ -76,8 +78,21 @@ func _run() -> void:
 	for i in range(110):
 		await physics_frame
 	_check(duel.stage == &"end" and session.last_result == &"defeat", "derrota encerra a sessão")
+	_check(duel.audio.level == -1, "derrota silencia a trilha de combate")
 	duel.hud.back.pressed.emit()
 	_check(session.route == &"menu", "volta ao menu")
+	session.start_duel()
+	duel = main.active
+	while duel.stage == &"intro":
+		await physics_frame
+	duel.fight._boss_damage(duel.fight.boss_hp, 0, false)
+	_check(duel.audio.level == 2, "trilha acompanha a segunda fase")
+	duel.fight._boss_damage(duel.fight.boss_hp, 0, false)
+	_check(duel.audio.level == 3, "trilha acompanha a terceira fase")
+	duel.fight._boss_damage(duel.fight.boss_hp, 0, false)
+	_check(session.last_result == &"victory" and duel.audio.level == 4, "vitória inicia a trilha de encerramento")
+	duel.hud.back.pressed.emit()
+	_check(not duel.audio.is_inside_tree() and duel.audio.level == -1, "saída do duelo encerra o áudio")
 	main.queue_free()
 	await process_frame
 	print("Duelo: %d falha(s)." % failures)

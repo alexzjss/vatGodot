@@ -67,6 +67,11 @@ func _ready() -> void:
 	_update_camera(0)
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(audio):
+		audio.music(-1)
+
+
 func _physics_process(dt: float) -> void:
 	if Input.is_action_just_pressed(&"pause_game") and stage != &"end":
 		if paused:
@@ -80,6 +85,8 @@ func _physics_process(dt: float) -> void:
 		intro_time += dt
 		if intro_time >= 2.4:
 			stage = &"fight"
+			audio.theme = String(Session.encounter.boss)
+			audio.music(fight.phase + 1)
 	elif stage == &"fight":
 		if Input.is_action_just_pressed(&"lock_target"):
 			locked = not locked
@@ -199,10 +206,18 @@ func _update_camera(dt: float) -> void:
 func _feedback(kind: StringName) -> void:
 	hud.react(kind)
 	if audio != null:
-		audio.feedback(kind)
+		if kind == &"phase":
+			audio.music(fight.phase + 1)
+			audio.sting("phase")
+		else:
+			audio.feedback(kind)
 
 
 func _finish(result: StringName) -> void:
 	stage = &"end"
+	if audio != null:
+		var victory := result == &"victory"
+		audio.music(4 if victory else -1)
+		audio.sting("win" if victory else "lose")
 	Session.finish_encounter(result)
 	hud.show_overlay("Fim da hora" if result == &"victory" else "O tempo acabou", false)
