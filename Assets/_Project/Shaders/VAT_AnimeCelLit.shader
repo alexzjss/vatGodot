@@ -204,10 +204,10 @@ Shader "VAT/AnimeCelLit"
                 half creaseZone = max(hollow * (1.0h - smoothstep(0.38h, 0.8h, light)),
                     terminator * smoothstep(0.05, 0.62, sections) * 0.57h);
                 float phase = dot(p, float3(8.0, 17.0, 6.0)) + 0.24 * sin(dot(p, float3(11.0, 6.0, -14.0)));
-                float line = abs(frac(phase) - 0.5);
+                float lineDist = abs(frac(phase) - 0.5);
                 float taper = 0.18 + 0.82 * abs(sin(dot(p, float3(17.0, -5.0, 13.0))));
-                half wedge = (1.0h - CelBand(line, 0.23 * taper, 0.02h)) * creaseZone;
-                half ink = (1.0h - CelBand(line, 0.052 * taper, 0.012h)) * creaseZone;
+                half wedge = (1.0h - CelBand(lineDist, 0.23 * taper, 0.02h)) * creaseZone;
+                half ink = (1.0h - CelBand(lineDist, 0.052 * taper, 0.012h)) * creaseZone;
                 return half2(wedge, ink) * lerp(1.0h, 0.7h, leather);
             }
 
