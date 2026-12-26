@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "phaseCountNote": "Contagem editorial de etapas da versão Unity, não número de barras de vida registrado na mesa.",
+  "battles": [
+    {
+      "id": "ataque-ao-bunker",
+      "title": "Ataque ao bunker",
+      "arena": "Bunker do Esquadrão, na neve",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "Onis",
+          "tier": "Oni"
+        },
+        {
+          "name": "Ômega",
+          "tier": "Supremo"
+        }
+      ],
+      "mechanics": "Ataque em formação triangular com fogo negro; a regeneração de Ômega pode ser anulada; lobo invocado.",
+      "designNote": "A segunda forma de possessão é indicada como possibilidade.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §1",
+        "BATALHAS_GAME_DESIGN.md §1",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "ritual-de-ouroboros",
+      "title": "Ritual de Ouroboros / morte de Azrael",
+      "arena": "Torre flutuante e refúgio",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Ômega",
+          "tier": "Supremo"
+        },
+        {
+          "name": "Salazar",
+          "tier": null
+        },
+        {
+          "name": "Azazel",
+          "tier": "Trovão Superior dos Demônios"
+        }
+      ],
+      "mechanics": "Colt, corpo de Kenny e livro esmeralda no círculo; intervenção dos Yakshas; fuga com Raijin Superior.",
+      "designNote": "O contador para interromper o ritual é proposta de design.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §2",
+        "BATALHAS_GAME_DESIGN.md §2",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "torre-de-babel",
+      "title": "Duelo na Torre de Babel",
+      "arena": "Igreja em ruínas, corredor dourado e Cidade Dourada",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Trovão Branco",
+          "tier": null
+        }
+      ],
+      "mechanics": "Mão do Destino suga armas e itens; a fase montada termina quando o corte decapita o Dragão Celeste Slash.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §3",
+        "BATALHAS_GAME_DESIGN.md §3",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "segundo-trovao-branco",
+      "title": "Novo Trovão Branco (Trent)",
+      "arena": "Caverna de memórias do Cinzeiro dos Rangers",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "Trovão Branco (Trent)",
+          "tier": null
+        }
+      ],
+      "mechanics": "Flechas de energia; flauta Oceano Cinza invoca besta com Feixe de Radiação azul.",
+      "designNote": "A identidade é tratada com cautela nas notas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §4",
+        "BATALHAS_GAME_DESIGN.md §4",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "garras-de-hades",
+      "title": "Garras de Hades",
+      "arena": "Rio Styx e Cidade da Estrela Cadente",
+      "phaseCount": 3,
+      "bosses": [
+        {
+          "name": "Guardião acorrentado",
+          "tier": null
+        },
+        {
+          "name": "Cronos",
+          "tier": "Supremo"
+        },
+        {
+          "name": "Mamon",
+          "tier": "Alto escalão demoníaco"
+        }
+      ],
+      "mechanics": "Correntes elementais liberam as Garras; Cronos dobra o espaço com os punhos; Mamon tem braço de lâmina vermelha.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §5",
+        "BATALHAS_GAME_DESIGN.md §5",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "the-one",
+      "title": "Queda do The One (Cataclismo)",
+      "arena": "Cidade da Nação da Água, repleta de civis",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "The One",
+          "tier": null
+        }
+      ],
+      "mechanics": "O olho esquerdo é o ponto fraco; raios ameaçam os civis; despertar e Cataclismo coletivo encerram o duelo.",
+      "designNote": "A proteção ativa dos civis é proposta de design.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §6",
+        "BATALHAS_GAME_DESIGN.md §6",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "batalha-dos-dragoes",
+      "title": "Batalha dos Dragões",
+      "arena": "Ruínas na montanha nevada e céu sobre a cidade",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Trovão Branco (Trent)",
+          "tier": null
+        },
+        {
+          "name": "Dragão Negro",
+          "tier": null
+        },
+        {
+          "name": "Cronos",
+          "tier": "Supremo"
+        }
+      ],
+      "mechanics": "Combate na montanha e fase aérea; quatro heróis quebram a defesa juntos; Cronos cria rachaduras e ondas que cegam.",
+      "designNote": "Os ataques do Dragão Negro são propostas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §7",
+        "BATALHAS_GAME_DESIGN.md §7",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "azazel-casa-de-kansas",
+      "title": "Azazel na Casa de Kansas",
+      "arena": "Casa de três andares em Kansas",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Azazel",
+          "tier": "Trovão Superior dos Demônios"
+        },
+        {
+          "name": "Sombra do Mal",
+          "tier": null
+        }
+      ],
+      "mechanics": "Tentáculos de Azazel seguem o som; a barreira da Sombra anula selos de fogo, vento e raio.",
+      "designNote": "As notas variam entre olhos vermelhos e amarelos para Azazel.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §8",
+        "BATALHAS_GAME_DESIGN.md §8",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "prisao-subterranea",
+      "title": "Prisão subterrânea",
+      "arena": "Templo convertido em prisão subterrânea",
+      "phaseCount": 3,
+      "bosses": [
+        {
+          "name": "Módulo T (X09)",
+          "tier": null
+        },
+        {
+          "name": "A Sombra",
+          "tier": null
+        },
+        {
+          "name": "Trovão Branco dourado",
+          "tier": null
+        }
+      ],
+      "mechanics": "Derrubar X09 com correntes; lidar com agarrões sobre o abismo e, na terceira fase, com a Remada e a chuva de flechas douradas.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §9",
+        "BATALHAS_GAME_DESIGN.md §9",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "besta-de-kansas",
+      "title": "Besta de Kansas",
+      "arena": "Cidade portuária, muralha e castelo",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "A Besta (Martie)",
+          "tier": null
+        }
+      ],
+      "mechanics": "O portão arrebenta, a torre cai e o morro desmorona durante o confronto.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §10",
+        "BATALHAS_GAME_DESIGN.md §10",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "castelo-maquiavel",
+      "title": "Castelo Maquiavel",
+      "arena": "Masmorra e cripta com caveira gigante",
+      "phaseCount": 3,
+      "bosses": [
+        {
+          "name": "Alkor",
+          "tier": null
+        },
+        {
+          "name": "Bruce",
+          "tier": null
+        },
+        {
+          "name": "Alice possuída",
+          "tier": null
+        }
+      ],
+      "mechanics": "Confrontos escalonados com os guardiões e ritual de Maoh em Alice; o castelo explode.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §11",
+        "BATALHAS_GAME_DESIGN.md §11",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "brecha-do-eclipse",
+      "title": "Brecha do eclipse",
+      "arena": "Acampamento da resistência na neve",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Criatura de armadura",
+          "tier": null
+        },
+        {
+          "name": "Encapuzado",
+          "tier": null
+        }
+      ],
+      "mechanics": "Mordida Gélida, relógios parados e brecha temporal durante o eclipse solar total.",
+      "designNote": "A defesa do acampamento até o eclipse é proposta.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §12",
+        "BATALHAS_GAME_DESIGN.md §12",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "azazel-na-akademia",
+      "title": "Azazel invade a Akademia",
+      "arena": "Castelo da Akademia, estádio e esgoto",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Cronos (forma máquina)",
+          "tier": "Supremo"
+        },
+        {
+          "name": "Azazel",
+          "tier": "Trovão Superior dos Demônios"
+        }
+      ],
+      "mechanics": "Cronos assume forma de máquina roxa; Azazel retira os dons e afirma que seus filhos resistem a selos.",
+      "designNote": "Desativar selos numa fase é proposta.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §13",
+        "BATALHAS_GAME_DESIGN.md §13",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "atentado-appel-kai",
+      "title": "Atentado em Appel-Kai",
+      "arena": "Avenida do desfile, telhados e Rathaus",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "Atirador controlado",
+          "tier": "Humano"
+        }
+      ],
+      "mechanics": "Atirador de olhos negros age sob controle mental.",
+      "designNote": "Intercepção do disparo e perseguição pelos telhados são propostas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §14",
+        "BATALHAS_GAME_DESIGN.md §14",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "wendigo-serpente-do-hudson",
+      "title": "Wendigo e Serpente do Hudson",
+      "arena": "Floresta, fábrica de cristais e rio envenenado",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Wendigo",
+          "tier": null
+        },
+        {
+          "name": "Serpente do Hudson",
+          "tier": null
+        }
+      ],
+      "mechanics": "O confronto passa da floresta e da fábrica ao rio contaminado.",
+      "designNote": "Ataques da serpente não constam nas notas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §15",
+        "BATALHAS_GAME_DESIGN.md §15",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "cacadas-america",
+      "title": "Caçadas (Hemlock, Ohio, Illinois, Minnesota, Dakota)",
+      "arena": "Hemlock, Ohio, Illinois, Minnesota e Dakota",
+      "phaseCount": 5,
+      "bosses": [
+        {
+          "name": "Thunderbird",
+          "tier": null
+        },
+        {
+          "name": "Squonk",
+          "tier": null
+        },
+        {
+          "name": "Frogman",
+          "tier": null
+        },
+        {
+          "name": "Piasa",
+          "tier": null
+        },
+        {
+          "name": "Wendigo Primordial",
+          "tier": null
+        },
+        {
+          "name": "Thunderbird corrompido",
+          "tier": null
+        }
+      ],
+      "mechanics": "Devolver o ovo em Hemlock; a água conduz eletricidade no pântano; Piasa destrói a torre; usar selo frio no peito do Wendigo; mirar no olho da ave corrompida.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §16",
+        "BATALHAS_GAME_DESIGN.md §16",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "rhadamanthus-e-sirius",
+      "title": "Rhadamanthus e Sirius",
+      "arena": "Ponte da Fronteira e castelo flutuante",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Rhadamanthus",
+          "tier": null
+        },
+        {
+          "name": "Sirius",
+          "tier": null
+        }
+      ],
+      "mechanics": "O confronto com Rhadamanthus na Fronteira precede Sirius; o desfecho redime Sirius.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §16b",
+        "BATALHAS_GAME_DESIGN.md §17",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "besta-da-cela",
+      "title": "Besta na cela",
+      "arena": "Cela subterrânea com alçapão",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "Besta da cela",
+          "tier": null
+        }
+      ],
+      "mechanics": "Choro desesperado e espaço confinado; o corpo de Parker foi enterrado no mesmo dia.",
+      "designNote": "Investidas, atordoamento e a segunda fase com aliado doente são propostas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §17",
+        "BATALHAS_GAME_DESIGN.md §18",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "gadreel-na-floresta",
+      "title": "Gadreel na floresta",
+      "arena": "Floresta tomada por tentáculos de sangue",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "Gadreel",
+          "tier": "Anjo caído"
+        }
+      ],
+      "mechanics": "Espada dada por Azazel e regeneração.",
+      "designNote": "Tentáculos como ataques do chefe são proposta.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §18",
+        "BATALHAS_GAME_DESIGN.md §19",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "torneio-do-coliseu",
+      "title": "Torneio no Coliseu",
+      "arena": "Coliseu Principal, cinco arenas",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Lutadores do torneio",
+          "tier": null
+        },
+        {
+          "name": "Azrael",
+          "tier": null
+        }
+      ],
+      "mechanics": "Duelos um contra um; Azrael eletrifica a água; Feitiço de Domínio azul encerra o confronto.",
+      "designNote": "A primeira etapa agrupa os duelos, não indica quantidade de lutas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §19",
+        "BATALHAS_GAME_DESIGN.md §20",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "gigante-vermelho",
+      "title": "Gigante Vermelho",
+      "arena": "Deserto vermelho e coliseu em ruínas",
+      "phaseCount": 1,
+      "bosses": [
+        {
+          "name": "Gigante Vermelho",
+          "tier": "Topo dos 13 Supremos"
+        }
+      ],
+      "mechanics": "A Lança do Empalador do Abismo está em chamas no cenário.",
+      "designNote": "Varridas, pisão e ondas de impacto são propostas.",
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §20",
+        "BATALHAS_GAME_DESIGN.md §21",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    },
+    {
+      "id": "mamon-e-inimigo-sombrio",
+      "title": "Azrael, Mamon e Inimigo Sombrio",
+      "arena": "Cume nevado e floresta do Reino das Trevas",
+      "phaseCount": 2,
+      "bosses": [
+        {
+          "name": "Mamon",
+          "tier": "Alto escalão demoníaco"
+        },
+        {
+          "name": "Inimigo Sombrio",
+          "tier": null
+        }
+      ],
+      "mechanics": "Mamon controla raízes e se camufla; Azrael morre em cena; o inimigo mecânico é finalizado com o canhão da forma dourada.",
+      "designNote": null,
+      "sources": [
+        "BATALHAS_PARA_JOGO.md §21",
+        "BATALHAS_GAME_DESIGN.md §22",
+        "DEMONIOS_E_HIERARQUIA.md"
+      ]
+    }
+  ]
+}
