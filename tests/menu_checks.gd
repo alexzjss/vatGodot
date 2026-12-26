@@ -44,6 +44,7 @@ static func run(root: Node, check: Callable) -> void:
 	check.call(loading.title.text == "Aparada perfeita" and Binds.LABELS.kb.parry in loading.body.text and "{" not in loading.body.text, "dica de carregamento troca e resolve os vínculos")
 	front.open_screen(&"camp", {"standalone": true, "page": "forge"})
 	var camp: Control = front.panel
+	check.call(_material_labels_fit(camp), "ferraria mantém materiais em uma linha por ícone")
 	check.call(camp._pages.is_empty() and not camp.forge("katana", 1) and not camp.craft("frasco"), "ferraria avulsa recusa custos e receitas ausentes")
 	var state := Wild.load_save()
 	state.souls = 300
@@ -56,6 +57,8 @@ static func run(root: Node, check: Callable) -> void:
 	front.open_screen(&"camp", {"page": "gear"})
 	camp = front.panel
 	check.call(camp._pages.size() == 5 and not camp._equip.learn_skill("art3") and camp._equip.learn_skill("art2") and camp._equip.raise_attribute("power"), "fogueira inclui ficha e valida pré-requisitos e compras")
+	camp.select_page("rest")
+	check.call(_material_labels_fit(camp), "fogueira mantém materiais em uma linha por ícone")
 	camp.select_page("pack")
 	camp.select_page("map")
 	state.camps.append("V-N06")
@@ -68,3 +71,14 @@ static func run(root: Node, check: Callable) -> void:
 	Store.base_dir = previous
 	Binds.load_binds()
 	Binds.apply_to_input_map()
+
+
+static func _material_labels_fit(camp: Control) -> bool:
+	var materials := 0
+	for label in camp.find_children("*", "Label", true, false):
+		if "   ×" not in label.text:
+			continue
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF or label.get_minimum_size().x <= 0.0:
+			return false
+		materials += 1
+	return materials == camp.MATS.size()

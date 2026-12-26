@@ -345,15 +345,15 @@ func _list(parent: Control, values: Array, empty: String) -> void:
 
 func _materials(parent: Control, state: Dictionary) -> void:
 	for key in MATS:
-		_icon_row(parent, "mat:" + key, "%s   ×%d" % [MATS[key], state.mats.get(key, 0)])
+		_icon_row(parent, "mat:" + key, "%s   ×%d" % [MATS[key], state.mats.get(key, 0)], TextServer.AUTOWRAP_OFF)
 
 
-func _icon_row(parent: Control, id: String, caption: String) -> void:
+func _icon_row(parent: Control, id: String, caption: String, wrap := TextServer.AUTOWRAP_WORD_SMART) -> void:
 	var row := UI.box(parent, true, 5)
 	var image := UI.portrait(row, "")
 	image.texture = Icons.texture_for(id)
 	image.custom_minimum_size = Vector2(32, 32)
-	_words(row, caption)
+	UI.label(row, caption, 22).autowrap_mode = wrap
 
 
 func _words(parent: Control, words: String) -> void:
