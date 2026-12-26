@@ -23,7 +23,11 @@ namespace VAT.Editor
         private const int FrameRate = 60;
 
         [MenuItem("VAT/Skills/Generate Humanoid AnimationClips & Timelines")]
-        public static void Generate()
+        public static void Generate() => Generate(preserveExistingTimelines: false);
+
+        public static void GenerateMissing() => Generate(preserveExistingTimelines: true);
+
+        private static void Generate(bool preserveExistingTimelines)
         {
             if (!AssetDatabase.IsValidFolder(OutputFolder))
                 AssetDatabase.CreateFolder(Project, "GeneratedSkills");
@@ -51,7 +55,7 @@ namespace VAT.Editor
                         clip = GenerateClip(spec, rig);
                     }
                     clips.Add(spec.Id, clip);
-                    GenerateTimeline(spec, clip);
+                    GenerateTimeline(spec, clip, preserveExistingTimelines);
                 }
                 GenerateController(clips);
                 AssetDatabase.SaveAssets();
@@ -211,35 +215,28 @@ namespace VAT.Editor
             return clip;
         }
 
-        private static void GenerateTimeline(SkillAnimationSpec spec, AnimationClip clip)
+        private static void GenerateTimeline(SkillAnimationSpec spec, AnimationClip clip, bool preserveExisting)
         {
             var path = $"{OutputFolder}/{spec.Id}.playable";
             var timeline = AssetDatabase.LoadAssetAtPath<TimelineAsset>(path);
-            if (timeline == null)
+            if (timeline != null)
             {
-                timeline = ScriptableObject.CreateInstance<TimelineAsset>();
-                AssetDatabase.CreateAsset(timeline, path);
-            }
-            var tracks = new List<TrackAsset>(timeline.GetRootTracks());
-            AnimationTrack animation = null;
-            foreach (var track in tracks)
-            {
-                if (animation == null && track is AnimationTrack humanoid && track.name == "Humanoid")
-                    animation = humanoid;
-                else
-                    timeline.DeleteTrack(track);
+                if (preserveExisting) return;
+                var existing = timeline.GetOutputTracks().OfType<AnimationTrack>()
+                    .FirstOrDefault(track => track.name == "Humanoid");
+                if (existing != null && (existing.infiniteClip != null || existing.GetClips().Any() ||
+                    existing.GetChildTracks().Any())) return;
+                AddHumanoidClip(existing ?? timeline.CreateTrack<AnimationTrack>(null, "Humanoid"), spec, clip);
+                EditorUtility.SetDirty(timeline);
+                return;
             }
 
+            timeline = ScriptableObject.CreateInstance<TimelineAsset>();
+            AssetDatabase.CreateAsset(timeline, path);
             timeline.name = spec.DisplayName;
             timeline.durationMode = TimelineAsset.DurationMode.FixedLength;
             timeline.fixedDuration = spec.TotalDurationSeconds;
-            animation ??= timeline.CreateTrack<AnimationTrack>(null, "Humanoid");
-            foreach (var existingClip in new List<TimelineClip>(animation.GetClips()))
-                animation.DeleteClip(existingClip);
-            var animationClip = animation.CreateClip(clip);
-            animationClip.displayName = spec.DisplayName;
-            animationClip.duration = spec.TotalDurationSeconds;
-            animationClip.timeScale = clip.length / spec.TotalDurationSeconds;
+            AddHumanoidClip(timeline.CreateTrack<AnimationTrack>(null, "Humanoid"), spec, clip);
 
             var phases = timeline.CreateTrack<MarkerTrack>(null, "Fases / cancelamento");
             foreach (var phase in spec.Phases) Mark(phases, phase.StartSeconds, phase.PhaseType.ToString(), 0, phase.DurationSeconds);
@@ -253,8 +250,16 @@ namespace VAT.Editor
                     cues[cue.Kind] = track = timeline.CreateTrack<MarkerTrack>(null, cue.Kind.ToString());
                 Mark(track, cue.TimeSeconds, cue.Tag, cue.Intensity, cue.DurationSeconds);
             }
-            EditorUtility.SetDirty(animation);
             EditorUtility.SetDirty(timeline);
+        }
+
+        private static void AddHumanoidClip(AnimationTrack animation, SkillAnimationSpec spec, AnimationClip clip)
+        {
+            var animationClip = animation.CreateClip(clip);
+            animationClip.displayName = spec.DisplayName;
+            animationClip.duration = spec.TotalDurationSeconds;
+            animationClip.timeScale = clip.length / spec.TotalDurationSeconds;
+            EditorUtility.SetDirty(animation);
         }
 
         private static void Mark(TrackAsset track, double time, string label, float intensity, float duration)
