@@ -10,19 +10,21 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector, kdtree
-from mathutils.bvhtree import BVHTree
 import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from trio_hair import anime_hair
+
 CACHE = Path.home() / ".cache"
 MODELS = ROOT / "Assets/_Project/Art/Models"
 TEXTURES = ROOT / "Assets/_Project/Art/Textures/Characters"
 HEROES = {
-    # Height, dress collar, wrist (lateral, height), elbow (lateral, height), hair size, face tint.
-    "Shinkai": (1.83, 1.49, (.415, .93), (.322, 1.15), (.267, .245), (.94, .73, .54)),
-    "Thomas": (1.85, 1.50, (.351, .94), (.278, 1.15), (.271, .248), (.94, .77, .60)),
-    "Mikhail": (1.82, 1.47, (.426, .956), (.339, 1.13), (.286, .233), (.87, .64, .48)),
+    # Height, dress collar, wrist (lateral, height), elbow (lateral, height), skin tint.
+    "Shinkai": (1.83, 1.49, (.415, .93), (.322, 1.15), (.94, .73, .54)),
+    "Thomas": (1.85, 1.50, (.351, .94), (.278, 1.15), (.94, .77, .60)),
+    "Mikhail": (1.82, 1.47, (.426, .956), (.339, 1.13), (.87, .64, .48)),
 }
 UNITY = {
     "hips": "Hips", "spine": "Spine", "chest": "Chest", "upperChest": "UpperChest",
@@ -196,21 +198,6 @@ def decimate(obj, target):
         poly.use_smooth = True
 
 
-def color_samples(mesh):
-    color = mesh.color_attributes.get("Color") or mesh.color_attributes.active_color
-    if not color:
-        return np.zeros((len(mesh.vertices), 3), dtype=np.float32)
-    samples = np.empty((len(color.data), 4), dtype=np.float32)
-    color.data.foreach_get("color_srgb", samples.ravel())
-    if color.domain == "POINT":
-        return samples[:, :3]
-    indices = np.empty(len(mesh.loops), dtype=np.int32)
-    mesh.loops.foreach_get("vertex_index", indices)
-    per_point = np.zeros((len(mesh.vertices), 3), dtype=np.float32)
-    per_point[indices] = samples[:, :3]
-    return per_point
-
-
 def reconstruction(path):
     (obj,) = [item for item in load_gltf(path) if item.type == "MESH"]
     coords = array_coords(obj.data)
@@ -324,6 +311,7 @@ def ink_material(name, color=(1, 1, 1, 1), image=None, sdf=None, alpha=None,
         direction.outputs[0].default_value = -.20
         side = nodes.new("ShaderNodeMath")
         side.operation = "GREATER_THAN"
+        side.inputs[1].default_value = 0.0
         links.new(direction.outputs[0], side.inputs[0])
         mirror = nodes.new("ShaderNodeMixRGB")
         links.new(side.outputs[0], mirror.inputs[0])
@@ -390,12 +378,37 @@ def image_map(directory, name):
     return bpy.data.images.load(str(directory / f"{name}.png"), check_existing=True)
 
 
+def refine_face(mesh, materials, skin, hero):
+    eyebands = {"EyeIris", "EyeWhite", "FaceEyelash", "FaceEyeline", "EyeExtra"}
+    slots = {i for i, mat in enumerate(materials) if mat.name.split("_")[3] in eyebands}
+    eye = {i for p in mesh.polygons if p.material_index in slots for i in p.vertices}
+    skin_vertices = {i for p in mesh.polygons if p.material_index == skin for i in p.vertices}
+    eye_scale = {"Shinkai": .81, "Thomas": .85, "Mikhail": .76}[hero]
+    chin_strength = {"Shinkai": .009, "Thomas": .008, "Mikhail": .010}[hero]
+    layers = [key.data for key in mesh.shape_keys.key_blocks] if mesh.shape_keys else [mesh.vertices]
+    for layer in layers:
+        for i in skin_vertices:
+            p = layer[i].co
+            if p.y > .04 and p.z < 1.57:
+                chin = np.exp(-((p.z-1.514)/.033)**2)
+                jaw = min(1., abs(p.x)/.085)
+                p.z -= chin_strength*chin*(1-.64*jaw)
+                p.y += .007*chin*(1-jaw)
+            if p.y > .035 and abs(p.x) > .076:
+                p.x *= 1-.19*min(1., (abs(p.x)-.076)/.04)
+        for i in eye:
+            p = layer[i].co
+            p.z = 1.603 + (p.z-1.603)*eye_scale + (abs(p.x)-.04)*(.12 if hero == "Mikhail" else .08)
+    mesh.update()
+
+
 def anime_face(obj, directory, hero):
     mesh = obj.data
     old = list(mesh.materials)
     skin = next(i for i, mat in enumerate(old) if "_Face_00_SKIN" in mat.name)
     iris = next(i for i, mat in enumerate(old) if "_EyeIris_" in mat.name)
-    painted = {i for i, mat in enumerate(old) if mat.name.split("_")[3] in {"FaceBrow", "FaceMouth"}}
+    refine_face(mesh, old, skin, hero)
+    painted = {i for i, mat in enumerate(old) if mat.name.split("_")[3] in {"FaceBrow", "FaceMouth", "EyeHighlight"}}
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in painted], context="FACES")
@@ -531,50 +544,9 @@ def setup_base(base, hero, wrist, elbow):
     return rig, face, anatomy
 
 
-def head_fit(hair, coords, hero, size):
-    samples = color_samples(hair.data)
-    low, high = coords.min(axis=0), coords.max(axis=0)
-    # The portrait is reconstructed as a relief; real volume is supplied by the fitted back cap.
-    x_factor = size[0]/(high[0]-low[0])
-    z_factor = size[1]/(high[2]-low[2])
-    x = (coords[:, 0]-(low[0]+high[0])/2)*x_factor
-    y = (coords[:, 1]-np.quantile(coords[:, 1], .25))*.32+.058
-    z = 1.578 + (coords[:, 2]-low[2])*z_factor
-    save_coords(hair.data, np.column_stack((x, y, z)))
-    hue = samples[:, 0]-samples[:, 2]
-    material = (hue < .105) | (samples[:, 0] < .32)
-    keep = material | (z > 1.72)
-    if hero == "Thomas":
-        keep = (hue < .088) | (z > 1.737)
-    cut = (z > 1.617) | (np.abs(x) > .086) | ((np.abs(x) < .030) & (z > 1.59))
-    remove_parts(hair, lambda i, _: keep[i] and cut[i])
-
-
-def fit_fringe(hair, face, hero, crown=False):
-    skin = face.data
-    skin_faces = [tuple(p.vertices) for p in skin.polygons if skin.materials[p.material_index].name == "VAT_face"]
-    surface = BVHTree.FromPolygons([v.co for v in skin.vertices], skin_faces)
-    drop = {"Shinkai": .012, "Thomas": .018, "Mikhail": .027}[hero]
-    for vertex in hair.data.vertices:
-        point = vertex.co
-        if crown and point.y <= .035:
-            continue
-        point.z -= drop*(.38 if crown else 1)
-    if not crown:
-        remove_parts(hair, lambda _, point: point.z >= 1.638-.055*min(1, (abs(point.x)/.095)**4))
-    for vertex in hair.data.vertices:
-        point = vertex.co
-        if crown and point.y <= .035:
-            continue
-        hit, _, _, _ = surface.ray_cast(Vector((point.x, .24, point.z)), Vector((0, -1, 0)), .19)
-        if hit and (not crown or point.y > hit.y-.018):
-            point.y = max(point.y, hit.y+.004)
-    hair.data.update()
-
-
 def dress(hero, args):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    height, collar, wrists, elbows, hair_size, skin_tint = HEROES[hero]
+    height, collar, wrists, elbows, skin_tint = HEROES[hero]
     directory = args.textures / hero
     rig, face, anatomy = setup_base(args.base, hero, wrists, elbows)
     anime_face(face, directory, hero)
@@ -587,17 +559,6 @@ def dress(hero, args):
     coords = (coords-[middle, origin_y, bottom[2]])*factor
     save_coords(shell.data, coords)
     low, high = coords.min(axis=0), coords.max(axis=0)
-    cap = shell.copy()
-    cap.data = shell.data.copy()
-    bpy.context.scene.collection.objects.link(cap)
-    colors = color_samples(shell.data)
-    cut_height = (1.664 if hero != "Mikhail" else 1.642)
-    remove_parts(cap, lambda i, co: co.z > cut_height and (colors[i, 0]-colors[i, 2] < .09 or co.z > 1.725))
-    cap.name = f"{hero}_Crown"
-    if len(cap.data.polygons):
-        cap_coords = array_coords(cap.data)
-        cap_coords[:, 1] -= np.quantile(cap_coords[:, 1], .7)*.44
-        save_coords(cap.data, cap_coords)
     remove_parts(shell, lambda _, co: co.z < collar)
     decimate(shell, 25000)
     trim_cuffs(shell, rig)
@@ -608,19 +569,9 @@ def dress(hero, args):
                                   normal_map=image_map(directory, "ClothNormal")))
     skin_transfer(shell, anatomy, rig)
 
-    hair, raw = reconstruction(args.inputs / f"{hero}-hair.glb")
-    head_fit(hair, raw, hero, hair_size)
-    hair.name = f"{hero}_Locks"
-    hair_material = ink_material("VAT_hair-dark", image=image_map(directory, "Hair"))
-    for item in (cap, hair):
-        if not len(item.data.polygons):
-            bpy.data.objects.remove(item, do_unlink=True)
-            continue
-        fit_fringe(item, face, hero, crown=item == cap)
-        decimate(item, 19000 if item == hair else 5500)
-        projection_uv(item, np.array([-.15, -.11, 1.572]), np.array([.15, .14, 1.82]))
-        apply_ink(item, hair_material)
-        rigid_skin(item, rig, "Head")
+    hair = anime_hair(hero)
+    apply_ink(hair, ink_material("VAT_hair-dark", image=image_map(directory, "Hair")))
+    rigid_skin(hair, rig, "Head")
 
     fields = [group.name for group in anatomy.vertex_groups]
     digit = ("Hand_", "Thumb", "Index", "Middle", "Ring", "Little")
@@ -652,9 +603,8 @@ def dress(hero, args):
 
     material = ink_material("VAT_ink", (.018, .013, .020, 1))
     material.use_backface_culling = True
-    for item in (shell, hair, cap):
-        if item.name in bpy.data.objects and len(item.data.polygons):
-            outline(item, material, .0017 if item != shell else .0025)
+    outline(shell, material, .0025)
+    outline(hair, material, .0009)
     # The library source faces +Y; scene previews and the existing trio face Blender -Y.
     rig.rotation_mode = "XYZ"
     rig.rotation_euler.z = pi

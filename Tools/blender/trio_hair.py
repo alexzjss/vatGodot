@@ -1,0 +1,155 @@
+"""Sculpted Bézier locks with a flat, ridged bevel and tapered tips."""
+
+from math import cos, pi, sin
+
+import bmesh
+import bpy
+from mathutils import Vector
+from mathutils.geometry import interpolate_bezier
+
+
+# Coordinates are in centimeters relative to the crown's center, in front-facing Blender space.
+FRINGE = {
+    "Shinkai": [
+        ((-1, 4, 11), (-6, 8, 10), (-8, 10, 4), (-10, 9, 0), 2.2),
+        ((1, 5, 11), (-2, 9, 8), (-5, 11, 2), (-7, 11, -2), 2.3),
+        ((3, 3, 12), (1, 8, 11), (-1, 11, 1), (-3, 12, -3), 2.4),
+        ((4, 4, 11), (5, 9, 9), (2, 11, 2), (.4, 12, -3.6), 2.2),
+        ((3, 4, 11), (7, 7, 9), (6, 11, 2), (3.6, 12, -.7), 2.1),
+        ((5, 3, 10), (8, 7, 8), (9, 9, 3), (7, 10, -2), 2.2),
+        ((5, 1, 10), (10, 4, 8), (10, 7, 4), (11, 6, -.8), 2.1),
+    ],
+    "Thomas": [
+        ((-.8, 2, 12), (-6, 2, 14), (-9, 7, 6), (-10, 8, .1), 2.4),
+        ((0, 3, 12), (-5, 5, 11), (-8, 10, 5), (-6, 11, -.7), 2.5),
+        ((2, 5, 12), (-1, 7, 11), (-7, 10, 3), (-3, 12, -1), 2.1),
+        ((3, 5, 11), (3, 9, 9), (1, 11, 3), (2, 12, -1.5), 2.6),
+        ((3, 4, 11), (7, 7, 10), (8, 9, 5), (6, 11, -1), 2.7),
+        ((4, 3, 10), (8, 5, 10), (11, 8, 6), (10, 8, 1), 2.4),
+        ((-.4, 7, 13), (-6, 11, 6), (-1, 12.4, 4), (2.3, 12.5, 3.7), 1.28),
+    ],
+    "Mikhail": [
+        ((-1, 5, 12), (-7, 8, 11), (-9, 10, 3), (-10, 8, -2.2), 2.3),
+        ((-1, 5, 11), (-6, 10, 9), (-6, 11, 3), (-7, 11, -.7), 1.8),
+        ((-.5, 6, 12), (-3, 9, 10), (-2, 12, 0), (-.8, 12, -3.3), 1.6),
+        ((.2, 6, 12), (2, 9, 11), (1.9, 12, 0), (1.2, 12, -3.8), 1.6),
+        ((1, 5, 11), (5, 9, 10), (6, 11, 5), (6.5, 11, .2), 2),
+        ((1, 4, 11), (7, 7, 10), (9, 9, 4), (9.7, 8, -3.5), 2.4),
+        ((2, 2, 10), (8, 4, 9), (11, 5, 3), (11, 5, -2), 2.2),
+    ],
+}
+
+CROWN = {
+    "Shinkai": ([(14, 5, 2, .25), (10, 8, 5, .21), (7, 13, 6, .34)], .14),
+    "Thomas": ([(13, 4, 2, .41), (9, 8, 5, .51), (6, 12, 5, .59)], -.11),
+    "Mikhail": ([(13, 4, 3, .19), (11, 7, 5, .25), (8, 11, 4, .21)], .05),
+}
+CREST = {
+    "Shinkai": [
+        ((-3, -4, 11), (-1, -3, 15), (4, -1, 14), (6, -2, 18), 2.5),
+        ((-4, -4, 10), (-1, -4, 14), (4, -4, 13), (10, -5, 15.5), 2.5),
+        ((-1, -5, 11), (1, -3, 15), (-2, -1, 16), (-3, -1.5, 18), 1.8),
+    ],
+    "Thomas": [
+        ((2, -3, 11), (4, -3, 16), (1, -.5, 18), (-1, .8, 17), 2.45),
+        ((-1, -4, 11), (-5, -4, 14), (-7, -4, 13), (-9, -3.5, 15.5), 2.6),
+        ((3, -3, 11), (7, -3, 13), (9, -1.5, 12), (12, -1.5, 14.5), 2.2),
+    ],
+    "Mikhail": [
+        ((-3, -4, 11), (-.5, -3, 14), (2, -2, 13.5), (3.8, -1.5, 17.5), 2.55),
+        ((-3, -5, 11), (2, -5, 14), (6, -3, 12.5), (8.4, -3, 15.7), 2.4),
+        ((2, -4, 11), (-1, -4, 14), (-5, -3, 13), (-8, -2, 15), 2.45),
+    ],
+}
+ORIGIN = Vector((0, .036, 1.631))
+PROFILE = ((1, 0), (.76, .51), (.41, .83), (0, 1), (-.41, .83), (-.76, .51),
+           (-1, 0), (-.68, -.40), (0, -.58), (.68, -.40))
+
+
+def crown_locks(hero):
+    layers, turn = CROWN[hero]
+    for row, (count, tip_z, lift, sweep) in enumerate(layers):
+        for index in range(count):
+            a = 2*pi*(index+.5*(row % 2))/count + turn
+            if sin(a) > (.45 if row == 0 else .66):
+                continue
+            spread = (12.7, 13.4, 10.7)[row] + 1.15*sin(index*2.1+row)
+            tip = tip_z + lift*sin(index*2.67+row)*.48
+            flow = (sweep+.11*sin(index*1.8))*(-1 if hero == "Thomas" else 1)
+
+            def polar(radius, angle, height):
+                return (radius*cos(angle), radius*.96*sin(angle), height)
+
+            yield (polar(2.7, a-flow, 10.5+row*.9),
+                   polar(6.8, a-flow*.75, 11.6+row*1.5),
+                   polar(spread-1, a-flow, tip-2.8 if row == 2 else tip+2.6),
+                   polar(spread, a, tip), 2.25+(.35*sin(index*2.3)))
+
+
+def anime_hair(hero):
+    verts, faces, uv_faces = [], [], []
+
+    def face(indices, uv):
+        faces.append(indices)
+        uv_faces.append(uv)
+
+    # The close-fitted hair beneath the locks only closes seams on the back and temples.
+    steps, rows = 40, 12
+    for row in range(rows+1):
+        t = row/rows
+        for col in range(steps):
+            a = 2*pi*col/steps
+            end = 2.00-.81*max(0, sin(a))+.13*max(0, -sin(a))
+            b = .012+(end-.012)*t
+            verts.append(ORIGIN + Vector((.089*sin(b)*cos(a), .102*sin(b)*sin(a), .120*cos(b))))
+    for row in range(rows):
+        for col in range(steps):
+            c = (col+1) % steps
+            face((row*steps+col, (row+1)*steps+col, (row+1)*steps+c, row*steps+c), ((.23, .96),)*4)
+    face(tuple(reversed(range(steps))), ((.23, .96),)*steps)
+    face(tuple(range(rows*steps, (rows+1)*steps)), ((.23, .96),)*steps)
+
+    crown = list(crown_locks(hero)) + CREST[hero]
+    for i, (*handles, width) in enumerate(crown + FRINGE[hero]):
+        black = hero == "Thomas" and i == len(crown)+len(FRINGE[hero])-1
+        points = interpolate_bezier(*(Vector(p) for p in handles), 20)
+        base = len(verts)
+        gleam = .029*sin(i*2.3)
+        for j, p in enumerate(points):
+            t = j/(len(points)-1)
+            direction = (points[min(len(points)-1, j+1)]-points[max(0, j-1)]).normalized()
+            radial = Vector((p.x, p.y, max(0, p.z)*.68)).normalized()
+            across = direction.cross(radial).normalized()
+            normal = across.cross(direction)
+            taper = max(.009, (1-t)**.79*(.58+1.2*sin(pi*t)))
+            for x, y in PROFILE:
+                pos = p + width*taper*(x*across + .39*y*normal)
+                verts.append(ORIGIN + .01*pos)
+
+        def uv(t, k):
+            return ((.51 if black else .01)+.48*k/len(PROFILE), .035+.89*(1-t)+gleam)
+
+        ring = len(PROFILE)
+        for j in range(len(points)-1):
+            t, s = j/(len(points)-1), (j+1)/(len(points)-1)
+            for k in range(ring):
+                a, b = base+j*ring+k, base+j*ring+((k+1) % ring)
+                face((a, b, b+ring, a+ring), (uv(t, k), uv(t, k+1), uv(s, k+1), uv(s, k)))
+        face(tuple(reversed(range(base, base+ring))), (uv(0, ring//4),)*ring)
+        face(tuple(range(len(verts)-ring, len(verts))), (uv(1, ring//4),)*ring)
+
+    mesh = bpy.data.meshes.new(f"{hero}_BezierHair")
+    mesh.from_pydata(verts, [], faces)
+    coordinates = mesh.uv_layers.new(name="StrandUV")
+    for polygon, strand_uv in zip(mesh.polygons, uv_faces):
+        polygon.use_smooth = True
+        for loop, value in zip(polygon.loop_indices, strand_uv):
+            coordinates.data[loop].uv = value
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(f"{hero}_Hair", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj

@@ -7,9 +7,9 @@ import struct
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import binary_erosion, binary_fill_holes, distance_transform_edt, label
+from scipy.ndimage import binary_erosion, binary_fill_holes, distance_transform_edt
 
-from generate_trio_textures import iris, metadata
+from generate_trio_textures import metadata
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -23,14 +23,14 @@ SIDE_VIEWS = {
     "Thomas": ((309, 22, 396, 452), (464, 22, 553, 452)),
     "Mikhail": ((404, 43, 549, 737), (1136, 41, 1326, 462)),
 }
-HAIR_SIDES = {
-    "Shinkai": ((193, 546, 346, 680), (352, 546, 509, 680)),
-    "Thomas": ((233, 452, 386, 575), (418, 452, 563, 577)),
-    "Mikhail": ((1021, 469, 1148, 569), (1145, 470, 1278, 596)),
+HAIR_PIGMENTS = {
+    "Shinkai": ((19, 24, 37), (45, 58, 79), (95, 117, 146)),
+    "Thomas": ((117, 130, 150), (210, 222, 234), (250, 251, 253)),
+    "Mikhail": ((22, 21, 25), (54, 48, 51), (110, 96, 91)),
 }
 
 
-def trim_paint(img, hair_hero=None, preserve_interior=False):
+def trim_paint(img, preserve_interior=False):
     pixels = np.asarray(img.convert("RGB"))
     pigment = np.min(pixels, axis=2) < 226
     yy, xx = np.where(pigment)
@@ -41,25 +41,15 @@ def trim_paint(img, hair_hero=None, preserve_interior=False):
     pigment = pigment[min_y:max_y, min_x:max_x]
     if preserve_interior:
         pigment = binary_fill_holes(np.pad(pigment, 1))[1:-1, 1:-1]
-    if hair_hero:
-        red, green, blue = np.moveaxis(pixels.astype(np.int16), 2, 0)
-        warm = (red-blue > 10) & (red-green > 3)
-        if hair_hero != "Thomas":
-            pigment = (pixels.max(axis=2) < 130) & ~warm
-        else:
-            pigment &= ~warm
-        labels, _ = label(pigment)
-        biggest = np.bincount(labels.ravel())[1:].argmax()+1
-        pigment = labels == biggest
-    inside = binary_erosion(pigment, iterations=2 if hair_hero else 4)
+    inside = binary_erosion(pigment, iterations=4)
     nearest = distance_transform_edt(~inside, return_distances=False, return_indices=True)
     return Image.fromarray(np.where(inside[..., None], pixels, pixels[tuple(nearest)]))
 
 
-def atlas(views, hair_hero=None, preserve_interior=False):
+def atlas(views, preserve_interior=False):
     output = Image.new("RGB", (SIZE, SIZE))
     for slot, view in enumerate(views):
-        paint = trim_paint(view, hair_hero, preserve_interior).resize((TILE, TILE), Image.Resampling.LANCZOS)
+        paint = trim_paint(view, preserve_interior).resize((TILE, TILE), Image.Resampling.LANCZOS)
         output.paste(paint, ((slot % 2)*TILE, (slot // 2)*TILE))
     return output
 
@@ -68,14 +58,34 @@ def as_rgb(pixels):
     return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
 
 
+def hair_map(hero):
+    u, v = np.meshgrid(np.linspace(0, 1, TILE, dtype=np.float32),
+                       np.linspace(0, 1, SIZE, dtype=np.float32))
+    ridge = np.exp(-((u-.31)/.30)**2)
+    break_line = .44+.06*np.sin(u*41)+.022*np.sin(u*137)
+    band = np.clip(1-abs(v-break_line)/(.045+.065*ridge), 0, 1)**.65*ridge
+    profile = np.maximum(0, np.sin(np.pi*np.minimum(v+.10, 1)))
+    value = (.27+.51*ridge)*profile**.65
+    value += ridge*(.026*np.cos(u*89)+.012*np.cos(u*151))
+    image = Image.new("RGB", (SIZE, SIZE))
+    for slot, palette in enumerate((HAIR_PIGMENTS[hero], HAIR_PIGMENTS["Shinkai"])):
+        shadow, pigment, gloss = np.asarray(palette, dtype=np.float32)
+        diffuse = shadow + value[..., None]*(pigment-shadow)
+        lit = diffuse + (band*.68)[..., None]*(gloss-diffuse)
+        image.paste(as_rgb(lit), (slot*TILE, 0))
+    return image
+
+
 def face_maps(hero):
     u, v = np.meshgrid(np.linspace(-1, 1, SIZE, dtype=np.float32),
                        np.linspace(-1, 1, SIZE, dtype=np.float32))
     cheeks = np.exp(-((np.abs(u)-.47)/.25)**2 - ((v-.32)/.32)**2)
-    nose = np.exp(-(u/.22)**2 - ((v-.18)/.45)**2)
+    nose = np.exp(-(u/.14)**2 - ((v-.19)/.28)**2)
+    nose_shadow = np.exp(-((u+.025)/.10)**2 - ((v-.275)/.058)**2)
     under = np.exp(-((v-.90)/.23)**2)
     color = np.array(SKIN[hero], dtype=np.float32)
     color = color + cheeks[..., None]*[7, -10, -12] + nose[..., None]*[10, 10, 7]
+    color -= nose_shadow[..., None]*[14, 23, 24]
     color -= under[..., None]*[11, 15, 17]
     face = as_rgb(color)
     draw = ImageDraw.Draw(face)
@@ -100,11 +110,11 @@ def face_maps(hero):
         draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in (point(*p) for p in brow)], fill=ink)
         stroke([point(*p) for p in lash], ink, 10)
         stroke([point(.225, .532), point(.207, .524), point(.195, .511)], ink, 7)
-    stroke([(.510, .577), (.494, .620), (.511, .633)], (143, 84, 71), 9)
-    mouth = ([(.448, .760), (.485, .749), (.514, .750), (.552, .762)] if intense else
-             [(.449, .755), (.482, .752), (.507, .753), (.548, .759)])
-    stroke(mouth, (116, 65, 65), 10)
-    stroke([(.474, .773), (.501, .778), (.526, .771)], (199, 139, 109), 6)
+    stroke([(.511, .571), (.495, .611), (.504, .620), (.516, .620)], (140, 85, 72), 9)
+    mouth = ([(.439, .739), (.481, .724), (.516, .725), (.561, .742)] if intense else
+             [(.447, .731), (.479, .726), (.513, .728), (.553, .735)])
+    stroke(mouth, (106, 61, 60), 11)
+    stroke([(.474, .748), (.502, .754), (.526, .747)], (186, 122, 98), 7)
     if hero == "Mikhail":
         for points in (
             [(.148, .560), (.197, .574), (.231, .603), (.288, .614), (.324, .639)],
@@ -112,8 +122,9 @@ def face_maps(hero):
             [(.380, .577), (.435, .552), (.487, .545), (.532, .557), (.571, .579), (.618, .589)],
             [(.678, .640), (.707, .616), (.757, .604), (.792, .569), (.844, .554)],
         ):
-            stroke([(x, y+.005) for x, y in points], (239, 175, 145), 19)
-            stroke(points, (108, 48, 52), 12)
+            stroke([(x, y+.006) for x, y in points], (247, 181, 150), 23)
+            stroke(points, (118, 51, 52), 14)
+            stroke([(x, y-.003) for x, y in points], (144, 65, 59), 5)
     # Signed thresholds for mirrored left/right key light. Carve around the bridge and cheek.
     bridge = .15*np.exp(-((v-.20)/.24)**2)
     brow = .07*np.exp(-((v+.36)/.13)**2)
@@ -132,10 +143,23 @@ def cloth_normal(image):
 
 
 def iris_alpha(hero):
-    radius = np.linspace(-1, 1, SIZE, dtype=np.float32)
-    circle = radius[:, None]**2+radius[None, :]**2
-    alpha = np.uint8(np.clip((.98-circle)*16, 0, 1)*255)
-    image = Image.fromarray(iris(EYES[hero]))
+    direction = np.linspace(-1, 1, SIZE, dtype=np.float32)
+    x, y = np.meshgrid(direction, direction)
+    radius = np.sqrt(x*x+y*y)
+    angle = np.arctan2(y, x)
+    pigment = np.asarray(EYES[hero], dtype=np.float32)
+    filaments = .062*np.sin(angle*39+radius*14)+.044*np.cos(angle*71-radius*8)
+    light = np.clip(.48+.37*y+.22*np.exp(-((radius-.66)/.18)**2)+filaments, 0, 1.18)
+    rgb = pigment*light[..., None]+10
+    rim = np.clip((radius-.82)/.15, 0, 1)*.84
+    pupil = np.clip((.43-np.sqrt((x*1.13)**2+(y+.14)**2))/.06, 0, 1)
+    weight = np.maximum(rim, pupil)[..., None]
+    rgb = rgb*(1-weight) + weight*[15, 11, 20]
+    glare = np.clip((.133-np.hypot(x+.35, y+.17))/.019, 0, 1)
+    pin = .75*np.clip((.055-np.hypot(x-.37, y-.42))/.013, 0, 1)
+    specular = np.maximum(glare, pin)[..., None]
+    image = as_rgb(rgb*(1-specular) + [253, 246, 230]*specular)
+    alpha = np.uint8(np.clip((.985-radius)*42, 0, 1)*255)
     image.putalpha(Image.fromarray(alpha))
     return image
 
@@ -185,8 +209,7 @@ def generate(inputs, output, base):
             sides = [Image.fromarray(profile), Image.fromarray(profile[:, ::-1])]
         cloth = atlas([Image.open(inputs / f"{hero}-{part}.png") for part in ("body", "back")] + sides,
                       preserve_interior=hero == "Shinkai")
-        hair = atlas([Image.open(inputs / f"{hero}-{part}.png") for part in ("hair", "hair-back")]
-                     + [sheet.crop(box) for box in HAIR_SIDES[hero]], hair_hero=hero)
+        hair = hair_map(hero)
         face, sdf = face_maps(hero)
         maps = {"Cloth": cloth, "ClothNormal": cloth_normal(cloth), "Hair": hair,
                 "Face": face, "FaceSDF": sdf, "Iris": iris_alpha(hero)}
