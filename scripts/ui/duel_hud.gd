@@ -3,6 +3,7 @@ extends CanvasLayer
 signal resume_requested
 
 var bars: Array[ProgressBar] = []
+var hero_name: Label
 var phase: Label
 var feedback: Label
 var overlay: CenterContainer
@@ -28,7 +29,7 @@ func _ready() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	var right := _column(row, true)
-	_label(left, "SHINKAI", 26)
+	hero_name = _label(left, "SHINKAI", 26)
 	bars.append(_meter(left, Color("#9a3847"), 18))
 	bars.append(_meter(left, Color("#688872"), 8))
 	bars.append(_meter(left, Color("#647fa9"), 8))
@@ -56,6 +57,7 @@ func _ready() -> void:
 
 
 func update_values(fight: RefCounted, dt: float) -> void:
+	hero_name.text = String(fight.active_hero_id).to_upper()
 	var values := [fight.player_hp, fight.stamina, fight.aura, fight.boss_hp, fight.posture]
 	var maxima := [fight.player_max, fight.rules.stamina.max, 100.0, fight.boss_max, fight.tune.boss.posture]
 	for i in bars.size():

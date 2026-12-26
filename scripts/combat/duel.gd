@@ -7,6 +7,13 @@ const BLADE_WINDOWS := {
 	&"l1": Vector2(0.085, 0.22), &"l2": Vector2(0.075, 0.21), &"l3": Vector2(0.085, 0.22),
 	&"l4": Vector2(0.13, 0.26), &"heavy": Vector2(0.33, 0.48), &"riposte": Vector2(0.10, 0.52),
 }
+const Rig := preload("res://scripts/characters/rig.gd")
+const Sway := preload("res://scripts/characters/sway.gd")
+const Animator := preload("res://scripts/anim/pose_animator.gd")
+const Pose := preload("res://scripts/anim/pose.gd")
+const Hero := preload("res://scripts/anim/hero_poses.gd")
+const HAIR_SHAPES := [&"HairSwayX", &"HairSwayY", &"HairSwayZ"]
+const HAIR_MORPH_METRES := 0.1
 const FOLEY := {
 	&"light_hit": "clash_0", &"heavy_hit": "punch_3", &"perfect": "bell_1",
 	&"guard": "guard_3", &"hurt": "knock_2", &"break": "rock_3",
@@ -40,7 +47,22 @@ func _ready() -> void:
 		hud.show_overlay("Assets ausentes. Execute tools/convert_assets.mjs e importe o projeto.", false)
 		set_physics_process(false)
 		return
-	fight = Simulation.new(data, duel, cronos)
+	var party: Array = Session.encounter.get("party", [&"shinkai"])
+	if party.is_empty() or not party.all(func(id: StringName) -> bool: return id in Simulation.Trio.TEAM):
+		hud.show_overlay("Elenco indisponível neste duelo.", false)
+		set_physics_process(false)
+		return
+	var use_new_combat := party != [&"shinkai"]
+	var roster := Session.read_data("data/roster.json") if use_new_combat else {}
+	if use_new_combat and roster.is_empty():
+		hud.show_overlay("Dados do trio ausentes. Execute tools/convert_assets.mjs.", false)
+		set_physics_process(false)
+		return
+	fight = Simulation.new(data, duel, cronos, roster, party)
+	if use_new_combat and fight.trio == null:
+		hud.show_overlay("Dados do elenco inválidos.", false)
+		set_physics_process(false)
+		return
 	fight.feedback.connect(_feedback)
 	fight.finished.connect(_finish)
 	var arena := ArenaStage.instantiate() as ArenaLoader
@@ -50,16 +72,25 @@ func _ready() -> void:
 		hud.show_overlay("Arena não importada: " + arena_id, false)
 		set_physics_process(false)
 		return
-	for id in ["shinkai", "cronos"]:
+	var poses := Hero.new(Session.read_data("data/actors.json"))
+	for member in fight.party_ids + [&"cronos"]:
+		var id := String(member)
 		var model := _load_scene(id)
-		if model == null:
+		var anim := _animation_player(model) if model != null else null
+		if anim == null or not duel.fighters.has(id):
 			hud.show_overlay("Modelo não importado: " + id, false)
+			if model != null:
+				model.free()
 			set_physics_process(false)
 			return
 		add_child(model)
 		model.scale *= float(duel.fighters[id].scale)
-		_dress_fighter(model, arena.materials, id == "shinkai")
-		models[id] = {"node": model, "anim": _animation_player(model), "action": &""}
+		_dress_fighter(model, arena.materials, id != "cronos")
+		models[id] = {"node": model, "anim": anim, "action": &"", "loops": duel.fighters[id].loops}
+		if id != "cronos" and not _setup_hero(models[id], member, poses, duel.fighters[id]):
+			hud.show_overlay("Rig do herói não importado: " + id, false)
+			set_physics_process(false)
+			return
 	vfx = VfxManager.new()
 	vfx.name = "VfxManager"
 	vfx.mood = arena.mood_controller
@@ -88,6 +119,7 @@ func _physics_process(dt: float) -> void:
 			hud.show_overlay("Pausa", true)
 	if paused:
 		return
+	var pose_dt := dt
 	if stage == &"intro":
 		intro_time += dt
 		if intro_time >= 2.4:
@@ -95,17 +127,19 @@ func _physics_process(dt: float) -> void:
 	elif stage == &"fight":
 		if Input.is_action_just_pressed(&"lock_target"):
 			locked = not locked
-		for action in [&"light", &"heavy", &"parry", &"dodge"]:
+		for action in [&"swap_next", &"light", &"heavy", &"parry", &"dodge", &"flask", &"skill", &"forma", &"ultimate"]:
 			if Input.is_action_just_pressed(action):
 				fight.queue_action(action)
 		var stick := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 		var basis_forward := Vector3(sin(camera_yaw), 0, cos(camera_yaw))
 		var basis_right := Vector3(-basis_forward.z, 0, basis_forward.x)
 		var wish := basis_right * stick.x - basis_forward * stick.y
-		fight.step(dt, wish, Input.is_action_pressed(&"heavy"))
+		var before := fight.clock
+		fight.step(dt, wish, Input.is_action_pressed(&"heavy"), Input.is_action_pressed(&"charge"))
+		pose_dt = fight.clock - before
 	else:
 		end_time += dt
-	_update_view(dt)
+	_update_view(dt, pose_dt)
 	_update_camera(dt)
 	_update_vfx(dt)
 
@@ -158,8 +192,45 @@ func _dress_fighter(model: Node3D, materials: ArtMaterials, hero: bool) -> void:
 	model.add_child(shadow)
 
 
-func _update_view(dt: float) -> void:
-	_pose("shinkai", fight.player_position, fight.player_yaw, fight.player_action, fight.player_age, fight.player_rate, end_time if fight.result == &"defeat" else 0.0)
+func _setup_hero(model: Dictionary, id: StringName, poses: Hero, data: Dictionary) -> bool:
+	var node: Node3D = model.node
+	var skeleton := node.find_child("Skeleton3D", true, false) as Skeleton3D
+	var rest := Rig.skeleton_rest(skeleton) if skeleton != null else {}
+	var moves := StringName(data.get("moves", ""))
+	var clips := poses.clips(id, moves)
+	if not rest.has_all(Rig.BONES) or clips.is_empty():
+		return false
+	var animator := Animator.new(poses.stance(id, moves), poses.locomotion_style(id, moves))
+	animator.weight = true
+	animator.size = data.scale
+	animator.snap = fight.tune.anim.snap
+	var weapon := node.find_child("weapon", true, false) as Node3D
+	var hair := skeleton.get_node_or_null("body") as MeshInstance3D
+	var indices := PackedInt32Array()
+	if hair != null:
+		for shape in HAIR_SHAPES:
+			indices.append(hair.find_blend_shape_by_name(shape))
+	var anim: AnimationPlayer = model.anim
+	anim.stop()
+	anim.active = false
+	model.merge({"skeleton": skeleton, "rig": Rig.new(rest, data.scale, data.get("lift", 0.0)),
+		"animator": animator, "sway": Sway.new(id, fight.tune.hair), "clips": clips, "plant": {},
+		"weapon": weapon, "weapon_scale": weapon.scale if weapon != null else Vector3.ONE,
+		"hair": hair, "hair_indices": indices, "pose_cursor": 0.0})
+	return true
+
+
+func _update_view(dt: float, pose_dt: float = 0.0) -> void:
+	var extra := end_time if fight.result == &"defeat" else 0.0
+	if fight.trio == null:
+		var action := fight.player_action
+		var locomotion := action in [&"idle", &"run"]
+		_pose_hero(models.shinkai, {"position": fight.player_position, "yaw": fight.player_yaw,
+			"action": action, "age": fight.player_age, "rate": fight.player_rate, "velocity": fight.velocity,
+			"locomotion": locomotion, "stance": &"move" if locomotion else action}, extra, pose_dt)
+	else:
+		for id in fight.hero_states:
+			_pose_hero(models[id], fight.hero_states[id], extra, pose_dt)
 	_pose("cronos", fight.boss_position, fight.boss_yaw, fight.boss_action, fight.boss_age, fight.boss_rate, end_time if fight.result == &"victory" else 0.0)
 	hud.update_values(fight, dt)
 
@@ -187,6 +258,48 @@ func _update_vfx(dt: float) -> void:
 	vfx.step(dt)
 
 
+func _pose_hero(model: Dictionary, state: Dictionary, extra: float, dt: float) -> void:
+	var node: Node3D = model.node
+	node.position = state.position
+	node.rotation.y = state.yaw
+	var animator: Animator = model.animator
+	var action: StringName = &"intro" if stage == &"intro" else state.action
+	var clip: Dictionary = {} if stage != &"intro" and state.locomotion else model.clips.get(action, {})
+	var cursor: float = intro_time if stage == &"intro" else (state.age + extra) * state.rate
+	if action != model.action or clip.is_empty() != animator.animation.is_empty() or (not clip.is_empty() and cursor < model.pose_cursor - 0.0001):
+		if clip.is_empty():
+			animator.stop()
+		else:
+			animator.play(clip, {"blend": 0.02} if model.action == &"" else {})
+	model.action = action
+	model.pose_cursor = cursor
+	if not clip.is_empty():
+		animator.rate = state.rate
+		animator.time = cursor - dt * animator.rate
+	var speed: float = fight.tune.player.run
+	var local_velocity := Basis(Vector3.UP, -float(state.yaw)) * Vector3(state.velocity)
+	var pose := animator.update(dt, local_velocity.x, local_velocity.z, speed)
+	var rig: Rig = model.rig
+	var grounded: bool = stage == &"fight" and state.position.y <= 0.0 and state.velocity.length() < fight.tune.plant.fast
+	var can_plant: bool = state.stance in [&"move", &"attack", &"l1", &"l2", &"l3", &"l4", &"heavy",
+		&"parry", &"parryHit", &"riposte", &"hurt", &"exec"]
+	pose = Pose.plant(model.plant, pose, state.position, state.yaw, rig.model_scale, dt, grounded and can_plant, fight.tune.plant.most)
+	if not rig.apply_pose(model.skeleton, pose, state.position, state.yaw, dt):
+		return
+	if model.weapon != null:
+		model.weapon.global_transform = rig.weapon.scaled_local(model.weapon_scale)
+	_pose_hair(model, rig.world("head"), dt)
+
+
+func _pose_hair(model: Dictionary, head: Transform3D, dt: float) -> void:
+	var sway: Sway = model.sway
+	var offset := head.basis.inverse() * sway.update(dt, head) / HAIR_MORPH_METRES
+	for axis in model.hair_indices.size():
+		var index: int = model.hair_indices[axis]
+		if index >= 0:
+			model.hair.set_blend_shape_value(index, offset[axis])
+
+
 func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, rate: float, extra: float) -> void:
 	var model: Dictionary = models[id]
 	var node: Node3D = model.node
@@ -194,8 +307,8 @@ func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, r
 	node.rotation.y = yaw
 	var anim: AnimationPlayer = model.anim
 	var action := &"intro" if stage == &"intro" else pose
-	if anim == null or not anim.has_animation(action):
-		return
+	if not anim.has_animation(action):
+		action = &"idle"
 	if model.action != action:
 		anim.play(action)
 		anim.advance(0.0)
@@ -203,7 +316,7 @@ func _pose(id: String, pos: Vector3, yaw: float, pose: StringName, age: float, r
 		model.action = action
 	var clip := anim.get_animation(action)
 	var cursor := intro_time if stage == &"intro" else (age + extra) * rate
-	var sample_time := fposmod(cursor, clip.length) if action in [&"idle", &"run"] else minf(cursor, clip.length)
+	var sample_time := fposmod(cursor, clip.length) if action in model.loops else minf(cursor, clip.length)
 	anim.seek(sample_time, true)
 
 

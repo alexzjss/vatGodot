@@ -8,6 +8,8 @@ static func install() -> void:
 		&"move_forward": [KEY_W, KEY_UP], &"move_back": [KEY_S, KEY_DOWN],
 		&"move_left": [KEY_A, KEY_LEFT], &"move_right": [KEY_D, KEY_RIGHT],
 		&"light": [KEY_J], &"heavy": [KEY_E, KEY_K], &"parry": [KEY_L], &"dodge": [KEY_F],
+		&"swap_next": [KEY_Q], &"flask": [KEY_R], &"skill": [KEY_U], &"forma": [KEY_G], &"ultimate": [KEY_H],
+		&"charge": [KEY_C],
 		&"lock_target": [KEY_TAB], &"pause_game": [KEY_ESCAPE, KEY_P],
 		&"look_left": [], &"look_right": [], &"look_up": [], &"look_down": [],
 	}
@@ -26,6 +28,9 @@ static func install() -> void:
 	_button(&"parry", JOY_BUTTON_B)
 	_button(&"parry", JOY_BUTTON_LEFT_SHOULDER)
 	_button(&"dodge", JOY_BUTTON_A)
+	_button(&"swap_next", JOY_BUTTON_DPAD_RIGHT)
+	_button(&"flask", JOY_BUTTON_DPAD_DOWN)
+	_button(&"skill", JOY_BUTTON_RIGHT_SHOULDER)
 	_button(&"pause_game", JOY_BUTTON_START)
 	_button(&"lock_target", JOY_BUTTON_RIGHT_STICK)
 	_axis(&"move_left", JOY_AXIS_LEFT_X, -1)
