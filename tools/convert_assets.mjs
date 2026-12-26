@@ -134,6 +134,30 @@ async function readRoster({ MOVES, ATTRS, attrOf }, { RULES, SHAPE, artsOf }) {
     scenes: await readSceneData(SCENES, team) });
 }
 
+async function campaignEncounters(chapters, themes) {
+  const { createServer } = await dep('vite');
+  const server = await createServer({
+    root: source, configFile: false, server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { BOSSES } = await server.ssrLoadModule('/src/combat/bosses.js');
+    const { ROUTES } = await server.ssrLoadModule('/src/combat/hunts/index.js');
+    return Object.fromEntries(chapters.map(chapter => {
+      if (chapter.abre) return [chapter.id, { kind: chapter.abre, arena: 'wild', theme: 'wild' }];
+      if (!chapter.foe) return [chapter.id, { kind: 'announced' }];
+      const entry = chapter.from?.hunt ? ROUTES[chapter.from.hunt] : chapter.from;
+      const boss = entry?.boss ?? chapter.foe;
+      return [chapter.id, {
+        kind: 'fight', boss, arena: entry?.arena ?? BOSSES[boss].arena,
+        theme: Object.hasOwn(themes, boss) ? boss : null,
+      }];
+    }));
+  } finally {
+    await server.close();
+  }
+}
+
 try {
   for (const path of files) {
     const from = join(source, path), dest = join(staging, path);
@@ -156,8 +180,10 @@ try {
       counts.fonts++;
     }
   }
-  const [tuning, { ATOS, CAPITULOS }, { CENAS }, { ATTACKS }, arts] = await Promise.all([
+  const [tuning, { ATOS, CAPITULOS }, { CENAS }, { ATTACKS }, arts,
+    { ARENAS }, { MOODS, moodOf }, { THEMES }] = await Promise.all([
     web('src/combat/tuning.js'), web('src/story/chapters.js'), web('src/story/scenes.js'), web('src/combat/attacks.js'), web('src/combat/arts.js'),
+    web('src/world/arenas.js'), web('src/world/moods.js'), web('src/audio/score.js'),
   ]);
   const { TUNE, DIFF, MOVES, attrOf } = tuning, { RULES } = arts;
   const shinkai = JSON.parse(await readFile(join(source, 'fighters/shinkai/fighter.json'), 'utf8'));
@@ -165,13 +191,22 @@ try {
   const roster = await readRoster(tuning, arts);
   await writeData('roster.json', roster);
   await writeData('actors.json', await actorData(web, MOVES, [...roster.heroes, ...roster.guests]));
-  await writeData('chapters.json', { acts: ATOS, chapters: CAPITULOS });
+  const encounters = await campaignEncounters(CAPITULOS, THEMES);
+  await writeData('chapters.json', { acts: ATOS, chapters: CAPITULOS, encounters });
+  const moodIds = new Map(Object.entries(MOODS).map(([id, value]) => [value, id]));
   await writeData('scenes.json', CENAS);
   await writeData('story.json', await bakeStory({ dep, io, staging, source, chapters: CAPITULOS, scenes: CENAS }));
   await writeData('cronos.json', ATTACKS);
   await writeData('duel.json', await bakeDuel({ dep, web, io, staging }));
-  await bakeArenas({ dep, web, io, staging, files });
-  counts.data += 3;
+  const bakedArenas = await bakeArenas({ dep, web, io, staging, files });
+  const geometry = new Map(bakedArenas.map(arena => [arena.id, arena]));
+  await writeData('arenas.json', {
+    arenas: Object.entries(ARENAS).map(([id, [, name, passage]]) => ({
+      id, name, passage: Boolean(passage), mood: moodIds.get(moodOf(id)), ...geometry.get(id),
+    })),
+    moods: MOODS,
+  });
+  counts.data += 2;
   await writeData('source.json', { schema: 1, commit: git('rev-parse', 'HEAD').trim(),
     counts: { ...counts, data: counts.data + 1 }, assets: files });
   await mkdir(dirname(output), { recursive: true });

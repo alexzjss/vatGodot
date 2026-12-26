@@ -36,6 +36,7 @@ func _run() -> void:
 		_check(body != null and body.get_active_material(0) is ShaderMaterial
 			and shadow != null and shadow.material_override is ShaderMaterial, "material cel e sombra: " + id)
 	_check(is_equal_approx(duel.camera.fov, 50), "FOV da câmera")
+	_check(duel.audio.level == -1, "trilha silenciosa durante a introdução")
 	while duel.stage == &"intro":
 		await physics_frame
 	Input.action_press(&"pause_game")
@@ -47,6 +48,12 @@ func _run() -> void:
 	_check(duel.hud._front.panel.mode == "view", "pausa abre ficha de consulta")
 	duel.hud._front._go_back()
 	duel.hud.resume.pressed.emit()
+	_check(duel.audio.theme == "cronos" and duel.audio.level == 1, "duelo inicia o tema de Cronos")
+	duel.audio.set_process(true)
+	duel._pause()
+	_check(duel.paused and not duel.audio.is_processing(), "pausa interrompe o processamento da trilha")
+	duel.hud.resume_requested.emit()
+	_check(not duel.paused and duel.audio.is_processing(), "continuar retoma o processamento da trilha")
 	Input.action_press(&"move_forward")
 	var initial: Vector3 = duel.fight.player_position
 	for i in range(32):
@@ -128,13 +135,14 @@ func _run() -> void:
 	var simultaneous := Simulation.new(data, setup, attacks)
 	simultaneous.player_position = Vector3(0, 0, 2.0)
 	simultaneous.boss_wait = 10.0
-	simultaneous.phase = data.tune.boss.phaseHp.size() - 1
-	simultaneous.boss_hp = 1.0
+	simultaneous.boss.reset(simultaneous.boss.final_phase())
+	simultaneous.boss.set_state(&"kneel", &"die")
+	simultaneous.boss.execution_ready = true
 	simultaneous.player_hp = 1.0
 	simultaneous.queue_action(&"light")
 	simultaneous.step(DT, Vector3.ZERO, false)
 	simultaneous.player_age = simultaneous.moves.hits[0] / simultaneous.player_rate - DT / 2.0
-	simultaneous._receive(attacks.jab3.hits[0])
+	simultaneous._receive_boss_hit(&"shinkai", attacks.jab3.hits[0])
 	simultaneous._pending_until = simultaneous.clock + DT
 	var outcomes: Array[StringName] = []
 	simultaneous.finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
@@ -156,6 +164,7 @@ func _run() -> void:
 	duel.hud.defeat.equip_button.pressed.emit()
 	_check(duel.hud._front.panel.mode == "normal", "derrota abre equipamento editável")
 	duel.hud._front._go_back()
+	_check(duel.audio.level == -1, "derrota silencia a trilha de combate")
 	duel.hud.back.pressed.emit()
 	_check(session.route == &"menu", "volta ao menu")
 	main.active.confirm.pressed.emit()
@@ -165,6 +174,22 @@ func _run() -> void:
 	_check(main.active != defeated and session.route == &"combat" and session.last_result == &"", "tentar novamente reinicia o mesmo encontro")
 	main.active.hud.back.pressed.emit()
 	_task_encounter(session, main)
+	session.start_duel()
+	duel = main.active
+	while duel.stage == &"intro":
+		await physics_frame
+	duel.fight.boss._begin_phase()
+	duel.fight.boss._step_phase(3.2)
+	_check(duel.audio.level == 2, "trilha acompanha a segunda fase")
+	duel.fight.boss._begin_phase()
+	duel.fight.boss._step_phase(3.2)
+	_check(duel.audio.level == 3, "trilha acompanha a terceira fase")
+	duel.fight.boss._kneel()
+	duel.fight.boss.begin_execution()
+	duel.fight.boss.end_execution()
+	_check(session.last_result == &"victory" and duel.audio.level == 4, "vitória inicia a trilha de encerramento")
+	duel.hud.back.pressed.emit()
+	_check(not duel.audio.is_inside_tree() and duel.audio.level == -1, "saída do duelo encerra o áudio")
 	main.queue_free()
 	await process_frame
 	print("Duelo: %d falha(s)." % failures)
@@ -189,7 +214,7 @@ func _task_encounter(session: Node, main: Node) -> void:
 	var duel: Node = main.active
 	duel.set_physics_process(false)
 	_check(duel.fight.boss.id == &"bruce" and duel.task != null and duel.task.id == &"Duelist"
-		and duel.models.cronos.asset == &"cronos" and duel.arena_view != null, "Bruce e Duelist funcionam com assets base")
+		and duel.models.cronos.asset == &"bruce" and duel.arena_view.arena_id == "dome", "Bruce e Duelist carregam modelo e arena próprios")
 	var events: Array[Dictionary] = []
 	duel.encounter_feedback.connect(func(source: StringName, event: StringName, data: Dictionary) -> void:
 		events.append({"source": source, "kind": event, "data": data}))

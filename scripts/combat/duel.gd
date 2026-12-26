@@ -4,6 +4,8 @@ const Simulation := preload("res://scripts/combat/duel_state.gd")
 const SessionState := preload("res://scripts/core/session.gd")
 const Hud := preload("res://scripts/ui/duel_hud.gd")
 const ArenaStage := preload("res://scenes/arenas/arena_stage.tscn")
+const Land := preload("res://scripts/world/land.gd")
+const Structures := preload("res://scripts/world/structures.gd")
 const BLADE_WINDOWS := {
 	&"l1": Vector2(0.085, 0.22), &"l2": Vector2(0.075, 0.21), &"l3": Vector2(0.085, 0.22),
 	&"l4": Vector2(0.13, 0.26), &"heavy": Vector2(0.33, 0.48), &"riposte": Vector2(0.10, 0.52),
@@ -16,10 +18,7 @@ const Hero := preload("res://scripts/anim/hero_poses.gd")
 const HAIR_SHAPES := [&"HairSwayX", &"HairSwayY", &"HairSwayZ"]
 const HAIR_MORPH_METRES := 0.1
 const Options := preload("res://scripts/progress/options_store.gd")
-const FOLEY := {
-	&"light_hit": "clash_0", &"heavy_hit": "punch_3", &"perfect": "bell_1",
-	&"guard": "guard_3", &"hurt": "knock_2", &"break": "rock_3",
-}
+const AudioEngine := preload("res://scripts/audio/audio_engine.gd")
 
 signal encounter_feedback(source: StringName, kind: StringName, data: Dictionary)
 
@@ -37,8 +36,7 @@ var camera_yaw := PI
 var camera_look := Vector3.ZERO
 var orbit := Vector2.ZERO
 var models: Dictionary
-var foley: Dictionary
-var audio: AudioStreamPlayer
+var audio: AudioEngine
 var arena_view: Node3D
 var _tuning: Dictionary
 var _duel_assets: Dictionary
@@ -60,17 +58,17 @@ func _ready() -> void:
 	camera.fov = _tuning.tune.camera.fov
 	camera.current = true
 	add_child(camera)
-	audio = AudioStreamPlayer.new()
+	audio = AudioEngine.new()
 	add_child(audio)
+	audio.start()
 	_apply_sfx_volume()
-	if DisplayServer.get_name() != "headless":
-		for kind in FOLEY:
-			foley[kind] = load(SessionState.ASSETS + "sounds/" + FOLEY[kind] + ".mp3")
 	session.encounter_shifted.connect(_enter_leg)
 	_enter_leg(session.encounter)
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(audio):
+		audio.music(-1)
 	if is_instance_valid(session) and session.encounter_shifted.is_connected(_enter_leg):
 		session.encounter_shifted.disconnect(_enter_leg)
 
@@ -85,6 +83,11 @@ func _enter_leg(descriptor: Dictionary) -> void:
 	fight.finished.connect(_fight_finished)
 	fight.boss.feedback.connect(_boss_event)
 	fight.boss.encounter_hook = _boss_effect
+	audio.theme = String(fight.boss.id)
+	if descriptor.get("mode") == &"wild" and descriptor.has("encounter_id"):
+		audio.theme = "wildfight"
+	if descriptor.has("leg"):
+		audio.music(fight.phase + 1)
 	var task_context := descriptor.merged({"player": descriptor.get("player", {}).merged(fight.player_snapshot(), true)}, true)
 	task = session.create_task(task_context)
 	if task != null:
@@ -96,6 +99,10 @@ func _enter_leg(descriptor: Dictionary) -> void:
 		if &"boss" in task:
 			fight.boss.position = task.boss.get("position", fight.boss.position)
 			fight.boss.yaw = task.boss.get("yaw", fight.boss.yaw)
+		if task.has_method(&"update_world"):
+			var at: Vector3 = descriptor.get("world_position", fight.player_position)
+			task.update_world({"position": at, "region": Land.region(at.x, at.z),
+				"ground_probe": _ground_probe})
 	stage = &"fight" if descriptor.has("leg") else &"intro"
 	intro_time = 0.0
 	end_time = 0.0
@@ -123,17 +130,26 @@ func _load_leg_view(arena_id: StringName) -> bool:
 	var arena := ArenaStage.instantiate() as ArenaLoader
 	arena_view = arena
 	add_child(arena)
-	if arena.load_arena(String(arena_id)).is_empty():
-		return false
-	fight.radius = arena.radius
-	fight.boss.arena_radius = arena.radius
+	if arena_id in [&"wild", &"land"] or session.encounter.get("mode") == &"wild":
+		var at: Vector3 = session.encounter.get("world_position", Vector3.ZERO)
+		var ground := Structures.build([Structures.chunk_at(at.x, at.z)]) if arena_id in [&"wild", &"land"] else Structures.zone(String(arena_id))
+		if ground == null:
+			return false
+		arena.add_child(ground)
+		ground.position = -at
+	else:
+		if arena.load_arena(String(arena_id)).is_empty():
+			return false
+		fight.radius = arena.radius
+	fight.boss.arena_radius = fight.radius
 	if fight.trio != null:
-		fight.trio.arena_radius = arena.radius - 0.3
+		fight.trio.arena_radius = fight.radius - 0.3
 	var poses := Hero.new(session.read_data("data/actors.json"))
 	for member in fight.party_ids:
 		if not _load_fighter(String(member), member, null, arena.materials, poses):
 			return false
-	if not _load_fighter("cronos", fight.boss.id, fight.boss.entry.get("fig"), arena.materials, poses):
+	var cast: Dictionary = session.read_data("data/story.json").get("actors", {})
+	if not _load_fighter("cronos", fight.boss.id, fight.boss.entry.get("fig", cast.get(fight.boss.id, {}).get("body")), arena.materials, poses):
 		return false
 	vfx = VfxManager.new()
 	vfx.name = "VfxManager"
@@ -142,6 +158,10 @@ func _load_leg_view(arena_id: StringName) -> bool:
 	for id in models:
 		vfx.register_fighter(StringName(id), models[id].node, models[id].get("blade", {}))
 	return true
+
+
+func _ground_probe(point: Vector3) -> Vector3:
+	return Vector3(point.x, Land.floor(point.x, point.z), point.z)
 
 
 func _load_fighter(slot: String, id: StringName, figure: Variant, materials: ArtMaterials, poses: Hero) -> bool:
@@ -158,7 +178,9 @@ func _load_fighter(slot: String, id: StringName, figure: Variant, materials: Art
 	_dress_fighter(model, materials, slot != "cronos")
 	models[slot] = {"node": model, "anim": _animation_player(model), "action": &"", "asset": asset,
 		"loops": data.get("loops", ["idle", "run"]), "blade": data.get("blade", {})}
-	return slot == "cronos" or _setup_hero(models[slot], id, poses, data)
+	if slot != "cronos" and not data.is_empty():
+		return _setup_hero(models[slot], id, poses, data)
+	return true
 
 
 func _physics_process(dt: float) -> void:
@@ -167,8 +189,7 @@ func _physics_process(dt: float) -> void:
 		if paused:
 			_resume()
 		else:
-			paused = true
-			hud.show_overlay("Pausa", true)
+			_pause()
 	if paused:
 		return
 	var pose_dt := dt
@@ -176,6 +197,7 @@ func _physics_process(dt: float) -> void:
 		intro_time += dt
 		if intro_time >= 2.4:
 			stage = &"fight"
+			audio.music(fight.phase + 1)
 	elif stage == &"fight":
 		if Input.is_action_just_pressed(&"lock_target"):
 			locked = not locked
@@ -268,6 +290,16 @@ func _read_task_player() -> void:
 
 
 func _boss_event(kind: StringName, data: Dictionary) -> void:
+	if is_instance_valid(vfx):
+		var origin: Vector3 = data.get("position", fight.boss_position)
+		var target: Vector3 = data.get("target_position", fight.player_position)
+		match kind:
+			&"phase_changed":
+				vfx.play(&"aura", origin, target)
+			&"leap_landed":
+				vfx.play(&"dust_ring", origin, target)
+			&"blink":
+				vfx.play(&"smoke", origin, target)
 	if task == null:
 		return
 	if kind == &"damage" or kind == &"phase_changed":
@@ -310,8 +342,15 @@ func _fight_finished(result: StringName) -> void:
 	_read_task_player()
 
 
+func _pause() -> void:
+	paused = true
+	audio.set_process(false)
+	hud.show_overlay("Pausa", true)
+
+
 func _resume() -> void:
 	paused = false
+	audio.set_process(true)
 	hud.hide_overlay()
 	_apply_sfx_volume()
 
@@ -320,7 +359,8 @@ func _apply_sfx_volume() -> void:
 	if audio == null:
 		return
 	var sfx := float(Options.load_options().get("sfx", 0.8))
-	audio.volume_db = -80.0 if sfx <= 0.0 else linear_to_db(sfx)
+	audio.set_volume("sfx", sfx)
+	audio.set_volume("music", float(Options.load_options().get("mus", 0.55)))
 
 
 func _load_scene(id: String) -> Node3D:
@@ -404,9 +444,14 @@ func _update_view(dt: float, pose_dt: float = 0.0) -> void:
 			"locomotion": locomotion, "stance": &"move" if locomotion else action}, extra, pose_dt)
 	else:
 		for id in fight.hero_states:
-			_pose_hero(models[id], fight.hero_states[id], extra, pose_dt)
+			var state: Dictionary = fight.hero_states[id]
+			if models[id].has("rig"):
+				_pose_hero(models[id], state, extra, pose_dt)
+			else:
+				_pose(id, state.position, state.yaw, state.action, state.age, state.rate, extra)
 	_pose("cronos", fight.boss_position + Vector3.UP * (fight.boss.altitude + fight.boss.leap_height), fight.boss_yaw, fight.boss_action, fight.boss_age, fight.boss_rate, end_time if fight.result == &"victory" else 0.0)
 	hud.update_values(fight, dt)
+	hud.update_objectives(task.objectives if task != null else {})
 
 
 func _update_vfx(dt: float) -> void:
@@ -535,13 +580,20 @@ func _feedback(kind: StringName) -> void:
 		elif kind == &"hurt":
 			contact = player.move_toward(boss, 0.30)
 		vfx.feedback(kind, contact, boss)
-	if audio != null and foley.get(kind) != null:
-		audio.stream = foley[kind]
-		audio.play()
+	if audio != null:
+		if kind == &"phase":
+			audio.music(fight.phase + 1)
+			audio.sting("phase")
+		else:
+			audio.feedback(kind)
 
 
 func _finish(result: StringName) -> void:
 	stage = &"end"
+	if audio != null:
+		var victory := result == &"victory"
+		audio.music(4 if victory else -1)
+		audio.sting("win" if victory else "lose")
 	session.finish_encounter(result)
 	if result == &"defeat":
 		hud.show_defeat(fight.active_hero_id)
