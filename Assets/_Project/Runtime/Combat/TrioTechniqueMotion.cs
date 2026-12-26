@@ -8,6 +8,8 @@ namespace VAT.Runtime.Combat
 {
     public sealed class TrioTechniqueMotion : MonoBehaviour
     {
+        private const float PoisonRadius = 1.65f;
+
         [SerializeField] private TrioKit kit;
         [SerializeField] private Material material;
         [SerializeField] private Material inkMaterial;
@@ -250,7 +252,7 @@ namespace VAT.Runtime.Combat
             else if (leftAura != null) leftAura.enabled = rightAura.enabled = false;
             var target = fighter.SkillOpponent;
             if (Time.time < hazeUntil && Time.time >= poisonNext && target != null &&
-                Vector3.Distance(target.transform.position, haze) < 1.65f)
+                Vector3.Distance(target.transform.position, haze) < PoisonRadius)
             {
                 poisonNext = Time.time + .65f;
                 target.ReceiveHit(4, 0);
@@ -311,7 +313,7 @@ namespace VAT.Runtime.Combat
                         if (inkMaterial == null)
                         {
                             poisonPool = Line(25, .085f, 3);
-                            Ring(poisonPool, surface, 1.45f);
+                            Ring(poisonPool, surface, PoisonRadius);
                         }
                         hazeUntil = Time.time + 3;
                         poisonNext = Time.time;
@@ -707,14 +709,20 @@ namespace VAT.Runtime.Combat
         {
             var ink = NewInk(69);
             if (ink == null) yield break;
+            var boundary = NewInk(97);
+            const float edgeWidth = .045f;
             for (float age = 0; age < 3 && hazeUntil == expires && Time.time < expires; age += Time.deltaTime)
             {
-                ink.Paint(f => center + transform.right * ((2 * f - 1) * 1.43f),
+                float opacity = Mathf.Clamp01((expires - Time.time) * 3);
+                ink.Paint(f => center + Vector3.right * ((2 * f - 1) * PoisonRadius),
                     f => Mathf.Sin(f * Mathf.PI) * (.68f + .12f * Tooth(f, 17, age * 3)), age,
-                    Mathf.Min(1, (3 - age) * 3), planeNormal: Vector3.up);
+                    opacity, planeNormal: Vector3.up);
+                boundary.Paint(f => GroundRingPoint(center, PoisonRadius - edgeWidth, f),
+                    f => edgeWidth, age, opacity, planeNormal: Vector3.up);
                 yield return null;
             }
             RemoveInk(ink);
+            RemoveInk(boundary);
         }
 
         private void UpdateFingerCharge(float impact)
@@ -909,16 +917,16 @@ namespace VAT.Runtime.Combat
             }
         }
 
-        private static void Ring(LineRenderer line, Vector3 center, float radius, Vector3 normal = default)
+        private static Vector3 GroundRingPoint(Vector3 center, float radius, float fraction)
         {
-            if (normal == default) normal = Vector3.up;
-            var axis = Vector3.Cross(normal, Mathf.Abs(normal.y) > .9f ? Vector3.forward : Vector3.up).normalized;
-            var cross = Vector3.Cross(normal, axis);
+            float angle = fraction * 2 * Mathf.PI;
+            return center + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
+        }
+
+        private static void Ring(LineRenderer line, Vector3 center, float radius)
+        {
             for (int i = 0; i < line.positionCount; i++)
-            {
-                float angle = i * 2 * Mathf.PI / (line.positionCount - 1);
-                line.SetPosition(i, center + (axis * Mathf.Cos(angle) + cross * Mathf.Sin(angle)) * radius);
-            }
+                line.SetPosition(i, GroundRingPoint(center, radius, i / (float)(line.positionCount - 1)));
         }
     }
 }
