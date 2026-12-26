@@ -2,6 +2,7 @@ extends SceneTree
 
 const Data = preload("res://scripts/world/data.gd")
 const Foes = preload("res://scripts/world/foes.gd")
+const Field = preload("res://scripts/world/field.gd")
 var failures := 0
 
 
@@ -70,10 +71,48 @@ func _run() -> void:
 		and world.task.hero == hero and world.task.state.flags.flow_test == 1, "posição, câmera, herói e progresso restaurados")
 	_check(not world.task.field.battle and world.task.field.defeated.has(group.id)
 		and world.task.state.kills == kills + group.kinds.size(), "vitória resolve o encontro e registra as baixas")
+	var retry_group: Dictionary = Foes.groups("land", Vector3.ZERO)[1]
+	await _check_return_without_victory(main, session, retry_group)
 	print("Fluxo do mundo aberto: %d falha(s)." % failures)
 	main.queue_free()
 	await process_frame
 	quit(failures)
+
+
+func _check_return_without_victory(main: Node, session: Node, group: Dictionary) -> void:
+	var world: Node = main.active
+	world._place(Data.point(group.at), 0.73)
+	var kills: int = world.task.state.kills
+	for outcome in [&"defeat", &""]:
+		var label := "derrota" if outcome == &"defeat" else "pausa"
+		world.task.encounter_step(world.player.position, false)
+		await process_frame
+		var reached: bool = session.route == &"combat" and session.encounter.get("encounter_id") == StringName(group.id)
+		_check(reached, "grupo pode ser enfrentado antes do retorno por " + label)
+		if not reached:
+			return
+		var duel: Node = main.active
+		if outcome == &"defeat":
+			duel.fight.player_hp = 1.0
+			duel.fight._hurt({"dmg": 100.0})
+		else:
+			Input.action_press(&"pause_game")
+			duel._physics_process(0.0)
+			Input.action_release(&"pause_game")
+			_check(duel.paused, "duelo pausado antes de sair")
+		_check(session.last_result == outcome, "resultado antes do retorno por " + label)
+		duel.hud.back.pressed.emit()
+		world = main.active
+		await physics_frame
+		await physics_frame
+		await process_frame
+		var stayed: bool = session.route == &"world" and is_instance_valid(world) and world.steps > 0 and not world.task.field.battle
+		_check(stayed, "retorno por %s não reinicia o combate no primeiro tick" % label)
+		if not stayed:
+			return
+		_check(world.task.state.kills == kills and not world.task.field.defeated.has(group.id),
+			"retorno por %s não resolve o grupo" % label)
+		world.task.field.step(Field.REENGAGE_DELAY)
 
 
 func _press_map_key() -> void:

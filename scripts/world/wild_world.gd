@@ -292,6 +292,7 @@ func _physics_process(dt: float) -> void:
 func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = false) -> void:
 	steps += 1
 	clock += dt
+	task.field.step(dt)
 	hour = fposmod(hour + dt / 1080.0, 1.0)
 	task.state.time = hour
 	task.state.played += dt

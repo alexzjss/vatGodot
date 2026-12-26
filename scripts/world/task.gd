@@ -232,7 +232,7 @@ func choices(p: Vector3, night: bool) -> Array:
 
 
 func encounter_step(p: Vector3, night: bool) -> void:
-	if field.battle or not travel.can_attack():
+	if not field.can_engage() or not travel.can_attack():
 		return
 	var cell := Vector2i(floori(p.x / Finds.LAIR), floori(p.z / Finds.LAIR))
 	if cell != _g_cell:
