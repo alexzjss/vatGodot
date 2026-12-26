@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "landmarks": [
+    {
+      "name": "SanVenganza_Gate",
+      "act": 2,
+      "region": "San Venganza",
+      "reference": "ATO2_REFERENCIAS.zip/C05_portao.jpg",
+      "scale": {
+        "heightMeters": 8
+      },
+      "textures": {
+        "albedo": "SanVenganza_Gate/Textures/SanVenganza_Gate_Albedo.png",
+        "normal": "SanVenganza_Gate/Textures/SanVenganza_Gate_Normal.png",
+        "roughness": "SanVenganza_Gate/Textures/SanVenganza_Gate_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "SanVenganza_Gate/SanVenganza_Gate_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "SanVenganza_Gate/SanVenganza_Gate_LOD1.fbx",
+          "triangles": 6998
+        },
+        "LOD2": {
+          "path": "SanVenganza_Gate/SanVenganza_Gate_LOD2.fbx",
+          "triangles": 2935
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "RedSail_Ship",
+      "act": 2,
+      "region": "Travessia marítima",
+      "reference": "ATO2_REFERENCIAS.zip/C10_navio_velas_vermelhas.png",
+      "scale": {
+        "heightMeters": 18
+      },
+      "textures": {
+        "albedo": "RedSail_Ship/Textures/RedSail_Ship_Albedo.png",
+        "normal": "RedSail_Ship/Textures/RedSail_Ship_Normal.png",
+        "roughness": "RedSail_Ship/Textures/RedSail_Ship_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "RedSail_Ship/RedSail_Ship_LOD0.fbx",
+          "triangles": 19979
+        },
+        "LOD1": {
+          "path": "RedSail_Ship/RedSail_Ship_LOD1.fbx",
+          "triangles": 6850
+        },
+        "LOD2": {
+          "path": "RedSail_Ship/RedSail_Ship_LOD2.fbx",
+          "triangles": 1857
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "InfiniteCastle_Mansion",
+      "act": 2,
+      "region": "Castelo Infinito",
+      "reference": "ATO2_REFERENCIAS.zip/C13_mansao_voadora.png",
+      "scale": {
+        "heightMeters": 22
+      },
+      "textures": {
+        "albedo": "InfiniteCastle_Mansion/Textures/InfiniteCastle_Mansion_Albedo.png",
+        "normal": "InfiniteCastle_Mansion/Textures/InfiniteCastle_Mansion_Normal.png",
+        "roughness": "InfiniteCastle_Mansion/Textures/InfiniteCastle_Mansion_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "InfiniteCastle_Mansion/InfiniteCastle_Mansion_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "InfiniteCastle_Mansion/InfiniteCastle_Mansion_LOD1.fbx",
+          "triangles": 6997
+        },
+        "LOD2": {
+          "path": "InfiniteCastle_Mansion/InfiniteCastle_Mansion_LOD2.fbx",
+          "triangles": 1998
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "Archimedes_SkullGate",
+      "act": 2,
+      "region": "Tundra de Arquimedes",
+      "reference": "ATO2_REFERENCIAS.zip/C15_portao_cranio.jpg",
+      "scale": {
+        "heightMeters": 8
+      },
+      "textures": {
+        "albedo": "Archimedes_SkullGate/Textures/Archimedes_SkullGate_Albedo.png",
+        "normal": "Archimedes_SkullGate/Textures/Archimedes_SkullGate_Normal.png",
+        "roughness": "Archimedes_SkullGate/Textures/Archimedes_SkullGate_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "Archimedes_SkullGate/Archimedes_SkullGate_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "Archimedes_SkullGate/Archimedes_SkullGate_LOD1.fbx",
+          "triangles": 6957
+        },
+        "LOD2": {
+          "path": "Archimedes_SkullGate/Archimedes_SkullGate_LOD2.fbx",
+          "triangles": 1471
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "TyrTemple_Gate",
+      "act": 2,
+      "region": "Templo de Tyr",
+      "reference": "ATO2_REFERENCIAS.zip/C18_portao.jpg",
+      "scale": {
+        "heightMeters": 8
+      },
+      "textures": {
+        "albedo": "TyrTemple_Gate/Textures/TyrTemple_Gate_Albedo.png",
+        "normal": "TyrTemple_Gate/Textures/TyrTemple_Gate_Normal.png",
+        "roughness": "TyrTemple_Gate/Textures/TyrTemple_Gate_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "TyrTemple_Gate/TyrTemple_Gate_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "TyrTemple_Gate/TyrTemple_Gate_LOD1.fbx",
+          "triangles": 6998
+        },
+        "LOD2": {
+          "path": "TyrTemple_Gate/TyrTemple_Gate_LOD2.fbx",
+          "triangles": 2798
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "TyrTemple_Statue",
+      "act": 2,
+      "region": "Templo de Tyr",
+      "reference": "ATO2_REFERENCIAS.zip/C18_estatua.png",
+      "scale": {
+        "heightMeters": 7
+      },
+      "textures": {
+        "albedo": "TyrTemple_Statue/Textures/TyrTemple_Statue_Albedo.png",
+        "normal": "TyrTemple_Statue/Textures/TyrTemple_Statue_Normal.png",
+        "roughness": "TyrTemple_Statue/Textures/TyrTemple_Statue_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "TyrTemple_Statue/TyrTemple_Statue_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "TyrTemple_Statue/TyrTemple_Statue_LOD1.fbx",
+          "triangles": 6834
+        },
+        "LOD2": {
+          "path": "TyrTemple_Statue/TyrTemple_Statue_LOD2.fbx",
+          "triangles": 1550
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "AshenPlain_PhoenixStatue",
+      "act": 3,
+      "region": "Cinzeiro",
+      "reference": "ATO3_REFERENCIAS.zip/C01_fenix.png",
+      "scale": {
+        "heightMeters": 7
+      },
+      "textures": {
+        "albedo": "AshenPlain_PhoenixStatue/Textures/AshenPlain_PhoenixStatue_Albedo.png",
+        "normal": "AshenPlain_PhoenixStatue/Textures/AshenPlain_PhoenixStatue_Normal.png",
+        "roughness": "AshenPlain_PhoenixStatue/Textures/AshenPlain_PhoenixStatue_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "AshenPlain_PhoenixStatue/AshenPlain_PhoenixStatue_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "AshenPlain_PhoenixStatue/AshenPlain_PhoenixStatue_LOD1.fbx",
+          "triangles": 6985
+        },
+        "LOD2": {
+          "path": "AshenPlain_PhoenixStatue/AshenPlain_PhoenixStatue_LOD2.fbx",
+          "triangles": 1704
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "DragonTemple_Statue",
+      "act": 3,
+      "region": "Templo dos Deuses",
+      "reference": "ATO3_REFERENCIAS.zip/C04_dragao.png",
+      "scale": {
+        "heightMeters": 7
+      },
+      "textures": {
+        "albedo": "DragonTemple_Statue/Textures/DragonTemple_Statue_Albedo.png",
+        "normal": "DragonTemple_Statue/Textures/DragonTemple_Statue_Normal.png",
+        "roughness": "DragonTemple_Statue/Textures/DragonTemple_Statue_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "DragonTemple_Statue/DragonTemple_Statue_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "DragonTemple_Statue/DragonTemple_Statue_LOD1.fbx",
+          "triangles": 6998
+        },
+        "LOD2": {
+          "path": "DragonTemple_Statue/DragonTemple_Statue_LOD2.fbx",
+          "triangles": 2000
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "BellTower",
+      "act": 3,
+      "region": "Cidade de Thomas e Andrômeda",
+      "reference": "ATO3_REFERENCIAS.zip/C08_torre.png",
+      "scale": {
+        "heightMeters": 16
+      },
+      "textures": {
+        "albedo": "BellTower/Textures/BellTower_Albedo.png",
+        "normal": "BellTower/Textures/BellTower_Normal.png",
+        "roughness": "BellTower/Textures/BellTower_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "BellTower/BellTower_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "BellTower/BellTower_LOD1.fbx",
+          "triangles": 6998
+        },
+        "LOD2": {
+          "path": "BellTower/BellTower_LOD2.fbx",
+          "triangles": 1979
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    },
+    {
+      "name": "SnowCabin",
+      "act": 3,
+      "region": "Região nevada",
+      "reference": "ATO3_REFERENCIAS.zip/C14_cabana_na_neve.png",
+      "scale": {
+        "heightMeters": 5
+      },
+      "textures": {
+        "albedo": "SnowCabin/Textures/SnowCabin_Albedo.png",
+        "normal": "SnowCabin/Textures/SnowCabin_Normal.png",
+        "roughness": "SnowCabin/Textures/SnowCabin_Roughness.png"
+      },
+      "lods": {
+        "LOD0": {
+          "path": "SnowCabin/SnowCabin_LOD0.fbx",
+          "triangles": 19998
+        },
+        "LOD1": {
+          "path": "SnowCabin/SnowCabin_LOD1.fbx",
+          "triangles": 6998
+        },
+        "LOD2": {
+          "path": "SnowCabin/SnowCabin_LOD2.fbx",
+          "triangles": 1999
+        }
+      },
+      "pivot": {
+        "location": "bottom-center",
+        "fbxUpAxis": "Y"
+      }
+    }
+  ]
+}
