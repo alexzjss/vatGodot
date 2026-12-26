@@ -235,6 +235,11 @@ func _check_arenas() -> void:
 		and terrain.get_shader_parameter(&"sun_direction") is Vector3, "uniforms de raio, neblina, sol e escurecimento")
 	_check(stage.get_arena_info("wild").is_empty() and stage.load_arena("wild").is_empty()
 		and stage.arena_id == "temploAr" and stage.get_child_count() == 1, "arena desconhecida não desmonta a arena ativa")
+	for id: String in ["harbour", "dakota", "mine", "marMonstro", "stadium", "navioTempestade", "study"]:
+		var info := stage.load_arena(id)
+		var weather := stage.get_node_or_null("LoadedArena/Weather") as GPUParticles3D
+		var rain: bool = weather != null and weather.get_meta("weather") == &"rain" and weather.emitting
+		_check(not info.is_empty() and rain == (id != "study"), "chuva inicial: " + id)
 	stage.free()
 
 

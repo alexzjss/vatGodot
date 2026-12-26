@@ -4,6 +4,7 @@ extends Node3D
 const DATA_ROOT := "res://assets/generated/"
 const ARENAS_DATA := "data/arenas.json"
 const MOODS_DATA := "data/moods.json"
+const ARENAS_WITH_RAIN := ["harbour", "dakota", "mine", "marMonstro", "stadium"]
 const CATEGORIES := [&"cel_env", &"cel_tree", &"cel_see", &"surface_water", &"surface_lava",
 	&"surface_cloud", &"sky_dome", &"effect", &"emissive"]
 
@@ -203,7 +204,9 @@ func _make_lights(infos: Array, env: Environment) -> DirectionalLight3D:
 func _make_weather(interior: bool) -> void:
 	var key := mood_controller.active_mood
 	var kind := &"dust"
-	if not interior:
+	if arena_id in ARENAS_WITH_RAIN:
+		kind = &"rain"
+	elif not interior:
 		if key in [&"diaDeNeve", &"nevasca", &"cabanaFria", &"luaNoRio", &"neveNoPoco", &"natalNoPatio"]:
 			kind = &"snow"
 		elif key in [&"temporal", &"aguaceiro", &"chuvaDeLua", &"tempestadeMar", &"sinoNaChuva"]:
