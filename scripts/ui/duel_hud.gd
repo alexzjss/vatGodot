@@ -12,6 +12,7 @@ const Wild := preload("res://scripts/progress/wild_save.gd")
 const PAD_SLOTS := ["light", "heavy", "parry"]
 
 signal resume_requested
+signal options_closed
 
 var bars: Array[ProgressBar] = []
 var phase: Label
@@ -244,6 +245,7 @@ func _open(screen: StringName, view: bool) -> void:
 
 
 func _close_front() -> void:
+	var closed_options: bool = _front.screen == &"options"
 	remove_child(_front)
 	_front.queue_free()
 	_front = null
@@ -254,6 +256,8 @@ func _close_front() -> void:
 		overlay.show()
 		_return_focus.grab_focus()
 	set_hero(hero_id)
+	if closed_options:
+		options_closed.emit()
 
 
 func _column(row: HBoxContainer, right: bool) -> VBoxContainer:

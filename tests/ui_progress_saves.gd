@@ -10,6 +10,7 @@ const GearData := preload("res://scripts/progress/gear.gd")
 const Store := preload("res://scripts/progress/save_service.gd")
 const Icons := preload("res://scripts/ui/item_icons.gd")
 const Wild := preload("res://scripts/progress/wild_save.gd")
+const Options := preload("res://scripts/progress/options_store.gd")
 
 var failures := 0
 
@@ -32,7 +33,7 @@ func _run() -> void:
 	await _check_flask()
 	await _check_hud()
 	await _check_escape_capture()
-	for key in [GearData.KEY, Binds.KEY]:
+	for key in [GearData.KEY, Binds.KEY, Options.KEY]:
 		Store.erase(key)
 	DirAccess.remove_absolute(Store.base_dir)
 	Store.base_dir = previous
@@ -166,8 +167,10 @@ func _check_hud() -> void:
 
 
 func _check_escape_capture() -> void:
+	Options.set_option("sfx", 0.5)
 	var duel: Node = (load("res://scenes/combat/duel.tscn") as PackedScene).instantiate()
 	root.add_child(duel)
+	_check(duel.audio != null and is_equal_approx(duel.audio.volume_db, linear_to_db(0.5)), "duelo aplica volume de efeitos ao iniciar")
 	duel.paused = true
 	duel.hud.show_overlay("Pausa", true)
 	duel.hud.controls_button.pressed.emit()
@@ -185,6 +188,14 @@ func _check_escape_capture() -> void:
 	release.physical_keycode = KEY_ESCAPE
 	Input.parse_input_event(release)
 	Input.flush_buffered_events()
+	duel.hud._front._go_back()
+	duel.hud.options_button.pressed.emit()
+	Options.set_option("sfx", 0.0)
+	duel.hud._front._go_back()
+	_check(duel.audio.volume_db == -80.0, "sair das Opções silencia os efeitos quando o volume é zero")
+	Options.set_option("sfx", 0.25)
+	duel.hud.resume.pressed.emit()
+	_check(is_equal_approx(duel.audio.volume_db, linear_to_db(0.25)), "retomar o duelo reaplica o volume salvo")
 	duel.queue_free()
 	await process_frame
 

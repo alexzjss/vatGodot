@@ -2,6 +2,7 @@ extends Node3D
 
 const Simulation := preload("res://scripts/combat/duel_state.gd")
 const Hud := preload("res://scripts/ui/duel_hud.gd")
+const Options := preload("res://scripts/progress/options_store.gd")
 const CourtyardShader := preload("res://shaders/courtyard.gdshader")
 const FOLEY := {
 	&"light_hit": "clash_0", &"heavy_hit": "punch_3", &"perfect": "bell_1",
@@ -31,6 +32,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.resume_requested.connect(_resume)
+	hud.options_closed.connect(_apply_sfx_volume)
 	if data.is_empty() or duel.is_empty() or cronos.is_empty():
 		hud.show_overlay("Assets ausentes. Execute tools/convert_assets.mjs e importe o projeto.", false)
 		set_physics_process(false)
@@ -64,9 +66,10 @@ func _ready() -> void:
 	camera.fov = fight.tune.camera.fov
 	camera.current = true
 	add_child(camera)
+	audio = AudioStreamPlayer.new()
+	add_child(audio)
+	_apply_sfx_volume()
 	if DisplayServer.get_name() != "headless":
-		audio = AudioStreamPlayer.new()
-		add_child(audio)
 		for kind in FOLEY:
 			foley[kind] = load(Session.ASSETS + "sounds/" + FOLEY[kind] + ".mp3")
 	_update_view(0)
@@ -107,6 +110,14 @@ func _physics_process(dt: float) -> void:
 func _resume() -> void:
 	paused = false
 	hud.hide_overlay()
+	_apply_sfx_volume()
+
+
+func _apply_sfx_volume() -> void:
+	if audio == null:
+		return
+	var sfx := float(Options.load_options().get("sfx", 0.8))
+	audio.volume_db = -80.0 if sfx <= 0.0 else linear_to_db(sfx)
 
 
 func _load_scene(id: String) -> Node3D:
