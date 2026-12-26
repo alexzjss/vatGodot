@@ -404,29 +404,51 @@ namespace VAT.Runtime.Combat
 
         internal bool ShiftSkill(Vector3 step, bool canHit)
         {
-            if (step.sqrMagnitude < .000001f) return false;
             var start = transform.position;
-            float distance = step.magnitude;
-            var direction = step / distance;
+            var end = start;
+            bool crossed = false;
+            for (int sweep = 0; sweep < 2 && step.sqrMagnitude >= .000001f; sweep++)
+            {
+                var next = SweepSkillStep(end, step, out var wallNormal);
+                if (!HasRoomAt(next, opponent)) break;
+                if (canHit && !crossed && opponent != null)
+                    crossed = SkillStepCrossesTarget(end, next, opponent.transform.position);
+                var remaining = step - (next - end);
+                end = next;
+                if (wallNormal == Vector3.zero) break;
+                step = Vector3.ProjectOnPlane(remaining, wallNormal);
+            }
+            if (end != start) PlaceAt(end);
+            if (crossed) DealDamage(15);
+            return crossed;
+        }
+
+        private Vector3 SweepSkillStep(Vector3 start, Vector3 step, out Vector3 wallNormal)
+        {
+            float length = step.magnitude;
+            float distance = length;
+            var direction = step / length;
+            wallNormal = Vector3.zero;
             GetBodyCapsule(start, out var bottom, out var top, out var radius);
             foreach (var hit in Physics.CapsuleCastAll(bottom, top, radius, direction, distance,
                 Physics.AllLayers, QueryTriggerInteraction.Ignore))
             {
-                if (!BlocksBody(hit.collider) || (opponent != null && hit.collider.GetComponentInParent<FighterController>() == opponent))
+                if (hit.distance >= distance || !BlocksBody(hit.collider) ||
+                    (opponent != null && hit.collider.GetComponentInParent<FighterController>() == opponent))
                     continue;
-                distance = Mathf.Min(distance, Mathf.Max(0, hit.distance - .001f));
+                distance = hit.distance;
+                wallNormal = Vector3.ProjectOnPlane(hit.normal, Vector3.up);
             }
-            var end = start + direction * distance;
-            if (!HasRoomAt(end, opponent)) return false;
-            if (distance > 0) PlaceAt(end);
-            if (!canHit || opponent == null) return false;
+            return start + direction * Mathf.Max(0, distance - (distance < length ? .001f : 0));
+        }
+
+        private static bool SkillStepCrossesTarget(Vector3 start, Vector3 end, Vector3 target)
+        {
             var path = Vector3.ProjectOnPlane(end - start, Vector3.up);
-            var toTarget = opponent.transform.position - start;
+            var toTarget = target - start;
             if (path.sqrMagnitude < .000001f) return false;
             var amount = Mathf.Clamp01(Vector3.Dot(toTarget, path) / path.sqrMagnitude);
-            if ((toTarget - amount * path).sqrMagnitude >= 1.25f * 1.25f) return false;
-            DealDamage(15);
-            return true;
+            return (toTarget - amount * path).sqrMagnitude < 1.25f * 1.25f;
         }
 
         internal void MoveAcrossOpponent(float distance)
