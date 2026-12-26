@@ -34,10 +34,17 @@ namespace VAT.Runtime.Combat
         private LineRenderer silverAuraRight;
         private LineRenderer silverGlow;
         private LineRenderer[] wakazeOrb;
+        private AnimationState heldImpact;
+        private float releaseImpactAt;
         private LineRenderer[] cannonOrb;
         private LineRenderer[] cannonSparks;
+        private LineRenderer[] beamCoils;
+        private LineRenderer[] beamRings;
         private LineRenderer beamHalo;
         private LineRenderer beamCore;
+        private Light cinematicSun;
+        private float sunIntensity;
+        private readonly List<(GameObject Object, Mesh Mesh)> afterimages = new();
         private bool carryingWeapon;
         private Vector3 weaponGripPosition;
         private Quaternion weaponGripRotation;
@@ -77,6 +84,7 @@ namespace VAT.Runtime.Combat
             float duration = Duration(name);
             if (duration <= 0) return 0;
             ClearCannon();
+            RestoreArenaLight();
             Play(name, .055f);
             acting = true;
             if (name == Cannon && weaponCarry != null)
@@ -90,6 +98,11 @@ namespace VAT.Runtime.Combat
                 trail.Clear();
                 trail.emitting = name.StartsWith("Attack_", StringComparison.Ordinal) || name == Blade;
             }
+            if (name is Cannon or Wakaze)
+            {
+                cinematicSun = RenderSettings.sun;
+                if (cinematicSun != null) sunIntensity = cinematicSun.intensity;
+            }
             return duration;
         }
 
@@ -100,6 +113,8 @@ namespace VAT.Runtime.Combat
             if (trail != null) trail.emitting = false;
             ClearWakaze();
             ClearCannon();
+            ReleaseImpactPose();
+            RestoreArenaLight();
         }
 
         internal void BeginProceduralTechnique()
@@ -259,6 +274,14 @@ namespace VAT.Runtime.Combat
 
         private void LateUpdate()
         {
+            if (heldImpact != null && Time.unscaledTime >= releaseImpactAt) ReleaseImpactPose();
+            if (cinematicSun != null && acting)
+            {
+                var state = player[current];
+                var fadeIn = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, current == Cannon ? .45f : .25f, state.time));
+                var fadeOut = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(state.length * .56f, state.length, state.time));
+                cinematicSun.intensity = sunIntensity * (1 - .65f * fadeIn * fadeOut);
+            }
             if (acting && current == Cannon && rightHand != null)
                 UpdateCannon(player[Cannon]);
             if (carryingWeapon)
@@ -289,13 +312,77 @@ namespace VAT.Runtime.Combat
         public void EmitTakeoff(Vector3 direction)
         {
             if (trail == null || trail.sharedMaterial == null) return;
+            LeaveAfterimage();
             foreach (var foot in new[] { leftFoot, rightFoot })
             {
                 if (foot == null) continue;
                 var ribbon = Ribbon(Hound, 2, .055f, .26f);
                 ribbon.SetPosition(0, foot.position);
                 ribbon.SetPosition(1, foot.position - direction * 2 + Vector3.up * .09f);
+                StartCoroutine(Sparks(Hound, foot.position, -direction * 3.5f, 8, .28f, .62f));
             }
+        }
+
+        internal void EmitWakazeRush(Vector3 direction)
+        {
+            if (trail == null || trail.sharedMaterial == null) return;
+            LeaveAfterimage();
+            StartCoroutine(Sparks(Wakaze, leftHand.position, -direction * 4, 12, .23f, .6f));
+            foreach (var foot in new[] { leftFoot, rightFoot })
+                StartCoroutine(Sparks(Wakaze, foot.position, -direction * 3, 7, .25f, .5f));
+        }
+
+        private void LeaveAfterimage()
+        {
+            if (visual == null) return;
+            var ghosts = new List<(GameObject Object, Mesh Mesh)>();
+            foreach (var source in visual.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!source.enabled || source.sharedMesh == null) continue;
+                var mesh = new Mesh();
+                source.BakeMesh(mesh);
+                var image = new GameObject("Silhueta de vento");
+                image.transform.SetPositionAndRotation(source.transform.position, source.transform.rotation);
+                image.transform.localScale = source.transform.lossyScale;
+                image.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = image.AddComponent<MeshRenderer>();
+                var materials = new Material[mesh.subMeshCount];
+                for (int i = 0; i < materials.Length; i++) materials[i] = trail.sharedMaterial;
+                renderer.sharedMaterials = materials;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var ghost = (image, mesh);
+                ghosts.Add(ghost);
+                afterimages.Add(ghost);
+            }
+            if (ghosts.Count > 0) StartCoroutine(FadeAfterimages(ghosts));
+        }
+
+        private IEnumerator FadeAfterimages(List<(GameObject Object, Mesh Mesh)> ghosts)
+        {
+            const float life = .18f;
+            var paint = new MaterialPropertyBlock();
+            for (float t = 0; t < life; t += Time.deltaTime)
+            {
+                foreach (var ghost in ghosts)
+                {
+                    if (ghost.Object == null) continue;
+                    paint.SetColor("_BaseColor", new Color(.18f, .62f, .71f, .28f * (1 - t / life)));
+                    ghost.Object.GetComponent<MeshRenderer>().SetPropertyBlock(paint);
+                }
+                yield return null;
+            }
+            foreach (var ghost in ghosts)
+            {
+                afterimages.Remove(ghost);
+                Destroy(ghost.Object);
+                Destroy(ghost.Mesh);
+            }
+        }
+
+        private void RestoreArenaLight()
+        {
+            if (cinematicSun != null) cinematicSun.intensity = sunIntensity;
+            cinematicSun = null;
         }
 
         public void EmitWind(string skill, Vector3 direction, Vector3 target, float damage)
@@ -312,9 +399,11 @@ namespace VAT.Runtime.Combat
             switch (skill)
             {
                 case Hound:
+                    trail.emitting = true;
                     var slash = Ribbon(Hound, 2, .12f, .15f);
                     slash.SetPosition(0, weaponSocket.position);
                     slash.SetPosition(1, trail.transform.position);
+                    StartCoroutine(Sparks(Hound, trail.transform.position, direction * 3, 14, .23f, 1));
                     break;
                 case Blade:
                     var tip = trail.transform.position;
@@ -322,6 +411,9 @@ namespace VAT.Runtime.Combat
                     var tangent = hasPreviousTip ? Vector3.ProjectOnPlane(tip - previousTip, axis).normalized : Vector3.zero;
                     if (tangent.sqrMagnitude < .01f) tangent = Vector3.Cross(Vector3.up, direction);
                     StartCoroutine(WindBlade(tip, direction, axis, tangent));
+                    StartCoroutine(Sparks(Blade, tip, direction * 5, 12, .31f, .92f));
+                    if (fighter.TryFindGround(tip, out var floor))
+                        StartCoroutine(Sparks(Blade, floor + Vector3.up * .05f, direction * 8, 12, .36f, .5f));
                     break;
                 case Cannon:
                     ClearCannonCharge();
@@ -329,6 +421,21 @@ namespace VAT.Runtime.Combat
                     {
                         beamHalo = Ribbon(Cannon, 2, .46f, CannonBeamDuration);
                         beamCore = Ribbon(Cannon, 2, .16f, CannonBeamDuration);
+                        beamCore.startColor = new Color(1, 1, 1, .95f);
+                        beamCore.endColor = new Color(.85f, 1, 1, .9f);
+                        beamCoils = new[] { Ribbon(Cannon, 97, .04f, 0), Ribbon(Cannon, 97, .066f, 0) };
+                        beamRings = new LineRenderer[5];
+                        for (int i = 0; i < beamRings.Length; i++) beamRings[i] = Ribbon(Cannon, 41, .065f, 0);
+                        foreach (var foot in new[] { leftFoot, rightFoot })
+                            StartCoroutine(Sparks(Cannon, foot.position, -direction * 3, 9, .41f, .55f));
+                    }
+                    break;
+                case Silver:
+                    foreach (var foot in new[] { leftFoot, rightFoot })
+                    {
+                        var origin = foot.position - Vector3.up * .025f;
+                        StartCoroutine(ShockRings(Silver, origin, Vector3.right, Vector3.forward, 1.8f, .45f, 3));
+                        StartCoroutine(Sparks(Silver, origin, Vector3.up * 3.4f, 14, .46f, .9f));
                     }
                     break;
             }
@@ -338,14 +445,21 @@ namespace VAT.Runtime.Combat
         {
             const float duration = .38f;
             var ribbon = Ribbon(Blade, 17, .14f, duration);
+            var core = Ribbon(Blade, 17, .04f, duration);
+            var echo = Ribbon(Blade, 17, .068f, duration);
+            core.startColor = new Color(.83f, 1, 1, 1);
             for (float elapsed = 0; elapsed < duration && ribbon != null; elapsed += Time.deltaTime)
             {
                 for (int i = 0; i < ribbon.positionCount; i++)
                 {
                     float arc = i / (float)(ribbon.positionCount - 1) * 2 - 1;
-                    ribbon.SetPosition(i, start + direction * (elapsed * 16) + axis * (arc * .67f)
-                        + tangent * (-.55f * arc * arc));
+                    var point = start + direction * (elapsed * 16) + axis * (arc * .67f)
+                        + tangent * (-.55f * arc * arc);
+                    ribbon.SetPosition(i, point);
+                    core.SetPosition(i, point);
+                    echo.SetPosition(i, point - (direction * .31f + tangent * .17f) * Mathf.Clamp01(elapsed * 18));
                 }
+                ribbon.widthMultiplier = core.widthMultiplier = echo.widthMultiplier = 1 - elapsed / duration;
                 yield return null;
             }
         }
@@ -385,6 +499,25 @@ namespace VAT.Runtime.Combat
                     beamHalo.SetPosition(1, end);
                     beamCore.SetPosition(0, muzzle);
                     beamCore.SetPosition(1, end);
+                    for (int coil = 0; coil < beamCoils.Length; coil++)
+                        for (int i = 0; i < beamCoils[coil].positionCount; i++)
+                        {
+                            float along = i / (float)(beamCoils[coil].positionCount - 1);
+                            float angle = along * 52 + elapsed * (coil == 0 ? 26 : -19) + coil * Mathf.PI;
+                            float spread = Mathf.Lerp(.02f, .50f, Mathf.Sqrt(along)) * fade;
+                            beamCoils[coil].SetPosition(i, Vector3.Lerp(muzzle, end, along) +
+                                spread * (transform.right * Mathf.Cos(angle) + Vector3.up * Mathf.Sin(angle)));
+                            beamCoils[coil].enabled = fade > .001f;
+                        }
+                    for (int ring = 0; ring < beamRings.Length; ring++)
+                    {
+                        float distance = elapsed * 31 - ring * 3.2f;
+                        var wave = beamRings[ring];
+                        wave.enabled = distance > 0 && distance < 16 && fade > .001f;
+                        if (!wave.enabled) continue;
+                        wave.widthMultiplier = fade * (1 - distance / 16);
+                        Circle(wave, muzzle + transform.forward * distance, transform.right, Vector3.up, .25f + distance * .048f);
+                    }
                 }
                 return;
             }
@@ -393,8 +526,10 @@ namespace VAT.Runtime.Combat
                 Ribbon(Cannon, 25, .034f, 0) };
             if (cannonSparks == null)
             {
-                cannonSparks = new LineRenderer[6];
+                cannonSparks = new LineRenderer[16];
                 for (int i = 0; i < cannonSparks.Length; i++) cannonSparks[i] = Ribbon(Cannon, 2, .024f, 0);
+                if (fighter.TryFindGround(transform.position, out var floor))
+                    StartCoroutine(ShockRings(Cannon, floor + Vector3.up * .03f, Vector3.right, Vector3.forward, 2.2f, cannonImpact, 3));
             }
             var charge = Mathf.Clamp01(time / cannonImpact);
             var focus = (leftHand.position + rightHand.position) * .5f;
@@ -442,6 +577,8 @@ namespace VAT.Runtime.Combat
         private void ClearCannon()
         {
             ClearCannonCharge();
+            ClearLines(ref beamCoils);
+            ClearLines(ref beamRings);
             if (beamHalo != null) Destroy(beamHalo.gameObject);
             if (beamCore != null) Destroy(beamCore.gameObject);
             beamHalo = beamCore = null;
@@ -460,9 +597,41 @@ namespace VAT.Runtime.Combat
                 yield return null;
             }
             if (withFx)
-                for (int i = 0; i < 3; i++)
-                    Spiral(Ribbon(Tornado, 25, .09f, .55f), ground, 2.5f, .17f, .93f, i * 2.0944f);
+            {
+                StartCoroutine(TornadoColumn(ground));
+                StartCoroutine(ShockRings(Tornado, ground + Vector3.up * .025f, Vector3.right, Vector3.forward, 1.65f, .44f, 2));
+            }
             fighter.ResolveTornado(ground, damage);
+        }
+
+        private IEnumerator TornadoColumn(Vector3 ground)
+        {
+            const float life = .64f;
+            var rings = new[] { Ribbon(Tornado, 65, .15f, life), Ribbon(Tornado, 57, .085f, life), Ribbon(Tornado, 43, .05f, life) };
+            var debris = new LineRenderer[20];
+            for (int i = 0; i < debris.Length; i++) debris[i] = Ribbon(Tornado, 2, .04f, life);
+            for (float t = 0; t < life && rings[0] != null; t += Time.deltaTime)
+            {
+                float fade = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / life));
+                for (int i = 0; i < rings.Length; i++)
+                {
+                    float spin = i == 1 ? -1 : 1;
+                    Spiral(rings[i], ground, 2.65f * Mathf.Sqrt(fade), .23f + i * .12f, .65f - i * .10f,
+                        spin * (t * 24 + i * 2.1f), spin);
+                    rings[i].widthMultiplier = fade;
+                }
+                for (int i = 0; i < debris.Length; i++)
+                {
+                    float rise = Mathf.Repeat(t * (1.5f + i * .032f) + i * .137f, 1);
+                    float angle = i * 2.4f + t * 19;
+                    var radial = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                    var point = ground + radial * (.25f + rise * .8f) + Vector3.up * (rise * 2.6f * fade);
+                    debris[i].SetPosition(0, point);
+                    debris[i].SetPosition(1, point + radial * .09f + Vector3.up * .12f);
+                    debris[i].widthMultiplier = fade;
+                }
+                yield return null;
+            }
         }
 
         private void ChargeWakaze(float progress)
@@ -501,8 +670,24 @@ namespace VAT.Runtime.Combat
         public void ReleaseWakaze()
         {
             ClearWakaze();
+            heldImpact = player[Wakaze];
+            heldImpact.speed = 0;
+            releaseImpactAt = Time.unscaledTime + .055f;
             if (trail == null || trail.sharedMaterial == null) return;
-            StartCoroutine(LaunchWakaze(leftHand.position + leftHand.forward * .1f, transform.forward));
+            var center = leftHand.position + leftHand.forward * .1f;
+            StartCoroutine(LaunchWakaze(center, transform.forward));
+            StartCoroutine(ShockRings(Wakaze, center, transform.right, Vector3.up, 1.3f, .4f, 3));
+            StartCoroutine(ShockRings(Wakaze, center, transform.forward, Vector3.up, 1.6f, .43f, 2));
+            StartCoroutine(Sparks(Wakaze, center, transform.forward * 2.4f, 25, .43f, 1.6f));
+            StartCoroutine(WindDome(center));
+            if (fighter.TryFindGround(center, out var floor))
+                StartCoroutine(ShockRings(Wakaze, floor + Vector3.up * .025f, Vector3.right, Vector3.forward, 2.65f, .46f, 3));
+        }
+
+        private void ReleaseImpactPose()
+        {
+            if (heldImpact != null) heldImpact.speed = 1;
+            heldImpact = null;
         }
 
         private IEnumerator LaunchWakaze(Vector3 start, Vector3 direction)
@@ -513,6 +698,25 @@ namespace VAT.Runtime.Combat
             for (float t = 0; t < duration && orb[0] != null; t += Time.deltaTime)
             {
                 DrawOrb(orb, start + direction * (.36f * Mathf.Clamp01(t / .085f)), Mathf.Lerp(.19f, .33f, t / duration));
+                yield return null;
+            }
+        }
+
+        private IEnumerator WindDome(Vector3 center)
+        {
+            const float life = .32f;
+            var layers = new[] { Ribbon(Wakaze, 65, .15f, life), Ribbon(Wakaze, 65, .083f, life), Ribbon(Wakaze, 65, .052f, life) };
+            for (float t = 0; t < life && layers[0] != null; t += Time.deltaTime)
+            {
+                float phase = t / life;
+                float reach = Mathf.Lerp(.17f, 1.85f, 1 - (1 - phase) * (1 - phase));
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    float yaw = i * Mathf.PI / layers.Length + t * 4;
+                    var axis = new Vector3(Mathf.Cos(yaw), 0, Mathf.Sin(yaw));
+                    Circle(layers[i], center, axis, Vector3.up * .8f, reach * (1 - i * .087f), Mathf.PI);
+                    layers[i].widthMultiplier = 1 - phase;
+                }
                 yield return null;
             }
         }
@@ -538,14 +742,60 @@ namespace VAT.Runtime.Combat
         }
 
         private static void Spiral(LineRenderer ribbon, Vector3 center, float height, float radius,
-            float spread, float phase)
+            float spread, float phase, float spin = 1)
         {
             for (int i = 0; i < ribbon.positionCount; i++)
             {
                 float t = i / (float)(ribbon.positionCount - 1);
-                float angle = t * Mathf.PI * 4 + phase;
+                float angle = spin * t * Mathf.PI * 4 + phase;
                 float r = radius + t * spread;
                 ribbon.SetPosition(i, center + new Vector3(Mathf.Sin(angle) * r, t * height, Mathf.Cos(angle) * r));
+            }
+        }
+
+        private IEnumerator ShockRings(string label, Vector3 center, Vector3 x, Vector3 y, float range, float life, int count)
+        {
+            var rings = new LineRenderer[count];
+            for (int i = 0; i < count; i++) rings[i] = Ribbon(label, 49, .095f - i * .014f, life);
+            for (float t = 0; t < life && rings[0] != null; t += Time.deltaTime)
+            {
+                for (int ring = 0; ring < count; ring++)
+                {
+                    var phase = Mathf.Clamp01((t / life - ring * .12f) / (1 - ring * .12f));
+                    float radius = Mathf.Lerp(.08f, range, 1 - (1 - phase) * (1 - phase));
+                    rings[ring].widthMultiplier = phase > 0 ? 1 - phase : 0;
+                    Circle(rings[ring], center, x, y, radius);
+                }
+                yield return null;
+            }
+        }
+
+        private static void Circle(LineRenderer ring, Vector3 center, Vector3 x, Vector3 y, float radius, float arc = 2 * Mathf.PI)
+        {
+            for (int i = 0; i < ring.positionCount; i++)
+            {
+                float angle = arc * i / (ring.positionCount - 1);
+                ring.SetPosition(i, center + radius * (x * Mathf.Cos(angle) + y * Mathf.Sin(angle)));
+            }
+        }
+
+        private IEnumerator Sparks(string label, Vector3 center, Vector3 drift, int count, float life, float spread)
+        {
+            var sparks = new LineRenderer[count];
+            for (int i = 0; i < count; i++) sparks[i] = Ribbon(label, 2, .034f, life);
+            for (float t = 0; t < life && sparks[0] != null; t += Time.deltaTime)
+            {
+                float phase = t / life;
+                for (int i = 0; i < count; i++)
+                {
+                    float angle = i * 2.399963f;
+                    var force = drift + spread * new Vector3(Mathf.Cos(angle) * 3, 1 + .95f * Mathf.Sin(angle * 2), Mathf.Sin(angle) * 3);
+                    var point = center + force * t - Vector3.up * (t * t * 2.5f);
+                    sparks[i].SetPosition(0, point);
+                    sparks[i].SetPosition(1, point - force * (.016f + (i % 5) * .003f));
+                    sparks[i].widthMultiplier = 1 - phase;
+                }
+                yield return null;
             }
         }
 
@@ -565,6 +815,12 @@ namespace VAT.Runtime.Combat
 
         private void OnDisable()
         {
+            foreach (var ghost in afterimages)
+            {
+                Destroy(ghost.Object);
+                Destroy(ghost.Mesh);
+            }
+            afterimages.Clear();
             current = null;
             hasPreviousTip = false;
             wasAirborne = false;

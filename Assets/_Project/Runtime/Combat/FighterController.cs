@@ -385,6 +385,7 @@ namespace VAT.Runtime.Combat
         {
             if (clip == MikhailMotion.Wakaze)
             {
+                motion.EmitWakazeRush(transform.forward);
                 MoveTowardOpponent(2.6f, 1.18f);
                 return;
             }

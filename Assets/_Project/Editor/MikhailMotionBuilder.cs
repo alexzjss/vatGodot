@@ -172,7 +172,7 @@ namespace VAT.Editor
             tip.position = bladeTip;
             var trail = tip.gameObject.AddComponent<TrailRenderer>();
             trail.emitting = false;
-            trail.time = .16f;
+            trail.time = .19f;
             trail.startWidth = .11f;
             trail.endWidth = .015f;
             var shader = Shader.Find("VAT/Anime VFX Trail");
