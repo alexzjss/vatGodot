@@ -141,7 +141,13 @@ func _chars() -> void:
 	UI.rect(nav, 0.045, 0.035, 0.87, 0.10)
 	UI.button(nav, "Voltar", _go_back)
 	UI.button(nav, "Cenário   ›", _pick_stage)
-	UI.button(nav, "Explorar", open_screen.bind(&"camp", {"back": &"chars"}))
+	UI.button(nav, "Explorar", _explore)
+
+
+func _explore() -> void:
+	var selection := _opts.duplicate()
+	selection.hero = panel.hero_id
+	open_screen(&"camp", {"hero": selection.hero, "close": open_screen.bind(&"chars", selection)})
 
 
 func _pick_stage() -> void:

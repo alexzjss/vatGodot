@@ -27,6 +27,7 @@ func _run() -> void:
 	Binds.load_binds()
 	_check_atomic_save()
 	_check_missing_attribute()
+	_check_explore_return()
 	await _check_ink()
 	await _check_flask()
 	await _check_hud()
@@ -66,6 +67,21 @@ func _check_missing_attribute() -> void:
 	state.at.erase("shinkai")
 	_check(not equip.raise_attribute("power") and state.souls == 1000, "herói sem atributos não gasta almas")
 	equip.free()
+
+
+func _check_explore_return() -> void:
+	var front: CanvasLayer = load("res://scripts/ui/front.gd").new()
+	root.add_child(front)
+	var selection := {"mode": &"campaign", "hero": "shinkai", "boss": &"orion", "stage": &"courtyard",
+		"chapter": "tutorial", "back": &"story"}
+	front.open_screen(&"chars", selection)
+	front.panel.select_hero("thomas")
+	front._explore()
+	_check(front.screen == &"camp" and front.panel.hero_id == "thomas", "Explorar usa o herói selecionado")
+	front._go_back()
+	selection.hero = "thomas"
+	_check(front.screen == &"chars" and front.panel.hero_id == "thomas" and front._opts == selection, "voltar de Explorar restaura a seleção do encontro")
+	front.free()
 
 
 func _check_ink() -> void:
