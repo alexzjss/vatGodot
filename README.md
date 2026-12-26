@@ -45,6 +45,7 @@ godot --headless --path . --fixed-fps 120 --script tests/duel_flow.gd
 godot --headless --path . --script tests/art_runtime.gd
 godot --headless --path . --fixed-fps 120 --script tests/duel_trio_flow.gd
 godot --headless --path . --fixed-fps 120 --script tests/boss_flow.gd
+godot --headless --path . --fixed-fps 120 --script tests/story_flow.gd
 ```
 
 Retire `--headless` do teste de arte para exercitar a compilação dos shaders no renderizador
@@ -54,3 +55,4 @@ Forward+ e verificar as pilhas de texturas importadas. Os lutadores convertidos 
 Para regenerar o catálogo versionado de adversários: `node tools/export_boss_catalog.mjs ../vatBattles`.
 
 [Arquitetura e fronteiras do port](docs/ARCHITECTURE.md).
+[Campanha e direção de cenas](docs/CAMPANHA.md).

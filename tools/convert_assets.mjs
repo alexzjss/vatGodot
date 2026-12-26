@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { bakeArenas } from './bake_arenas.mjs';
 import { bakeDuel } from './bake_duel.mjs';
 import { actorData } from './export_actor_data.mjs';
+import { bakeStory } from './bake_story.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const source = resolve(process.argv[2] ?? join(root, '../vatBattles'));
@@ -166,6 +167,7 @@ try {
   await writeData('actors.json', await actorData(web, MOVES, [...roster.heroes, ...roster.guests]));
   await writeData('chapters.json', { acts: ATOS, chapters: CAPITULOS });
   await writeData('scenes.json', CENAS);
+  await writeData('story.json', await bakeStory({ dep, io, staging, source, chapters: CAPITULOS, scenes: CENAS }));
   await writeData('cronos.json', ATTACKS);
   await writeData('duel.json', await bakeDuel({ dep, web, io, staging }));
   await bakeArenas({ dep, web, io, staging, files });
