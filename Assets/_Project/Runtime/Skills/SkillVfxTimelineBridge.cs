@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using VAT.Core.Skills;
@@ -21,6 +22,24 @@ namespace VAT.Runtime.Skills
         [Serializable] private sealed class CueEvent : UnityEvent<string, float, float> { }
         [Serializable] private sealed class DarkenEvent : UnityEvent<float> { }
 
+        private sealed class ArenaLightCut
+        {
+            public ArenaLightCut(float baseIntensity) => BaseIntensity = baseIntensity;
+
+            public float BaseIntensity { get; }
+            public Dictionary<SkillVfxTimelineBridge, float> Cuts { get; } = new();
+
+            public void Apply(Light light)
+            {
+                if (light == null) return;
+                var darken = 0f;
+                foreach (var amount in Cuts.Values) darken = Mathf.Max(darken, amount);
+                light.intensity = BaseIntensity * (1 - darken);
+            }
+        }
+
+        private static readonly Dictionary<Light, ArenaLightCut> ArenaLightCuts = new();
+
         [SerializeField] private Effect[] effects = Array.Empty<Effect>();
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private Camera cinematicCamera;
@@ -39,7 +58,7 @@ namespace VAT.Runtime.Skills
         private float savedFov;
         private Vector3 savedPosition;
         private Quaternion savedRotation;
-        private float[] savedLightIntensities;
+        private readonly HashSet<Light> activeLights = new();
         private float[] trailEnds;
 
         private void OnEnable()
@@ -110,13 +129,13 @@ namespace VAT.Runtime.Skills
                 cinematicCamera.enabled = true;
             }
 
-            savedLightIntensities = new float[arenaLights.Length];
-            for (var i = 0; i < arenaLights.Length; i++)
+            foreach (var light in arenaLights)
             {
-                var light = arenaLights[i];
-                if (light == null) continue;
-                savedLightIntensities[i] = light.intensity;
-                light.intensity *= 1 - camera.ArenaDarkenAlpha;
+                if (light == null || !activeLights.Add(light)) continue;
+                if (!ArenaLightCuts.TryGetValue(light, out var state))
+                    ArenaLightCuts[light] = state = new ArenaLightCut(light.intensity);
+                state.Cuts.Add(this, camera.ArenaDarkenAlpha);
+                state.Apply(light);
             }
             arenaDarken.Invoke(camera.ArenaDarkenAlpha);
         }
@@ -132,8 +151,14 @@ namespace VAT.Runtime.Skills
                 cinematicCamera.transform.SetPositionAndRotation(savedPosition, savedRotation);
             }
             hasCloseUp = false;
-            for (var i = 0; i < arenaLights.Length; i++)
-                if (arenaLights[i] != null) arenaLights[i].intensity = savedLightIntensities[i];
+            foreach (var light in activeLights)
+            {
+                var state = ArenaLightCuts[light];
+                state.Cuts.Remove(this);
+                state.Apply(light);
+                if (state.Cuts.Count == 0) ArenaLightCuts.Remove(light);
+            }
+            activeLights.Clear();
             arenaDarken.Invoke(0);
         }
 
