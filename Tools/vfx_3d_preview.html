@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ateliê de efeitos 3D · Vínculos Além do Tempo</title>
+<style>
+:root{color-scheme:dark;--bg:#0c111a;--panel:#111924;--line:#263344;--text:#eef3fc;--muted:#9daabd;--gold:#efc58a;--blue:#85d0e2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#182535 0,transparent 43%),var(--bg);color:var(--text);font:14px system-ui,sans-serif}
+.page{max-width:1680px;margin:auto;padding:26px clamp(16px,3vw,46px) 22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:7px 0 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:17px}.sigil{width:44px;height:44px;border:1px solid #655640;border-radius:11px;display:grid;place-items:center;background:#201f24;color:var(--gold);font-size:28px}
+.eyebrow,.kicker,.section,.lens small,.readout label{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.16em;color:var(--gold);margin:0}
+h1{font:clamp(25px,3.1vw,44px)/1.08 Georgia,serif;margin:5px 0 0;letter-spacing:-.025em;font-weight:500}.badge{border:1px solid #354457;padding:8px 13px;border-radius:999px;font-size:11px;color:#c1cddd;white-space:nowrap}
+.badge::before{content:"";display:inline-block;border-radius:100%;width:6px;height:6px;background:var(--blue);margin-right:8px;box-shadow:0 0 12px var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(250px,290px) minmax(0,1fr);gap:16px;margin-top:18px;min-height:min(670px,75vh)}
+aside,.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+aside{padding:20px;display:flex;flex-direction:column;gap:18px}.effect-title{font:25px/1.15 Georgia,serif;margin:8px 0 7px}.description{color:#b3bfd0;line-height:1.55;margin:0;min-height:45px}
+label{display:block}select,button{font:inherit;color:var(--text);border:1px solid #37465a;background:#162232;border-radius:7px;cursor:pointer}select{width:100%;padding:10px 8px;margin-top:7px;text-overflow:ellipsis}button{padding:8px 9px}button:hover,select:hover{border-color:#7c94ac}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.controls{display:grid;gap:9px}.controls .row{display:flex;gap:7px}.controls .row>*{flex:1;min-width:0}.controls .row select{margin:0}.controls .primary{background:#e9c08a;color:#1d1a1a;border-color:#e9c08a;font-weight:750}.mode[aria-pressed=true]{background:#233147;border-color:#8ebdcd;color:#e9f8fb}.mode{font-size:12px}
+.readout{border-top:1px solid var(--line);padding-top:14px}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:9px}.metrics span{font-size:10px;color:var(--muted)}.metrics strong{display:block;color:var(--blue);font-size:12px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums}
+.hint{color:var(--muted);font-size:11px;line-height:1.48;margin:auto 0 0}
+.stage{position:relative;isolation:isolate;min-height:530px;background:#080d18}.stage canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}.stage canvas:active{cursor:grabbing}
+.lenses{pointer-events:none;position:absolute;inset:0;display:grid;grid-template-columns:1fr}.lenses.compare{grid-template-columns:1fr 1fr}.lens{position:relative;padding:16px;display:flex;justify-content:space-between;align-items:flex-start}.lens+.lens{border-left:1px solid #5367817d}.lens b{display:block;font-size:13px;margin-top:4px}.lens small{color:#9cadc7}.lens span{display:block;padding:9px 11px;background:#0a1422d6;border:1px solid #314258;border-radius:6px}.axis{color:#92a8c1;font-size:10px;position:absolute;bottom:15px;left:16px;letter-spacing:.12em;text-shadow:0 1px 4px #03121e;pointer-events:none}.fault{position:absolute;inset:42% 10% auto;text-align:center;background:#2e1b24;padding:1em;border-radius:8px}footer{margin-top:13px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted)}footer b{color:#c3d5e8}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stage{grid-row:1;min-height:480px}aside{display:grid;grid-template-columns:1fr 1fr}.hint{margin:0}.readout{border-top:0;padding:0}}
+@media(max-width:540px){header{align-items:flex-start}.badge{display:none}.stage{min-height:345px}.lens{padding:7px}.lens span{padding:6px}.lens b{font-size:11px}.lens small{font-size:8px}.layout{gap:10px}aside{grid-template-columns:1fr;padding:14px;gap:12px}.description{min-height:0}footer{flex-wrap:wrap}}
+</style></head>
+<body>
+<main class="page">
+<header><div class="brand"><div class="sigil" aria-hidden="true">◈</div><div><p class="eyebrow">Vínculos Além do Tempo · Laboratório</p><h1>Ateliê de efeitos 3D</h1></div></div><div class="badge">WebGL · Câmera orbital</div></header>
+<div class="layout">
+<aside aria-label="Controles da prévia">
+<div><p class="section" id="category">Shinkai Black</p><h2 class="effect-title" id="effectName">Domínio Tsukuyomi</h2><p class="description" id="effectDetail"></p></div>
+<label class="section" for="effect">Catálogo · 30 efeitos<select id="effect"></select></label>
+<div class="controls"><p class="section">Direção visual</p><div class="row"><button class="mode" data-mode="0" aria-pressed="false">Semirrealista</button><button class="mode" data-mode="1" aria-pressed="false">Anime Vibrante</button></div><button class="mode" data-mode="2" aria-pressed="true">Lado a Lado</button></div>
+<div class="readout"><p class="section">Ajustes dos tons</p><div class="metrics"><span>Saturação<strong id="sat"></strong></span><span>Emissivo HDR<strong id="hdr"></strong></span><span>Bloom<strong id="bloom"></strong></span></div></div>
+<div class="controls"><p class="section">Reprodução</p><div class="row"><button id="play" aria-pressed="false">Pausar</button><select id="speed" aria-label="Velocidade"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option></select></div><button class="primary" id="impact">Disparar Impacto</button></div>
+<p class="hint">Arraste na arena para orbitar e role para aproximar. No teclado, use as setas e +/− com a arena em foco.</p>
+</aside>
+<section class="stage" aria-label="Arena de visualização 3D"><canvas id="arena" tabindex="0" aria-label="Câmera 3D orbital"></canvas><div id="lenses" class="lenses compare"></div><div class="axis">ARENA / 01 &nbsp; · &nbsp; ESCALA HUMANA</div><p id="fault" class="fault" role="alert" hidden></p></section>
+</div>
+<footer><span><b>Prévia artística</b> · Geometria WebGL em tempo real. Não é uma captura do Unity.</span><span>Ribbons, volumes e partículas · sem distorção de tela</span></footer>
+</main>
+<script>
+"use strict";
+const groups = [
+  ["Combate Base",[
+    ["BasicSlash","Corte Básico","Ribbon",0xADBFC9,0xEAF3F8,1.1,0,"Um traço fino e curto acompanha a lâmina."],
+    ["HeavySlash","Corte Pesado/Especial","Ribbon Particles",0xCF7741,0xFFE4BC,2.2,0,"Dois cortes pintados cruzam o arco da katana e soltam faíscas."],
+    ["HitSparks","Impactos/Hit-Sparks","Particles",0xFF8D38,0xFFECD5,2.5,0,"Faíscas em estrela partem do contato e se espalham em profundidade."],
+    ["PerfectParry","Aparo Perfeito","Ribbon Particles",0xF9B951,0xFFF4C9,3.2,0,"Um estalo claro corta o espaço entre as lâminas."],
+    ["BladeLock","Trava de Lâminas","Lightning Particles",0xEF7135,0xFFDFAC,2.7,0,"Filamentos curtos e faíscas se concentram entre duas armas."]]],
+  ["Shinkai Black",[
+    ["Raijin","Raijin","Lightning Particles",0xFFC03D,0xFFE9AD,3.4,0,"Ramos amarelos seguem a postura e a arrancada de Shinkai."],
+    ["Indra","Indra","Lightning Ribbon Particles",0xCFA531,0xF9F4CE,4.5,0,"Relâmpagos largos se abrem sobre cortes dourados."],
+    ["LightningCannon","Canhão de Raios","Beam Lightning Particles",0xFFBC43,0xFFF7DD,6,0,"Um núcleo cilíndrico é cercado por hélices e descargas elétricas."],
+    ["Tsukuyomi","Domínio Tsukuyomi","Dome Ribbon Smoke Particles",0x2D2458,0xBEAAEF,2.4,.75,"Uma lua suspensa ilumina as camadas de névoa e o domo do domínio."],
+    ["GoldenForm","Forma Dourada","Aura Lightning Particles",0xE79F32,0xFFF0B9,4,0,"Energia dourada se ergue em torno do corpo, com arcos rápidos."],
+    ["DemonicForm","Forma Demoníaca","Aura Lightning Smoke",0x160F27,0x97518D,2.7,.55,"Descargas de halo violeta atravessam uma aura escura."]]],
+  ["Mikhail Museigen",[
+    ["Fuhaku","Fūhaku: Lâmina de Vendaval","Ribbon Particles",0x78C6CD,0xE0F7F5,2,0,"Um corte longo de vento arrasta folhas no sentido da lâmina."],
+    ["Wakaze","Wakaze","Ribbon Aura Particles",0x69AFA0,0xC9F0DA,1.8,0,"Vento curvo dá voltas no corpo e se dispersa em folhas."],
+    ["Eakatta","Eakatta","Ribbon Crystal Particles",0x659CDA,0xDBF6FF,3.1,0,"A lâmina de energia avança pelo espaço deixando um traço frio."],
+    ["Kumoze","Kumoze: Marca da Nuvem","Dome Ribbon Smoke",0xA9BEC9,0xE0F6FF,2.1,.48,"Camadas de nuvem se enrolam em baixo relevo no ar."],
+    ["CelestialWalk","Andar Celeste","Ribbon Particles",0x70B9CB,0xD9F5FF,1.8,0,"Arcos de vento curtos marcam a subida em degraus."],
+    ["IceShards","Gelo: Estilhaços Prismáticos","Crystal Particles",0x68AFD9,0xDCF8FF,2.1,0,"Cristais com faces planas se projetam para fora e giram."],
+    ["SilverLightArmor","Armadura de Luz Prateada","Aura Crystal Particles",0x9EAED2,0xEAF6FF,3.2,0,"Faces cristalinas protegem a silhueta por dentro de uma aura prateada."]]],
+  ["Thomas Salazar",[
+    ["Enbu","Enbu","Ribbon Aura Particles",0xE65C29,0xFFDB91,3.4,0,"Arcos longos e brasas sugerem asas na rotação da lança."],
+    ["CreationSpear","Lança da Criação","Ribbon Beam Particles",0xEB692B,0xFFE0A4,3.8,0,"Uma ponta de fogo avança acompanhada por traços de fênix."],
+    ["HekirekiIssen","Hekireki Issen","Lightning Ribbon Particles",0xDEA344,0xFFF0BE,3.6,0,"A investida horizontal arrasta uma linha elétrica ramificada."],
+    ["Exzeram","Exzeram","Beam Particles",0xE19C4C,0xFFE7BA,2.6,0,"Um projétil estreito de varinha avança com um rastro quente."],
+    ["Disarmare","Disarmare","Ribbon Particles",0xBA4738,0xFFD1A6,2.4,0,"O feitiço de desarme estala em um arco âmbar-avermelhado."],
+    ["Clymutare","Clymutare","Ribbon Aura Particles",0x715FB3,0xE8CEFF,2.5,0,"Uma espiral violeta envolve a região da conjuração."],
+    ["PoisonAura","Veneno/Aura","Aura Smoke Particles",0x438A47,0xACCC77,1.5,.85,"Bolsões volumétricos verdes rolam próximos ao piso."],
+    ["HumanFurnace","Fornalha Humana","Aura Smoke Particles",0xB33B1F,0xFFC067,3.8,.6,"O calor vermelho se ergue do corpo entre brasas e fumaça."]]],
+  ["Kaiser / Kaizer",[
+    ["SolarLight","Luz Solar","Beam Aura Particles",0xF5A332,0xFFF2B0,5,0,"Uma coluna dourada se expande e solta brasas solares."],
+    ["FireLion","Leão de Fogo","Aura Ribbon Smoke Particles",0xDE5625,0xFFD07A,4.4,.45,"Um leão de volumes quentes e juba de fitas surge na arena."],
+    ["Amaterasu","Amaterasu","Aura Ribbon Smoke Particles",0x291728,0xD04848,2.8,.7,"Línguas escuras com contornos carmesim atravessam a fumaça."]]],
+  ["Supremo Conjunto",[
+    ["Cataclysm","Cataclismo","Dome Beam Lightning Ribbon Smoke Particles",0xCB8D60,0xFFF3D9,7,.4,"Vento, raio e fogo convergem em uma única descarga de ressonância."]]]
+];
+const tones = [
+  {name:"Semirrealista", sat:.82, hdr:.78, contrast:.88, smoke:1.15, bloom:.48},
+  {name:"Anime Vibrante", sat:1.18, hdr:1.35, contrast:1.18, smoke:.72, bloom:1.02}
+];
+const effects = new Map();
+const $ = id => document.getElementById(id);
+for (const [name, items] of groups) {
+  const group = document.createElement("optgroup");
+  group.label = name;
+  for (const [id,title,layers,accent,core,emission,smoke,description] of items) {
+    effects.set(id,{id,title,layers:new Set(layers.split(" ")),accent,core,emission,smoke,description,group:name});
+    group.append(new Option(title,id));
+  }
+  $("effect").append(group);
+}
+$("effect").value = "Tsukuyomi";
+let selected = effects.get("Tsukuyomi"), mode = 2, clock = .55, hitAt = -9, paused = false;
+function updateUi() {
+  $("category").textContent = selected.group;
+  $("effectName").textContent = selected.title;
+  $("effectDetail").textContent = selected.description;
+  const shown = mode === 2 ? tones : [tones[mode]];
+  $("lenses").classList.toggle("compare", mode === 2);
+  $("lenses").replaceChildren(...shown.map((tone,i) => {
+    const label = document.createElement("div");
+    label.className = "lens";
+    label.innerHTML = "<span><small>Tom 0"+(mode===2?i+1:mode+1)+"</small><b>"+tone.name+"</b></span>";
+    return label;
+  }));
+  for (const prop of ["sat","hdr","bloom"]) $(prop).textContent = shown.map(t => t[prop].toFixed(2)+"×").join(" / ");
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed",String(Number(b.dataset.mode)===mode)));
+}
+$("effect").addEventListener("change", e => { selected = effects.get(e.target.value); clock=.32; hitAt=-9; updateUi(); });
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { mode=Number(b.dataset.mode); updateUi(); }));
+$("play").addEventListener("click", () => {
+  paused=!paused; $("play").textContent=paused?"Reproduzir":"Pausar"; $("play").setAttribute("aria-pressed",String(paused));
+});
+$("impact").addEventListener("click", () => { clock=.12; hitAt=clock-.06; });
+updateUi();
+
+const canvas=$("arena"), gl=canvas.getContext("webgl2",{alpha:false});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let yaw=.63,pitch=.28,zoom=8.5,drag=null;
+function orbit(x,y){yaw-=x*.008;pitch=clamp(pitch+y*.007,-.035,1.21);}
+canvas.addEventListener("pointerdown",e=>{
+ if(e.button!==0)return;
+ e.preventDefault();canvas.focus({preventScroll:true});
+ drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{if(drag){orbit(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];}});
+canvas.addEventListener("lostpointercapture",()=>drag=null);
+canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(e.deltaY*.001),3,18);},{passive:false});
+canvas.addEventListener("keydown",e=>{
+ const move={ArrowLeft:[-22,0],ArrowRight:[22,0],ArrowUp:[0,22],ArrowDown:[0,-22]}[e.key];
+ if(move){e.preventDefault();orbit(...move);}
+ if(e.key==="+"||e.key==="-"){e.preventDefault();zoom=clamp(zoom*(e.key==="+"?.9:1.1),3,18);}
+});
+
+function start(){
+ if(!gl)throw new Error("WebGL 2 indisponível neste navegador.");
+ const hdr=!!gl.getExtension("EXT_color_buffer_float"),tau=Math.PI*2,zero=[0,0,0],one=[1,1,1];
+ const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,s)=>a.map(v=>v*s);
+ const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),norm=a=>mul(a,1/(Math.hypot(...a)||1));
+ const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a], scale=x=>[x,x,x], up=y=>[0,y,0];
+ const grid=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));
+ function seed(s){return()=>{s=(1664525*s+1013904223)>>>0;return s/4294967296;};}
+ function model(p,s,r){
+  const [a,b,c]=r,A=Math.cos(a),B=Math.cos(b),C=Math.cos(c),X=Math.sin(a),Y=Math.sin(b),Z=Math.sin(c);
+  return [B*C*s[0],B*Z*s[0],-Y*s[0],0,(X*Y*C-A*Z)*s[1],(X*Y*Z+A*C)*s[1],X*B*s[1],0,
+   (A*Y*C+X*Z)*s[2],(A*Y*Z-X*C)*s[2],A*B*s[2],0,...p,1];
+ }
+ function view(eye,target,a){
+  const z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);
+  const v=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1];
+  const f=1/Math.tan(.36),n=.08,d=60,P=[f/a,0,0,0,0,f,0,0,0,0,(d+n)/(n-d),-1,0,0,2*n*d/(n-d),0];
+  return v.map((_,i)=>{const c=i>>2,r=i%4;return P[r]*v[c*4]+P[4+r]*v[c*4+1]+P[8+r]*v[c*4+2]+P[12+r]*v[c*4+3];});
+ }
+ const vertex=`#version 300 es
+ precision highp float;
+ precision highp int;
+ layout(location=0) in vec3 pos; layout(location=1) in vec3 normal; layout(location=2) in vec2 uv;
+ uniform mat4 vp,m; uniform vec3 eye; uniform int kind;
+ out vec3 p,n,world,ro; out vec2 st;
+ void main(){vec4 w=m*vec4(pos,1.); world=w.xyz;p=pos;n=transpose(inverse(mat3(m)))*normal;st=uv;
+ ro=kind==5?(inverse(m)*vec4(eye,1.)).xyz:vec3(0.);gl_Position=vp*w;}`;
+ const fragment=`#version 300 es
+ precision highp float;
+ precision highp int;
+ in vec3 p,n,world,ro; in vec2 st; uniform vec3 eye,base,core; uniform float age,alpha; uniform int kind;
+ out vec4 pixel;
+ float hash(vec3 q){q=fract(q*.3183099+vec3(.17,.31,.59));q*=17.;return fract(q.x*q.y*q.z*(q.x+q.y+q.z));}
+ float noise(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ void main(){
+  vec3 N=normalize(n), V=normalize(eye-world); float facing=abs(dot(N,V)),rim=pow(1.-facing,2.);
+  float light=max(0.,dot(N,normalize(vec3(-.63,.77,.44)))),a=alpha;
+  vec3 c=base;
+  if(kind==0){
+   vec2 g=world.xz,q=abs(fract(g+.5)-.5)/max(fwidth(g),vec2(.0002));float fade=exp(-length(g)*.072);
+   float ring=1.-smoothstep(.013,.036,abs(length(g)-3.06));
+   ring+=.46*(1.-smoothstep(.009,.027,abs(length(g)-3.23)));
+   c=mix(vec3(.012,.018,.035),vec3(.026,.037,.062),fade)+fade*(vec3(.043,.066,.091)*(1.-clamp(min(q.x,q.y),0.,1.))+vec3(.047,.073,.10)*ring);
+   c+=core*exp(-length(g)*1.2)*.13; a=.87;
+  }else if(kind==1){c=base*(.44+.58*smoothstep(.14,.64,light))+vec3(.18,.28,.42)*rim*.27+core*light*.16;
+  }else if(kind==2){
+   float d=abs(st.y*2.-1.),grain=noise(vec3(st.x*31.-age*6.,st.y*4.,2.));
+   a*=smoothstep(0.,.13,st.x)*smoothstep(0.,.13,1.-st.x)*(1.-smoothstep(.68,1.01,d+(grain-.5)*.32));
+   c=base*(.73+grain*.67)+core*(1.-smoothstep(.02,.55,d))*.63;
+  }else if(kind==3){c=base+core*pow(facing,3.2)*.85;a*=smoothstep(0.,.45,facing)*(.71+.29*noise(vec3(st.x*18.-age*12.,st.y,2.)));
+  }else if(kind==4){float f=noise(world*3.1+vec3(0.,-age*.64,age*.18));c=base*(.88+f*.42)+core*(rim*.81+f*.14);a*=.12+rim*.63+f*.16;
+  }else if(kind==5){
+   vec3 ray=normalize(p-ro);float travel=-2.*dot(p,ray);if(travel<=0.)discard;float d=0.;
+   for(int i=0;i<9;i++){vec3 q=p+ray*travel*(float(i)+.5)/9.;float f=noise(q*3.2+vec3(age*.17,-age*.32,0.))+noise(q*8.4-age*.24)*.27;d+=max(0.,f-.39)*(1.-smoothstep(.25,1.,length(q)));}
+   a*=(1.-exp(-d*travel*.33))*smoothstep(-.06,.16,world.y);c=base*(.69+d*.23)+core*.082;
+  }else if(kind==6){c=base*(.53+.64*light)+core*(.12+rim*.40);
+  }else if(kind==7){c=base*.49+core*(.34+.44*facing);
+  }else if(kind==8){float stone=noise(N*8.)*.51+noise(N*28.)*.37+noise(N*68.)*.12;c=base*(.64+stone*.47)+core*(.18+.51*light)*(1.21-stone*.71);}
+  pixel=vec4(c,a);
+ }`;
+ const screen=`#version 300 es
+ out vec2 st;
+ void main(){st=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(st*2.-1.,0.,1.);}`;
+ const composite=`#version 300 es
+ precision highp float;in vec2 st;uniform sampler2D scene;uniform vec2 texel;uniform float bloom,threshold;out vec4 pixel;
+ vec3 bright(vec2 uv){vec3 c=texture(scene,uv).rgb;return c*smoothstep(threshold,threshold+.31,max(c.r,max(c.g,c.b)));}
+ void main(){
+  vec3 color=texture(scene,st).rgb, halo=bright(st)*.09;
+  for(int i=0;i<8;i++){float a=float(i)*.78539816;vec2 d=texel*vec2(cos(a),sin(a));halo+=bright(st+d*4.)*.058+bright(st+d*10.)*.036+bright(st+d*20.)*.018;}
+  color=pow(max(vec3(0.),1.-exp(-(color+halo*bloom)*1.08)),vec3(.45455));color*=1.-dot(st-.5,st-.5)*.24;pixel=vec4(color,1.);
+ }`;
+ function program(v,f){
+  const p=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+   const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));
+   gl.attachShader(p,s);gl.deleteShader(s);
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  return p;
+ }
+ const scene=program(vertex,fragment),post=program(screen,composite),empty=gl.createVertexArray();
+ const loc=(p,s)=>Object.fromEntries(s.split(" ").map(k=>[k,gl.getUniformLocation(p,k)]));
+ const U=loc(scene,"vp m eye base core age alpha kind"),B=loc(post,"scene texel bloom threshold");
+ function mesh(data){
+  const vao=gl.createVertexArray(),vbo=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  for(const [i,s,o] of [[0,3,0],[1,3,12],[2,2,24]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,32,o);}
+  return [vao,data.length/8];
+ }
+ function surface(rows,cols,get){
+  const data=[];
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+   const a=get(i/rows,j/cols),b=get(i/rows,(j+1)/cols),c=get((i+1)/rows,j/cols),d=get((i+1)/rows,(j+1)/cols);
+   data.push(...a,...b,...c,...b,...d,...c);
+  }
+  return mesh(data);
+ }
+ const sphereShape=span=>surface(16,28,(u,v)=>{
+  const n=[Math.sin(u*span)*Math.cos(v*tau),Math.cos(u*span),Math.sin(u*span)*Math.sin(v*tau)];
+  return [...n,...n,u,v];
+ });
+ const sphere=sphereShape(Math.PI),dome=sphereShape(Math.PI/2);
+ const floor=surface(1,1,(u,v)=>[(u-.5)*75,0,(v-.5)*75,0,1,0,u,v]);
+ function ribbon(span,width,rise){
+  return surface(40,3,(u,v)=>{const a=(u-.5)*span,b=Math.sin(u*Math.PI),r=1.4+(v-.5)*width*(.15+.85*b);
+   return [r*Math.sin(a),rise*b+(v-.5)*.21*Math.sin(a),r*Math.cos(a),0,1,0,u,v];});
+ }
+ const thin=ribbon(2.12,.17,.15),wide=ribbon(2.8,.54,.36),whorl=ribbon(5.7,.32,.47);
+ function tube(points,sides,radius){
+  const frames=points.map((p,i)=>{
+   const t=norm(sub(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)])),x=norm(cross(Math.abs(t[1])>.97?[1,0,0]:[0,1,0],t));
+   return [x,cross(t,x)];
+  });
+  return surface(points.length-1,sides,(u,v)=>{
+   const i=Math.round(u*(points.length-1)),a=v*tau,n=add(mul(frames[i][0],Math.cos(a)),mul(frames[i][1],Math.sin(a)));
+   return [...add(points[i],mul(n,radius(u))),...n,u,v];
+  });
+ }
+ const beam=tube(grid(24,u=>[0,0,u*4.6]),20,u=>.27+.10*Math.sin(u*Math.PI));
+ const spirals=grid(2,(_,i)=>tube(grid(53,u=>{const a=u*tau*1.7+i*tau/3;return [.54*Math.cos(a),.54*Math.sin(a),4.6*u];}),7,()=>.038));
+ const ring=tube(grid(60,u=>[Math.cos(u*tau),0,Math.sin(u*tau)]),6,()=>.017);
+ const flame=tube(grid(20,u=>[Math.sin(u*3.55)*.46,u*1.60,Math.sin(u*Math.PI)*.16]),12,u=>.014+.32*Math.pow(1-u,1.2));
+ const prism=(()=>{
+  const d=[],tip=[.13,1.30,.06],bottom=[0,-.14,0],v=grid(5,(u,i)=>[Math.cos(u*tau)*.32,.35+Math.sin(i%5*2.4)*.091,Math.sin(u*tau)*.32]);
+  function face(a,b,c){const n=norm(cross(sub(b,a),sub(c,a)));d.push(...a,...n,0,0,...b,...n,.5,1,...c,...n,1,0);}
+  for(let i=0;i<5;i++){face(v[i],tip,v[i+1]);face(v[i],v[i+1],bottom);}return mesh(d);
+ })();
+ const star=(()=>{
+  const d=[];
+  for(let k=0;k<3;k++){
+   const n=[[0,0,1],[0,1,0],[1,0,0]][k];
+   const v=grid(8,(u,i)=>{const r=i%2?.19:1,x=Math.cos(tau*u)*r,y=Math.sin(tau*u)*r;return [[x,y,0],[x,0,y],[0,x,y]][k];});
+   for(let i=0;i<8;i++)d.push(0,0,0,...n,.5,.5,...v[i],...n,0,0,...v[i+1],...n,1,1);
+  }return mesh(d);
+ })();
+ const bolts=new Map();
+ function bolt(key){
+  if(bolts.has(key))return bolts.get(key);
+  const r=seed(key),trunk=grid(16,(t,i)=>i===0||i===16?[0,0,t*3.6]:[(r()-.5)*.66,(r()-.5)*.55,t*3.6]);
+  const set=[tube(trunk,8,t=>.068*(1-t*.84))];
+  for(let i=0;i<5;i++){
+   const p=trunk[2+i*2],v=[(i%2?1:-1)*(.74+r()*.38),(r()-.45)*1.16,.53+r()*.52];
+   set.push(tube(grid(6,(t,j)=>j?add(add(p,mul(v,t)),[(r()-.5)*.28,(r()-.5)*.24,0]):p),6,t=>.032*(1-t*.92)));
+  }
+  bolts.set(key,set);return set;
+ }
+ const buffers=[];
+ function target(slot,w,h){
+  let b=buffers[slot];
+  if(b&&b.w===w&&b.h===h)return b;
+  if(b){gl.deleteTexture(b.tex);gl.deleteRenderbuffer(b.depth);gl.deleteFramebuffer(b.fbo);}
+  const tex=gl.createTexture(),depth=gl.createRenderbuffer(),fbo=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,hdr?gl.RGBA16F:gl.RGBA8,w,h,0,gl.RGBA,hdr?gl.HALF_FLOAT:gl.UNSIGNED_BYTE,null);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error("Buffer WebGL incompleto.");
+  return buffers[slot]={tex,depth,fbo,w,h};
+ }
+ let mirror=false;
+ function draw([vao,count],pos,size,rot,base,core,alpha,kind){
+  const m=model(pos,size,rot);if(mirror)for(let i=1;i<m.length;i+=4)m[i]*=-1;
+  gl.uniformMatrix4fv(U.m,false,m);gl.uniform3fv(U.base,base);gl.uniform3fv(U.core,core);gl.uniform1f(U.alpha,alpha);gl.uniform1i(U.kind,kind);
+  gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,count);
+ }
+ function blend(additive=false){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,additive?gl.ONE:gl.ONE_MINUS_SRC_ALPHA);}
+ function srgb(hex){return [16,8,0].map(i=>{const x=((hex>>i)&255)/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);});}
+ function grade(hex,t,e=1){const rgb=srgb(hex),l=dot(rgb,[.2126,.7152,.0722]),g=Math.pow(l,1/t.contrast)/l*e;
+  return rgb.map(v=>Math.max(0,l+(v-l)*t.sat)*g);}
+ function fighter(){
+  const cloth=[.031,.049,.076],armor=[.113,.155,.213],dark=[.016,.023,.039],steel=[.24,.29,.37];
+  function piece(p,s,r,c=cloth){draw(sphere,p,s,r,c,armor,1,1);}
+  piece([0,1.36,0],[.31,.43,.20],[0,0,-.13]);piece([0,.97,0],[.27,.17,.16],zero,armor);
+  piece([-.16,.63,.05],[.12,.37,.13],[.2,0,-.09]);piece([.19,.61,-.08],[.12,.35,.13],[-.24,0,.19]);
+  piece([-.19,.25,.14],[.096,.27,.11],[-.12,0,.04],dark);piece([.24,.27,-.20],[.094,.27,.10],[.22,0,.06],dark);
+  piece([-.20,.09,.20],[.114,.09,.20],zero,armor);piece([.26,.09,-.17],[.116,.09,.21],zero,dark);
+  piece([-.30,1.50,-.016],[.15,.17,.15],[0,0,-.44],armor);piece([.31,1.48,.01],[.15,.16,.15],[0,0,.50],armor);
+  piece([-.40,1.23,.06],[.091,.25,.105],[.37,0,-.27]);piece([.49,1.32,.13],[.098,.25,.104],[.18,0,.81]);
+  piece([-.43,1.06,.15],[.081,.18,.09],[-.77,0,-.17],dark);piece([.65,1.30,.31],[.078,.17,.09],[-.49,0,1.32]);
+  piece([.79,1.34,.43],[.075,.077,.083],zero,armor);
+  piece([0,1.68,0],[.12,.12,.13],zero,dark);piece([.014,1.875,.015],[.17,.206,.16],[.04,0,-.12]);
+  piece([.023,1.864,.143],[.133,.064,.053],[0,.16,.10],armor);piece([-.024,2.02,-.022],[.154,.10,.15],[-.31,0,-.20],dark);
+  piece([-.15,1.06,-.15],[.24,.57,.034],[.31,.4,-.27],dark);
+  for(let i=0;i<3;i++)draw(prism,[-.10+i*.095,1.99,-.035],[.23,.205,.22],[-.34,.13,-.23+i*.27],dark,armor,1,1);
+  draw(prism,[.73,1.26,.41],[.27,1.28,.075],[.16,.2,-1.05],steel,armor,1,1);
+  piece([.82,1.42,.43],[.143,.039,.11],[.1,0,.51],steel);
+ }
+ const fire=new Set(["Enbu","CreationSpear","HumanFurnace","SolarLight","FireLion","Amaterasu"]);
+ function vfx(e,tone){
+  const {id}=e,has=l=>e.layers.has(l),moon=id==="Tsukuyomi",cat=id==="Cataclysm",poison=id==="PoisonAura";
+  const c=grade(e.accent,tone),h=grade(e.core,tone,e.emission*tone.hdr),heat=fire.has(id);
+  const phase=(clock+.1)%1.65,fade=1-clamp((phase-.16)/1.47,0,1),spin=clock*.32;
+  const hc=cat?[c,grade(0x78C8D0,tone),grade(0xFC742F,tone)]:[c];
+  gl.depthMask(false);blend();
+  if(has("Smoke"))for(let i=0;i<(poison?13:9);i++){
+   const a=i*tau/(poison?13:9)+spin,r=(poison?1.10:1.62)+.22*Math.sin(i*3+clock);
+   draw(sphere,[r*Math.cos(a),.37+i%3*.22+(poison?0:.34),r*Math.sin(a)],[.87,.49+(i%3)*.09,.79],up(a),
+    moon?[.22,.18,.47]:poison?mul(c,1.76):c,h,Math.min(1,e.smoke*tone.smoke)*.96,5);
+  }
+  if(has("Dome")){
+   const r=moon?2.83:cat?3.05:2.27;
+   draw(dome,[0,.03,0],[r,r*(moon?.96:.69),r],up(spin),moon?[.081,.052,.19]:c,h,moon?.38:.22,4);
+   draw(dome,[0,.047,0],[r*.96,r*(moon?.9:.62),r*.96],up(-spin),c,h,moon?.20:.14,4);
+  }
+  if(has("Aura")){
+   draw(sphere,[0,1.02,0],[poison?1.53:.77,poison?.82:1.25,.75],up(spin),c,h,poison?.25:.46,4);
+   draw(sphere,[0,1.06,0],[.93,1.43,.89],up(-spin),c,h,poison?.16:.34,4);
+  }
+  if(moon)draw(sphere,[1.39+Math.sin(clock*.12)*.33,3.14,-.76],scale(.57),up(clock*.05),[.31,.30,.55],mul(h,.89),1,8);
+  blend(true);
+  if(has("Dome")){
+   const r=moon?2.82:cat?3.05:2.27;
+   draw(ring,[0,.044,0],[r,1,r],zero,c,mul(h,.42),.82,3);
+   draw(ring,[0,.076,0],[r*.94,1,r*.94],zero,c,mul(h,.28),.62,3);
+  }
+  if(has("Ribbon")){
+   const basic=id==="BasicSlash",wind=["Fuhaku","Kumoze","CelestialWalk"].includes(id),orbit=moon||id==="Wakaze"||id==="Clymutare";
+   for(let i=0;i<(basic?1:cat?5:id==="HeavySlash"?2:3);i++){
+    const p=moon?[0,.43+i*.49,0]:id==="CelestialWalk"?[.1*i,.25+i*.72,i*.39]:id==="Eakatta"?[phase*.99,1.14,phase*.55]:[0,1.14+i*.13,0];
+    const r=(moon?1.34+i*.19:.81+i*.16)+(1-fade)*.28;
+    draw(orbit?whorl:basic||wind?thin:wide,p,[r,1,r],
+     [moon?.14+i*.14:.29-i*.38,spin*(basic?2:1)+i*2.32,moon?.20-i*.26:-.61+i*.40],
+     hc[i%hc.length],mul(h,moon?.40:1),moon?.83:(.33+fade*.58)*(basic?.67:.95),2);
+   }
+  }
+  if(has("Beam")){
+   const solar=id==="SolarLight",ex=id==="Exzeram",p=solar?[0,.14,0]:ex?[phase*.67,1.38,phase*.57]:[-.64,1.33,-.45];
+   const r=solar?[-Math.PI/2,0,spin]:[-.17,1.06,0],w=(solar?1.31:ex?.32:cat?1.26:1)*(.75+.25*fade),d=ex?.53:solar?.91:1;
+   draw(beam,p,[w,w,d],r,c,h,.79,3);
+   draw(beam,p,[w*1.64,w*1.64,d],r,c,mul(h,.21),.34,4);
+   for(let i=0;i<spirals.length;i++)draw(spirals[i],p,[w,w,d],[r[0],r[1],r[2]+spin*.3],hc[i%hc.length],mul(h,.81),.72,3);
+  }
+  if(has("Lightning")){
+   const lock=id==="BladeLock",cannon=id==="LightningCannon",form=id==="GoldenForm"||id==="DemonicForm";
+   const w=lock?.29:cannon?1:cat?1.12:id==="HekirekiIssen"?.92:.66;
+   for(let i=0;i<3;i++){
+    const p=cannon?[-.64,1.33,-.45]:lock?[.6,1.33,.5]:[0,.92+.13*i,0];
+    const r=cannon?[-.16+(i-1)*.15,1.06+(i-1)*.15,spin+i*.5]:form?[-1-i*.19,i*2.17+.4,spin]:[-.51+i*.47,.43+i*2.06,spin+i*.23];
+    const parts=bolt(417+(i+1)*123+id.charCodeAt(0)*47),z=w*(.83+i*.11),f=.56+.44*Math.sin(clock*23+i*2.1)**2;
+    for(const b of parts)draw(b,p,[w*1.26,w*1.26,z],r,c,mul(h,.23),f*.42,3);
+    for(const b of parts)draw(b,p,[w,w,z],r,c,mul(h,id==="DemonicForm"?.56:1),f*.94,3);
+   }
+  }
+  if(heat){
+   const lion=id==="FireLion",black=id==="Amaterasu";
+   if(lion){
+    draw(sphere,[0,1.61,1.1],[.63,.61,.58],zero,c,h,.70,4);
+    draw(sphere,[.03,1.39,1.59],[.38,.28,.45],zero,c,h,.68,4);
+    for(const side of [-1,1]){
+     draw(prism,[side*.39,1.87,1.02],[.69,.44,.61],[0,0,side*.49],c,h,.76,6);
+     draw(sphere,[side*.25,1.65,1.57],scale(.097),zero,c,h,.92,7);
+    }
+   }
+   for(let i=0;i<(lion?11:7);i++){
+    const a=i*2.399+spin*.19,r=lion?.61:id==="SolarLight"?1.09:.48+i*.09;
+    const p=[r*Math.cos(a),lion?1.26:.15+i%3*.19,(lion?1:0)+r*Math.sin(a)],s=[.86,1.08+.29*Math.sin(clock*4.8+i),.91];
+    if(black){blend();draw(flame,p,mul(s,.82),[.21,a,-.29],c,mul(h,.077),.93,4);blend(true);}
+    draw(flame,p,s,[.21,a,-.29],c,mul(h,black?.45:.75),black?.49:.65,4);
+   }
+  }
+  if(has("Crystal")){
+   blend();
+   const armor=id==="SilverLightArmor",fly=id==="Eakatta";
+   for(let i=0;i<(fly?4:9);i++){
+    const a=i*tau/9+spin*.46,r=armor?.63:1.05+(1-fade)*.79;
+    const p=fly?[phase*1.19+i*.14,1.08+i*.12,.28+i*.23]:[r*Math.cos(a),armor?.80+i%3*.33:.18+i%3*.39,r*Math.sin(a)];
+    const s=armor?.39:fly?.59:.52+i%4*.18;
+    draw(prism,p,[s,s*(fly?1.49:1),s],[.43+i*.13,a,.36*Math.sin(a)],c,h,.92,6);
+   }
+   blend(true);
+  }
+  if(has("Particles")){
+   const r=seed(12567+id.charCodeAt(0)),leaves=id==="Fuhaku"||id==="Wakaze",impact=id==="HitSparks"||id==="PerfectParry";
+   for(let i=0;i<(cat||impact?41:moon?28:24);i++){
+    const a=r()*tau,j=r(),s=.027+r()*.067,v=.48+r()*2.05,t=(clock*(heat?.61:.94)+r())%1,w=.27+v*t;
+    const p=[w*Math.cos(a)+(impact?.61:0),moon?.69+j*1.9:heat?.47+t*2.05+j*.38:j*1.38+t*.55+(impact?.61:0),w*Math.sin(a)];
+    draw(leaves&&i%3?prism:heat&&i%3?sphere:star,p,leaves?[s,s*2.4,s]:scale(s*(1-t*.48)),[a,t*4,a+i],c,mul(h,moon?.62:1),.85-.73*t,7);
+   }
+  }
+  if(clock-hitAt<.65){
+   const t=(clock-hitAt)/.65,r=seed(9181),c=[1.05,.42,.14],h=[4.9,2.78,1.27];
+   draw(ring,[.57,1.11,.48],scale(.19+t*1.67),[1.36,.23,0],c,h,(1-t)*.52,3);
+   for(let i=0;i<28;i++){
+    const a=r()*tau,b=r()-.5,v=.74+r()*2.7,s=.046+r()*.092;
+    draw(star,[.57+Math.cos(a)*v*t,1.11+3.2*b*t,.48+Math.sin(a)*v*t],scale(s*(1-t*.72)),[a,b,i],c,h,(1-t)*.87,7);
+   }
+  }
+  gl.depthMask(true);gl.disable(gl.BLEND);
+ }
+ function render(slot,x,w,h,tone){
+  const b=target(slot,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,b.fbo);gl.viewport(0,0,w,h);
+  gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clearColor(.012,.018,.038,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(scene);
+  const focus=[0,selected.id==="Tsukuyomi"?1.46:1.12,.19],d=zoom*(w/h<1.08?1.16:1);
+  const eye=add(focus,[d*Math.sin(yaw)*Math.cos(pitch),d*Math.sin(pitch),d*Math.cos(yaw)*Math.cos(pitch)]);
+  gl.uniform3fv(U.eye,eye);gl.uniformMatrix4fv(U.vp,false,view(eye,focus,w/h));gl.uniform1f(U.age,clock);
+  mirror=true;fighter();mirror=false;blend();
+  draw(floor,zero,one,zero,zero,mul(grade(selected.accent,tone),.81),1,0);
+  gl.disable(gl.BLEND);fighter();vfx(selected,tone);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(x,0,w,h);gl.disable(gl.DEPTH_TEST);gl.useProgram(post);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,b.tex);gl.uniform1i(B.scene,0);
+  gl.uniform2f(B.texel,1/w,1/h);gl.uniform1f(B.bloom,tone.bloom);gl.uniform1f(B.threshold,hdr?.71:.40);
+  gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);
+ }
+ let previous=performance.now();
+ function frame(now){
+  const box=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.25);
+  const w=Math.max(2,Math.round(box.width*dpr)),h=Math.max(1,Math.round(box.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  if(!paused)clock+=Math.min(.07,(now-previous)*.001)*Number($("speed").value);
+  previous=now;
+  if(mode===2){const half=w>>1;render(0,0,half,h,tones[0]);render(1,half,w-half,h,tones[1]);}
+  else render(0,0,w,h,tones[mode]);
+  canvas.dataset.ready="true";
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+try{start();}catch(error){$("fault").textContent=error.message;$("fault").hidden=false;console.error(error);}
+</script>
+</body></html>
