@@ -75,12 +75,17 @@ jobs:
         working-directory: vatGodot
         run: ./tools/export_release.sh "$EXPORT_TARGET" --install-templates
 
+      - name: Empacotar build Linux
+        if: ${{ env.EXPORT_TARGET != 'windows' }}
+        working-directory: vatGodot
+        run: tar -czf build/VinculosAlemDoTempo-linux-x86_64.tar.gz -C build/linux VinculosAlemDoTempo.x86_64
+
       - name: Publicar build Linux
         if: ${{ env.EXPORT_TARGET != 'windows' }}
         uses: actions/upload-artifact@v4
         with:
           name: VinculosAlemDoTempo-linux
-          path: vatGodot/build/linux/
+          path: vatGodot/build/VinculosAlemDoTempo-linux-x86_64.tar.gz
           if-no-files-found: error
 
       - name: Publicar build Windows
