@@ -161,6 +161,7 @@ namespace VAT.Editor
         {
             var slot = source != null ? source.name : "Default";
             var part = slot.Replace("VAT_Creature_", "").Replace("VAT_", "").Replace($"_{id}", "");
+            var hunyuan = part == "Hunyuan" || (!creature && part == "HunyuanFace");
             var map = part.ToLowerInvariant() switch
             {
                 "cloth" => "Cloth", "lining" => "Lining", "trousers" => "Trousers",
@@ -169,21 +170,27 @@ namespace VAT.Editor
                 _ => null
             };
             var directory = $"Art/Textures/Characters/Campaign/{id}";
-            var albedo = map != null ? Load<Texture2D>($"{directory}/{map}.png") : null;
+            var albedo = hunyuan ? Load<Texture2D>($"{directory}/{id}_albedo.png")
+                : map != null ? Load<Texture2D>($"{directory}/{map}.png") : null;
             var color = source != null && source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor")
                 : source != null && source.HasProperty("_Color") ? source.color : Color.gray;
             if (albedo == null && source != null)
             {
                 if (source.HasProperty("_BaseMap")) albedo = source.GetTexture("_BaseMap") as Texture2D;
-                else if (source.HasProperty("_MainTex")) albedo = source.GetTexture("_MainTex") as Texture2D;
+                if (albedo == null && source.HasProperty("_MainTex"))
+                    albedo = source.GetTexture("_MainTex") as Texture2D;
             }
-            var material = CreateMaterial(shader, $"Campaign {id} {SafeName(slot)}",
-                albedo != null ? Color.white : color, albedo);
-            var sdf = map == "Face" ? Load<Texture2D>($"{directory}/FaceSDF.png") : null;
+            color = albedo != null ? Color.white : color;
+            var material = CreateMaterial(shader, $"Campaign {id} {SafeName(slot)}", color, albedo);
+            material.SetTexture("_BaseMap", albedo);
+            material.SetColor("_BaseColor", color);
+            var sdf = hunyuan && part == "HunyuanFace" ? Load<Texture2D>($"{directory}/{id}_face_sdf.png")
+                : map == "Face" ? Load<Texture2D>($"{directory}/FaceSDF.png") : null;
             material.SetTexture("_FaceSDF", sdf);
             material.SetFloat("_UseFaceSDF", sdf != null ? 1 : 0);
             material.SetFloat("_AlphaCutout", !creature && albedo != null &&
-                (part.StartsWith("Eye", StringComparison.Ordinal) || part == "FaceBrow") ? 1 : 0);
+                (part.StartsWith("Eye", StringComparison.Ordinal) ||
+                 part is "FaceBrow" or "FaceEyelash" or "FaceEyeline") ? 1 : 0);
             material.SetFloat("_OutlineEnabled", 1);
             material.SetFloat("_OutlineWidth", creature ? .004f : .002f);
             EditorUtility.SetDirty(material);

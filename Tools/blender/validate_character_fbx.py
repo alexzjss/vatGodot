@@ -1,6 +1,7 @@
 """Reimport and check the modular FBX contract in Blender."""
 
 import argparse
+from math import isfinite
 from pathlib import Path
 import sys
 
@@ -8,6 +9,7 @@ import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_trio_hybrid import HEROES, MASTER_RIGS, MODELS, UNITY
+from validate_skeleton import Rig, meshes_finite, spec
 
 
 SOCKETS = {
@@ -88,8 +90,18 @@ def validate_campaign(path, expected):
     compare_rigs(expected, rig, tolerance=5e-5)
     assert meshes and sum(len(mesh.data.vertices) for mesh in meshes.values()) > 6500, path
     id = path.stem
-    assert {f"{id}_{part}" for part in ("Face", "TailoredBase", "LayeredGarments", "SculptedHair")} <= meshes.keys(), path
-    assert "VAT_face" in slots(meshes[f"{id}_Face"]), path
+    generated = meshes.get(f"{id}_Hunyuan")
+    if generated is None:
+        assert {f"{id}_{part}" for part in ("Face", "TailoredBase", "LayeredGarments", "SculptedHair")} <= meshes.keys(), path
+        assert "VAT_face" in slots(meshes[f"{id}_Face"]), path
+    else:
+        assert len(generated.data.vertices) > 6500 and generated.data.uv_layers.active is not None, path
+        assert all(isfinite(g.weight) and g.weight >= 0 for v in generated.data.vertices for g in v.groups), path
+        assert all(abs(1 - sum(g.weight for g in v.groups)) < 1e-4 for v in generated.data.vertices), path
+        armature = Rig(generated.find_armature())
+        for label, pose in spec.build_poses().items():
+            armature.apply(spec.DEFAULT_PRESET, pose)
+            assert meshes_finite()[0], (path, label)
     print(f"[OK] {path.name}: {len(STANDARD)} ossos Humanoid, {len(SOCKETS)} sockets, "
           f"{len(rig)} nós comparados ao mestre, {len(meshes)} malhas com pesos, 0 erros", flush=True)
 
