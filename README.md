@@ -53,6 +53,18 @@ blender -b --factory-startup --python-exit-code 1 --python Tools/blender/validat
 python3 Tools/blender/build_skeleton_preview.py previa/vat_skeleton_preview.html
 ```
 
+### Animações padrão
+
+14 clipes no lugar (sem root motion), 30 fps, em `Art/Animations/Humanoid/VAT_HumanoidMasterRig@<Clipe>.fbx`: idle (calmo, respiração, guarda), andar, correr, corrida ninja, arrancada, pulo, jab, cruzado, gancho, palma dupla, chute giratório e selos de mão. São originais, inspirados no estilo de Demon Slayer, Genshin Impact e Naruto Storm. A fonte é `Tools/blender/vat_animations.py`; `Editor/VatAnimationImporter.cs` configura nome e loop na importação. Ainda não estão ligados a um Animator Controller.
+
+```sh
+# Auditoria de todos os clipes em todos os presets
+python3 Tools/blender/vat_animations.py
+# FBXs e quadros de prévia; depois WebP animado e folhas de contato
+blender -b --factory-startup --python Tools/blender/bake_animations.py -- --renders previa/quadros
+python3 Tools/blender/assemble_previews.py previa/quadros previa/animacoes
+```
+
 ## Pipeline gratuito
 
 Execute os exemplos abaixo a partir da raiz. Para converter modelos ou migrar o elenco, mantenha o clone de `vatBattles` ao lado deste repositório ou ajuste os caminhos. Os arquivos em `AssetDownloads/` ficam fora da importação do Unity e do Git.

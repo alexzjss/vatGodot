@@ -6,14 +6,14 @@
 <title>VAT — Esqueleto Humanoid Mestre</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font: 13px/1.45 system-ui, sans-serif; background: #15171c; color: #e6e8ee; }
+  body { margin: 0; font: 13px/1.45 system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; background: #15171c; color: #e6e8ee; }
   header { padding: 10px 16px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #2c303a; }
   h1 { font-size: 15px; margin: 0; }
   h2 { font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; color: #8f98aa; }
-  main { display: grid; grid-template-columns: 250px 1fr 310px; height: calc(100vh - 54px); }
+  main { display: grid; grid-template-columns: 250px 1fr 310px; grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }
   aside { overflow: auto; padding: 0 12px 16px; border-right: 1px solid #2c303a; }
   aside:last-child { border: 0; border-left: 1px solid #2c303a; }
-  canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  canvas { width: 100%; height: 100%; min-height: 0; display: block; cursor: grab; touch-action: none; }
   button, select { background: #252a34; color: inherit; border: 1px solid #39404e; border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; }
   button.on { background: #3a63d8; border-color: #6a8cf0; }
   label { display: inline-flex; gap: 5px; align-items: center; }
@@ -29,7 +29,7 @@
   .ok { color: #6fdc8c; }
   table { border-collapse: collapse; width: 100%; }
   td { padding: 2px 4px; border-bottom: 1px solid #2c303a; vertical-align: top; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } canvas { height: 70vh; } }
+  @media (max-width: 900px) { body { height: auto; } main { grid-template-columns: 1fr; grid-template-rows: none; } canvas { height: 70vh; } }
 </style>
 </head>
 <body>
@@ -37,6 +37,9 @@
   <h1>Vínculos Além do Tempo — Esqueleto Humanoid Mestre</h1>
   <span id="presets"></span>
   <label>Pose <select id="pose"></select></label>
+  <label>Animação <select id="clip"></select></label>
+  <span><button id="play">Pausar</button> <input type="range" id="frame" min="0" max="0" value="0"> <span id="frameInfo" class="muted"></span></span>
+  <label>Velocidade <select id="speed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label>
   <span><button data-view="0">Frente</button> <button data-view="90">Perfil</button> <button data-view="40">3/4</button> <button id="hand">Mão direita</button></span>
   <label><input type="checkbox" id="body" checked> Manequim</label>
   <label><input type="checkbox" id="sockets" checked> Sockets</label>
@@ -65,7 +68,8 @@ const EQUIPMENT = {
   Socket_Belt_Right: "Bolsa, itens de cinto", Socket_VFX_Chest: "Armadura de peito e efeitos", Socket_VFX_Feet: "Efeitos no chão",
 };
 const state = { preset: "NPC_Standard", pose: "T-pose", edits: {}, selected: "LowerArm_R", socket: null,
-  yaw: 30, pitch: 6, zoom: 1, focus: null };
+  yaw: 30, pitch: 6, zoom: 1, focus: null,
+  clip: "", time: 0, playing: true };
 
 const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
 const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
@@ -84,7 +88,10 @@ function compose(bone, [pitch, yaw, roll]) {
 const gap = (a, b) => { const d = Math.abs(a-b) % 360; return Math.min(d, 360-d); };
 const clamp = (v, [lo, hi]) => v >= lo && v <= hi ? v : (gap(v, lo) <= gap(v, hi) ? lo : hi);
 
-const pose = () => DATA.poses[state.preset][state.pose];
+const clip = () => DATA.animations[state.clip];
+const frameCount = () => clip().frames[state.preset].length - (clip().loop ? 1 : 0);
+const frameIndex = () => Math.floor(state.time*DATA.fps) % frameCount();
+const pose = () => clip() ? clip().frames[state.preset][frameIndex()] : DATA.poses[state.preset][state.pose];
 const requested = name => state.edits[name] || pose().angles[name] || [0, 0, 0];
 
 function solve() {
@@ -129,7 +136,7 @@ let screen = {};
 
 function projector(width, height, focus) {
   const y = state.yaw*Math.PI/180, p = state.pitch*Math.PI/180;
-  const scale = height/2.35*state.zoom;
+  const scale = height/2.5*state.zoom;
   return point => {
     const [a, b, c] = sub(point, focus);
     const x = a*Math.cos(y)+c*Math.sin(y), z = -a*Math.sin(y)+c*Math.cos(y);
@@ -155,8 +162,9 @@ function draw() {
     items.push({ z: (p[2]+q[2])/2, run: () => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = cap;
       ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } });
   };
+  const travel = clip() ? (state.time*clip().speed*preset.height) % .25 : 0;
   for (let i = -5; i <= 5; i++) {
-    for (const [a, b] of [[[i*.25, 0, -1.25], [i*.25, 0, 1.25]], [[-1.25, 0, i*.25], [1.25, 0, i*.25]]]) {
+    for (const [a, b] of [[[i*.25, 0, -1.25], [i*.25, 0, 1.25]], [[-1.25, 0, i*.25-travel], [1.25, 0, i*.25-travel]]]) {
       const p = project(a), q = project(b);
       ctx.strokeStyle = "#252a33"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
     }
@@ -209,6 +217,11 @@ function draw() {
     if (s.name === state.socket) { ctx.fillStyle = "#fff"; ctx.fillText(s.name, origin[0]+8, origin[1]-8); }
   }
   updatePanel(rig);
+  if (clip()) {
+    const i = frameIndex();
+    $("frame").value = i;
+    $("frameInfo").textContent = `${i+1}/${frameCount()} · ${clip().inspiration}${i === clip().hit ? " · CONTATO" : ""}`;
+  } else $("frameInfo").textContent = "";
 }
 
 function updatePanel(rig) {
@@ -271,7 +284,34 @@ function selectPreset(name) {
 $("presets").innerHTML = Object.keys(DATA.presets).map(n => `<button>${n}</button>`).join(" ");
 document.querySelectorAll("#presets button").forEach(e => e.onclick = () => selectPreset(e.textContent));
 $("pose").innerHTML = Object.keys(DATA.poses.NPC_Standard).map(n => `<option>${n}</option>`).join("");
-$("pose").onchange = () => { state.pose = $("pose").value; state.edits = {}; selectBone(state.selected); };
+$("pose").onchange = () => { state.pose = $("pose").value; state.clip = $("clip").value = ""; state.edits = {}; selectBone(state.selected); };
+function selectClip(name) {
+  state.clip = $("clip").value = name;
+  state.time = 0; state.edits = {};
+  if (clip()) { $("katana").checked = false; $("frame").max = frameCount()-1; }
+  selectBone(state.selected);
+}
+function setPlaying(value) { state.playing = value; $("play").textContent = value ? "Pausar" : "Tocar"; }
+$("clip").innerHTML = `<option value="">— pose estática —</option>` +
+  Object.entries(DATA.animations).map(([n, c]) => `<option value="${n}">${c.label}</option>`).join("");
+$("clip").onchange = () => selectClip($("clip").value);
+$("play").onclick = () => setPlaying(!state.playing);
+$("frame").oninput = () => { setPlaying(false); state.time = (+$("frame").value+.5)/DATA.fps; draw(); };
+let last = null;
+function tick(now) {
+  if (clip() && state.playing && last !== null) {
+    state.time += Math.min(.1, (now-last)/1000)*$("speed").value;
+    const length = frameCount()/DATA.fps, rest = clip().loop ? 0 : .6;
+    // golpes param um instante no último quadro antes de repetir
+    if (!clip().loop && state.time >= length+rest) state.time = 0;
+    const time = state.time;
+    if (!clip().loop) state.time = Math.min(time, length-.5/DATA.fps);
+    draw();
+    state.time = time;
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
 const depth = b => b.parent ? 1+depth(byName[b.parent]) : 0;
 const ordered = [];
 (function walk(parent) { bones.filter(b => b.parent === parent).forEach(b => { ordered.push(b); walk(b.name); }); })(null);
@@ -307,6 +347,8 @@ canvas.onwheel = e => { e.preventDefault(); state.zoom = Math.max(.4, Math.min(8
 window.onresize = draw;
 selectPreset("NPC_Standard");
 selectBone(state.selected);
+selectClip("Idle");
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>

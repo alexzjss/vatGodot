@@ -216,7 +216,7 @@ def frame(name):
     base, _, side = name.partition("_")
     x, y, z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
     neg = lambda v: mul(v, -1)
-    if base in ("Spine", "Chest", "UpperChest", "Neck", "Head"):
+    if base in ("Hips", "Spine", "Chest", "UpperChest", "Neck", "Head"):
         result = (y, z, neg(x), z, neg(x))
     elif base in ("Shoulder", "UpperArm", "UpperArmTwist", "LowerArm", "LowerArmTwist"):
         result = (neg(x), z, y, z, neg(y))

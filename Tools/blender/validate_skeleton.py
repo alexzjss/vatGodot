@@ -13,10 +13,12 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vat_animations as animations
 import vat_skeleton_spec as spec
 from generate_master_skeleton import REPO, RIGGING, bl, bl_quat
 
 MODELS = REPO/"Assets/_Project/Art/Models"
+ANIMATIONS = REPO/"Assets/_Project/Art/Animations"
 UNRIGGED = ("Weapon_", "Accessory_")
 REQUIRED = ["Hips", "Spine", "Head"]+[f"{b}_{s}" for b in ("UpperArm", "LowerArm", "Hand", "UpperLeg",
                                                           "LowerLeg", "Foot") for s in "LR"]
@@ -388,6 +390,35 @@ def check_poses(rig, report, preset, master):
     rig.apply(preset, {"angles": {}})
 
 
+def check_animation(rig, report):
+    """Cada quadro gravado no FBX deve respeitar os limites, sem NaN e com os pés acima do chão."""
+    clip = animations.CLIP.get(report.path.stem.rpartition("@")[2])
+    report.check("clipe catalogado", clip is not None, report.path.name)
+    data = rig.obj.animation_data
+    action = data.action if data else None
+    report.check("animação presente", action is not None, report.path.name)
+    if not clip or not action:
+        return
+    start, end = (round(v) for v in action.frame_range)
+    expected = len(clip.build())
+    report.check("número de quadros", end-start+1 == expected, f"{end-start+1} != {expected}")
+    first = previous = None
+    for frame in range(start, end+1):
+        bpy.context.scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        rotation, local = rig.deltas({})
+        report.check("zero NaN (animação)", all(isfinite(v) for q in rotation.values() for v in q), f"q{frame-start}")
+        found = violations(local)
+        report.check("limites articulares por quadro", not found, f"q{frame-start}: {'; '.join(found[:3])}")
+        feet = min(rig.position(f"{bone}_{side}").z for side in "LR" for bone in ("Foot", "Toes"))
+        report.check("pés acima do chão", feet > 0, f"q{frame-start}: {feet*100:.1f} cm")
+        positions = [rig.position(name) for name in rig.bones]
+        first, previous = first or positions, positions
+    if clip.loop:
+        error = max((a-b).length for a, b in zip(first, previous))
+        report.check("emenda do loop (< 2 mm)", error < .002, f"{error*1000:.1f} mm")
+
+
 def missing_for_poses(rig, master):
     if not master:
         return [name for name in REQUIRED if name not in rig.bones]+[
@@ -405,14 +436,16 @@ def validate(path):
     armatures = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
     if not armatures:
         report.check("zero NaN na malha", meshes_finite()[0], path.name)
-        if path.stem.startswith(UNRIGGED) and not path.is_relative_to(RIGGING):
+        if path.stem.startswith(UNRIGGED) and not path.is_relative_to(RIGGING) \
+                and not path.is_relative_to(ANIMATIONS):
             report.warnings.append("sem armadura (arma/acessório): apenas NaN verificado")
         else:
             report.check("armadura presente", False, "FBX de personagem/rig sem armadura")
         return report
     report.check("uma única armadura", len(armatures) == 1, len(armatures))
 
-    master = path.is_relative_to(RIGGING)
+    animated = path.is_relative_to(ANIMATIONS)
+    master = animated or path.is_relative_to(RIGGING)
     stem = path.stem.removeprefix("VAT_Rig_")
     preset = stem if stem in spec.PRESETS else spec.DEFAULT_PRESET
     rig = Rig(armatures[0])
@@ -422,7 +455,9 @@ def validate(path):
     if master:
         check_unity_axes(path, report, preset)
     missing = missing_for_poses(rig, master)
-    if missing:
+    if animated and not missing:
+        check_animation(rig, report)
+    elif missing:
         report.check("poses avaliadas", False, f"faltam nós ou pais: {', '.join(missing[:6])}")
     else:
         check_poses(rig, report, preset, master)
@@ -434,7 +469,8 @@ def main():
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
-    files = [f.resolve() for f in args.files] or sorted(RIGGING.rglob("*.fbx"))+sorted(MODELS.glob("*.fbx"))
+    files = [f.resolve() for f in args.files] or sorted(RIGGING.rglob("*.fbx"))+sorted(ANIMATIONS.rglob("*.fbx"))+sorted(
+        MODELS.glob("*.fbx"))
     if not files:
         raise SystemExit("Nenhum FBX encontrado.")
     reports = [validate(path) for path in files]
