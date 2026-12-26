@@ -3,6 +3,7 @@ extends SceneTree
 const Data = preload("res://scripts/world/data.gd")
 const Foes = preload("res://scripts/world/foes.gd")
 const Field = preload("res://scripts/world/field.gd")
+const ChapterSpots = preload("res://scripts/world/chapterspots.gd")
 var failures := 0
 
 
@@ -94,10 +95,56 @@ func _run() -> void:
 		and world.task.state.kills == kills + group.kinds.size(), "vitória resolve o encontro e registra as baixas")
 	var retry_group: Dictionary = Foes.groups("land", Vector3.ZERO)[1]
 	await _check_return_without_victory(main, session, retry_group)
+	_check_campaign(main, session)
 	print("Fluxo do mundo aberto: %d falha(s)." % failures)
 	main.queue_free()
 	await process_frame
 	quit(failures)
+
+
+func _check_campaign(main: Node, session: Node) -> void:
+	var world: Node = main.active
+	var flow: Node = main.story.flow
+	flow.save_path = ""
+	flow.won.clear()
+	flow.won.append(&"pro-shinkai")
+	world._toggle_map()
+	var next: Dictionary = flow.catalog.next_pending(flow.won)
+	var marker: Dictionary = world.tactical_map._layers[&"world"].get(&"historia", {})
+	var target: Dictionary = ChapterSpots.CHAPTER_SPOTS[next.id]
+	_check(marker.get("x") == target.x and marker.get("z") == target.z,
+		"mapa mostra o ponto original do próximo capítulo")
+	world._close_map()
+	world.task.change_zone("domino")
+	var well := ChapterSpots.start("pro-shinkai", "domino", "door")
+	world._show_zone(well)
+	world._place(well + Vector3(0, 0, 4), 0.73)
+	var nearby: Array = world._choices(world.player.position, false)
+	_check(not nearby.any(func(option: Dictionary) -> bool: return option.key == "chapter"),
+		"prólogo não começa por proximidade distante")
+	world._place(well, 0.73)
+	world.nearby = world._choices(world.player.position, false)
+	var option: int = world.nearby.find_custom(func(choice: Dictionary) -> bool: return choice.key == "chapter")
+	if option < 0:
+		_check(false, "prólogo disponível junto ao poço de Domino")
+		return
+	_check(world.nearby[option].text.begins_with("Reviver ") and not is_instance_valid(main.story._modal),
+		"o prólogo concluído oferece Reviver sem abrir automaticamente")
+	world.option_index = option
+	var position: Vector3 = world.player.position
+	_check(world.interact(), "interação abre a escolha dos heróis")
+	main.story._picked.assign([&"shinkai"])
+	main.story._accept_party()
+	if main.story._modal != null:
+		main.story._modal.skip()
+	_check(session.route == &"combat" and session.encounter.get("chapter") == &"pro-shinkai",
+		"o poço abre a missão real da campanha")
+	_check(session.world_state.task.state.trail.zone == "domino", "início guarda o ponto da história")
+	session.finish_encounter(&"defeat")
+	flow.onwards()
+	world = main.active
+	_check(session.route == &"world" and world.task.zone == "domino" and world.player.position == position,
+		"voltar após a missão restaura a zona e o ponto exatos")
 
 
 func _check_return_without_victory(main: Node, session: Node, group: Dictionary) -> void:

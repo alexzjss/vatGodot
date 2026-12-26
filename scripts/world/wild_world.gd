@@ -7,9 +7,10 @@ const Task = preload("res://scripts/world/task.gd")
 const Dungeons = preload("res://scripts/world/dungeons.gd")
 const Rooms = preload("res://scripts/world/rooms.gd")
 const Land = preload("res://scripts/world/land.gd")
-const Globe = preload("res://scripts/world/globe.gd")
 const Great = preload("res://scripts/world/great.gd")
 const Structures = preload("res://scripts/world/structures.gd")
+const ChapterSpots = preload("res://scripts/world/chapterspots.gd")
+const StoryFlow = preload("res://scripts/story/flow.gd")
 const Props = preload("res://scripts/world/props.gd")
 const Progress = preload("res://scripts/world/progress.gd")
 const Travel = preload("res://scripts/world/travel.gd")
@@ -72,10 +73,10 @@ var camera_pitch := 0.38
 var _dirty := false
 var _shown_wire: Array = []
 var session: Node
+var story_flow: StoryFlow
 var resume_state := {}
 var encounter_result: StringName
 var tactical_map: Control
-var story_target := Vector3.INF
 
 
 func _ready() -> void:
@@ -86,6 +87,13 @@ func _ready() -> void:
 		hour = task.state.time
 		spawn = task.camp_start()
 		camera_yaw = task.travel.yaw
+		var trail: Dictionary = task.state.trail
+		if trail.has_all(["at", "yaw", "zone", "back"]):
+			task.change_zone(trail.zone)
+			task.back = Data.point(trail.back)
+			spawn = Data.point(trail.at)
+			camera_yaw = trail.yaw
+			task.state.trail = {}
 	else:
 		task = resume_state.task
 		life = resume_state.life
@@ -97,6 +105,7 @@ func _ready() -> void:
 		camera_yaw = resume_state.camera_yaw
 		camera_pitch = resume_state.camera_pitch
 		spawn = resume_state.position
+		task.state.trail = {}
 		_finish_encounter(encounter_result)
 	task.secrets.solved.connect(_solved)
 	task.secrets.cue.connect(_cue)
@@ -109,27 +118,26 @@ func _ready() -> void:
 		player.velocity = resume_state.velocity
 		resume_state = {}
 	_update_camera(1.0)
+	_refresh_sky(player.position)
 	_update_avatar(0.0, Vector3.ZERO)
 	$Interface/Margem/Texto/Mapa.pressed.connect(_toggle_map)
-	if session != null:
-		for id in session.world_destination.get("places", []):
-			var place := Globe.place_of(String(id))
-			if not place.is_empty():
-				story_target = Data.point(place)
-				break
 
 
 func _on_encounter_requested(descriptor: Dictionary) -> void:
 	exploration_audio_changed.emit(1, task.zone)
 	descriptor["world_position"] = player.position
 	if task.field.battle:
-		session.world_state = {
-			"task": task, "life": life, "persistent": persistent,
-			"position": player.position, "velocity": player.velocity,
-			"camera_yaw": camera_yaw, "camera_pitch": camera_pitch,
-			"clock": clock, "rain": rain, "tool": tool_index,
-		}
+		_remember_exploration()
 	encounter_requested.emit(descriptor)
+
+
+func _remember_exploration() -> void:
+	session.world_state = {
+		"task": task, "life": life, "persistent": persistent,
+		"position": player.position, "velocity": player.velocity,
+		"camera_yaw": camera_yaw, "camera_pitch": camera_pitch,
+		"clock": clock, "rain": rain, "tool": tool_index,
+	}
 
 
 func _exit_tree() -> void:
@@ -267,6 +275,8 @@ func _stream(at: Vector3) -> void:
 
 
 func _refresh_sky(p: Vector3) -> void:
+	if not is_instance_valid(terrain):
+		return
 	var sky := terrain.get_node_or_null("Ceu")
 	if sky == null:
 		return
@@ -354,13 +364,10 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 		if steps % 60 == 1:
 			_refresh_sky(p)
 	if steps % 6 == 1:
-		nearby = task.choices(p, night)
+		nearby = _choices(p, night)
 		task.encounter_step(p, night)
 		_refresh_markers(p, night)
 		_refresh_hud()
-		if session != null and task.zone == "land" and story_target.is_finite() and Vector2(p.x, p.z).distance_to(Vector2(story_target.x, story_target.z)) < 20.0:
-			story_target = Vector3.INF
-			session.arrive_story_destination(session.world_destination.chapter)
 	_update_doors()
 	shot_left = maxf(shot_left - dt, 0.0)
 	_update_camera(dt)
@@ -684,6 +691,41 @@ func _transition(next: Dictionary) -> bool:
 	return true
 
 
+func _choices(p: Vector3, night: bool) -> Array:
+	var result := task.choices(p, night)
+	if story_flow == null or task.field.battle or task.travel.swimming or task.travel.mounted:
+		return result
+	var next := story_flow.catalog.next_pending(story_flow.won)
+	var bunker := "ouroboros" if &"door" in story_flow.won and next.get("id") == "ouroboros" else "door"
+	for id: String in ChapterSpots.CHAPTER_SPOTS:
+		var at := ChapterSpots.start(id, task.zone, bunker)
+		if not at.is_finite() or Secrets.flat_distance(p, at) >= 3.0:
+			continue
+		var chapter := story_flow.catalog.chapter(StringName(id))
+		if not chapter.has("foe"):
+			continue
+		var verb := "Reviver" if StringName(id) in story_flow.won else "Começar"
+		result.append({"key": "chapter", "id": id, "at": at, "text": "%s %s: %s" % [verb, chapter.cod, chapter.nome]})
+	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Secrets.flat_distance(p, a.at) < Secrets.flat_distance(p, b.at))
+	return result
+
+
+func _start_chapter(id: String, at: Vector3) -> bool:
+	if story_flow == null or task.travel.swimming or task.travel.mounted or Secrets.flat_distance(player.position, at) >= 3.0:
+		return false
+	return not task.field.battle and story_flow.start_on_foot(StringName(id), _save_trail.bind(id))
+
+
+func _save_trail(id: String) -> void:
+	var p := player.position
+	task.state.trail = {"at": {"x": p.x, "z": p.z}, "yaw": camera_yaw, "zone": task.zone,
+		"back": {"x": task.back.x, "z": task.back.z}}
+	task.state.time = ChapterSpots.HOURS.get(id, hour)
+	_remember_exploration()
+	if persistent:
+		task.save_game.persist()
+
+
 func interact() -> bool:
 	if nearby.is_empty():
 		return false
@@ -691,6 +733,8 @@ func interact() -> bool:
 	var current: Dictionary = nearby[option_index % nearby.size()]
 	var result := true
 	match current.key:
+		"chapter":
+			return _start_chapter(current.id, current.at)
 		"enter":
 			result = _transition(task.enter(current.id, p))
 		"leave":
@@ -735,7 +779,7 @@ func interact() -> bool:
 				var id := "wire" if task.zone == "d_engine" else "iron"
 				_tell(Data.NOTES[id].text)
 	_dirty = _dirty or result
-	nearby = task.choices(player.position, Weather.dark(hour) > 0.5)
+	nearby = _choices(player.position, Weather.dark(hour) > 0.5)
 	option_index = 0
 	_refresh_hud()
 	return result
@@ -791,8 +835,14 @@ func _toggle_map() -> void:
 	tactical_map.set_player(player.position if in_land else null, task.travel.yaw)
 	tactical_map.set_fog(task.state.seen)
 	var marks := [{"id": "arvore", "x": 0, "z": -140, "name": "A Árvore de Luz", "kind": "main"}]
-	if story_target.is_finite():
-		marks.append({"id": "historia", "x": story_target.x, "z": story_target.z, "name": "Destino da história", "kind": "main"})
+	if story_flow != null:
+		var destination := story_flow.walking_destination()
+		var target := ChapterSpots.destination(String(destination.chapter))
+		if target.is_finite():
+			var mission := story_flow.catalog.chapter(destination.chapter)
+			var title: String = mission.get("nome", "Destino da história")
+			marks.append({"id": "historia", "x": target.x, "z": target.z, "name": title, "kind": "main"})
+			tactical_map.set_mission(title)
 	for id: String in task.state.camps:
 		var camp := Road.camp(id)
 		if not camp.is_empty():

@@ -40,6 +40,7 @@ func _route(route: StringName) -> void:
 		active = DuelScene.instantiate()
 	elif route == &"world":
 		active = WildScene.instantiate()
+		active.story_flow = story.flow
 		active.resume_state = Session.world_state
 		active.encounter_result = Session.last_result
 		Session.world_state = {}

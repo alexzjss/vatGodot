@@ -19,6 +19,7 @@ static func blank() -> Dictionary:
 	value.finds = {}
 	value.rests = 0
 	value.played = 0.0
+	value.trail = {}
 	return value
 
 

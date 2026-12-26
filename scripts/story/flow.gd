@@ -17,6 +17,7 @@ var _scene_done: Callable
 var _selecting: Dictionary
 var _skip_opening := false
 var _from_world := false
+var _save_trail: Callable
 var _rank := -1
 
 
@@ -88,8 +89,23 @@ func arrive(id: StringName) -> bool:
 	return start_chapter(id, false, true)
 
 
+func start_on_foot(id: StringName, save_trail: Callable) -> bool:
+	if session.route != &"world" or not catalog.chapter(id).has("foe") or not start_chapter(id, false, true):
+		return false
+	_save_trail = save_trail
+	return true
+
+
+func walking_destination() -> Dictionary:
+	var chosen := catalog.chapter(StringName(session.world_destination.get("chapter", "")))
+	if chosen.has("foe") and StringName(chosen.id) not in won:
+		return catalog.destination(chosen)
+	return catalog.destination(catalog.next_pending(won))
+
+
 func cancel_party() -> void:
 	_selecting = {}
+	_save_trail = Callable()
 
 
 func confirm_party(party: Array) -> bool:
@@ -105,7 +121,8 @@ func confirm_party(party: Array) -> bool:
 	_selecting = {}
 	var request := catalog.encounter(c, picked)
 	request["return_to_world"] = _from_world
-	var begin := _begin.bind(request)
+	var begin := _begin.bind(request, _save_trail)
+	_save_trail = Callable()
 	if _skip_opening:
 		begin.call()
 	else:
@@ -113,8 +130,10 @@ func confirm_party(party: Array) -> bool:
 	return true
 
 
-func _begin(request: Dictionary) -> void:
+func _begin(request: Dictionary, save_trail := Callable()) -> void:
 	_rank = -1
+	if save_trail.is_valid():
+		save_trail.call()
 	session.start_encounter(request, &"world" if request.get("return_to_world", false) else &"story")
 
 
