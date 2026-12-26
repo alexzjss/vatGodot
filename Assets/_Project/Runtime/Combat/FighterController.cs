@@ -34,6 +34,7 @@ namespace VAT.Runtime.Combat
         private float comboGrace;
         private bool comboCanContinue;
         private float silverUntil;
+        internal bool IsSilver => Time.time < silverUntil;
         private readonly float[] nextSkill = new float[6];
         private static readonly float[] SkillCooldowns = { 4, 3, 8, 10, 8, 18 };
         private static readonly float[] SkillDamage = { 22, 18, 32, 40, 28, 0 };
@@ -114,7 +115,7 @@ namespace VAT.Runtime.Combat
             if (readPlayerInput) PollInput();
 
             var state = Combat.State;
-            var direction = Combat.IsFree ? moveDirection * moveSpeed * (Time.time < silverUntil ? 1.34f : 1) : Vector3.zero;
+            var direction = Combat.IsFree ? moveDirection * moveSpeed * (IsSilver ? 1.34f : 1) : Vector3.zero;
             if (state == CombatState.Dash || state == CombatState.Dodge) direction = dashDirection * dashSpeed;
             if (body.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
             verticalSpeed += Physics.gravity.y * delta;
@@ -241,7 +242,7 @@ namespace VAT.Runtime.Combat
             ApplyDamage(damage, strikeRange);
         }
 
-        internal void ResolveMikhailImpact(string clip, Vector3 origin)
+        internal void ResolveMikhailImpact(string clip)
         {
             var skill = System.Array.IndexOf(MikhailMotion.SkillNames, clip);
             if (skill < 0)
@@ -253,6 +254,7 @@ namespace VAT.Runtime.Combat
             var damage = pendingDamage;
             pendingDamage = 0;
             if (skill == 5) silverUntil = Time.time + 15;
+            if (skill == 0) motion.EmitTakeoff(transform.forward);
             if (skill == 0 && opponent != null &&
                 (opponent.transform.position - transform.position).sqrMagnitude <= SkillRange[0] * SkillRange[0])
             {
@@ -265,21 +267,19 @@ namespace VAT.Runtime.Combat
                 {
                     PlaceAt(destination);
                     transform.rotation = Quaternion.LookRotation(-transform.forward);
-                    origin = transform.position + Vector3.up;
+                    motion.ResetBladeTrail();
                 }
                 else
                 {
                     var targetFront = Vector3.MoveTowards(target, start, opponent.body.radius);
                     if (!HasHoundPathTo(targetFront))
                     {
-                        motion.EmitWind(skill, origin, transform.forward, start);
                         return;
                     }
                     body.Move(Vector3.MoveTowards(target, start, offset) - start);
-                    origin += transform.position - start;
                 }
             }
-            motion.EmitWind(skill, origin, transform.forward, opponent == null ? transform.position : opponent.transform.position);
+            motion.EmitWind(skill, transform.forward, opponent == null ? transform.position : opponent.transform.position);
             ApplyDamage(damage, skill == 0 ? strikeRange : SkillRange[skill], skill == 0);
         }
 
@@ -324,7 +324,7 @@ namespace VAT.Runtime.Combat
                 (opponent.transform.position - transform.position).sqrMagnitude > range * range) return;
             if (motion != null && !behind &&
                 Vector3.Dot(transform.forward, opponent.transform.position - transform.position) < 0) return;
-            if (Time.time < silverUntil) damage *= 1.4f;
+            if (IsSilver) damage *= 1.4f;
             var result = opponent.ReceiveHit(damage, damage);
             if (result == HitResult.Hit || result == HitResult.Knockdown)
             {

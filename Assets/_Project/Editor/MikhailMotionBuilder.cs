@@ -55,9 +55,11 @@ namespace VAT.Editor
             weapon.rotation = bladeRotation * weapon.rotation;
             weapon.position = socket.position + bladeRotation * offset;
 
+            var bladeEnd = bounds.center;
+            bladeEnd[longest] += bounds.extents[longest] * (pointsUp ? 1 : -1);
             var tip = new GameObject("Blade Trail").transform;
             tip.SetParent(socket, false);
-            tip.position = socket.position + socket.up * .95f;
+            tip.position = weapon.TransformPoint(bladeEnd);
             var trail = tip.gameObject.AddComponent<TrailRenderer>();
             trail.emitting = false;
             trail.time = .16f;
@@ -140,7 +142,8 @@ namespace VAT.Editor
             }
             var motionPlayer = fighter.gameObject.AddComponent<MikhailMotion>();
             motionPlayer.Configure(player, socket, trail);
-            motionPlayer.SetLeftHand(leftHand);
+            motionPlayer.SetSkillBones(leftHand, transforms.First(t => t.name == "ftL"),
+                transforms.First(t => t.name == "ftR"));
             player.clip = player.GetClip("Idle");
             player.clip.SampleAnimation(fighter.gameObject, 0);
         }
