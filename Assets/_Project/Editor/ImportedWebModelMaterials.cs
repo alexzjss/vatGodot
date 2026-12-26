@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,7 +14,7 @@ namespace VAT.Editor
 
         private enum Surface { Cloth = 0, Skin = 1, Hair = 3, Metal = 4, Emissive = 7, Iris = 9, Leather = 17 }
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         private void OnPostprocessModel(GameObject model)
         {
@@ -21,6 +22,17 @@ namespace VAT.Editor
             context.DependsOnArtifact(new GUID(AssetDatabase.AssetPathToGUID(ShaderPath)));
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
             if (shader == null) return;
+
+            Texture faceAtlas = null;
+            if (Path.GetFileName(assetPath) == "model.fbx")
+            {
+                var atlasPath = assetPath.Substring(0, assetPath.LastIndexOf('/') + 1) + "face.png";
+                if (File.Exists(atlasPath))
+                {
+                    context.DependsOnArtifact(atlasPath);
+                    faceAtlas = AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath);
+                }
+            }
 
             bool omega = assetPath.StartsWith(Models + "omega/", StringComparison.Ordinal);
             var slots = new List<(Renderer Renderer, Material[] Materials, Look?[] Looks)>();
@@ -43,7 +55,7 @@ namespace VAT.Editor
                     var materialPath = AssetDatabase.GetAssetPath(material);
                     if (!string.IsNullOrEmpty(materialPath) && materialPath != assetPath) continue;
                     bool face = string.Equals(renderer.name, "face", StringComparison.OrdinalIgnoreCase);
-                    bool atlas = face && material.mainTexture != null;
+                    bool atlas = face && (faceAtlas != null || ReadBaseMap(material).Texture != null);
                     var look = new Look(Classify(renderer.name, material.name), painted && !atlas, face, atlas, hasSurfaceIds);
                     looks[i] = look;
                     if (!usage.TryGetValue(material, out var presets))
@@ -62,11 +74,11 @@ namespace VAT.Editor
                 {
                     if (pair.Value.Count == 1)
                     {
-                        Configure(source, shader, look, omega);
+                        Configure(source, shader, look, omega, faceAtlas);
                         continue;
                     }
                     var variant = new Material(source) { name = source.name + " (VAT " + look.Kind + ")" };
-                    Configure(variant, shader, look, omega);
+                    Configure(variant, shader, look, omega, faceAtlas);
                     context.AddObjectToAsset("VAT Material " + variantIndex++, variant);
                     variants.Add((source, look), variant);
                 }
@@ -115,12 +127,19 @@ namespace VAT.Editor
             public override int GetHashCode() => HashCode.Combine(Kind, Painted, Face, Atlas, SurfaceIds);
         }
 
-        private static void Configure(Material material, Shader shader, Look look, bool omega)
+        private static (Texture Texture, Vector2 Scale, Vector2 Offset) ReadBaseMap(Material material)
         {
-            var atlas = material.mainTexture;
+            foreach (var property in new[] { "_BaseMap", "_MainTex" })
+                if (material.HasProperty(property) && material.GetTexture(property) is Texture texture)
+                    return (texture, material.GetTextureScale(property), material.GetTextureOffset(property));
+            return (material.mainTexture, material.mainTextureScale, material.mainTextureOffset);
+        }
+
+        private static void Configure(Material material, Shader shader, Look look, bool omega, Texture faceAtlas)
+        {
+            var (atlas, scale, offset) = ReadBaseMap(material);
+            if (look.Face && faceAtlas != null) atlas = faceAtlas;
             var color = material.color;
-            var scale = material.mainTextureScale;
-            var offset = material.mainTextureOffset;
             var renderType = material.GetTag("RenderType", false);
             bool cutout = look.Atlas || renderType == "TransparentCutout" || renderType == "Transparent" ||
                 material.IsKeywordEnabled("_ALPHATEST_ON") ||
@@ -128,9 +147,9 @@ namespace VAT.Editor
                 (material.HasProperty("_Surface") && material.GetFloat("_Surface") > .5f);
             float cutoff = material.HasProperty("_Cutoff") ? material.GetFloat("_Cutoff") : .5f;
             material.shader = shader;
-            material.mainTexture = atlas;
-            material.mainTextureScale = scale;
-            material.mainTextureOffset = offset;
+            material.SetTexture("_BaseMap", atlas);
+            material.SetTextureScale("_BaseMap", scale);
+            material.SetTextureOffset("_BaseMap", offset);
             material.color = look.Atlas || (look.Painted && atlas == null) ? Color.white : color;
             material.SetFloat("_UseVertexColor", look.Painted ? 1 : 0);
             material.SetFloat("_AlphaClip", cutout ? 1 : 0);

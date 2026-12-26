@@ -16,7 +16,12 @@ namespace VAT.Editor
         private static readonly string[] TrainingHeroes = { "Mikhail", "Shinkai", "Thomas" };
 
         [MenuItem("VAT/Abrir Arena de Testes (Sandbox)")]
-        private static void OpenTrainingSandbox()
+        private static void OpenTrainingSandbox() => BuildTrainingSandbox(false);
+
+        [MenuItem("VAT/Regenerar Arena de Testes (Sandbox)")]
+        private static void RebuildTrainingSandbox() => BuildTrainingSandbox(true);
+
+        private static void BuildTrainingSandbox(bool rebuild)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
@@ -24,11 +29,15 @@ namespace VAT.Editor
                 return;
             }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TrainingScene) != null)
+            bool exists = AssetDatabase.LoadAssetAtPath<SceneAsset>(TrainingScene) != null;
+            if (exists && !rebuild)
             {
                 EditorSceneManager.OpenScene(TrainingScene);
                 return;
             }
+            if (exists && !EditorUtility.DisplayDialog("Regenerar arena de testes?",
+                "Isso substitui a cena gerada e quaisquer alterações manuais nela.", "Regenerar", "Cancelar"))
+                return;
 
             var shader = Shader.Find(ShaderName);
             var lit = Shader.Find(LitShaderName);

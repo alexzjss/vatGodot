@@ -25,7 +25,9 @@ Para ligar um Animator no mesmo objeto do `FighterController`, configure `Combat
 
 ### Arena de testes
 
-Abra **VAT → Abrir Arena de Testes (Sandbox)** e pressione **Play**. Na primeira vez, o menu gera e salva `Assets/_Project/Scenes/VAT_TrainingSandbox.unity`. O painel abre direto, sem passar pelo prólogo; **F1** ou **Tab** abre e fecha. Escolha um herói do trio para testar clipes sem dano e use Mikhail para testar as seis habilidades contra o dummy. Os demais FBXs podem ser buscados pelo nome e selecionados para inspeção e controles básicos, sem aplicar automaticamente as animações do trio a esqueletos que não foram validados. Feche o painel para mover com **WASD** ou usar as teclas **1–6**. Para checar o modelo de perto, use **Orbitar** (botão direito e roda) ou **Livre** (botão direito, WASD e Q/E).
+Abra **VAT → Abrir Arena de Testes (Sandbox)** e pressione **Play**. Na primeira vez, o menu gera e salva `Assets/_Project/Scenes/VAT_TrainingSandbox.unity`. Se você já gerou a cena em uma versão anterior, use **VAT → Regenerar Arena de Testes (Sandbox)** para atualizar os personagens e clipes. Ao dar Play, você já começa jogando, com o painel fechado: **WASD** move, **Espaço** pula, **Shift** dá dash, **J/clique esquerdo** ataca leve, **K/clique direito** ataca pesado, **Q/E** defende e **1–6** ativam as habilidades de Mikhail. Segure o **botão do meio** e arraste para orbitar; use a roda para aproximar.
+
+**F1** ou **Tab** abre e fecha o painel. Escolha um herói do trio para testar clipes sem dano; os demais FBXs podem ser selecionados por nome para inspeção e controles básicos, sem aplicar as animações do trio a esqueletos não validados. Para examinar o modelo sem mover o lutador, escolha a câmera **Livre** e use **WASD**, **Q/E** e o botão do meio. Fechar o painel volta à órbita quando a câmera livre está ativa.
 
 Na cena do prólogo gerada pelo bootstrap, **F1** abre uma versão do painel durante o combate, sem os controles exclusivos do dummy.
 

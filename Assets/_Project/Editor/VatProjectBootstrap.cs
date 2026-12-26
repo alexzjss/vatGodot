@@ -201,10 +201,10 @@ namespace VAT.Editor
             var body = skin.GetComponentsInChildren<Renderer>(true).FirstOrDefault(renderer => renderer.name == "body");
             if (body != null)
                 skin.transform.position += visual.up * (visual.position.y - body.bounds.min.y);
-            MikhailMotionBuilder.SetReadyPose(visual, bones);
             var weapon = bones.FirstOrDefault(bone => bone.name == "weapon");
             if (right != null && weapon != null && weapon.TryGetComponent<MeshFilter>(out var blade) && blade.sharedMesh != null)
                 MikhailMotionBuilder.MountWeapon(visual, right, weapon, out _);
+            MikhailMotionBuilder.SetReadyPose(visual, bones);
             MikhailMotionBuilder.MountSheath(visual, bones);
         }
 

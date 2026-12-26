@@ -112,14 +112,11 @@ namespace VAT.Editor
 
         private static (Transform Socket, TrailRenderer Trail) AttachWeapon(Transform root, Transform[] transforms, Transform hand)
         {
-            var socket = new GameObject("Weapon_R").transform;
-            socket.SetParent(hand, false);
-            socket.SetPositionAndRotation(hand.position, root.rotation * Quaternion.Euler(85, 0, 0));
             var weapon = transforms.FirstOrDefault(t => t.name.StartsWith("weapon", StringComparison.OrdinalIgnoreCase)
                 && t.GetComponent<MeshFilter>()?.sharedMesh != null);
-            if (weapon == null) return (socket, null);
+            if (weapon == null) return (CreateWeaponSocket(root, hand), null);
 
-            var bladeTip = MountPiece(weapon, socket, root.up, .80f);
+            var socket = MountWeapon(root, hand, weapon, out var bladeTip);
             var tip = new GameObject("Blade Trail").transform;
             tip.SetParent(socket, false);
             tip.position = bladeTip;
@@ -156,10 +153,49 @@ namespace VAT.Editor
 
         internal static Transform MountWeapon(Transform root, Transform hand, Transform weapon, out Vector3 tip)
         {
+            var socket = CreateWeaponSocket(root, hand);
+            tip = MountPiece(weapon, socket, root.up, .80f);
+            return socket;
+        }
+
+        private static Transform CreateWeaponSocket(Transform root, Transform hand)
+        {
             var socket = new GameObject("Weapon_R").transform;
             socket.SetParent(hand, false);
             socket.SetPositionAndRotation(hand.position, root.rotation * Quaternion.Euler(85, 0, 0));
-            tip = MountPiece(weapon, socket, root.up, .80f);
+            var bones = hand.GetComponentsInChildren<Transform>(true);
+            Transform Finger(int digit, int joint) =>
+                Array.Find(bones, bone => bone.name == $"f{digit}{joint}R");
+            var index = Finger(1, 0);
+            var middle = Finger(2, 0);
+            var middleTip = Finger(2, 1);
+            var ring = Finger(3, 0);
+            var little = Finger(4, 0);
+            if (index == null || middle == null || middleTip == null || ring == null || little == null)
+                return socket;
+
+            var knuckles = (middle.position + ring.position) * .5f;
+            var along = Vector3.ProjectOnPlane(knuckles - hand.position, root.up).normalized;
+            var across = Vector3.ProjectOnPlane(index.position - little.position, along).normalized;
+            if (along.sqrMagnitude < .001f || across.sqrMagnitude < .001f) return socket;
+
+            var palmNormal = Vector3.Cross(along, across);
+            if (Vector3.Dot(palmNormal, root.up) < 0) palmNormal = -palmNormal;
+            float segment = Vector3.Distance(middle.position, middleTip.position);
+            var blade = (across + .18f * along).normalized;
+            socket.SetPositionAndRotation(knuckles + segment * (.55f * along - .85f * palmNormal),
+                Quaternion.LookRotation(palmNormal, blade));
+            var curlAxis = Vector3.Cross(along, -palmNormal);
+            for (int digit = 0; digit < 5; digit++)
+            for (int joint = 0; joint < 3; joint++)
+            {
+                var finger = Finger(digit, joint);
+                if (finger == null) continue;
+                var axis = digit == 0 ? along : curlAxis;
+                float curl = digit == 0 ? (joint == 0 ? -28 : -30) : (joint == 0 ? 56 : joint == 1 ? 74 : 48);
+                finger.localRotation = Quaternion.AngleAxis(curl, finger.parent.InverseTransformDirection(axis)) *
+                    finger.localRotation;
+            }
             return socket;
         }
 

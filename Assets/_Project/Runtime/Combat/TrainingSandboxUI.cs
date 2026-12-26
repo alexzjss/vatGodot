@@ -50,8 +50,9 @@ namespace VAT.Runtime.Combat
         private string filter = "";
         private string status;
         private Rect panel;
+        private bool editingFilter;
         private CameraMode cameraMode;
-        private float yaw = 150, pitch = 15, orbitDistance = 4;
+        private float yaw, pitch = 18, orbitDistance = 4;
         private GUIStyle wrapped;
 
         internal bool IsOpen => open && (prologue == null || prologue.TrainingFighter != null);
@@ -76,7 +77,7 @@ namespace VAT.Runtime.Combat
         private void Start()
         {
             if (prologue != null) return;
-            open = true;
+            cameraMode = CameraMode.Orbit;
             AimCamera();
         }
 
@@ -96,8 +97,8 @@ namespace VAT.Runtime.Combat
             {
                 if (Active != null)
                 {
-                    bool controls = !open && cameraMode != CameraMode.Free;
-                    Active.Configure(dummy, cameraRig.transform, controls);
+                    bool controls = cameraMode != CameraMode.Free && !editingFilter;
+                    Active.ConfigureTrainingInput(dummy, cameraRig.transform, controls, !PointerOverPanel(Mouse.current));
                     if (!controls) Active.SetMove(Vector2.zero);
                     if (controls && keyboard != null && Active.HasMikhailSkills)
                         for (int i = 0; i < MikhailMotion.SkillNames.Length; i++)
@@ -117,11 +118,10 @@ namespace VAT.Runtime.Combat
 
             var view = cameraRig.transform;
             var mouse = Mouse.current;
-            var pointer = mouse == null ? Vector2.zero : mouse.position.ReadValue();
-            bool overPanel = IsOpen && mouse != null && panel.Contains(new Vector2(pointer.x, Screen.height - pointer.y));
+            bool overPanel = PointerOverPanel(mouse);
             if (mouse != null && !overPanel)
             {
-                if (mouse.rightButton.isPressed)
+                if (mouse.middleButton.isPressed)
                 {
                     var delta = mouse.delta.ReadValue();
                     yaw += delta.x * .18f;
@@ -147,6 +147,13 @@ namespace VAT.Runtime.Combat
             }
         }
 
+        private bool PointerOverPanel(Mouse mouse)
+        {
+            if (!IsOpen || mouse == null) return false;
+            var pointer = mouse.position.ReadValue();
+            return panel.Contains(new Vector2(pointer.x, Screen.height - pointer.y));
+        }
+
         private static float Axis(KeyControl positive, KeyControl negative) =>
             (positive.isPressed ? 1 : 0) - (negative.isPressed ? 1 : 0);
 
@@ -157,14 +164,19 @@ namespace VAT.Runtime.Combat
             open = value;
             if (open)
             {
-                Active?.SetMove(Vector2.zero);
-                Active?.Combat.ReleaseGuard();
-                dummy.SetMove(Vector2.zero);
+                if (prologue != null)
+                {
+                    Active?.SetMove(Vector2.zero);
+                    Active?.Combat.ReleaseGuard();
+                    dummy.SetMove(Vector2.zero);
+                }
             }
             else
             {
+                editingFilter = false;
                 Motion?.StopPreview();
                 if (prologue != null) SetCamera(CameraMode.Locked);
+                else if (cameraMode == CameraMode.Free) SetCamera(CameraMode.Orbit);
             }
         }
 
@@ -271,7 +283,8 @@ namespace VAT.Runtime.Combat
             if (Active == null && modelPreview == null) return;
             if (!IsOpen)
             {
-                GUI.Label(new Rect(16, Screen.height - 29, 320, 25), "F1 · abrir painel de testes");
+                GUI.Label(new Rect(16, Screen.height - 29, 320, 25), prologue == null
+                    ? "F1 / Tab · abrir painel de testes" : "F1 · abrir painel de testes");
                 return;
             }
 
@@ -301,9 +314,12 @@ namespace VAT.Runtime.Combat
             GUILayout.EndHorizontal();
             if (prologue != null) return;
             showCatalog = GUILayout.Toggle(showCatalog, $"  Inspecionar outros modelos ({imported.Length})");
+            editingFilter = false;
             if (!showCatalog) return;
             GUILayout.Label("Filtrar por nome");
+            GUI.SetNextControlName("TrainingModelFilter");
             filter = GUILayout.TextField(filter);
+            editingFilter = GUI.GetNameOfFocusedControl() == "TrainingModelFilter";
             string query = filter.Trim();
             int matches = 0;
             foreach (var item in imported)
@@ -372,8 +388,8 @@ namespace VAT.Runtime.Combat
             CameraButton(CameraMode.Free, "Livre");
             GUILayout.EndHorizontal();
             if (cameraMode != CameraMode.Locked)
-                GUILayout.Label(cameraMode == CameraMode.Orbit ? "Botão direito: orbitar • Roda: zoom" :
-                    "Botão direito: olhar • WASD: mover • Q/E: descer/subir", wrapped);
+                GUILayout.Label(cameraMode == CameraMode.Orbit ? "Botão do meio: orbitar • Roda: zoom" :
+                    "Botão do meio: olhar • WASD: mover • Q/E: descer/subir", wrapped);
         }
 
         private void CameraButton(CameraMode mode, string label)

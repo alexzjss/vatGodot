@@ -234,6 +234,12 @@ Shader "VAT/AnimeCelLit"
                 half3 tones = lerp(lerp(warm, shade, _UseMidTone), 1.0h, lit);
                 tones = lerp(tones, lerp(warm, 1.0h, max(faceLit, eye * 0.8h)), _FaceMode);
                 half3 ambient = max(SampleSH(geometricNormal), 0.0h) * _AmbientStrength;
+                bool fabric = surface == 0.0h || surface == 5.0h || surface == 6.0h
+                    || (surface >= 10.0h && surface < 14.0h) || (surface >= 16.0h && surface <= 20.0h);
+                half darkFabric = fabric ? (1.0h - _FaceMode)
+                    * (1.0h - smoothstep(0.015h, 0.10h, dot(albedo, half3(0.30h, 0.55h, 0.15h)))) : 0.0h;
+                albedo += half3(0.011h, 0.012h, 0.018h) * darkFabric;
+                ambient = max(ambient, 0.12h * darkFabric);
                 half3 color = albedo * (tones * key.color * key.distanceAttenuation + ambient);
 
                 half3 halfDir = SafeNormalize(key.direction + view);
