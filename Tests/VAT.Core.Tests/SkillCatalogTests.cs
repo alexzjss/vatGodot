@@ -246,6 +246,28 @@ namespace VAT.Core.Tests
             }
         }
 
+        [Fact]
+        public void InvulnerabilityIncludesBothEndsOfThePlaybackWindow()
+        {
+            var spec = SkillCatalog.GetById("absorver_carga");
+            var cue = Assert.Single(spec.Events, e => e.Kind == TimelineEventKind.Invulnerability);
+            var end = cue.TimeSeconds + cue.DurationSeconds;
+            Assert.False(spec.IsInvulnerableAt(cue.TimeSeconds - .001f));
+            Assert.True(spec.IsInvulnerableAt(cue.TimeSeconds));
+            Assert.True(spec.IsInvulnerableAt(cue.TimeSeconds + cue.DurationSeconds / 2));
+            Assert.True(spec.IsInvulnerableAt(end));
+            Assert.False(spec.IsInvulnerableAt(end + .001f));
+            Assert.False(spec.IsInvulnerableAt(float.NaN));
+        }
+
+        [Fact]
+        public void SkillsWithoutAnInvulnerabilityCueDoNotGrantProtection()
+        {
+            var spec = SkillCatalog.GetById("lamina_de_indra");
+            Assert.DoesNotContain(spec.Events, cue => cue.Kind == TimelineEventKind.Invulnerability);
+            foreach (var cue in spec.Events) Assert.False(spec.IsInvulnerableAt(cue.TimeSeconds));
+        }
+
         private static HumanoidPose Pose(float spinePitch) =>
             new HumanoidPose(0, 0, 0, spinePitch, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }

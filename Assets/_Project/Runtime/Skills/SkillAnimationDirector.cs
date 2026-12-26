@@ -73,6 +73,8 @@ namespace VAT.Runtime.Skills
 
         public SkillAnimationSpec Current { get; private set; }
         public float ElapsedSeconds { get; private set; }
+        public bool IsPlaying => Current != null;
+        public bool IsInvulnerable => IsPlaying && Current.IsInvulnerableAt(ElapsedSeconds);
         public SkillPhase CurrentPhase => Current?.PhaseAt(ElapsedSeconds);
         public event Action<SkillAnimationSpec, SkillTimelineEvent> EventTriggered;
         public event Action<SkillPhase> PhaseChanged;

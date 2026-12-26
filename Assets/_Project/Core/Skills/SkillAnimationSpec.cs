@@ -222,6 +222,14 @@ namespace VAT.Core.Skills
         public float TotalDurationSeconds => Phases[Phases.Count - 1].EndSeconds;
         public bool IsSpecial => Camera.Style == CameraCutStyle.DramaticCloseUp;
 
+        public bool IsInvulnerableAt(float timeSeconds)
+        {
+            foreach (var cue in Events)
+                if (cue.Kind == TimelineEventKind.Invulnerability && timeSeconds >= cue.TimeSeconds &&
+                    timeSeconds <= cue.TimeSeconds + cue.DurationSeconds) return true;
+            return false;
+        }
+
         public SkillPhase PhaseAt(float timeSeconds)
         {
             foreach (var phase in Phases)

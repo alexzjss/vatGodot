@@ -27,7 +27,6 @@ namespace VAT.Runtime.Combat
         private CharacterController body;
         private SkillAnimationDirector skillDirector;
         private float catalogDamagePerCue;
-        private float skillInvulnerabilityRemaining;
         private Vector3 moveDirection;
         private Vector3 dashDirection;
         private float verticalSpeed;
@@ -63,7 +62,6 @@ namespace VAT.Runtime.Combat
 
         private void OnDisable()
         {
-            skillInvulnerabilityRemaining = 0;
             if (skillDirector == null) return;
             skillDirector.Interrupt();
             skillDirector.EventTriggered -= OnSkillCue;
@@ -84,7 +82,6 @@ namespace VAT.Runtime.Combat
             tickCombat = false;
             moveDirection = dashDirection = Vector3.zero;
             verticalSpeed = recovery = pendingDamage = 0;
-            skillInvulnerabilityRemaining = 0;
         }
 
         public void PlaceAt(Vector3 position)
@@ -100,7 +97,6 @@ namespace VAT.Runtime.Combat
         private void Update()
         {
             var delta = Time.deltaTime;
-            skillInvulnerabilityRemaining = Mathf.Max(0, skillInvulnerabilityRemaining - delta);
             if (tickCombat) Combat.Tick(delta);
             if (recovery > 0)
             {
@@ -205,13 +201,10 @@ namespace VAT.Runtime.Combat
         private void OnSkillCue(SkillAnimationSpec _, SkillTimelineEvent cue)
         {
             if (cue.Kind == TimelineEventKind.DamageBox) ApplyStrike(catalogDamagePerCue);
-            else if (cue.Kind == TimelineEventKind.Invulnerability)
-                skillInvulnerabilityRemaining = Mathf.Max(skillInvulnerabilityRemaining, cue.DurationSeconds);
         }
 
         private void OnSkillEnded(SkillAnimationSpec _, bool cancelled)
         {
-            skillInvulnerabilityRemaining = 0;
             catalogDamagePerCue = 0;
             if (Combat.State == CombatState.Skill || Combat.State == CombatState.Ultimate) EndRecovery();
         }
@@ -226,7 +219,7 @@ namespace VAT.Runtime.Combat
 
         public HitResult ReceiveHit(float damage, float guardDamage)
         {
-            if (skillInvulnerabilityRemaining > 0) return HitResult.Ignored;
+            if (skillDirector != null && skillDirector.IsInvulnerable) return HitResult.Ignored;
             var result = Combat.ReceiveHit(damage, guardDamage);
             if (result == HitResult.Hit || result == HitResult.PerfectParry || result == HitResult.Knockdown)
             {
