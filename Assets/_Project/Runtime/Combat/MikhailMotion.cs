@@ -33,7 +33,7 @@ namespace VAT.Runtime.Combat
         private float settleUntil;
         private FighterController fighter;
         private readonly Dictionary<string, float> durations = new();
-        public bool HasSkills => hasSkills;
+        public bool HasSkills => hasSkills || (player != null && player.GetClip(SkillNames[0]) != null);
         public bool IsLanding => !acting && current == "Land" && Time.time < settleUntil;
 
         public void Configure(Animation animationPlayer, Animator controller, Transform modelPivot,
@@ -189,11 +189,12 @@ namespace VAT.Runtime.Combat
         private void LateUpdate()
         {
             if (trail == null) return;
-            if (rightForearm != null && (!hasSkills || Array.IndexOf(SkillNames, current) < 0))
+            bool skillsAvailable = HasSkills;
+            if (rightForearm != null && (!skillsAvailable || Array.IndexOf(SkillNames, current) < 0))
                 KeepBladeAhead(weaponSocket, rightForearm);
             previousTip = trail.transform.position;
             hasPreviousTip = true;
-            if (hasSkills && trail.sharedMaterial != null) UpdateSilver();
+            if (skillsAvailable && trail.sharedMaterial != null) UpdateSilver();
         }
 
         public static void KeepBladeAhead(Transform socket, Transform forearm)
