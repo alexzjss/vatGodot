@@ -1,6 +1,8 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.Combat;
+using VAT.Runtime.Characters;
 using VAT.Runtime.Data;
 
 namespace VAT.Runtime.Combat
@@ -11,6 +13,7 @@ namespace VAT.Runtime.Combat
     {
         [SerializeField] private FighterDataSO data;
         [SerializeField] private Animator animator;
+        [SerializeField] private VatCharacterAnimator character;
         [SerializeField] private bool readPlayerInput;
         [SerializeField] private FighterController opponent;
         [SerializeField] private Transform cameraReference;
@@ -28,6 +31,7 @@ namespace VAT.Runtime.Combat
         private float verticalSpeed;
         private float recovery;
         private float pendingDamage;
+        private float hitDelay;
         private bool tickCombat = true;
 
         private static readonly int StateParameter = Animator.StringToHash("CombatState");
@@ -38,6 +42,10 @@ namespace VAT.Runtime.Combat
         public CombatStateMachine Combat { get; private set; }
         public ComboSystem Combo { get; private set; }
         public bool IsInUltimate => Combat?.State == CombatState.Ultimate;
+        public bool HasClips => character != null && character.HasController;
+
+        /// <summary>Resultado de cada golpe no instante do impacto.</summary>
+        public event Action<HitResult> Struck;
 
         private void Awake()
         {
@@ -55,13 +63,16 @@ namespace VAT.Runtime.Combat
             readPlayerInput = playerControlled;
         }
 
+        /// <summary>Anima com os clipes do esqueleto mestre; o impacto segue o quadro de contato do clipe.</summary>
+        public void BindAnimator(VatCharacterAnimator driver) => character = driver;
+
         public void BindCombat(CombatStateMachine combat, ComboSystem combo)
         {
             Combat = combat;
             Combo = combo;
             tickCombat = false;
             moveDirection = dashDirection = Vector3.zero;
-            verticalSpeed = recovery = pendingDamage = 0;
+            verticalSpeed = recovery = pendingDamage = hitDelay = 0;
         }
 
         public void PlaceAt(Vector3 position)
@@ -78,6 +89,11 @@ namespace VAT.Runtime.Combat
         {
             var delta = Time.deltaTime;
             if (tickCombat) Combat.Tick(delta);
+            if (hitDelay > 0)
+            {
+                hitDelay -= delta;
+                if (hitDelay <= 0) Strike();
+            }
             if (recovery > 0)
             {
                 recovery -= delta;
@@ -105,7 +121,11 @@ namespace VAT.Runtime.Combat
                 animator.SetInteger(StateParameter, (int)Combat.State);
                 animator.SetBool(GroundedParameter, body.isGrounded);
             }
+            if (HasClips) Animate();
         }
+
+        // Sair de cena cancela o golpe que ainda não chegou ao contato.
+        private void OnDisable() => pendingDamage = hitDelay = 0;
 
         public void SetMove(Vector2 input)
         {
@@ -124,6 +144,9 @@ namespace VAT.Runtime.Combat
             if (!Combat.CanStartAction(state)) return false;
             var strike = Combo.Attack(input, airborne);
             if (strike == ComboStrike.None) return false;
+            // Encadear antes do contato não descarta o golpe anterior.
+            if (hitDelay > 0) Strike();
+            if (!Combat.CanStartAction(state)) return false;
 
             if (strike == ComboStrike.Launcher) verticalSpeed = 5.5f;
             if (strike == ComboStrike.AirSlam) verticalSpeed = -8;
@@ -146,6 +169,7 @@ namespace VAT.Runtime.Combat
         {
             if (skill == null || !Combat.CanStartAction(CombatState.Skill) || !Combo.TrySpendEnergy(skill.EnergyCost))
                 return false;
+            if (hitDelay > 0) Strike();
             Combat.TryStartAction(CombatState.Skill);
             BeginRecovery(skill.RecoverySeconds, damage: skill.Damage);
             return true;
@@ -154,6 +178,7 @@ namespace VAT.Runtime.Combat
         public bool TryUltimate()
         {
             if (!Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
+            if (hitDelay > 0) Strike();
             Combat.TryStartAction(CombatState.Ultimate);
             BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2);
             return true;
@@ -180,7 +205,7 @@ namespace VAT.Runtime.Combat
         public void Strike()
         {
             var damage = pendingDamage;
-            pendingDamage = 0;
+            pendingDamage = hitDelay = 0;
             if (damage <= 0 || opponent == null || opponent.Combat == null ||
                 (opponent.transform.position - transform.position).sqrMagnitude > strikeRange * strikeRange) return;
             var result = opponent.ReceiveHit(damage, damage);
@@ -189,11 +214,12 @@ namespace VAT.Runtime.Combat
                 Combo.GainEnergy(chargePerHit);
                 if (!IsInUltimate) Combo.GainGauge(chargePerHit);
             }
+            Struck?.Invoke(result);
         }
 
         public void EndRecovery()
         {
-            recovery = pendingDamage = 0;
+            recovery = pendingDamage = hitDelay = 0;
             Combat.FinishAction();
             Combo.ResetChain();
         }
@@ -204,7 +230,12 @@ namespace VAT.Runtime.Combat
         {
             recovery = seconds;
             pendingDamage = damage;
-            if (HasAnimator)
+            hitDelay = 0;
+            if (HasClips)
+            {
+                PlayAction(seconds, strike);
+            }
+            else if (HasAnimator)
             {
                 animator.SetInteger(StrikeParameter, (int)strike);
                 animator.SetTrigger(ActionParameter);
@@ -213,6 +244,37 @@ namespace VAT.Runtime.Combat
             {
                 Strike();
             }
+        }
+
+        private void PlayAction(float window, ComboStrike strike)
+        {
+            var clip = CombatAnimationCatalog.ForAction(Combat.State, strike, Combo.LightCount);
+            if (clip == null) return;
+            var rate = CombatAnimationCatalog.Rate(clip, window);
+            character.Play(clip.Name, rate, true);
+            if (pendingDamage <= 0) return;
+            hitDelay = clip.Contact / rate;
+            if (hitDelay <= 0) Strike();
+        }
+
+        private void Animate()
+        {
+            var state = Combat.State;
+            if (CombatAnimationCatalog.IsAction(state)) return;
+            var airborne = !body.isGrounded && (verticalSpeed > 0 || verticalSpeed < -3);
+            if (state == CombatState.Move && !airborne)
+            {
+                // Os lutadores encaram o oponente: ao recuar, a corrida toca ao contrário.
+                var speed = moveDirection.magnitude * moveSpeed;
+                var backwards = Vector3.Dot(moveDirection.normalized, transform.forward) < -.3f;
+                var rate = Mathf.Max(1, speed / CombatAnimationCatalog.RunSpeed);
+                character.Locomote(Mathf.Min(speed, CombatAnimationCatalog.RunSpeed), backwards ? -rate : rate);
+                return;
+            }
+
+            var clip = CombatAnimationCatalog.ForStance(state, airborne);
+            character.Play(clip.Name,
+                offset: clip == CombatAnimationCatalog.Jump ? CombatAnimationCatalog.AirborneOffset : 0);
         }
 
         private void PollInput()

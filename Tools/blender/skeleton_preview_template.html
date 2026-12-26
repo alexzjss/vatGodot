@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAT — Esqueleto Humanoid Mestre</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; background: #15171c; color: #e6e8ee; }
+  header { padding: 10px 16px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #2c303a; }
+  h1 { font-size: 15px; margin: 0; }
+  h2 { font-size: 12px; margin: 14px 0 6px; text-transform: uppercase; color: #8f98aa; }
+  main { display: grid; grid-template-columns: 250px 1fr 310px; grid-template-rows: minmax(0, 1fr); flex: 1; min-height: 0; }
+  aside { overflow: auto; padding: 0 12px 16px; border-right: 1px solid #2c303a; }
+  aside:last-child { border: 0; border-left: 1px solid #2c303a; }
+  canvas { width: 100%; height: 100%; min-height: 0; display: block; cursor: grab; touch-action: none; }
+  button, select { background: #252a34; color: inherit; border: 1px solid #39404e; border-radius: 6px; padding: 4px 9px; cursor: pointer; font: inherit; }
+  button.on { background: #3a63d8; border-color: #6a8cf0; }
+  label { display: inline-flex; gap: 5px; align-items: center; }
+  .tree div { cursor: pointer; white-space: nowrap; padding: 0 4px; border-radius: 4px; }
+  .tree div:hover, .item:hover { background: #252a34; }
+  .sel { background: #3a63d8 !important; }
+  .item { cursor: pointer; padding: 1px 4px; border-radius: 4px; }
+  .dof { margin: 8px 0; }
+  .dof input { width: 100%; }
+  .dof input:disabled { opacity: .3; }
+  .range, .muted { color: #8f98aa; }
+  .bad { color: #ff7a6b; font-weight: 600; }
+  .ok { color: #6fdc8c; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 4px; border-bottom: 1px solid #2c303a; vertical-align: top; }
+  @media (max-width: 900px) { body { height: auto; } main { grid-template-columns: 1fr; grid-template-rows: none; } canvas { height: 70vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vínculos Além do Tempo — Esqueleto Humanoid Mestre</h1>
+  <span id="presets"></span>
+  <label>Pose <select id="pose"></select></label>
+  <label>Animação <select id="clip"></select></label>
+  <span><button id="play">Pausar</button> <input type="range" id="frame" min="0" max="0" value="0"> <span id="frameInfo" class="muted"></span></span>
+  <label>Velocidade <select id="speed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option></select></label>
+  <span><button data-view="0">Frente</button> <button data-view="90">Perfil</button> <button data-view="40">3/4</button> <button id="hand">Mão direita</button></span>
+  <label><input type="checkbox" id="body" checked> Manequim</label>
+  <label><input type="checkbox" id="sockets" checked> Sockets</label>
+  <label><input type="checkbox" id="katana" checked> Katana</label>
+  <label><input type="checkbox" id="enforce" checked> Aplicar limites</label>
+</header>
+<main>
+  <aside><h2>Hierarquia (<span id="count"></span>)</h2><div class="tree" id="tree"></div></aside>
+  <canvas id="view"></canvas>
+  <aside>
+    <h2>Articulação</h2><div id="joint"></div>
+    <h2>Sockets</h2><div id="socketList"></div><div id="socketInfo" class="muted"></div>
+    <h2>Situação da pose</h2><div id="status"></div>
+    <h2>Preset</h2><div id="presetInfo"></div>
+    <p class="muted">Arraste para girar, role para aproximar. Eixos do socket: X vermelho, Y verde (eixo do item), Z azul (frente/fio).</p>
+  </aside>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const bones = DATA.bones, byName = Object.fromEntries(bones.map(b => [b.name, b]));
+const EQUIPMENT = {
+  Socket_Weapon_R: "Katana, espada (mão principal)", Socket_Weapon_L: "Katana, espada (mão secundária)",
+  Socket_Sheath_Hip_L: "Katana/espada embainhada no quadril", Socket_Sheath_Back: "Katana/espada embainhada nas costas",
+  Socket_Head_Accessory: "Elmo, chapéu, acessórios", Socket_Cape_Collar: "Capa", Socket_Belt_Left: "Bolsa, itens de cinto",
+  Socket_Belt_Right: "Bolsa, itens de cinto", Socket_VFX_Chest: "Armadura de peito e efeitos", Socket_VFX_Feet: "Efeitos no chão",
+};
+const state = { preset: "NPC_Standard", pose: "T-pose", edits: {}, selected: "LowerArm_R", socket: null,
+  yaw: 30, pitch: 6, zoom: 1, focus: null,
+  clip: "", time: 0, playing: true };
+
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const mul = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+const qmul = (a, b) => [
+  a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1], a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],
+  a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3], a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qaxis = (axis, deg) => { const h = deg*Math.PI/360, s = Math.sin(h); return [axis[0]*s, axis[1]*s, axis[2]*s, Math.cos(h)]; };
+const qrot = (q, v) => qmul(qmul(q, [...v, 0]), [-q[0], -q[1], -q[2], q[3]]).slice(0, 3);
+
+function compose(bone, [pitch, yaw, roll]) {
+  if (!bone.axes) return [0, 0, 0, 1];
+  const [p, y, r] = bone.axes, swing = add(mul(p, pitch), mul(y, yaw)), size = Math.hypot(...swing);
+  return qmul(size > 1e-6 ? qaxis(mul(swing, 1/size), size) : [0, 0, 0, 1], qaxis(r, roll));
+}
+const gap = (a, b) => { const d = Math.abs(a-b) % 360; return Math.min(d, 360-d); };
+const clamp = (v, [lo, hi]) => v >= lo && v <= hi ? v : (gap(v, lo) <= gap(v, hi) ? lo : hi);
+
+const clip = () => DATA.animations[state.clip];
+const frameCount = () => clip().frames[state.preset].length - (clip().loop ? 1 : 0);
+const frameIndex = () => Math.floor(state.time*DATA.fps) % frameCount();
+const pose = () => clip() ? clip().frames[state.preset][frameIndex()] : DATA.poses[state.preset][state.pose];
+const requested = name => state.edits[name] || pose().angles[name] || [0, 0, 0];
+
+function solve() {
+  const angles = {}, violations = [], notes = [];
+  for (const b of bones) angles[b.name] = [...requested(b.name)];
+  for (const side of ["L", "R"]) {
+    const twist = angles["Hand_"+side][2];
+    if (!twist) continue;
+    violations.push(`Hand_${side}: punho não torce (${twist.toFixed(0)}°)`);
+    if ($("enforce").checked) {
+      angles["LowerArm_"+side][2] += twist;
+      angles["Hand_"+side][2] = 0;
+      notes.push(`Torção do punho ${side} transferida para o antebraço.`);
+    }
+  }
+  for (const b of bones) {
+    if (!b.limits) continue;
+    const before = angles[b.name], after = before.map((v, i) => clamp(v, b.limits[i]));
+    if (after.some((v, i) => Math.abs(v-before[i]) > .01)) {
+      if (!(b.name.startsWith("Hand_") && before[2])) violations.push(`${b.name} fora do limite`);
+      if ($("enforce").checked) angles[b.name] = after;
+    }
+  }
+  const joints = DATA.presets[state.preset].joints, position = {}, rotation = {};
+  for (const b of bones) {
+    const local = compose(b, angles[b.name]);
+    if (!b.parent) { rotation[b.name] = local; position[b.name] = joints[b.name]; continue; }
+    rotation[b.name] = qmul(rotation[b.parent], local);
+    position[b.name] = add(position[b.parent], qrot(rotation[b.parent], sub(joints[b.name], joints[b.parent])));
+    if (b.name === "Hips") position[b.name] = add(position[b.name], pose().hips || [0, 0, 0]);
+  }
+  const height = DATA.presets[state.preset].height;
+  const sockets = DATA.sockets.map(s => ({
+    ...s, position: add(position[s.parent], qrot(rotation[s.parent], mul(s.offset, height))),
+    y: qrot(rotation[s.parent], s.up), z: qrot(rotation[s.parent], s.forward),
+  }));
+  return { angles, position, rotation, sockets, violations, notes };
+}
+
+const canvas = $("view"), ctx = canvas.getContext("2d");
+let screen = {};
+
+function projector(width, height, focus) {
+  const y = state.yaw*Math.PI/180, p = state.pitch*Math.PI/180;
+  const scale = height/2.5*state.zoom;
+  return point => {
+    const [a, b, c] = sub(point, focus);
+    const x = a*Math.cos(y)+c*Math.sin(y), z = -a*Math.sin(y)+c*Math.cos(y);
+    return [width/2 - x*scale, height/2 - (b*Math.cos(p) - z*Math.sin(p))*scale, z*Math.cos(p)+b*Math.sin(p), scale];
+  };
+}
+
+function radius(name) {
+  const part = name.split("_")[0];
+  if (/Thumb|Index|Middle|Ring|Little/.test(part)) return .0065;
+  return { Hips: .085, Spine: .08, Chest: .095, UpperChest: .085, Neck: .032, Head: .065, UpperLeg: .052, LowerLeg: .036,
+    Foot: .032, Toes: .025, Shoulder: .035, UpperArm: .03, LowerArm: .025, Hand: .022 }[part] || .006;
+}
+
+function draw() {
+  const ratio = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w*ratio; canvas.height = h*ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const rig = solve(), preset = DATA.presets[state.preset], girth = preset.girth;
+  const focus = state.focus === "hand" ? rig.position.Hand_R : [0, preset.height*.52, 0];
+  const project = projector(w, h, focus), items = [];
+  const line = (a, b, width, color, cap = "round") => {
+    const p = project(a), q = project(b);
+    items.push({ z: (p[2]+q[2])/2, run: () => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = cap;
+      ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } });
+  };
+  const travel = clip() ? (state.time*clip().speed*preset.height) % .25 : 0;
+  for (let i = -5; i <= 5; i++) {
+    for (const [a, b] of [[[i*.25, 0, -1.25], [i*.25, 0, 1.25]], [[-1.25, 0, i*.25-travel], [1.25, 0, i*.25-travel]]]) {
+      const p = project(a), q = project(b);
+      ctx.strokeStyle = "#252a33"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+  }
+  const scale = project(focus)[3];
+  screen = {};
+  for (const b of bones) {
+    const head = rig.position[b.name];
+    screen[b.name] = project(head);
+    let end = b.primaryChild ? rig.position[b.primaryChild] : null;
+    if (!end) {
+      const length = /Distal/.test(b.name) ? .012 : b.name === "Head" ? .11 : /Toes/.test(b.name) ? .03 : 0;
+      const direction = b.name === "Head" ? [0, 1, 0] : /Toes/.test(b.name) ? [0, 0, 1] : [b.name.endsWith("_L") ? -1 : 1, 0, 0];
+      if (length) end = add(head, qrot(rig.rotation[b.name], mul(direction, length*preset.height)));
+    }
+    if (!end || b.name === "Root" || /Twist/.test(b.name)) continue;
+    const bad = rig.violations.some(v => v.startsWith(b.name+" ") || v.startsWith(b.name+":"));
+    const selected = b.name === state.selected;
+    const color = selected ? "#4f7dff" : bad ? "#ff6b5c" : "#c9bfb3";
+    const thick = radius(b.name)*preset.height*2*girth*scale/1.75;
+    if ($("body").checked) line(head, end, thick, color);
+    else line(head, end, selected ? 6 : 3, selected || bad ? color : "#e0c26a");
+  }
+  if ($("body").checked) {
+    for (const [a, b, r] of [["UpperArm_L", "UpperArm_R", .075], ["UpperLeg_L", "UpperLeg_R", .085]])
+      line(rig.position[a], rig.position[b], r*preset.height*girth*scale/1.75, "#c2b8ac");
+  }
+  const socket = name => rig.sockets.find(s => s.name === name);
+  if ($("katana").checked) {
+    const hand = socket("Socket_Weapon_R"), tsuba = add(hand.position, mul(hand.y, .06));
+    line(sub(tsuba, mul(hand.y, .22)), tsuba, .03*scale, "#232630");
+    line(add(tsuba, mul(hand.z, -.035)), add(tsuba, mul(hand.z, .035)), .014*scale, "#c6a04a");
+    line(tsuba, add(tsuba, mul(hand.y, .80)), .014*scale, "#dfe6f2", "butt");
+    const sheath = socket("Socket_Sheath_Hip_L");
+    line(sheath.position, add(sheath.position, mul(sheath.y, .78)), .026*scale, "#3b2f4f");
+  }
+  items.sort((a, b) => a.z-b.z).forEach(i => i.run());
+  for (const s of rig.sockets) {
+    screen[s.name] = project(s.position);
+    if (!$("sockets").checked) continue;
+    const size = (s.name === state.socket ? .14 : .07);
+    const x = [s.y[1]*s.z[2]-s.y[2]*s.z[1], s.y[2]*s.z[0]-s.y[0]*s.z[2], s.y[0]*s.z[1]-s.y[1]*s.z[0]];
+    const origin = screen[s.name];
+    for (const [axis, color] of [[x, "#ff574a"], [s.y, "#4be06a"], [s.z, "#4d8dff"]]) {
+      const end = project(add(s.position, mul(axis, size)));
+      ctx.strokeStyle = color; ctx.lineWidth = s.name === state.socket ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(origin[0], origin[1]); ctx.lineTo(end[0], end[1]); ctx.stroke();
+    }
+    ctx.fillStyle = "#ffcc33"; ctx.beginPath(); ctx.arc(origin[0], origin[1], 3.5, 0, 7); ctx.fill();
+    if (s.name === state.socket) { ctx.fillStyle = "#fff"; ctx.fillText(s.name, origin[0]+8, origin[1]-8); }
+  }
+  updatePanel(rig);
+  if (clip()) {
+    const i = frameIndex();
+    $("frame").value = i;
+    $("frameInfo").textContent = `${i+1}/${frameCount()} · ${clip().inspiration}${i === clip().hit ? " · CONTATO" : ""}`;
+  } else $("frameInfo").textContent = "";
+}
+
+function updatePanel(rig) {
+  const b = byName[state.selected];
+  for (const [i, out] of [...document.querySelectorAll(".applied")].entries()) {
+    const want = requested(b.name)[i], got = rig.angles[b.name][i], changed = Math.abs(want-got) > .01;
+    out.previousElementSibling.value = want;
+    out.textContent = changed ? `pedido ${want.toFixed(0)}° → aplicado ${got.toFixed(0)}°` : `${got.toFixed(0)}°`;
+    const outside = b.limits && (want < b.limits[i][0]-.01 || want > b.limits[i][1]+.01);
+    out.className = "applied " + (changed || outside ? "bad" : "");
+  }
+  $("status").innerHTML = (rig.violations.length
+    ? rig.violations.map(v => `<div class="bad">${v}${$("enforce").checked ? " — corrigido" : ""}</div>`).join("")
+    : `<div class="ok">Todas as articulações dentro dos limites.</div>`) + rig.notes.map(n => `<div class="muted">${n}</div>`).join("");
+}
+
+function selectBone(name) {
+  state.selected = name;
+  document.querySelectorAll(".tree div").forEach(e => e.classList.toggle("sel", e.dataset.bone === name));
+  const b = byName[name];
+  $("joint").innerHTML = `<b>${name}</b><div class="muted">pai: ${b.parent || "—"}</div>` + (b.limits
+    ? ["Pitch (flexão)", "Yaw (abdução)", "Roll (torção)"].map((label, i) =>
+      `<div class="dof">${label} <span class="range">[${b.limits[i][0]}°, ${b.limits[i][1]}°]</span><br>
+       <input type="range" min="-180" max="180" step="1" value="${requested(name)[i]}" data-axis="${i}"><span class="applied"></span></div>`).join("")
+      + `<button id="resetJoint">Restaurar articulação</button>`
+    : `<p class="muted">Movimento livre (raiz/quadril).</p>`);
+  $("joint").querySelectorAll("input").forEach(input => input.oninput = () => {
+    const values = [...requested(name)];
+    values[+input.dataset.axis] = +input.value;
+    state.edits[name] = values;
+    draw();
+  });
+  if ($("resetJoint")) $("resetJoint").onclick = () => { delete state.edits[name]; selectBone(name); };
+  draw();
+}
+
+function selectSocket(name) {
+  state.socket = name;
+  $("sockets").checked = true;
+  document.querySelectorAll(".item").forEach(e => e.classList.toggle("sel", e.textContent === name));
+  const s = DATA.sockets.find(x => x.name === name), p = DATA.presets[state.preset].sockets[name];
+  $("socketInfo").innerHTML = `<table><tr><td>Pai</td><td>${s.parent}</td></tr><tr><td>Uso</td><td>${EQUIPMENT[name]}</td></tr>
+    <tr><td>Posição (m)</td><td>${p.map(v => v.toFixed(3)).join(", ")}</td></tr>
+    <tr><td>+Y</td><td>${s.up.map(v => v.toFixed(2)).join(", ")}</td></tr>
+    <tr><td>+Z</td><td>${s.forward.map(v => v.toFixed(2)).join(", ")}</td></tr></table>`;
+  draw();
+}
+
+function selectPreset(name) {
+  state.preset = name;
+  const p = DATA.presets[name];
+  document.querySelectorAll("#presets button").forEach(e => e.classList.toggle("on", e.textContent === name));
+  const distance = (a, b) => Math.hypot(...sub(p.joints[a], p.joints[b]));
+  $("presetInfo").innerHTML = `<table>${[["Altura", p.height], ["Ombros", 2*p.shoulder*p.height], ["Quadril", 2*p.hip*p.height],
+    ["Braço", distance("UpperArm_L", "LowerArm_L")], ["Antebraço", distance("LowerArm_L", "Hand_L")],
+    ["Coxa", distance("UpperLeg_L", "LowerLeg_L")], ["Canela", distance("LowerLeg_L", "Foot_L")]]
+    .map(([k, v]) => `<tr><td>${k}</td><td>${v.toFixed(2)} m</td></tr>`).join("")}</table>`;
+  if (state.socket) selectSocket(state.socket); else draw();
+}
+
+$("presets").innerHTML = Object.keys(DATA.presets).map(n => `<button>${n}</button>`).join(" ");
+document.querySelectorAll("#presets button").forEach(e => e.onclick = () => selectPreset(e.textContent));
+$("pose").innerHTML = Object.keys(DATA.poses.NPC_Standard).map(n => `<option>${n}</option>`).join("");
+$("pose").onchange = () => { state.pose = $("pose").value; state.clip = $("clip").value = ""; state.edits = {}; selectBone(state.selected); };
+function selectClip(name) {
+  state.clip = $("clip").value = name;
+  state.time = 0; state.edits = {};
+  if (clip()) { $("katana").checked = false; $("frame").max = frameCount()-1; }
+  selectBone(state.selected);
+}
+function setPlaying(value) { state.playing = value; $("play").textContent = value ? "Pausar" : "Tocar"; }
+$("clip").innerHTML = `<option value="">— pose estática —</option>` +
+  Object.entries(DATA.animations).map(([n, c]) => `<option value="${n}">${c.label}</option>`).join("");
+$("clip").onchange = () => selectClip($("clip").value);
+$("play").onclick = () => setPlaying(!state.playing);
+$("frame").oninput = () => { setPlaying(false); state.time = (+$("frame").value+.5)/DATA.fps; draw(); };
+let last = null;
+function tick(now) {
+  if (clip() && state.playing && last !== null) {
+    state.time += Math.min(.1, (now-last)/1000)*$("speed").value;
+    const length = frameCount()/DATA.fps, rest = clip().loop ? 0 : .6;
+    // golpes param um instante no último quadro antes de repetir
+    if (!clip().loop && state.time >= length+rest) state.time = 0;
+    const time = state.time;
+    if (!clip().loop) state.time = Math.min(time, length-.5/DATA.fps);
+    draw();
+    state.time = time;
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+const depth = b => b.parent ? 1+depth(byName[b.parent]) : 0;
+const ordered = [];
+(function walk(parent) { bones.filter(b => b.parent === parent).forEach(b => { ordered.push(b); walk(b.name); }); })(null);
+$("count").textContent = `${bones.length} ossos`;
+$("tree").innerHTML = ordered.map(b => `<div data-bone="${b.name}" style="padding-left:${depth(b)*9+4}px">${b.name}</div>`).join("");
+document.querySelectorAll(".tree div").forEach(e => e.onclick = () => selectBone(e.dataset.bone));
+$("socketList").innerHTML = DATA.sockets.map(s => `<div class="item">${s.name}</div>`).join("");
+document.querySelectorAll(".item").forEach(e => e.onclick = () => selectSocket(e.textContent));
+for (const id of ["body", "sockets", "katana", "enforce"]) $(id).onchange = draw;
+document.querySelectorAll("[data-view]").forEach(e => e.onclick = () => {
+  state.yaw = +e.dataset.view; state.pitch = 6; state.zoom = 1; state.focus = null; draw(); });
+$("hand").onclick = () => { state.focus = "hand"; state.zoom = 4; selectSocket("Socket_Weapon_R"); };
+
+let drag = null;
+canvas.onpointerdown = e => { drag = [e.clientX, e.clientY, false]; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => {
+  if (!drag) return;
+  const dx = e.clientX-drag[0], dy = e.clientY-drag[1];
+  if (!drag[2] && Math.hypot(dx, dy) < 4) return;
+  state.yaw += dx*.5; state.pitch = Math.max(-60, Math.min(60, state.pitch+dy*.3));
+  drag = [e.clientX, e.clientY, true]; draw();
+};
+canvas.onpointerup = e => {
+  if (drag && !drag[2]) {
+    const box = canvas.getBoundingClientRect(), x = e.clientX-box.left, y = e.clientY-box.top;
+    const [name, point] = Object.entries(screen).map(([n, p]) => [n, p])
+      .sort((a, b) => Math.hypot(a[1][0]-x, a[1][1]-y)-Math.hypot(b[1][0]-x, b[1][1]-y))[0];
+    if (Math.hypot(point[0]-x, point[1]-y) < 14) byName[name] ? selectBone(name) : selectSocket(name);
+  }
+  drag = null;
+};
+canvas.onwheel = e => { e.preventDefault(); state.zoom = Math.max(.4, Math.min(8, state.zoom*Math.exp(-e.deltaY*.001))); draw(); };
+window.onresize = draw;
+selectPreset("NPC_Standard");
+selectBone(state.selected);
+selectClip("Idle");
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Idle",
+    "frames": 96,
+    "contact": 0,
+    "loop": true,
+    "speed": 0.0
+  },
+  {
+    "name": "Idle_Breathing",
+    "frames": 90,
+    "contact": 0,
+    "loop": true,
+    "speed": 0.0
+  },
+  {
+    "name": "Combat_Idle",
+    "frames": 40,
+    "contact": 0,
+    "loop": true,
+    "speed": 0.0
+  },
+  {
+    "name": "Walk",
+    "frames": 32,
+    "contact": 0,
+    "loop": true,
+    "speed": 0.96
+  },
+  {
+    "name": "Run",
+    "frames": 20,
+    "contact": 0,
+    "loop": true,
+    "speed": 2.7
+  },
+  {
+    "name": "Ninja_Run",
+    "frames": 16,
+    "contact": 0,
+    "loop": true,
+    "speed": 4.07
+  },
+  {
+    "name": "Dash",
+    "frames": 24,
+    "contact": 0,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Jump",
+    "frames": 48,
+    "contact": 0,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Punch_Jab",
+    "frames": 18,
+    "contact": 7,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Punch_Cross",
+    "frames": 22,
+    "contact": 9,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Uppercut",
+    "frames": 28,
+    "contact": 10,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Palm_Strike",
+    "frames": 32,
+    "contact": 12,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Kick_Roundhouse",
+    "frames": 30,
+    "contact": 11,
+    "loop": false,
+    "speed": 0.0
+  },
+  {
+    "name": "Hand_Seals",
+    "frames": 76,
+    "contact": 54,
+    "loop": false,
+    "speed": 0.0
+  }
+]
