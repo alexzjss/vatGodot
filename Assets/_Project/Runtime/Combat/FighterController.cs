@@ -225,6 +225,18 @@ namespace VAT.Runtime.Combat
             return true;
         }
 
+        internal void ClearSkillCooldowns() => System.Array.Clear(nextSkill, 0, nextSkill.Length);
+
+        internal float SkillCooldownLeft(int index) => Mathf.Max(0, nextSkill[index] - Time.time);
+
+        internal void ResetTrainingDummy(Vector3 position)
+        {
+            Combat.StartFight();
+            BindCombat(Combat, new ComboSystem());
+            tickCombat = true;
+            PlaceAt(position);
+        }
+
         public bool TrySkill(SkillDataSO skill)
         {
             if (skill == null || !Combat.CanStartAction(CombatState.Skill) || !Combo.TrySpendEnergy(skill.EnergyCost))

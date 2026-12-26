@@ -6,7 +6,7 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 
 1. Instale o editor **6000.0.32f1** pelo [Unity Hub](https://unity.com/download). No Hub, em **Projects → Add → Add project from disk**, selecione a raiz deste repositório (a pasta que contém `Assets`, `Packages` e `ProjectSettings`).
 2. Abra o projeto e aguarde a importação. O pipeline padrão em **Project Settings → Graphics** é `Assets/_Project/URP.asset`, com o **Universal Renderer** em modo **Forward**.
-3. Em **Edit → Project Settings → Player → Active Input Handling**, selecione **Input System Package (New)**. Reinicie o editor se solicitado. O UGUI 2.0 inclui TextMesh Pro; se for usá-lo, importe os recursos essenciais em **Window → TextMeshPro → Import TMP Essential Resources**.
+3. Se o Unity perguntar se deve ativar os backends do novo sistema de entrada, clique em **Yes**. O Editor reinicia para ativar teclado, mouse e controle. Se já fechou o aviso, selecione **Input System Package (New)** em **Edit → Project Settings → Player → Active Input Handling**. O UGUI 2.0 inclui TextMesh Pro; se for usá-lo, importe os recursos essenciais em **Window → TextMeshPro → Import TMP Essential Resources**.
 4. Execute **VAT → Bootstrap Vertical Slice Scene**. O menu gera a cena em `Assets/_Project/Scenes/` a partir dos seeds e dos FBXs. Pressione **Play** para percorrer os prólogos A, B e C no palco 3D e enfrentar Ômega no bunker. O trio e Ômega usam os modelos originais importados; os NPCs e a geometria da cenografia ainda são provisórios.
 
 | Ação | Teclado / mouse | Controle (nomes Xbox) |
@@ -22,6 +22,12 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 O aparo perfeito exige iniciar a guarda até 0,11 s antes do impacto. O supremo carrega acertando golpes. Tentar novamente reinicia a batalha sem repetir os prólogos.
 
 Para ligar um Animator no mesmo objeto do `FighterController`, configure `CombatState` e `Strike` como inteiros, `Grounded` como booleano e `Action` como trigger. Use o evento de animação `Strike` no quadro do impacto; `EndRecovery` pode encerrar a recuperação no fim do clipe.
+
+### Arena de testes
+
+Abra **VAT → Abrir Arena de Testes (Sandbox)** e pressione **Play**. Na primeira vez, o menu gera e salva `Assets/_Project/Scenes/VAT_TrainingSandbox.unity`. O painel abre direto, sem passar pelo prólogo; **F1** ou **Tab** abre e fecha. Escolha um herói do trio para testar clipes sem dano e use Mikhail para testar as seis habilidades contra o dummy. Os demais FBXs podem ser buscados pelo nome e selecionados para inspeção e controles básicos, sem aplicar automaticamente as animações do trio a esqueletos que não foram validados. Feche o painel para mover com **WASD** ou usar as teclas **1–6**. Para checar o modelo de perto, use **Orbitar** (botão direito e roda) ou **Livre** (botão direito, WASD e Q/E).
+
+Na cena do prólogo gerada pelo bootstrap, **F1** abre uma versão do painel durante o combate, sem os controles exclusivos do dummy.
 
 ## Materiais
 
