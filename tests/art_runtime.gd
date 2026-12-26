@@ -222,6 +222,7 @@ func _check_arenas() -> void:
 		previous = active
 		if id == "courtyard":
 			_check(point_seeds, "brasas do pátio usam as sementes do GLB")
+			_check(_courtyard_center_clear(meshes), "pátio sem quads ou malhas de efeito opacos no centro")
 		if id in ["courtyard", "temploAr"]:
 			var weather := active.get_node_or_null("Weather") as GPUParticles3D
 			var kind := &"dust" if id == "courtyard" else &"snow"
@@ -235,6 +236,21 @@ func _check_arenas() -> void:
 	_check(stage.get_arena_info("wild").is_empty() and stage.load_arena("wild").is_empty()
 		and stage.arena_id == "temploAr" and stage.get_child_count() == 1, "arena desconhecida não desmonta a arena ativa")
 	stage.free()
+
+
+func _courtyard_center_clear(meshes: Array[Node]) -> bool:
+	var fight_center := AABB(Vector3(-2.0, -0.1, -0.75), Vector3(4.0, 2.1, 1.5))
+	var effect_shader := preload("res://shaders/arena_effect.gdshader")
+	for mesh: MeshInstance3D in meshes:
+		if not mesh.is_visible_in_tree() or not fight_center.encloses(mesh.global_transform * mesh.get_aabb()):
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(surface) as ShaderMaterial
+			if material != null and material.shader == effect_shader \
+					and not material.get_shader_parameter(&"point_seeds") \
+					and is_equal_approx(float(material.get_shader_parameter(&"opacity")), 1.0):
+				return false
+	return true
 
 
 func _check(condition: bool, label: String) -> void:

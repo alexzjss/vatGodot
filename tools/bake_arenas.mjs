@@ -173,6 +173,12 @@ function exportGeometry({ Document, scene, arena, id, three }) {
       const start = Math.max(offset, g.drawRange.start);
       const count = Math.min(available, offset + length, g.drawRange.start + g.drawRange.count) - start;
       if (!m || count <= 0) continue;
+      // As posições dos meteoros, fumaça e aves do pátio existem só no vertex shader.
+      if (id === 'courtyard' && m.isShaderMaterial && (
+        (g.isInstancedBufferGeometry && g.getAttribute('a')?.isInstancedBufferAttribute) ||
+        (m.uniforms.uPhase && g.getAttribute('a')?.itemSize === 4) ||
+        (g.getAttribute('o')?.itemSize === 3 && g.getAttribute('b')?.itemSize === 4)
+      )) continue;
       const category = surfaceCategory(o, m, arena, three);
       if (category === 'sky_dome') domes.push({ o, m });
       if (!materials.has(m)) materials.set(m, new Map());
