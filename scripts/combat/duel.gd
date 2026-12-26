@@ -3,10 +3,7 @@ extends Node3D
 const Simulation := preload("res://scripts/combat/duel_state.gd")
 const Hud := preload("res://scripts/ui/duel_hud.gd")
 const CourtyardShader := preload("res://shaders/courtyard.gdshader")
-const FOLEY := {
-	&"light_hit": "clash_0", &"heavy_hit": "punch_3", &"perfect": "bell_1",
-	&"guard": "guard_3", &"hurt": "knock_2", &"break": "rock_3",
-}
+const AudioEngine := preload("res://scripts/audio/audio_engine.gd")
 
 var fight: Simulation
 var stage: StringName = &"intro"
@@ -20,8 +17,7 @@ var camera_yaw := PI
 var camera_look := Vector3.ZERO
 var orbit := Vector2.ZERO
 var models: Dictionary
-var foley: Dictionary
-var audio: AudioStreamPlayer
+var audio: AudioEngine
 
 
 func _ready() -> void:
@@ -64,13 +60,16 @@ func _ready() -> void:
 	camera.fov = fight.tune.camera.fov
 	camera.current = true
 	add_child(camera)
-	if DisplayServer.get_name() != "headless":
-		audio = AudioStreamPlayer.new()
-		add_child(audio)
-		for kind in FOLEY:
-			foley[kind] = load(Session.ASSETS + "sounds/" + FOLEY[kind] + ".mp3")
+	audio = AudioEngine.new()
+	add_child(audio)
+	audio.start()
 	_update_view(0)
 	_update_camera(0)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(audio):
+		audio.music(-1)
 
 
 func _physics_process(dt: float) -> void:
@@ -78,14 +77,15 @@ func _physics_process(dt: float) -> void:
 		if paused:
 			_resume()
 		else:
-			paused = true
-			hud.show_overlay("Pausa", true)
+			_pause()
 	if paused:
 		return
 	if stage == &"intro":
 		intro_time += dt
 		if intro_time >= 2.4:
 			stage = &"fight"
+			audio.theme = String(Session.encounter.boss)
+			audio.music(fight.phase + 1)
 	elif stage == &"fight":
 		if Input.is_action_just_pressed(&"lock_target"):
 			locked = not locked
@@ -103,8 +103,15 @@ func _physics_process(dt: float) -> void:
 	_update_camera(dt)
 
 
+func _pause() -> void:
+	paused = true
+	audio.set_process(false)
+	hud.show_overlay("Pausa", true)
+
+
 func _resume() -> void:
 	paused = false
+	audio.set_process(true)
 	hud.hide_overlay()
 
 
@@ -204,12 +211,19 @@ func _update_camera(dt: float) -> void:
 
 func _feedback(kind: StringName) -> void:
 	hud.react(kind)
-	if audio != null and foley.get(kind) != null:
-		audio.stream = foley[kind]
-		audio.play()
+	if audio != null:
+		if kind == &"phase":
+			audio.music(fight.phase + 1)
+			audio.sting("phase")
+		else:
+			audio.feedback(kind)
 
 
 func _finish(result: StringName) -> void:
 	stage = &"end"
+	if audio != null:
+		var victory := result == &"victory"
+		audio.music(4 if victory else -1)
+		audio.sting("win" if victory else "lose")
 	Session.finish_encounter(result)
 	hud.show_overlay("Fim da hora" if result == &"victory" else "O tempo acabou", false)
