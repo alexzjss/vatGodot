@@ -46,8 +46,12 @@ version="$("$godot" --version)"
 [[ "$version" == 4.8.stable.* ]] || fail "use Godot 4.8 estável; encontrado: $version"
 printf 'Godot: %s\n' "$version"
 
-data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
-templates="$data_dir/godot/export_templates/4.8.stable"
+case "$(uname -s)" in
+	Darwin) data_dir="$HOME/Library/Application Support/Godot" ;;
+	MINGW*|MSYS*|CYGWIN*) data_dir="${APPDATA:-$HOME/AppData/Roaming}/Godot" ;;
+	*) data_dir="${XDG_DATA_HOME:-$HOME/.local/share}/godot" ;;
+esac
+templates="$data_dir/export_templates/4.8.stable"
 required=()
 [[ "$target" == windows ]] || required+=(linux_release.x86_64)
 [[ "$target" == linux ]] || required+=(windows_release_x86_64.exe)
