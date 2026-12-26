@@ -1,0 +1,56 @@
+fileFormatVersion: 2
+guid: 264a5479ba8c4fe9b4276bae6793e68f
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+  animations:
+    optimizeGameObjects: 0
+    animationCompression: 0
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    preserveHierarchy: 1
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human:
+    - {boneName: Hips, humanName: Hips}
+    - {boneName: Spine, humanName: Spine}
+    - {boneName: Chest, humanName: Chest}
+    - {boneName: UpperChest, humanName: UpperChest}
+    - {boneName: Neck, humanName: Neck}
+    - {boneName: Head, humanName: Head}
+    - {boneName: Shoulder_L, humanName: LeftShoulder}
+    - {boneName: UpperArm_L, humanName: LeftUpperArm}
+    - {boneName: LowerArm_L, humanName: LeftLowerArm}
+    - {boneName: Hand_L, humanName: LeftHand}
+    - {boneName: Shoulder_R, humanName: RightShoulder}
+    - {boneName: UpperArm_R, humanName: RightUpperArm}
+    - {boneName: LowerArm_R, humanName: RightLowerArm}
+    - {boneName: Hand_R, humanName: RightHand}
+    - {boneName: UpperLeg_L, humanName: LeftUpperLeg}
+    - {boneName: LowerLeg_L, humanName: LeftLowerLeg}
+    - {boneName: Foot_L, humanName: LeftFoot}
+    - {boneName: Toes_L, humanName: LeftToes}
+    - {boneName: UpperLeg_R, humanName: RightUpperLeg}
+    - {boneName: LowerLeg_R, humanName: RightLowerLeg}
+    - {boneName: Foot_R, humanName: RightFoot}
+    - {boneName: Toes_R, humanName: RightToes}
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  animationType: 3
+  avatarSetup: 1
+  autoGenerateAvatarMappingIfUnspecified: 1

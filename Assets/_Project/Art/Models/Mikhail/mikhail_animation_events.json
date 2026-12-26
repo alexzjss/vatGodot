@@ -1,0 +1,637 @@
+{
+  "fps": 30,
+  "clips": [
+    {
+      "name": "Idle",
+      "fps": 30,
+      "frame_count": 61,
+      "duration_sec": 2.0,
+      "loop": true,
+      "SkillEvents": []
+    },
+    {
+      "name": "Walk",
+      "fps": 30,
+      "frame_count": 37,
+      "duration_sec": 1.2,
+      "loop": true,
+      "SkillEvents": []
+    },
+    {
+      "name": "Run",
+      "fps": 30,
+      "frame_count": 25,
+      "duration_sec": 0.8,
+      "loop": true,
+      "SkillEvents": []
+    },
+    {
+      "name": "Jump_Start",
+      "fps": 30,
+      "frame_count": 22,
+      "duration_sec": 0.7,
+      "loop": false,
+      "SkillEvents": []
+    },
+    {
+      "name": "Jump_Air",
+      "fps": 30,
+      "frame_count": 25,
+      "duration_sec": 0.8,
+      "loop": true,
+      "SkillEvents": []
+    },
+    {
+      "name": "Jump_Land",
+      "fps": 30,
+      "frame_count": 26,
+      "duration_sec": 0.8333333333333334,
+      "loop": false,
+      "SkillEvents": []
+    },
+    {
+      "name": "Dash_Wind",
+      "fps": 30,
+      "frame_count": 35,
+      "duration_sec": 1.1333333333333333,
+      "loop": false,
+      "SkillEvents": []
+    },
+    {
+      "name": "Attack_Light_1",
+      "fps": 30,
+      "frame_count": 31,
+      "duration_sec": 1.0,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 4,
+          "time_sec": 0.13333333333333333,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 13,
+          "time_sec": 0.43333333333333335,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 14,
+          "time_sec": 0.4666666666666667,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 14,
+          "time_sec": 0.4666666666666667,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 17,
+          "time_sec": 0.5666666666666667,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 22,
+          "time_sec": 0.7333333333333333,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Attack_Light_2",
+      "fps": 30,
+      "frame_count": 33,
+      "duration_sec": 1.0666666666666667,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 4,
+          "time_sec": 0.13333333333333333,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 14,
+          "time_sec": 0.4666666666666667,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 16,
+          "time_sec": 0.5333333333333333,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 16,
+          "time_sec": 0.5333333333333333,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 19,
+          "time_sec": 0.6333333333333333,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 23,
+          "time_sec": 0.7666666666666667,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Attack_Light_3",
+      "fps": 30,
+      "frame_count": 43,
+      "duration_sec": 1.4,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 5,
+          "time_sec": 0.16666666666666666,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 17,
+          "time_sec": 0.5666666666666667,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 23,
+          "time_sec": 0.7666666666666667,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 23,
+          "time_sec": 0.7666666666666667,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 28,
+          "time_sec": 0.9333333333333333,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 34,
+          "time_sec": 1.1333333333333333,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Attack_Light_4",
+      "fps": 30,
+      "frame_count": 48,
+      "duration_sec": 1.5666666666666667,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 6,
+          "time_sec": 0.2,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 26,
+          "time_sec": 0.8666666666666667,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 29,
+          "time_sec": 0.9666666666666667,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 29,
+          "time_sec": 0.9666666666666667,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 34,
+          "time_sec": 1.1333333333333333,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 39,
+          "time_sec": 1.3,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Attack_Heavy",
+      "fps": 30,
+      "frame_count": 69,
+      "duration_sec": 2.2666666666666666,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 8,
+          "time_sec": 0.26666666666666666,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 18,
+          "time_sec": 0.6,
+          "event_type": "charge_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 39,
+          "time_sec": 1.3,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 41,
+          "time_sec": 1.3666666666666667,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 41,
+          "time_sec": 1.3666666666666667,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 48,
+          "time_sec": 1.6,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 56,
+          "time_sec": 1.8666666666666667,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Attack_Air",
+      "fps": 30,
+      "frame_count": 37,
+      "duration_sec": 1.2,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 4,
+          "time_sec": 0.13333333333333333,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 16,
+          "time_sec": 0.5333333333333333,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 18,
+          "time_sec": 0.6,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 18,
+          "time_sec": 0.6,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 23,
+          "time_sec": 0.7666666666666667,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 27,
+          "time_sec": 0.9,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Skill_PassoCaoDeCaca",
+      "fps": 30,
+      "frame_count": 52,
+      "duration_sec": 1.7,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 6,
+          "time_sec": 0.2,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 21,
+          "time_sec": 0.7,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 33,
+          "time_sec": 1.1,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 33,
+          "time_sec": 1.1,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 39,
+          "time_sec": 1.3,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 44,
+          "time_sec": 1.4666666666666666,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Skill_LaminaDeVento",
+      "fps": 30,
+      "frame_count": 59,
+      "duration_sec": 1.9333333333333333,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 7,
+          "time_sec": 0.23333333333333334,
+          "event_type": "anticipation",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 14,
+          "time_sec": 0.4666666666666667,
+          "event_type": "charge_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 32,
+          "time_sec": 1.0666666666666667,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 34,
+          "time_sec": 1.1333333333333333,
+          "event_type": "impact",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 34,
+          "time_sec": 1.1333333333333333,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 39,
+          "time_sec": 1.3,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Socket_Weapon_R"
+        },
+        {
+          "frame": 46,
+          "time_sec": 1.5333333333333334,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Skill_Wakaze",
+      "fps": 30,
+      "frame_count": 65,
+      "duration_sec": 2.1333333333333333,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 8,
+          "time_sec": 0.26666666666666666,
+          "event_type": "anticipation",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 17,
+          "time_sec": 0.5666666666666667,
+          "event_type": "charge_start",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 19,
+          "time_sec": 0.6333333333333333,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 39,
+          "time_sec": 1.3,
+          "event_type": "impact",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 39,
+          "time_sec": 1.3,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 45,
+          "time_sec": 1.5,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 52,
+          "time_sec": 1.7333333333333334,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Skill_CanhaoDeAura",
+      "fps": 30,
+      "frame_count": 87,
+      "duration_sec": 2.8666666666666667,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 10,
+          "time_sec": 0.3333333333333333,
+          "event_type": "anticipation",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 25,
+          "time_sec": 0.8333333333333334,
+          "event_type": "charge_start",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 51,
+          "time_sec": 1.7,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 52,
+          "time_sec": 1.7333333333333334,
+          "event_type": "impact",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 52,
+          "time_sec": 1.7333333333333334,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 68,
+          "time_sec": 2.2666666666666666,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Hand_L"
+        },
+        {
+          "frame": 73,
+          "time_sec": 2.433333333333333,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Skill_TornadoCinetico",
+      "fps": 30,
+      "frame_count": 71,
+      "duration_sec": 2.3333333333333335,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 8,
+          "time_sec": 0.26666666666666666,
+          "event_type": "anticipation",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 17,
+          "time_sec": 0.5666666666666667,
+          "event_type": "charge_start",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 29,
+          "time_sec": 0.9666666666666667,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 37,
+          "time_sec": 1.2333333333333334,
+          "event_type": "impact",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 37,
+          "time_sec": 1.2333333333333334,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 52,
+          "time_sec": 1.7333333333333334,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 61,
+          "time_sec": 2.033333333333333,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    },
+    {
+      "name": "Skill_FormaPrateada",
+      "fps": 30,
+      "frame_count": 97,
+      "duration_sec": 3.2,
+      "loop": false,
+      "SkillEvents": [
+        {
+          "frame": 11,
+          "time_sec": 0.36666666666666664,
+          "event_type": "anticipation",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 26,
+          "time_sec": 0.8666666666666667,
+          "event_type": "charge_start",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 56,
+          "time_sec": 1.8666666666666667,
+          "event_type": "vfx_spawn",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 58,
+          "time_sec": 1.9333333333333333,
+          "event_type": "impact",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 58,
+          "time_sec": 1.9333333333333333,
+          "event_type": "hit_window_start",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 72,
+          "time_sec": 2.4,
+          "event_type": "hit_window_end",
+          "vfx_anchor": "Root"
+        },
+        {
+          "frame": 83,
+          "time_sec": 2.7666666666666666,
+          "event_type": "recovery",
+          "vfx_anchor": "Root"
+        }
+      ]
+    }
+  ]
+}
