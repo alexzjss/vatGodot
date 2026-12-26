@@ -218,7 +218,8 @@ func _sync_party() -> void:
 				if actor.ultimate.time >= cue[0]:
 					action = cue[1]
 					age = actor.ultimate.time - cue[0] + (cue[2] if cue.size() > 2 else 0.0)
-		var state := {"position": actor.position, "yaw": actor.yaw, "action": action, "age": age, "rate": rate}
+		var state := {"position": actor.position, "yaw": actor.yaw, "action": action, "age": age, "rate": rate,
+			"velocity": actor.velocity, "locomotion": actor.state == &"move", "stance": actor.state}
 		hero_states[id] = state
 		if as_ally:
 			ally_states[id] = state

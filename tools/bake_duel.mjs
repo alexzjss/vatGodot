@@ -1,12 +1,45 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+function bakeHair(doc, buffer, mesh, { BufferAttribute, BufferGeometry, Vector3 }, weigh) {
+  for (const primitive of mesh.listPrimitives()) {
+    const geometry = new BufferGeometry();
+    for (const [name, attr] of Object.entries({ position: 'POSITION', aMat: '_MAT', aFold: '_FOLD', aColor: 'COLOR_0' })) {
+      const accessor = primitive.getAttribute(attr);
+      geometry.setAttribute(name, new BufferAttribute(accessor.getArray(), accessor.getElementSize(), accessor.getNormalized()));
+    }
+    weigh(geometry);
+    const weights = geometry.getAttribute('aSway').array;
+    if (!primitive.getAttribute('TEXCOORD_0') && !primitive.getAttribute('TANGENT')) {
+      const accessor = primitive.getAttribute('NORMAL');
+      const normals = new BufferAttribute(accessor.getArray(), 3, accessor.getNormalized());
+      const tangents = new Float32Array(weights.length * 4);
+      const normal = new Vector3(), tangent = new Vector3();
+      for (let i = 0; i < weights.length; i++) {
+        normal.fromBufferAttribute(normals, i);
+        tangent.set(Math.abs(normal.x) < .9 ? 1 : 0, Math.abs(normal.x) < .9 ? 0 : 1, 0);
+        tangent.cross(normal).normalize().toArray(tangents, i * 4);
+        tangents[i * 4 + 3] = 1;
+      }
+      primitive.setAttribute('TANGENT', doc.createAccessor().setType('VEC4').setBuffer(buffer).setArray(tangents));
+    }
+    for (const [axis, name] of ['HairSwayX', 'HairSwayY', 'HairSwayZ'].entries()) {
+      const offsets = new Float32Array(weights.length * 3);
+      for (let i = 0; i < weights.length; i++) offsets[i * 3 + axis] = weights[i] * .1;
+      const delta = doc.createAccessor().setType('VEC3').setBuffer(buffer).setArray(offsets);
+      primitive.addTarget(doc.createPrimitiveTarget(name).setAttribute('POSITION', delta));
+    }
+    geometry.dispose();
+  }
+}
+
 export async function bakeDuel({ dep, web, io, staging }) {
   const [three, { Document }, { mergeGeometries }, { Rig, BONES }, { Animator, sample },
-    { playerClips, stanceOf, styleOf }, { bossClips, BS }, { Arena, ARENA_R }, { moodOf }] = await Promise.all([
+    { playerClips, stanceOf, styleOf }, { bossClips, BS }, { Arena, ARENA_R }, { moodOf }, { weigh }] = await Promise.all([
     dep('three'), dep('@gltf-transform/core'), dep('three/examples/jsm/utils/BufferGeometryUtils.js'),
     web('src/characters/rig.js'), web('src/anim/pose.js'), web('src/anim/playerClips.js'),
     web('src/anim/bossClips.js'), web('src/world/arena.js'), web('src/world/moods.js'),
+    web('src/characters/sway.js'),
   ]);
   const { Matrix4, Quaternion, Scene, Vector3 } = three;
   const dir = join(staging, 'duel');
@@ -34,6 +67,11 @@ export async function bakeDuel({ dep, web, io, staging }) {
     const result = data.fighters[id] = {
       scale: extras.scale ?? 1, durations, loops: ['idle', 'run', ...names.filter(name => clips[name].loop)],
     };
+    if (hero) {
+      result.moves = moves;
+      result.lift = extras.lift ?? 0;
+      bakeHair(doc, buffer, nodes.get('body').getMesh(), three, weigh);
+    }
     if (weapon) result.blade = extras.weapon;
     const boneSet = new Set(BONES);
     const parent = BONES.map(name => nodes.get(name).getParentNode()?.getName());
