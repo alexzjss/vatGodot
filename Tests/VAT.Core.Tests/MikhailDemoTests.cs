@@ -1,10 +1,21 @@
 using System;
 using System.Linq;
+using System.Numerics;
 using VAT.Core.Combat;
 using Xunit;
 
 public sealed class MikhailDemoTests
 {
+    [Theory]
+    [InlineData(1, .25f, true)]
+    [InlineData(1, .46f, false)]
+    [InlineData(-.5f, 0, false)]
+    public void HuntingDashHitsCrossedTargetsButNotOutsideItsSweptPath(float x, float y, bool expected)
+    {
+        Assert.Equal(expected, MikhailDemoHitGeometry.IsWithinDashSweep(Vector2.Zero, new Vector2(2, 0), new Vector2(x, y)));
+        Assert.False(MikhailDemoHitGeometry.IsWithinDashSweep(Vector2.Zero, Vector2.Zero, new Vector2(x, y)));
+    }
+
     [Fact]
     public void RigAndClipCatalogHasDistinctMembersAndEventsInsideTheClips()
     {

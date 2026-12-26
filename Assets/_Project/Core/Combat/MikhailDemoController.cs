@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 namespace VAT.Core.Combat
 {
@@ -23,6 +24,19 @@ namespace VAT.Core.Combat
 
     public enum MikhailDemoSkillId { PassoDoCaoDeCaca, LaminaDeVento, Wakaze, CanhaoDeAura, TornadoCinetico, FormaPrateada }
     public enum MikhailVfxKind { BladeRibbon, WindDash, WindBlade, WakazeSphere, AuraBeam, KineticTornado, SilverAura }
+
+    public static class MikhailDemoHitGeometry
+    {
+        private const float DashContactRadius = .45f;
+
+        public static bool IsWithinDashSweep(Vector2 start, Vector2 end, Vector2 target)
+        {
+            var segment = end - start;
+            float lengthSquared = segment.LengthSquared();
+            float t = lengthSquared > 0 ? Math.Max(0, Math.Min(1, Vector2.Dot(target - start, segment) / lengthSquared)) : 0;
+            return Vector2.DistanceSquared(target, start + segment * t) <= DashContactRadius * DashContactRadius;
+        }
+    }
 
     public sealed class MikhailAnimationEvent
     {

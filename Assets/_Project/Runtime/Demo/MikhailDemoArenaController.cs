@@ -21,7 +21,7 @@ namespace VAT.Runtime.Demo
         private TrainingDummyController dummy;
         private Camera view;
         private Light sun, fill;
-        private Vector3 move, dash, cameraFocus;
+        private Vector3 move, dash, huntingDashStart, cameraFocus;
         private float vertical;
         private ComboInput? buffered;
         private float bufferTime;
@@ -276,6 +276,8 @@ namespace VAT.Runtime.Demo
         private void StartAction(MikhailDemoClip clip)
         {
             if (clip == null) return;
+            if (clip.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca)
+                huntingDashStart = rig.transform.position;
             currentAnimation = null;
             actionStartedOn = Time.frameCount;
             Animate(clip.Name);
@@ -331,6 +333,8 @@ namespace VAT.Runtime.Demo
             else if (move.sqrMagnitude > .01f) Face(move);
         }
 
+        private static System.Numerics.Vector2 GroundPoint(Vector3 point) => new System.Numerics.Vector2(point.x, point.z);
+
         public void OnDemoAnimationEvent(string eventName)
         {
             var impact = session.Active?.Impact;
@@ -340,6 +344,9 @@ namespace VAT.Runtime.Demo
             float aim = Vector3.Dot(flat.normalized, rig.transform.forward);
             bool inside = flat.magnitude <= impact.Range && Mathf.Abs(toward.y) < 2.5f &&
                 (aim >= .53f || flat.sqrMagnitude < .12f || impact.Vfx == MikhailVfxKind.KineticTornado);
+            if (!inside && session.Active.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca && Mathf.Abs(toward.y) < 2.5f)
+                inside = MikhailDemoHitGeometry.IsWithinDashSweep(GroundPoint(huntingDashStart),
+                    GroundPoint(rig.transform.position), GroundPoint(dummy.Center));
             var fired = session.TriggerAnimationEvent(eventName, inside, out bool hit);
             if (fired == null) return;
             Vector3 origin = fired.Vfx == MikhailVfxKind.AuraBeam || fired.Vfx == MikhailVfxKind.WakazeSphere
