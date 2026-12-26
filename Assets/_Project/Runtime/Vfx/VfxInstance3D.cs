@@ -18,6 +18,7 @@ namespace VAT.Runtime.Vfx
         private static readonly int RimStrength = Shader.PropertyToID("_RimStrength");
         private static readonly int Dissolve = Shader.PropertyToID("_Dissolve");
         private static readonly int Scroll = Shader.PropertyToID("_Scroll");
+        private static readonly int ScrollSpeed = Shader.PropertyToID("_ScrollSpeed");
         private static readonly int ScrollOffset = Shader.PropertyToID("_ScrollOffset");
         private static readonly int Density = Shader.PropertyToID("_Density");
         private static readonly int Shape = Shader.PropertyToID("_Shape");
@@ -251,9 +252,13 @@ namespace VAT.Runtime.Vfx
                     block.SetFloat(CoreStrength, pulse);
                     if (layer.Material == VfxMaterialKind.Ribbon)
                     {
+                        var material = layer.Renderer.sharedMaterial;
+                        var scroll = material.HasProperty(Scroll)
+                            ? material.GetVector(Scroll) : new Vector4(-1f, 0, 0, 0);
+                        float speed = material.HasProperty(ScrollSpeed) ? material.GetFloat(ScrollSpeed) : 1f;
                         block.SetFloat(Dissolve, Mathf.SmoothStep(0, 1, (t - .2f) / .8f));
                         block.SetVector(Scroll, Vector4.zero);
-                        block.SetVector(ScrollOffset, new Vector4(-age * 1.2f, 0, 0, 0));
+                        block.SetVector(ScrollOffset, scroll * (age * speed));
                     }
                     else if (layer.Material == VfxMaterialKind.Particle)
                         block.SetFloat(Shape, layer.ParticleShape);

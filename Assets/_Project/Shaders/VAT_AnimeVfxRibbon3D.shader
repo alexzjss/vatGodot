@@ -10,6 +10,7 @@ Shader "VAT/Anime VFX Ribbon 3D"
         _BrushScale("Brush Grain", Range(1, 64)) = 24
         _EdgeRoughness("Painted Edge Roughness", Range(0, 0.5)) = 0.22
         _Scroll("UV Scroll (XY)", Vector) = (-1.2, 0, 0, 0)
+        _ScrollSpeed("UV Scroll Speed Multiplier", Float) = 1
         [HideInInspector] _ScrollOffset("UV Scroll Offset (XY)", Vector) = (0, 0, 0, 0)
         _Dissolve("Dissolve", Range(0, 1)) = 0
         _DepthFade("Soft Intersection (World Units)", Range(0, 2)) = 0.15
@@ -40,13 +41,13 @@ Shader "VAT/Anime VFX Ribbon 3D"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST, _Scroll, _ScrollOffset;
                 half4 _BaseColor, _CoreColor;
-                float _CoreStrength, _CoreWidth, _BrushScale, _EdgeRoughness, _Dissolve, _DepthFade, _DstBlend;
+                float _CoreStrength, _CoreWidth, _BrushScale, _EdgeRoughness, _ScrollSpeed, _Dissolve, _DepthFade, _DstBlend;
             CBUFFER_END
 
             half4 VfxFragment(VfxVaryings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
-                float2 flow = input.uv + _Scroll.xy * _Time.y + _ScrollOffset.xy;
+                float2 flow = input.uv + _Scroll.xy * (_Time.y * _ScrollSpeed) + _ScrollOffset.xy;
                 float grain = VfxNoise(flow * float2(_BrushScale, 5.0));
                 float span = abs(input.uv.y * 2.0 - 1.0);
                 float edge = span + (grain - 0.5) * _EdgeRoughness;
