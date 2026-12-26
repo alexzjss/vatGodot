@@ -256,18 +256,27 @@ namespace VAT.Runtime.Combat
             if (skill == 0 && opponent != null &&
                 (opponent.transform.position - transform.position).sqrMagnitude <= SkillRange[0] * SkillRange[0])
             {
-                var destination = opponent.transform.position + transform.forward * 1.2f;
-                destination.y = transform.position.y;
-                if (!HasHoundPathTo(destination))
-                {
-                    motion.EmitWind(skill, origin, transform.forward, transform.position);
-                    return;
-                }
-                if (HasRoomAt(destination))
+                const float offset = 1.2f;
+                var start = transform.position;
+                var target = opponent.transform.position;
+                target.y = start.y;
+                var destination = target + transform.forward * offset;
+                if (HasHoundPathTo(destination) && HasRoomAt(destination))
                 {
                     PlaceAt(destination);
                     transform.rotation = Quaternion.LookRotation(-transform.forward);
                     origin = transform.position + Vector3.up;
+                }
+                else
+                {
+                    var targetFront = Vector3.MoveTowards(target, start, opponent.body.radius);
+                    if (!HasHoundPathTo(targetFront))
+                    {
+                        motion.EmitWind(skill, origin, transform.forward, start);
+                        return;
+                    }
+                    body.Move(Vector3.MoveTowards(target, start, offset) - start);
+                    origin += transform.position - start;
                 }
             }
             motion.EmitWind(skill, origin, transform.forward, opponent == null ? transform.position : opponent.transform.position);
