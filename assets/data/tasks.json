@@ -65,7 +65,27 @@
           "delay": 0.62,
           "dmg": 16
         }
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "ritual": {
       "id": "Duo",
@@ -159,7 +179,30 @@
           "turn": 1.15,
           "turnFor": 1.2
         }
-      }
+      },
+      "archetype": "escort_chase",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "mount": {
+        "speed": 12,
+        "goal_distance": 120,
+        "max_speed": 16
+      },
+      "victory": {
+        "when": "goal_reached_or_boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "azazel",
+          "arena": "hall",
+          "drop": 1
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "azazel": {
       "id": "Reaping",
@@ -244,7 +287,31 @@
           "cut": 3,
           "posture": 34
         }
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 7,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 7.4,
+        "next": {
+          "boss": "azazel",
+          "arena": "descent",
+          "retry": "Tentar de novo a partir da fuga",
+          "task": "Escape"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "guardian": {
       "id": "Binding",
@@ -343,7 +410,30 @@
           "time": 5
         }
       },
-      "goal": "Puxe as quatro correntes"
+      "goal": "Puxe as quatro correntes",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "crono",
+          "arena": "starfall",
+          "retry": "Tentar de novo a partir da cidade"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "crono": {
       "id": "Stardust",
@@ -426,7 +516,30 @@
           "dmg": 13
         }
       },
-      "goal": "Faça-o recuar"
+      "goal": "Faça-o recuar",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 8.1,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 12,
+        "next": {
+          "boss": "mamon",
+          "arena": "starfall",
+          "retry": "Tentar de novo a partir de Mamon"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "mamon": {
       "id": "Contempt",
@@ -945,7 +1058,27 @@
           "again": 8,
           "back": 0.14
         }
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "mamonfury": {
       "id": "Wildfire",
@@ -1024,7 +1157,34 @@
           "dmg": 5
         }
       },
-      "goal": "Não deixe que ele leve você junto"
+      "goal": "Não deixe que ele leve você junto",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 5.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 4.1,
+        "next": {
+          "boss": "mamonfury",
+          "arena": "blackwood",
+          "at": 1,
+          "phase": 1,
+          "hp": 1,
+          "retry": "Tentar de novo: o bosque",
+          "task": "Wildfire"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "blackring": {
       "id": "Summons",
@@ -1082,7 +1242,27 @@
         },
         "stab": 14
       },
-      "goal": "Não vire as costas"
+      "goal": "Não vire as costas",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 9,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "kansas": {
       "id": "Approach",
@@ -1099,7 +1279,31 @@
           "A Casa"
         ]
       ],
-      "tune": {}
+      "tune": {},
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "reaper",
+          "arena": "parlor",
+          "retry": "Tentar de novo a partir da mesa comprida"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "reaper": {
       "id": "LongTable",
@@ -1214,7 +1418,30 @@
           "dmg": 20,
           "max": 9
         }
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 8.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "shade",
+          "arena": "blaze",
+          "retry": "Tentar de novo a partir da casa em chamas"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "shade": {
       "id": "Umbra",
@@ -1311,7 +1538,31 @@
           "frail": 1.3,
           "posture": 16
         }
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 7.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 10.2,
+        "next": {
+          "boss": "kansas",
+          "arena": "woods",
+          "last": 1,
+          "task": "Leaving"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "cell": {
       "id": "Cell",
@@ -1361,7 +1612,27 @@
           "cut": 22
         }
       },
-      "goal": "Acalme a besta"
+      "goal": "Acalme a besta",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "sick_thomas": {
       "id": "Turned",
@@ -1841,7 +2112,31 @@
           "fov": 62
         }
       },
-      "goal": "Expulse-a do porto"
+      "goal": "Expulse-a do porto",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "heart",
+          "arena": "within",
+          "retry": "Tentar de novo a partir de dentro dela",
+          "task": "Within"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "prison": {
       "id": "Descend",
@@ -1858,7 +2153,32 @@
           "A Prisão Enterrada"
         ]
       ],
-      "tune": {}
+      "tune": {},
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 7.4,
+        "next": {
+          "boss": "x09",
+          "arena": "den",
+          "retry": "Tentar de novo a partir do Módulo T",
+          "task": "Unbound"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "eclipse": {
       "id": "Pit",
@@ -1933,7 +2253,36 @@
           "dmg": 7
         }
       },
-      "goal": "Tire a porta dele do caminho"
+      "goal": "Tire a porta dele do caminho",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 6.1,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": {
+          "len": 9.5,
+          "w": 3.4,
+          "time": 1.05,
+          "dmg": 7
+        }
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 5,
+        "next": {
+          "boss": "camp",
+          "arena": "warcamp",
+          "retry": "Tentar de novo a partir do acampamento"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "camp": {
       "id": "Camp",
@@ -2015,7 +2364,230 @@
         "tell": 0.46,
         "brokenFor": 1
       },
-      "goal": "Resista até o eclipse"
+      "goal": "Resista até o eclipse",
+      "archetype": "hazards_arena",
+      "pool": 5,
+      "radius": 13.2,
+      "moves": [
+        {
+          "id": "thrust",
+          "from": 3.8,
+          "w": 3
+        },
+        {
+          "id": "sweep",
+          "from": 3.3,
+          "w": 3
+        },
+        {
+          "id": "chop",
+          "from": 2.7,
+          "w": 2
+        },
+        {
+          "id": "ram",
+          "from": 6.4,
+          "w": 2
+        },
+        {
+          "id": "plant",
+          "from": 5,
+          "w": 3
+        }
+      ],
+      "waves": [
+        {
+          "count": 5,
+          "initial": [],
+          "first_gap": 0,
+          "gap": 1.6,
+          "down_gap": 0.8,
+          "active_limit": 3,
+          "duration": 44
+        },
+        {
+          "count": 6,
+          "initial": [],
+          "first_gap": 0,
+          "gap": 1.6,
+          "down_gap": 0.8,
+          "active_limit": 3,
+          "duration": 48
+        },
+        {
+          "count": 7,
+          "initial": [],
+          "first_gap": 0,
+          "gap": 1.6,
+          "down_gap": 0.8,
+          "active_limit": 4,
+          "duration": 52
+        }
+      ],
+      "entry": {
+        "pattern": "radial",
+        "gates": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            0.9888897660047015,
+            0,
+            -0.14865070027136365
+          ],
+          [
+            -0.9888897660047015,
+            0,
+            -0.14865070027136365
+          ]
+        ],
+        "jitter": 0.06,
+        "from": 19.5,
+        "to": 11.6
+      },
+      "intro": {
+        "duration": 4.6,
+        "player": [
+          -1.2,
+          0,
+          3.2
+        ],
+        "yaw": 0.3,
+        "cues": [
+          [
+            0.5,
+            "dialogue",
+            {
+              "who": "player",
+              "line": "A Lua está se movendo. Eles querem a torre no chão antes que ela chegue."
+            }
+          ],
+          [
+            1.7,
+            "bell"
+          ],
+          [
+            2,
+            "wave_entry",
+            {
+              "gate": 0,
+              "from": 19,
+              "to": 9.5
+            }
+          ],
+          [
+            2.5,
+            "wave_entry",
+            {
+              "gate": 1,
+              "from": 19,
+              "to": 9.5
+            }
+          ],
+          [
+            3,
+            "wave_entry",
+            {
+              "gate": 2,
+              "from": 19,
+              "to": 9.5
+            }
+          ],
+          [
+            3,
+            "phase_card"
+          ]
+        ]
+      },
+      "survival": {
+        "fast": 5,
+        "freeze_effect": "tsukuyomi",
+        "zone_delay": 0.15,
+        "fire_points": [
+          [
+            -5.856591634483491,
+            0,
+            4.188118244139961
+          ],
+          [
+            5.856591634483491,
+            0,
+            4.188118244139961
+          ],
+          [
+            7.347880794884119e-16,
+            0,
+            -6
+          ]
+        ],
+        "tower_foot": [
+          6.639827474011044,
+          0,
+          -10.5906888876677
+        ],
+        "tower_point": [
+          8.286504687565783,
+          0,
+          -13.217179731809289
+        ],
+        "job_delay": [
+          6,
+          3,
+          3
+        ],
+        "job_speed": 3.9,
+        "fire_chance": 0.42,
+        "fire_reach": 1.45,
+        "tower_reach": 0.7,
+        "tower_beat": [
+          1.15,
+          0.53
+        ],
+        "breach": [
+          -4.08638110599104,
+          0,
+          -10.856403154664045
+        ],
+        "breach_pull_at": 3.4
+      },
+      "victory": {
+        "when": "survive_eclipse",
+        "delay": 6.5,
+        "next": {
+          "boss": "hooded",
+          "arena": "warcamp",
+          "retry": "Tentar de novo a partir do Encapuzado",
+          "tower": 1
+        },
+        "skip_next_mode": "duel"
+      },
+      "defeat": {
+        "when": "player_down_or_tower_fell"
+      },
+      "outro": [
+        [
+          0.2,
+          "eclipse_dim"
+        ],
+        [
+          1.5,
+          "phase_card",
+          {
+            "title": "Totalidade",
+            "line": "O Sol sumiu"
+          }
+        ],
+        [
+          3.2,
+          "breach_open"
+        ],
+        [
+          5.6,
+          "darken"
+        ]
+      ]
     },
     "hooded": {
       "id": "Rift",
@@ -2119,7 +2691,27 @@
           0.011
         ]
       },
-      "goal": "Escute os relógios"
+      "goal": "Escute os relógios",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 7,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "x09": {
       "id": "Unbound",
@@ -2195,7 +2787,31 @@
           "dmg": 13
         }
       },
-      "goal": "Leve a investida dele até as correntes"
+      "goal": "Leve a investida dele até as correntes",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 10.8,
+        "next": {
+          "boss": "depths",
+          "arena": "abyss",
+          "retry": "Tentar de novo a partir da plataforma",
+          "task": "Brink"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "depths": {
       "id": "Brink",
@@ -2258,7 +2874,26 @@
           "posture": 26
         }
       },
-      "goal": "Fique longe da borda"
+      "goal": "Fique longe da borda",
+      "archetype": "escort_chase",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "mount": {
+        "speed": 12,
+        "goal_distance": 120,
+        "max_speed": 16
+      },
+      "victory": {
+        "when": "goal_reached_or_boss_yield",
+        "delay": 15.2,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "akademia": {
       "id": "Assault",
@@ -2294,7 +2929,31 @@
         ],
         "tell": 0.46,
         "brokenFor": 1
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "headmaster",
+          "arena": "study",
+          "retry": "Tentar de novo a partir da sala do diretor"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "headmaster": {
       "id": "Tyranny",
@@ -2374,7 +3033,30 @@
           "delay": 0.95,
           "dmg": 11
         }
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 7.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 13.4,
+        "next": {
+          "boss": "engine",
+          "arena": "stadium",
+          "retry": "Tentar de novo a partir do estádio"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "engine": {
       "id": "Judgement",
@@ -2463,7 +3145,26 @@
         "feed": 0.03,
         "back": 0.16
       },
-      "goal": "Pare os três"
+      "goal": "Pare os três",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 7.6,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "castle": {
       "id": "Ward",
@@ -3011,7 +3712,32 @@
         "beat": 1,
         "recoil": 7
       },
-      "goal": "Derrube a guarda de Alice"
+      "goal": "Derrube a guarda de Alice",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 8,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "agouro",
+          "arena": "gallery",
+          "retry": "Tentar de novo: o desabamento",
+          "task": "Flight"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "alkor": {
       "id": "Crypt",
@@ -3092,7 +3818,30 @@
           "dmg": 34
         }
       },
-      "goal": "Apague as quatro luzes"
+      "goal": "Apague as quatro luzes",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 5.5,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 5.4,
+        "next": {
+          "boss": "agouro",
+          "arena": "crypt",
+          "retry": "Tentar de novo a partir do Príncipe Agouro"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "claw": {
       "id": "Turnkey",
@@ -3141,7 +3890,30 @@
         "back": 0.42,
         "loosen": 24
       },
-      "goal": "Não deixe que ela tome sua arma"
+      "goal": "Não deixe que ela tome sua arma",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 3.6,
+        "next": {
+          "boss": "muster",
+          "arena": "dome",
+          "retry": "Tentar de novo a partir do salão"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "trent": {
       "id": "Crossing",
@@ -3218,7 +3990,31 @@
           "gap": 0.44,
           "v": 15
         }
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 15.5,
+        "next": {
+          "boss": "wyrm",
+          "arena": "heights",
+          "retry": "Tentar de novo a partir do céu"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "wyrm": {
       "id": "Skies",
@@ -3326,7 +4122,42 @@
           "back": 0.14
         }
       },
-      "goal": ""
+      "goal": "",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": {
+          "dmg": 12,
+          "inhale": 1.45,
+          "burn": 2.3,
+          "v": [
+            4.4,
+            5.4,
+            6.2
+          ],
+          "r": 2
+        }
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 7.4,
+        "next": {
+          "boss": "fallen",
+          "arena": "keep",
+          "retry": "Tentar de novo a partir das ruínas",
+          "drop": 1
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "fallen": {
       "id": "Stand",
@@ -3438,7 +4269,27 @@
           "to": 1.14
         }
       },
-      "goal": "Quebre a defesa dele"
+      "goal": "Quebre a defesa dele",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "trickster": {
       "id": "Mischief",
@@ -3484,7 +4335,27 @@
           1.1,
           1.2
         ]
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "hunts": {
       "id": "Camp",
@@ -4298,7 +5169,27 @@
           "dry": 18
         }
       },
-      "goal": "Separe-o da floresta"
+      "goal": "Separe-o da floresta",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "redgiant": {
       "id": "Stand",
@@ -4340,7 +5231,27 @@
         "brokenFor": 4.2,
         "tell": 0.5
       },
-      "goal": "Sem brecha na armadura"
+      "goal": "Sem brecha na armadura",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 8.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "nightslasher": {
       "id": "Opening",
@@ -4379,7 +5290,149 @@
           3000
         ],
         "hp": 0
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "voidwolf",
+          "arena": "dominoStreet",
+          "road": {
+            "place": "Domino City",
+            "title": "Fim do expediente",
+            "bell": 8,
+            "lines": [
+              [
+                40,
+                "Ekklai",
+                "A cidade está cheia hoje."
+              ],
+              [
+                4,
+                "Shinkai",
+                "O sino. Ele só toca para quem tem a nossa idade."
+              ],
+              [
+                -12,
+                "Mizu",
+                "Para onde foi todo mundo?"
+              ],
+              [
+                -26,
+                "Ekklai",
+                "Então vamos. Pela ponte."
+              ]
+            ]
+          },
+          "last": 1,
+          "walked": 1,
+          "task": "Walk",
+          "to": {
+            "boss": "voidwolf",
+            "arena": "ponte",
+            "road": {
+              "place": "A ponte de corda",
+              "title": "Sobre as folhas vermelhas",
+              "lines": [
+                [
+                  26,
+                  "Ekklai",
+                  "Não olha para baixo."
+                ],
+                [
+                  -24,
+                  "Mizu",
+                  "Do outro lado começa a floresta."
+                ]
+              ]
+            },
+            "last": 1,
+            "task": "Walk",
+            "to": {
+              "boss": "voidwolf",
+              "arena": "cogumelos",
+              "retry": "Tentar de novo a partir do Lobo do Void",
+              "task": "Meet",
+              "to": {
+                "boss": "redfury",
+                "arena": "trilhaCogumelos",
+                "road": {
+                  "place": "Floresta de cogumelos",
+                  "title": "O recife que virou floresta",
+                  "golem": 1,
+                  "lines": [
+                    [
+                      30,
+                      "Mizu",
+                      "Dizem que isto era um recife de coral, antes da cúpula."
+                    ],
+                    [
+                      2,
+                      "Ekklai",
+                      "Aquele ali é enorme. E parece com medo da gente."
+                    ],
+                    [
+                      -30,
+                      "Shinkai",
+                      "Alguma coisa está nos seguindo."
+                    ]
+                  ]
+                },
+                "last": 1,
+                "task": "Walk",
+                "to": {
+                  "boss": "redfury",
+                  "arena": "cachoeira",
+                  "retry": "Tentar de novo a partir do Red Fury",
+                  "task": "Meet",
+                  "to": {
+                    "boss": "nsblade",
+                    "arena": "subidaArvore",
+                    "road": {
+                      "place": "A árvore gigante",
+                      "title": "A subida por dentro",
+                      "lines": [
+                        [
+                          34,
+                          "Ekklai",
+                          "Escada dentro de um tronco. Nunca vi uma árvore assim."
+                        ],
+                        [
+                          -26,
+                          "Mizu",
+                          "Aquele cogumelo é dourado."
+                        ],
+                        [
+                          -32,
+                          "Shinkai",
+                          "Que cheiro é esse? Enxofre."
+                        ]
+                      ]
+                    },
+                    "last": 1,
+                    "task": "Walk",
+                    "to": {
+                      "boss": "nsblade",
+                      "arena": "arvore",
+                      "retry": "Tentar de novo a partir do Nightslasher",
+                      "task": "Night"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "voidwolf": {
       "id": "Meet",
@@ -4408,7 +5461,23 @@
           1700
         ],
         "hp": 0
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "walked": 1
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "redfury": {
       "id": "Meet",
@@ -4437,7 +5506,23 @@
           2100
         ],
         "hp": 0
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "walked": 1
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "nsblade": {
       "id": "Night",
@@ -4476,7 +5561,27 @@
           2700
         ],
         "hp": 0
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 0.9,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "sol": {
       "id": "Aula",
@@ -4505,7 +5610,26 @@
             1
           ]
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "neve",
+          "arena": "campoNeve",
+          "retry": "Tentar de novo a partir do Elemental de Neve",
+          "task": "Cume"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "pecado": {
       "id": "Horda",
@@ -4707,7 +5831,32 @@
           "delay": 0.8,
           "dmg": 15
         }
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 9.2,
+        "next": {
+          "boss": "possuido",
+          "arena": "mansaoYae",
+          "last": 1,
+          "task": "Cena",
+          "scene": "partida"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "vale": {
       "id": "Valley",
@@ -4741,7 +5890,32 @@
           4200
         ],
         "hp": 0
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 10.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "valeRito",
+          "arena": "pentagrama",
+          "retry": "Rever o pentagrama",
+          "walked": 1,
+          "task": "Rite"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "norte": {
       "id": "Voo",
@@ -4778,7 +5952,32 @@
         "tell": 0.46,
         "strikePosture": 0.42,
         "brokenFor": 2.4
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "gangred",
+          "arena": "cidadeNorte",
+          "retry": "Tentar de novo a partir das ruas",
+          "task": "Ruas"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "jack": {
       "id": "Inquiry",
@@ -4820,7 +6019,32 @@
           2200
         ],
         "hp": 0
-      }
+      },
+      "archetype": "escort_chase",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "mount": {
+        "speed": 12,
+        "goal_distance": 120,
+        "max_speed": 16
+      },
+      "victory": {
+        "when": "goal_reached_or_boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "jack",
+          "arena": "whitechapel",
+          "retry": "Tentar de novo a partir da perseguição",
+          "walked": 1,
+          "task": "Chase"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "garras": {
       "id": "Shogun",
@@ -4863,7 +6087,32 @@
         ],
         "tell": 0.46,
         "brokenFor": 3.6
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "garras",
+          "arena": "navioTempestade",
+          "last": 1,
+          "task": "Travessia",
+          "scene": "convoy"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "serraria": {
       "id": "Vila",
@@ -4897,7 +6146,69 @@
           ]
         ],
         "brokenFor": 1
-      }
+      },
+      "archetype": "waves",
+      "pool": 4,
+      "moves": [
+        "slash",
+        "heavy"
+      ],
+      "waves": [
+        {
+          "count": 4,
+          "initial": [
+            [
+              0,
+              -5.5,
+              0
+            ],
+            [
+              -3.2,
+              -6.5,
+              0
+            ]
+          ],
+          "first_gap": 0,
+          "gap": 1.5,
+          "down_gap": 0.6,
+          "active_limit": 3
+        }
+      ],
+      "entry": {
+        "points": [
+          [
+            -8,
+            0,
+            -10
+          ],
+          [
+            8,
+            0,
+            -10
+          ],
+          [
+            0,
+            0,
+            -12
+          ]
+        ],
+        "furthest": 1
+      },
+      "victory": {
+        "when": "waves_cleared",
+        "delay": 2.5,
+        "next": {
+          "boss": "renegado",
+          "arena": "serraria",
+          "retry": "Tentar de novo a partir da serraria",
+          "walked": 1,
+          "task": "Serragem"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "renegado": {
       "id": "Serragem",
@@ -4936,7 +6247,21 @@
           ]
         ],
         "brokenFor": 3
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "infinito": {
       "id": "Passagem",
@@ -4972,7 +6297,21 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "infinitoOni": {
       "id": "Castelo",
@@ -5004,7 +6343,39 @@
         ],
         "tell": 0.46,
         "brokenFor": 1
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "infinito",
+          "arena": "waverly",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "sanatorio",
+          "to": {
+            "boss": "infinitoLobo",
+            "arena": "waverlyPatio",
+            "retry": "Tentar de novo a partir do pátio",
+            "task": "Matilha"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "infinitoOniFogo": {
       "id": "Castelo",
@@ -5036,7 +6407,39 @@
         ],
         "tell": 0.46,
         "brokenFor": 1
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "infinito",
+          "arena": "waverly",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "sanatorio",
+          "to": {
+            "boss": "infinitoLobo",
+            "arena": "waverlyPatio",
+            "retry": "Tentar de novo a partir do pátio",
+            "task": "Matilha"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "infinitoLobo": {
       "id": "Matilha",
@@ -5070,7 +6473,82 @@
         "phaseHp": [
           240
         ]
-      }
+      },
+      "archetype": "waves",
+      "pool": 4,
+      "moves": [
+        "slash",
+        "heavy"
+      ],
+      "waves": [
+        {
+          "count": 4,
+          "initial": [
+            [
+              0,
+              -5.5,
+              0
+            ],
+            [
+              -3.2,
+              -6.5,
+              0
+            ]
+          ],
+          "first_gap": 0,
+          "gap": 1.5,
+          "down_gap": 0.6,
+          "active_limit": 3
+        }
+      ],
+      "entry": {
+        "points": [
+          [
+            -8,
+            0,
+            -10
+          ],
+          [
+            8,
+            0,
+            -10
+          ],
+          [
+            0,
+            0,
+            -12
+          ]
+        ],
+        "furthest": 1
+      },
+      "victory": {
+        "when": "waves_cleared",
+        "delay": 2.5,
+        "next": {
+          "boss": "infinito",
+          "arena": "waverlyAla",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "ala",
+          "to": {
+            "boss": "infinito",
+            "arena": "arquimedes",
+            "last": 1,
+            "task": "Passagem",
+            "scene": "portao",
+            "to": {
+              "boss": "brok",
+              "arena": "arquimedes",
+              "retry": "Tentar de novo a partir de Brok",
+              "task": "Chao"
+            }
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "brok": {
       "id": "Chao",
@@ -5100,7 +6578,31 @@
         ],
         "brokenFor": 4.6,
         "tell": 0.6
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 8,
+        "next": {
+          "boss": "brok",
+          "arena": "arquimedes",
+          "retry": "Tentar de novo a partir da escalada",
+          "task": "Escalada"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "venganza": {
       "id": "Rio",
@@ -5146,7 +6648,123 @@
         ],
         "tell": 0.5,
         "strikePosture": 0.8
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 3.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "vg_cena",
+          "arena": "estradaLadrilhos",
+          "last": 1,
+          "task": "Quadro",
+          "to": {
+            "boss": "vg_morto",
+            "arena": "sanVenganza",
+            "retry": "Tentar de novo a partir dos mortos",
+            "ondas": {
+              "label": "San Venganza",
+              "line": "Os mortos da cidade saem de trás do muro",
+              "after": [
+                "shinkai",
+                "O portão está livre. O cemitério fica do outro lado."
+              ],
+              "swing": {},
+              "dust": "#4a4436",
+              "wolf": 1,
+              "pool": {
+                "vg_morto": 2,
+                "vg_mortoa": 2,
+                "vg_mortob": 2
+              },
+              "waves": [
+                [
+                  "vg_morto",
+                  "vg_mortoa",
+                  "vg_mortob"
+                ],
+                [
+                  "vg_mortoa",
+                  "vg_morto",
+                  "vg_mortob",
+                  "vg_morto"
+                ],
+                [
+                  "vg_mortob",
+                  "vg_mortoa",
+                  "vg_morto",
+                  "vg_mortob",
+                  "vg_mortoa"
+                ]
+              ],
+              "moves": [
+                {
+                  "id": "rake",
+                  "from": 2.5,
+                  "w": 3
+                },
+                {
+                  "id": "pounce",
+                  "from": 4.6,
+                  "w": 1
+                }
+              ],
+              "doors": [
+                [
+                  -1.4,
+                  -14,
+                  -1.4,
+                  -9
+                ],
+                [
+                  1.4,
+                  -14,
+                  1.4,
+                  -9
+                ],
+                [
+                  -12,
+                  -6,
+                  -7,
+                  -4
+                ],
+                [
+                  12,
+                  -6,
+                  7,
+                  -4
+                ],
+                [
+                  -11,
+                  6,
+                  -7,
+                  4
+                ],
+                [
+                  11,
+                  6,
+                  7,
+                  4
+                ]
+              ]
+            },
+            "task": "Ondas"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "vg_chamas": {
       "id": "Xadrez",
@@ -5183,7 +6801,42 @@
           1.1
         ],
         "tell": 0.46
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 7.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "vg_cena",
+          "arena": "temploEnigmas",
+          "last": 1,
+          "task": "Quadro",
+          "to": {
+            "boss": "vg_cena",
+            "arena": "florestaGunnyrld",
+            "last": 1,
+            "card": {
+              "title": "San Venganza",
+              "line": "A Mão do Destino ativa o ritual.",
+              "rank": 1
+            },
+            "task": "Quadro"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "orion": {
       "id": "Treino",
@@ -5222,7 +6875,26 @@
           "delay": 0.8,
           "dmg": 9
         }
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "procession": {
       "id": "Parade",
@@ -5274,7 +6946,32 @@
         "crossfire": 9.5,
         "ring": 0.95,
         "patience": 9
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 2.1,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "procession",
+          "arena": "roofs",
+          "retry": "Tentar de novo a partir dos telhados",
+          "task": "Chase"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "marksman": {
       "id": "Tower",
@@ -5326,7 +7023,26 @@
           "dmg": 15
         }
       },
-      "goal": "Liberte-o"
+      "goal": "Liberte-o",
+      "archetype": "escort_chase",
+      "intro": {
+        "duration": 4.3,
+        "cues": []
+      },
+      "mount": {
+        "speed": 12,
+        "goal_distance": 120,
+        "max_speed": 16
+      },
+      "victory": {
+        "when": "goal_reached_or_boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "yggdrasil": {
       "id": "Raizes",
@@ -5359,7 +7075,31 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "cavazul",
+          "arena": "salaoOmega",
+          "retry": "Tentar de novo a partir do salão dourado",
+          "task": "Salao"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "cavazul": {
       "id": "Salao",
@@ -5395,7 +7135,31 @@
           1,
           1.12
         ]
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 10.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "yggCena",
+          "arena": "temploTyr",
+          "retry": "Rever o templo",
+          "task": "Templo"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "deuses": {
       "id": "Passagem",
@@ -5424,7 +7188,32 @@
           1
         ]
       },
-      "goal": "Os olhos"
+      "goal": "Os olhos",
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "deusesCena",
+          "arena": "salaRoleta",
+          "last": 1,
+          "task": "Quadro",
+          "to": {
+            "boss": "ventarok",
+            "arena": "temploDeuses",
+            "retry": "Tentar de novo a partir do Ventarok",
+            "task": "Olhos"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "ventarok": {
       "id": "Olhos",
@@ -5461,7 +7250,37 @@
           1.1
         ]
       },
-      "goal": "Os olhos"
+      "goal": "Os olhos",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "deusesCena",
+          "arena": "temploDeuses",
+          "last": 1,
+          "task": "Quadro",
+          "to": {
+            "boss": "elementaltrevas",
+            "arena": "temploDeuses",
+            "retry": "Tentar de novo a partir dos dois elementais",
+            "task": "Tempestades"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "elementaltrevas": {
       "id": "Tempestades",
@@ -5487,7 +7306,73 @@
           1
         ]
       },
-      "goal": "Os olhos"
+      "goal": "Os olhos",
+      "archetype": "waves",
+      "pool": 4,
+      "moves": [
+        "slash",
+        "heavy"
+      ],
+      "waves": [
+        {
+          "count": 4,
+          "initial": [
+            [
+              0,
+              -5.5,
+              0
+            ],
+            [
+              -3.2,
+              -6.5,
+              0
+            ]
+          ],
+          "first_gap": 0,
+          "gap": 1.5,
+          "down_gap": 0.6,
+          "active_limit": 3
+        }
+      ],
+      "entry": {
+        "points": [
+          [
+            -8,
+            0,
+            -10
+          ],
+          [
+            8,
+            0,
+            -10
+          ],
+          [
+            0,
+            0,
+            -12
+          ]
+        ],
+        "furthest": 1
+      },
+      "victory": {
+        "when": "waves_cleared",
+        "delay": 2.5,
+        "next": {
+          "boss": "deusesCena",
+          "arena": "temploDeuses",
+          "last": 1,
+          "card": {
+            "title": "A Cidade da Estrela Cadente",
+            "line": "O Templo dos Deuses ficou para trás, em ruínas. O caminho agora é a Cidade da Estrela Cadente.",
+            "rank": 1
+          },
+          "task": "Quadro"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "elementaltempestade": {
       "id": "Olhos",
@@ -5513,7 +7398,37 @@
           1
         ]
       },
-      "goal": "Os olhos"
+      "goal": "Os olhos",
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "deusesCena",
+          "arena": "temploDeuses",
+          "last": 1,
+          "task": "Quadro",
+          "to": {
+            "boss": "elementaltrevas",
+            "arena": "temploDeuses",
+            "retry": "Tentar de novo a partir dos dois elementais",
+            "task": "Tempestades"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "cinzeiro": {
       "id": "Cinzas",
@@ -5543,7 +7458,21 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "trovao2": {
       "id": "Duelo",
@@ -5583,7 +7512,26 @@
         ],
         "tell": 0.46,
         "brokenFor": 3.6
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 12.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "estrela": {
       "id": "Torres",
@@ -5679,7 +7627,32 @@
         "brokenFor": 6,
         "brokenDmg": 1.25
       },
-      "goal": "Acenda as seis torres"
+      "goal": "Acenda as seis torres",
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 9.6,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 9.4,
+        "next": {
+          "boss": "crono",
+          "arena": "starfall",
+          "retry": "Tentar de novo a partir de Cronos",
+          "task": "CronosEstrela"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "regime": {
       "id": "Chegada",
@@ -5710,7 +7683,21 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "visitantes": {
       "id": "Chegada",
@@ -5748,7 +7735,21 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "monstrooceano": {
       "id": "Mar",
@@ -5787,7 +7788,26 @@
         "hp": 2400,
         "winAt": 0,
         "steps": []
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 12.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {}
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "vinganca": {
       "id": "Obscura",
@@ -5827,7 +7847,21 @@
           2500,
           2700
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 6.6,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {}
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "visitantes2": {
       "id": "Velorio",
@@ -5861,7 +7895,21 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "maximillian": {
       "id": "Snape",
@@ -5901,7 +7949,21 @@
           2500,
           2500
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 4.6,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {}
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "shinkaipossuido": {
       "id": "Possesso",
@@ -5942,7 +8004,21 @@
         "steps": [
           0.62
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 6.4,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {}
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "azazelcova": {
       "id": "Azazel",
@@ -6013,7 +8089,26 @@
         "phaseHp": [
           1000
         ]
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 7.4,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {}
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "ira": {
       "id": "Furia",
@@ -6056,7 +8151,32 @@
         ],
         "tell": 0.46,
         "brokenFor": 3.6
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "guardian",
+          "arena": "styx",
+          "after": 1,
+          "retry": "Tentar de novo a partir do gigante",
+          "task": "Correntes"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "sabedoria": {
       "id": "Chegada",
@@ -6090,7 +8210,21 @@
         "rate": [
           1
         ]
-      }
+      },
+      "archetype": "duel_phases",
+      "intro": {
+        "duration": 1.2,
+        "cues": []
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": null
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "lobomonte": {
       "id": "Cabana",
@@ -6132,7 +8266,38 @@
         "tell": 0.44,
         "brokenFor": 3.4,
         "brokenDmg": 1.35
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 8,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "sabedoria",
+          "arena": "rioGelado",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "rio",
+          "to": {
+            "boss": "cadaver",
+            "arena": "rioGelado",
+            "retry": "Tentar de novo no rio",
+            "task": "Rio"
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "cadaver": {
       "id": "Rio",
@@ -6174,7 +8339,46 @@
         "tell": 0.44,
         "brokenFor": 3.4,
         "brokenDmg": 1.35
-      }
+      },
+      "archetype": "hazards_duel",
+      "intro": {
+        "duration": 9.6,
+        "cues": []
+      },
+      "hazards": {
+        "interval": 4,
+        "damage": 12,
+        "radius": 3
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "sabedoria",
+          "arena": "crateraMeteoro",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "cratera",
+          "to": {
+            "boss": "sabedoria",
+            "arena": "salaoTronos",
+            "last": 1,
+            "task": "Passagem",
+            "scene": "tronosCena",
+            "to": {
+              "boss": "cerbero",
+              "arena": "salaoTronos",
+              "after": 1,
+              "retry": "Tentar de novo a partir do Cérbero",
+              "task": "Tronos"
+            }
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "cerbero": {
       "id": "Tronos",
@@ -6226,7 +8430,46 @@
         "tell": 0.44,
         "brokenFor": 4,
         "brokenDmg": 1.3
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 7.6,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "sabedoria",
+          "arena": "cavernaNucleo",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "nucleoCena",
+          "to": {
+            "boss": "sabedoria",
+            "arena": "torreOlho",
+            "last": 1,
+            "task": "Passagem",
+            "scene": "olhoCena",
+            "to": {
+              "boss": "soldadone",
+              "arena": "lagoSentinela",
+              "retry": "Tentar de novo na margem do lago",
+              "task": "Soldados"
+            }
+          }
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     },
     "soldadone": {
       "id": "Soldados",
@@ -6263,7 +8506,33 @@
         ],
         "tell": 0.46,
         "brokenFor": 1
-      }
+      },
+      "archetype": "dragon_aerial",
+      "intro": {
+        "duration": 9,
+        "cues": []
+      },
+      "dragon": {
+        "speed": 14,
+        "altitude": 9,
+        "swoop_cd": 4.5,
+        "breath_cd": 5.5
+      },
+      "victory": {
+        "when": "boss_yield",
+        "delay": 2.5,
+        "next": {
+          "boss": "sabedoria",
+          "arena": "lagoSentinela",
+          "last": 1,
+          "task": "Passagem",
+          "scene": "fim"
+        }
+      },
+      "defeat": {
+        "when": "player_down"
+      },
+      "outro": []
     }
   }
 }

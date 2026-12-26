@@ -4,6 +4,7 @@ signal resume_requested
 
 var bars: Array[ProgressBar] = []
 var phase: Label
+var hero: Label
 var feedback: Label
 var overlay: CenterContainer
 var panel: VBoxContainer
@@ -28,7 +29,7 @@ func _ready() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 	var right := _column(row, true)
-	_label(left, "SHINKAI", 26)
+	hero = _label(left, "SHINKAI", 26)
 	bars.append(_meter(left, Color("#9a3847"), 18))
 	bars.append(_meter(left, Color("#688872"), 8))
 	bars.append(_meter(left, Color("#647fa9"), 8))
@@ -50,7 +51,7 @@ func _ready() -> void:
 	resume.pressed.connect(func() -> void: resume_requested.emit())
 	back = Button.new()
 	back.text = "Voltar ao menu"
-	back.pressed.connect(Session.show_menu)
+	back.pressed.connect(get_node("/root/Session").show_menu)
 	panel.add_child(back)
 	overlay.hide()
 
@@ -61,7 +62,11 @@ func update_values(fight: RefCounted, dt: float) -> void:
 	for i in bars.size():
 		bars[i].max_value = maxima[i]
 		bars[i].value = values[i]
-	phase.text = "CRONOS  ·  %s" % ["I", "II", "III"][fight.phase]
+	hero.text = String(fight.player_id).to_upper()
+	var name_: String = fight.boss.entry.get("name", String(fight.boss.id))
+	var phases := ["I", "II", "III", "IV"]
+	var step: int = fight.phase
+	phase.text = "%s  ·  %s" % [name_.to_upper(), phases[step] if step < phases.size() else str(step + 1)]
 	react_time = maxf(0, react_time - dt)
 	if react_time <= 0:
 		feedback.text = ""

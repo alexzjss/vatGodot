@@ -11,6 +11,7 @@ const exported = {
   'src/combat/ato1/pecado.js': ['COUNT', 'ENDS', 'ONI_MOVES', 'VISIT', 'RUA'],
   'src/combat/square.js': ['MOVES', 'PLACES', 'LINE', 'DOOR', 'STEP', 'STREETS'],
   'src/combat/castle.js': ['MOVES', 'HALL', 'STAIR'],
+  'src/combat/camp.js': ['MOVES'],
   'src/combat/hall.js': ['bay', 'GATES', 'MOON'],
 };
 const combat = loadCombat(source, (file, code) => {
@@ -31,6 +32,8 @@ const peculiar = await combat('ato1/pecado');
 const square = await combat('square');
 const castle = await combat('castle');
 const hall = await combat('hall');
+const camp = await combat('camp');
+const { R, GATES, FIRES, FOOT, TOWER, BREACH } = await combat('../world/camp');
 delete globalThis.__vatTaskSource;
 
 function leg(row) {
@@ -72,8 +75,41 @@ const bruce = hall.Duelist.prototype;
 const contempt = BOSSES.mamon.task.prototype;
 const turned = BOSSES.sick_thomas.task.prototype;
 const dialogue = (at, who, line) => [at, 'dialogue', { who, line }];
+const campTask = BOSSES.camp.task.prototype;
+const campTune = BOSSES.camp.tune;
+const campEntry = Function.prototype.toString.call(campTask.enter);
+const entryTimes = campEntry.match(/of \[([\d., ]+)\]\.entries\(\)/);
+if (!entryTimes) throw new Error('Entradas da introdução do acampamento não encontradas');
 
 const definitions = {
+  camp: {
+    archetype: 'hazards_arena', pool: 5, radius: R, moves: camp.MOVES,
+    waves: campTune.waves.map((count, i) => ({
+      count, initial: [], first_gap: 0, gap: campTune.gapIn, down_gap: .8,
+      active_limit: campTune.at[i], duration: campTune.span[i],
+    })),
+    entry: { pattern: 'radial', gates: GATES.map(p => p.toArray()), jitter: .06, from: 19.5, to: 11.6 },
+    intro: {
+      duration: cue(campTask.enter, 'go'), player: [-1.2, 0, 3.2], yaw: .3,
+      cues: [dialogue(.5, 'player', 'A Lua está se movendo. Eles querem a torre no chão antes que ela chegue.'),
+        [1.7, 'bell'], ...entryTimes[1].split(',').map((at, i) => [Number(at), 'wave_entry', { gate: i, from: 19, to: 9.5 }]),
+        [3, 'phase_card']],
+    },
+    survival: {
+      fast: campTune.fast, freeze_effect: 'tsukuyomi', zone_delay: .15, fire_points: FIRES.map(p => p.toArray()),
+      tower_foot: FOOT.toArray(), tower_point: TOWER.toArray(), job_delay: [6, 3, 3],
+      job_speed: 3.9, fire_chance: .42, fire_reach: 1.45, tower_reach: .7, tower_beat: [1.15, .53],
+      breach: BREACH.toArray(), breach_pull_at: 3.4,
+    },
+    victory: {
+      when: 'survive_eclipse', delay: frameLength(BOSSES.camp.task),
+      next: leg(campTask.next.call({ g: { setup: { mode: 'campaign' } }, tower: 1 })),
+      skip_next_mode: 'duel',
+    },
+    defeat: { when: 'player_down_or_tower_fell' },
+    outro: [[.2, 'eclipse_dim'], [1.5, 'phase_card', { title: 'Totalidade', line: 'O Sol sumiu' }],
+      [3.2, 'breach_open'], [5.6, 'darken']],
+  },
   pecado: {
     archetype: 'waves',
     waves: [{
@@ -171,6 +207,88 @@ for (const id of ['sick_thomas', 'sick_shinkai', 'sick_mikhail']) {
   ], { extra: { story_opponent: boss.hero, eye_fade: [2, 3.6], cough_attack: 'cough' } });
 }
 
+function autoDefine(bossId, boss, file) {
+  const proto = boss.task?.prototype ?? {};
+  const src = Object.getOwnPropertyNames(proto)
+    .map(k => {
+      try { return Function.prototype.toString.call(proto[k]); } catch { return ''; }
+    })
+    .join('\n');
+  const tune = boss.tune ?? {};
+  const hasMount = /horse|mount|parade|chase|wagon|carruagem|ride|gallop/i.test(file + ' ' + src);
+  const hasDragon = /dragon|trent|sky|keep|wing|breath|soar|voo|charlie/i.test(file + ' ' + src);
+  const hasSquad = /Squad|waves|groups|guards|foes|horda|soldad/i.test(src) || Array.isArray(tune.waves) || Array.isArray(tune.groups);
+  const hasHazards = /hazard|zone|fire|cold|freeze|storm|lava|poison|pillar|beam|fall|collapse/i.test(src);
+
+  let nextLeg = null;
+  if (typeof proto.next === 'function') {
+    try {
+      const res = proto.next.call({ g: { setup: { mode: 'campaign' }, boss: { hp: 0 } }, leg: true, tower: 1, phase: 0 });
+      nextLeg = leg(res);
+    } catch { /* context-dependent next() */ }
+  }
+  const delayMatch = typeof proto.frame === 'function'
+    ? Function.prototype.toString.call(proto.frame).match(new RegExp(`return t > ${number}`))
+    : null;
+  const delay = delayMatch ? Number(delayMatch[1]) : 2.5;
+  const introMatch = typeof proto.enter === 'function'
+    ? Function.prototype.toString.call(proto.enter).match(new RegExp(`['"]go['"],\\s*${number}`))
+    : null;
+  const introDur = introMatch ? Number(introMatch[1]) : 1.2;
+
+  if (hasDragon) {
+    return {
+      archetype: 'dragon_aerial',
+      intro: { duration: introDur, cues: [] },
+      dragon: { speed: tune.speed ?? 14.0, altitude: tune.alt ?? 9.0, swoop_cd: tune.swoop ?? 4.5, breath_cd: tune.breath ?? 5.5 },
+      victory: { when: 'boss_yield', delay, next: nextLeg },
+      defeat: { when: 'player_down' },
+      outro: [],
+    };
+  }
+  if (hasMount) {
+    return {
+      archetype: 'escort_chase',
+      intro: { duration: introDur, cues: [] },
+      mount: { speed: tune.speed ?? 12.0, goal_distance: tune.dist ?? tune.goal ?? 120.0, max_speed: tune.maxSpeed ?? 16.0 },
+      victory: { when: 'goal_reached_or_boss_yield', delay, next: nextLeg },
+      defeat: { when: 'player_down' },
+      outro: [],
+    };
+  }
+  if (hasSquad) {
+    const counts = Array.isArray(tune.waves) ? tune.waves
+      : Array.isArray(tune.groups) ? tune.groups
+      : [Number(tune.all ?? tune.guards ?? tune.count ?? 4)];
+    const active = Number(tune.at?.[0] ?? tune.at ?? 3);
+    return {
+      archetype: 'waves',
+      pool: Math.max(3, active + 1),
+      moves: Array.isArray(proto.moves) ? proto.moves : ['slash', 'heavy'],
+      waves: counts.map((count, i) => ({
+        count: Math.max(1, Number(count) || 3),
+        initial: i === 0 ? [[0, -5.5, 0], [-3.2, -6.5, 0]] : [],
+        first_gap: i === 0 ? 0 : 1.2,
+        gap: Number(tune.gapIn ?? 1.5),
+        down_gap: 0.6,
+        active_limit: Math.max(1, Array.isArray(tune.at) ? Number(tune.at[i] ?? active) : active),
+      })),
+      entry: { points: [[-8, 0, -10], [8, 0, -10], [0, 0, -12]], furthest: 1 },
+      victory: { when: 'waves_cleared', delay, next: nextLeg },
+      defeat: { when: 'player_down' },
+      outro: [],
+    };
+  }
+  return {
+    archetype: hasHazards ? 'hazards_duel' : 'duel_phases',
+    intro: { duration: introDur, cues: [] },
+    ...(hasHazards ? { hazards: { interval: Number(tune.hazardGap ?? 4.0), damage: Number(tune.hazardDmg ?? 12.0), radius: Number(tune.hazardRadius ?? 3.0) } } : {}),
+    victory: { when: 'boss_yield', delay, next: nextLeg },
+    defeat: { when: 'player_down' },
+    outro: [],
+  };
+}
+
 // Use constructor identity, not its name: world, hunts and campaign reuse names.
 const bosses = Object.entries(BOSSES).filter(([, boss]) => typeof boss.task === 'function')
   .map(([bossId, boss]) => {
@@ -179,9 +297,11 @@ const bosses = Object.entries(BOSSES).filter(([, boss]) => typeof boss.task === 
     const scope = file.match(/\/combat\/(ato[123]|hunts|wild)\//)?.[1]
       ?? (/\/(coliseum|coliseumFighters|frontier|rhadamanthus|court|sirius)\.js$/.test(file) ? 'frontier' : 'root');
     const { arena, legs, phases, phase, tune, goal, shield } = boss;
+    const isCampaign = scope === 'root' || scope === 'ato1' || scope === 'ato2' || scope === 'ato3';
+    const def = definitions[bossId] ?? (isCampaign ? autoDefine(bossId, boss, file) : undefined);
     return [bossId, {
       id: boss.task.name, source: file, scope, arena, legs, phases, phase, tune, goal, shield,
-      ...definitions[bossId],
+      ...def,
     }];
   });
 

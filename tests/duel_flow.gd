@@ -79,10 +79,60 @@ func _run() -> void:
 	_check(duel.stage == &"end" and session.last_result == &"defeat", "derrota encerra a sessão")
 	duel.hud.back.pressed.emit()
 	_check(session.route == &"menu", "volta ao menu")
+	_task_encounter(session, main)
 	main.queue_free()
 	await process_frame
 	print("Duelo: %d falha(s)." % failures)
 	quit.call_deferred(1 if failures else 0)
+
+
+func _task_encounter(session: Node, main: Node) -> void:
+	_check(not session.start_duel({"boss": &"missing"}) and not session.start_duel({"task": &"missing"})
+		and session.route == &"menu", "descritores inválidos não abrem duelo")
+	if not session.start_duel({"boss": &"bruce", "arena": &"dome", "mode": &"castle", "task": &"Duelist"}):
+		_check(false, "Session abre Bruce com Duelist")
+		return
+	var duel: Node = main.active
+	duel.set_physics_process(false)
+	_check(duel.fight.boss.id == &"bruce" and duel.task != null and duel.task.id == &"Duelist"
+		and duel.models.cronos.asset == &"cronos" and duel.arena_view != null, "Bruce e Duelist funcionam com assets base")
+	var events: Array[Dictionary] = []
+	duel.encounter_feedback.connect(func(source: StringName, event: StringName, data: Dictionary) -> void:
+		events.append({"source": source, "kind": event, "data": data}))
+	duel.stage = &"fight"
+	var fight: Simulation = duel.fight
+	var no_actions: Array[StringName] = []
+	fight.hitstop = DT
+	duel._step_encounter(DT, Vector3.ZERO, Vector2.ZERO, no_actions, false, false)
+	_check(fight.clock == 0.0 and duel.task.elapsed == 0.0, "hitstop congela duelo e missão")
+	fight.boss.damage(10.0, 0.0)
+	fight.boss.dispatch(&"playable_probe", {})
+	duel._step_encounter(DT, Vector3.ZERO, Vector2.ZERO, no_actions, false, false)
+	_check(duel.task.elapsed == DT and events.any(func(event: Dictionary) -> bool:
+		return event.source == &"boss" and event.kind == &"playable_probe" and event.data.boss == &"bruce")
+		and events.any(func(event: Dictionary) -> bool:
+		return event.source == &"task" and event.kind == &"damage" and event.data.target == &"bruce"),
+		"fila de chefe e missão chega à cena no mesmo passo de combate")
+	fight.player_hp = 67.0
+	fight.aura = 38.0
+	fight.stamina = 52.0
+	fight.flask = 0
+	_check(not session.shift_encounter({"boss": &"missing", "arena": &"crypt"}, {"player": fight.player_snapshot()})
+		and session.encounter.boss == &"bruce", "troca inválida preserva o encontro")
+	fight.boss.last_stand.used = true
+	fight.boss.damage(fight.boss.hp + 1.0, 0.0)
+	if fight.boss.state == &"kneel" and fight.boss.begin_execution():
+		fight.boss.end_execution()
+	for i in 800:
+		duel._step_encounter(DT, Vector3.ZERO, Vector2.ZERO, no_actions, false, false)
+		if duel.fight != fight:
+			break
+	_check(main.active == duel and session.route == &"combat" and session.last_result == &""
+		and session.encounter.boss == &"alkor" and session.encounter.arena == &"crypt"
+		and duel.fight.boss.id == &"alkor" and duel.task != null and duel.task.id == &"Crypt",
+		"vitória da missão troca Bruce por Alkor na mesma cena")
+	_check(duel.fight.player_hp == 67.0 and duel.fight.aura == 38.0 and duel.fight.stamina == 52.0 and duel.fight.flask == 0,
+		"troca preserva vida, energia, stamina e frasco")
 
 
 func _check(condition: bool, message: String) -> void:

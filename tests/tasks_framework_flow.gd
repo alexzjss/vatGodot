@@ -25,8 +25,10 @@ func _initialize() -> void:
 func _tasks() -> void:
 	var registry := Registry.new()
 	var entries: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/bosses.json"))
-	_check(registry.knows(&"Brink") and registry.create_for_boss(&"depths") == null, "referência sem adaptador explícita")
-	_check(registry.register(&"Brink", func() -> Task: return Task.new()), "registro de fábrica")
+	_check(registry.knows(&"Brink") and registry.create_for_boss(&"depths") != null, "referência com adaptador de campanha")
+	_check(registry.register(&"Probe", func() -> Task: return Task.new())
+		and registry.register_for_boss(&"depths", func() -> Task: return Task.new())
+		and registry.create(&"Probe").id == &"Probe", "registro de fábrica")
 	_check(not registry.register(&"Flight", func() -> Task: return Task.new()) and registry.create(&"flight") == null, "duplicata e caixa do ID")
 	var task := registry.create_for_boss(&"depths", {"at": 1})
 	_check(task != null and task.id == &"Brink" and task.phase == 1, "criação usando bosses.json")

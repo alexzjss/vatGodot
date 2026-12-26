@@ -1,6 +1,8 @@
 extends "../side_encounter.gd"
 
 const PATH := "res://assets/data/hunts.json"
+const Squad := preload("../squad_controller.gd")
+const Dragon := preload("../dragon_controller.gd")
 
 var progress := {}
 var boss_position := Vector3.ZERO
@@ -22,6 +24,10 @@ var _strikes := 0
 var _horse := {}
 var _horse_cooldown := 0.0
 var _rng := RandomNumberGenerator.new()
+var _brood: Squad
+var _pounces := {}
+var _minion_seq := 0
+var _golden_mount: Dragon
 
 
 func setup(data: Dictionary = {}) -> void:
@@ -45,6 +51,10 @@ func setup(data: Dictionary = {}) -> void:
 	_strikes = 0
 	_horse = {}
 	_horse_cooldown = 0.0
+	_brood = null
+	_pounces.clear()
+	_minion_seq = 0
+	_golden_mount = null
 	boss_position = data.get("boss_position", Vector3(0, 0, -7))
 	boss_vulnerable = true
 	_rng.seed = int(data.get("seed", 0))
@@ -83,6 +93,8 @@ func _on_step(dt: float) -> void:
 		_step_fight(dt)
 	elif _mode == &"sky":
 		_step_sky(dt)
+	if _brood != null:
+		_step_brood(dt)
 	if boss_id == &"frogman":
 		hud.pace = (.8 if _mode == &"look" else 1.0) * (1.0 if _dry(player.get("position", Vector3.ZERO)) else _catalog.tune.swamp.wade)
 	_refresh()
@@ -97,11 +109,9 @@ func _step_fight(dt: float) -> void:
 				var kind := &"wendling" if w else &"tadpole"
 				var rules: Dictionary = t.wendigo.brood if w else t.swamp.young
 				var alive := _targets.values().count(kind)
-				var limit := int(t.wendigo.brood.most) if w else 3
+				var limit := int(t.wendigo.brood.most) if w else 4
 				if alive < limit:
-					var key := StringName("%s_%s" % [kind, int(_age / STEP)])
-					_targets[key] = kind
-					emit_feedback(&"spawn", {"id": key, "kind": kind, "tune": rules})
+					_spawn_minion(kind, rules)
 				_next = _age + float(t.wendigo.brood.every if w else t.swamp.every)
 		&"serpent":
 			_step_horse(dt)
@@ -130,6 +140,68 @@ func _fight() -> void:
 		&"serpent": _next = float(t.serpent.horse.first)
 		&"primordial": _next = float(t.snow.first)
 	emit_feedback(&"fight_start", {"boss": boss_id})
+
+
+func _spawn_minion(kind: StringName, rules: Dictionary) -> void:
+	if _brood == null:
+		_brood = Squad.new()
+		_brood.setup({"pool": 3 if kind == &"wendling" else 4, "radius": context.get("radius", 20.0),
+			"moves": [{"id": &"pounce", "from": 3.5}], "seed": _rng.seed})
+	var point: Vector3
+	if kind == &"wendling":
+		point = boss_position + Vector3(_rng.randf_range(-1.6, 1.6), 0, _rng.randf_range(-1.6, 1.6))
+	else:
+		point = Vector3(_rng.randf_range(-9.0, 9.0), 0, _rng.randf_range(-9.0, -5.0))
+	var key := StringName("%s_%s" % [kind, _minion_seq])
+	var slot := _brood.spawn({"id": key, "hp": rules.hp, "from": point})
+	if slot < 0:
+		return
+	_minion_seq += 1
+	_targets[key] = kind
+	_brood.members[slot].pounce_damage = rules.dmg
+	emit_feedback(&"spawn", {"id": key, "kind": kind, "position": point, "tune": rules})
+
+
+func _step_brood(dt: float) -> void:
+	_brood.player = player
+	_brood.step(dt)
+	for event in _brood.drain_feedback():
+		if event.kind == &"attack":
+			_pounces[event.data.slot] = {"started": false, "hit": false}
+		elif event.kind == &"kill":
+			on_kill(event.data.target)
+	var point: Vector3 = player.get("position", Vector3.ZERO)
+	for slot: int in _pounces.keys():
+		var member := _brood.members[slot]
+		var attack: Dictionary = _pounces[slot]
+		if member.state != &"attack":
+			_pounces.erase(slot)
+			continue
+		if member.age >= .6 and not attack.started:
+			attack.started = true
+			var offset := point - Vector3(member.position)
+			offset.y = 0.0
+			attack.velocity = offset.normalized() * minf(17.0, offset.length() / .2)
+			emit_feedback(&"minion_pounce", {"id": member.id, "position": member.position})
+		if attack.started:
+			member.position += attack.velocity * dt
+			if member.age > .72 and not attack.hit and Vector3(member.position).distance_to(point) < 1.7 and float(player.get("altitude", 0.0)) < 1.0:
+				attack.hit = true
+				attack.velocity *= .2
+				if player.get("state") == &"parry":
+					on_damage(member.id, member.max_hp, {"heavy": true})
+				else:
+					_hazard_damage(&"minion_pounce", float(member.pounce_damage))
+			if member.age >= 1.05:
+				_brood.attack_finished(slot)
+				_pounces.erase(slot)
+
+
+func _hazard_damage(kind: StringName, damage: float) -> void:
+	var scaled: float = damage * _catalog.damage_multiplier
+	if player.has("hp"):
+		player.hp = maxf(0.0, player.hp - scaled)
+	emit_feedback(&"hunt_hazard_hit", {"kind": kind, "damage": scaled})
 
 
 func interact(action: StringName, key := &"", index := -1) -> bool:
@@ -274,9 +346,26 @@ func _step_sky(dt: float) -> void:
 	var rules: Dictionary = _catalog.tune.storm.sky
 	var move: Vector2 = player.get("flight_input", Vector2.ZERO)
 	if _age > 4.2:
-		var offset: Vector2 = _sky.offset
-		offset += move * Vector2(1.0, .7) * float(rules.speed) * dt
-		_sky.offset = offset.clamp(Vector2(-rules.box[0], -rules.box[1]), Vector2(rules.box[0], rules.box[1]))
+		_golden_mount.pilot = move
+		_golden_mount.step(dt)
+		var mount_position := _golden_mount.position - _golden_mount.anchor
+		_sky.offset = Vector2(mount_position.x, mount_position.y)
+		_sky.shot = maxf(0.0, _sky.shot - dt)
+		if player.get("flight_light", false) and _sky.shot <= 0.0:
+			_sky.shot = .34
+			_hp = maxf(_max_hp * .08, _hp - rules.zap)
+			emit_feedback(&"golden_lightning", {"damage": rules.zap, "offset": _sky.offset})
+		if _sky.attack == &"":
+			_sky.bolt_wait -= dt
+			if _sky.bolt_wait <= 0.0:
+				var center: Vector2 = _sky.offset + Vector2(_rng.randf_range(-.5, .5), 0)
+				_sky.bolts.append({"offset": center, "at": _age + .85})
+				_sky.bolt_wait = float(rules.every) * (.75 if _strikes else 1.0)
+				emit_feedback(&"air_lightning", {"offset": center, "delay": .85, "radius": 1.7})
+		for bolt: Dictionary in _sky.bolts:
+			if _age >= bolt.at and Vector2(_sky.offset).distance_to(bolt.offset) < 1.7:
+				_hazard_damage(&"air_lightning", rules.bolt)
+		_sky.bolts = _sky.bolts.filter(func(bolt: Dictionary) -> bool: return _age < bolt.at)
 	if _sky.attack == &"" and _age >= _next:
 		_sky.attack = &"parry"
 		_sky.age = 0.0
@@ -284,8 +373,8 @@ func _step_sky(dt: float) -> void:
 		_sky.age += dt
 		var limit: float = rules.len if _sky.attack == &"parry" else rules.len * .8
 		if _sky.age > limit * (1.06 if _sky.attack == &"parry" else 1.08):
-			if _sky.attack == &"parry" and player.has("hp"):
-				player.hp = maxf(0.0, player.hp - float(rules.dive))
+			if _sky.attack == &"parry":
+				_hazard_damage(&"dive", rules.dive)
 			_next = _age + 3.4
 			_sky.attack = &""
 
@@ -302,6 +391,7 @@ func _sky_input(action: StringName) -> bool:
 		_sky.age = 0.0
 	else:
 		_strikes += 1
+		_hp = maxf(1.0, _hp - _max_hp * _catalog.tune.storm.half / 3.0 * 1.02)
 		_sky.attack = &""
 		_next = _age + 4.0
 		if _strikes == 3:
@@ -317,6 +407,16 @@ func on_damage(target: StringName, amount: float, details := {}) -> void:
 		if _targets[target] <= 0:
 			_targets.erase(target)
 			emit_feedback(&"rescued", {"id": target})
+	elif _targets.get(target) is StringName and _brood != null:
+		for member in _brood.members:
+			if member.get("id") == target and member.get("hp", 0.0) > 0.0:
+				var damage := float(member.max_hp) if details.get("heavy", false) else maxf(amount, member.max_hp * .5)
+				_brood.strike(member.slot, damage, player.get("position", Vector3.ZERO), details.get("heavy", false), true)
+				if member.hp > 0.0:
+					_brood.attack_finished(member.slot)
+					member.state = &"crumple"
+					member.age = 0.0
+				break
 	elif target == boss_id:
 		var t: Dictionary = _catalog.tune
 		var scale := 1.0
@@ -344,6 +444,9 @@ func on_kill(target: StringName, details := {}) -> void:
 		&"wendigo":
 			_mode = &"salt"
 			_seen.clear()
+			_brood = null
+			_pounces.clear()
+			_targets.clear()
 		&"serpent": _complete(&"hudson", false, 6.0)
 		&"thunder":
 			_hp = _max_hp * .5
@@ -361,7 +464,11 @@ func on_kill(target: StringName, details := {}) -> void:
 			_mode = &"sky"
 			_age = 0.0
 			_next = 4.2 + 6.5
-			_sky = {"attack": &"", "age": 0.0, "offset": Vector2.ZERO}
+			_sky = {"attack": &"", "age": 0.0, "offset": Vector2.ZERO, "shot": 0.0, "bolts": [], "bolt_wait": 7.0}
+			var sky: Dictionary = _catalog.tune.storm.sky
+			_golden_mount = Dragon.new()
+			_golden_mount.setup({"move": sky.speed, "box": Vector2(sky.box[0], sky.box[1])})
+			_golden_mount.takeoff(Vector3(0.0, 16.0, 9.0))
 	super.on_kill(target, details)
 	_refresh()
 
@@ -375,6 +482,8 @@ func _complete(key: StringName, spared: bool, delay: float) -> void:
 	if spared:
 		spared_cases.append(key)
 	_targets.clear()
+	_brood = null
+	_pounces.clear()
 	_horse.clear()
 	emit_feedback(&"case_closed", {"id": key, "spared": spared, "progress": progress})
 	var leg := {}
@@ -402,4 +511,6 @@ func _refresh() -> void:
 			statuses[row.id] = _status(StringName(row.id))
 	set_objective(&"hunt", {"state": _mode, "contract": _case, "cases": statuses,
 		"count": _seen.size(), "rods": _rod, "window": _window, "carrying": _carrying,
-		"hp": _hp, "targets": _targets, "sky": _sky, "strikes": _strikes, "horse": _horse})
+		"hp": _hp, "targets": _targets, "sky": _sky, "strikes": _strikes, "horse": _horse,
+		"flight_mount": _golden_mount.get_state() if _golden_mount != null else {},
+		"brood": _brood.get_state() if _brood != null else {}})

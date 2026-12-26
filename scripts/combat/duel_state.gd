@@ -2,6 +2,7 @@ extends RefCounted
 
 signal feedback(kind: StringName)
 signal finished(result: StringName)
+signal player_hit(damage: float, details: Dictionary)
 
 const Catalog := preload("bosses/boss_catalog.gd")
 const Boss := preload("bosses/boss_controller.gd")
@@ -35,6 +36,10 @@ var posture: float:
 	set(value): boss.posture = value
 var stamina: float
 var aura: float
+var flask := 1
+var player_altitude := 0.0
+var player_id := &"shinkai"
+var retain_feedback := false
 var phase: int:
 	get: return boss.phase
 var clock := 0.0
@@ -70,7 +75,7 @@ var _invincible := 0.0
 var _hits_taken := 0
 
 
-func _init(data: Dictionary, duel: Dictionary, _cronos: Dictionary) -> void:
+func _init(data: Dictionary, duel: Dictionary, _cronos: Dictionary, descriptor := {}, catalog: Catalog = null) -> void:
 	tune = data.tune
 	diff = data.diff
 	rules = data.rules
@@ -80,15 +85,48 @@ func _init(data: Dictionary, duel: Dictionary, _cronos: Dictionary) -> void:
 	radius = duel.radius
 	player_max = roundf(tune.player.hp * attrs.vigor)
 	player_hp = player_max
-	var catalog := Catalog.new()
-	if not catalog.load_data() or not boss.setup(catalog, &"cronos"):
+	stamina = rules.stamina.max
+	aura = tune.aura.start
+	if catalog == null:
+		catalog = Catalog.new()
+		catalog.load_data()
+	if not boss.setup(catalog, StringName(descriptor.get("boss", &"cronos")), int(descriptor.get("seed", 0)), int(descriptor.get("at", 0))):
 		push_error("Catálogo de chefes indisponível: " + catalog.error)
 	boss.arena_radius = radius
+	boss.mode = StringName(descriptor.get("mode", &"duel"))
 	boss.receive_hit = _receive_boss_hit
 	boss.feedback.connect(_boss_feedback)
 	boss.finished.connect(_finish)
-	stamina = rules.stamina.max
-	aura = tune.aura.start
+	var party: Array = descriptor.get("party", [])
+	player_id = StringName(party[0]) if not party.is_empty() else &"shinkai"
+	var player: Dictionary = descriptor.get("player", {})
+	player_id = StringName(player.get("id", player_id))
+	player_max = float(player.get("max_hp", player_max))
+	apply_player(player)
+
+
+func player_snapshot() -> Dictionary:
+	return _hero().merged({"energy": aura, "stamina": stamina, "flask": flask, "altitude": player_altitude})
+
+
+func apply_player(player: Dictionary) -> void:
+	player_hp = clampf(float(player.get("hp", player_hp)), 0.0, player_max)
+	player_position = player.get("position", player_position)
+	player_yaw = float(player.get("yaw", player_yaw))
+	velocity = player.get("velocity", velocity)
+	player_altitude = float(player.get("altitude", player_altitude))
+	aura = clampf(float(player.get("energy", aura)), 0.0, 100.0)
+	stamina = clampf(float(player.get("stamina", stamina)), 0.0, rules.stamina.max)
+	flask = int(player.get("flask", flask))
+
+
+func resume_after_task(data: Dictionary) -> void:
+	_invincible = float(data.get("invulnerability", 0.0))
+	boss.position = data.get("boss_position", boss.position)
+	boss.yaw = boss.to_target() if _gap().is_zero_approx() else atan2(-_gap().x, -_gap().z)
+	boss.recover(float(data.get("boss_wait", 0.0)))
+	_queued.clear()
+	_pending.clear()
 
 
 func queue_action(action: StringName) -> void:
@@ -113,6 +151,8 @@ func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 		_queued.clear()
 		_pending = {}
 		boss.tick(_hero())
+		if not retain_feedback:
+			boss.drain_feedback()
 		return
 	_step_player(dt, wish, holding_heavy)
 	if not _pending.is_empty() and clock >= _pending_until:
@@ -121,6 +161,8 @@ func step(dt: float, wish: Vector3, holding_heavy: bool) -> void:
 		_hurt(hit)
 	if result == &"":
 		boss.tick(_hero())
+		if not retain_feedback:
+			boss.drain_feedback()
 		_separate_player()
 
 
@@ -253,8 +295,8 @@ func _hero() -> Dictionary:
 		action = &"dodge"
 	elif action in [&"idle", &"run"]:
 		action = &"move"
-	return {"id": &"shinkai", "state": action, "position": player_position, "yaw": player_yaw,
-		"velocity": velocity, "hp": player_hp, "max_hp": player_max, "time": clock, "age": player_age,
+	return {"id": player_id, "state": action, "position": player_position, "yaw": player_yaw,
+		"velocity": velocity, "altitude": player_altitude, "hp": player_hp, "max_hp": player_max, "time": clock, "age": player_age,
 		"fired": int(_hit), "land_time": clock - player_age + land, "combo_index": _light_index,
 		"charge": _heavy_charge, "hits_taken": _hits_taken, "stop": moves.stop, "element": &"Lightning"}
 
@@ -270,6 +312,8 @@ func _receive_boss_hit(_id: StringName, hit: Dictionary) -> StringName:
 	if player_action.begins_with("dodge") and player_age <= tune.dodge.iEnd * diff.slip:
 		boss.mind.sees(boss, &"dodge")
 		return &"dodge"
+	if hit.has("grab"):
+		return &"hit"
 	if player_action == &"parry" and hit.kind == "p":
 		if clock - _last_parry <= _parry_window:
 			_perfect(hit)
@@ -300,6 +344,7 @@ func _perfect(hit: Dictionary) -> void:
 func _hurt(hit: Dictionary) -> void:
 	if _invincible > 0:
 		return
+	var before := player_hp
 	player_hp = maxf(0, player_hp - hit.dmg * diff.dmg)
 	_hits_taken += 1
 	if hit.get("boss", false):
@@ -307,6 +352,7 @@ func _hurt(hit: Dictionary) -> void:
 	_invincible = tune.player.hurtInv
 	_play_player(&"hurt" if player_hp > 0 else &"die")
 	hitstop = maxf(hitstop, tune.hitstop.hurt)
+	player_hit.emit(before - player_hp, hit)
 	feedback.emit(&"hurt")
 	if player_hp <= 0:
 		_finish(&"defeat")
@@ -337,6 +383,8 @@ func _boss_feedback(kind: StringName, data: Dictionary) -> void:
 
 
 func _finish(outcome: StringName) -> void:
+	if result != &"":
+		return
 	result = outcome
 	finished.emit(outcome)
 

@@ -24,6 +24,7 @@ func _initialize() -> void:
 	_catalog()
 	_waves()
 	_castle_waves()
+	_camp_survival()
 	_duel_phases()
 	print("Missões da campanha: %d falha(s)." % failures)
 	quit(1 if failures else 0)
@@ -39,6 +40,42 @@ func _opening() -> void:
 	var replay := registry.create(&"Opening", {"walked": [&"pro_star"]})
 	replay.step(DT)
 	_check(replay.is_finished(), "Opening não repete a cena já vista")
+
+
+func _camp_survival() -> void:
+	var camp := registry.create(&"Camp", {"scope": &"campaign", "player": {"hp": 100.0, "energy": 42.0, "flask": 0}})
+	_check(camp != null, "Camp de campanha resolve pelo escopo")
+	if camp == null:
+		return
+	_check(not camp.add_cold_zone(Vector3.ZERO) and camp.objectives.waves.alive == 0, "Camp rejeita zona na introdução")
+	_ticks(camp, 553)
+	_check(camp.objectives.waves.alive == 3 and camp.objectives.waves.pending == 2, "Camp envia três soldados na introdução")
+	camp.player.effects = [&"tsukuyomi"]
+	var progress: float = camp.objectives.eclipse.progress
+	_check(camp.add_cold_zone(camp.player.position), "Camp simula o gelo plantado")
+	_ticks(camp, 480)
+	_check(camp.objectives.eclipse.progress == progress and camp.player.hp < 100.0 and is_equal_approx(camp.hud.pace, .62),
+		"o frio causa dano e Tsukuyomi pausa só o eclipse")
+	camp.player.position = Vector3(0, 0, -6)
+	_ticks(camp, 320)
+	_check(camp.objectives.eclipse.cold < .3 and camp.hud.pace == 1.0, "fogueira acesa desfaz o congelamento")
+	var defeated := registry.create_for_boss(&"camp", {"player": {"hp": 0.0}})
+	defeated.step(DT)
+	_check(defeated.result == &"defeat" and defeated.next_leg.is_empty(), "Camp não avança se o jogador cair")
+	var survivor := registry.create_for_boss(&"camp", {"player": {"hp": 80.0, "max_hp": 100.0, "energy": 42.0, "flask": 0,
+		"position": Vector3.ZERO}})
+	_ticks(survivor, 553)
+	for i in 20000:
+		for member: Dictionary in survivor.squad.members:
+			if member.state == &"hunt":
+				survivor.strike(member.slot, 1.0, survivor.player.position)
+		survivor.step(DT)
+		survivor.drain_feedback()
+		if survivor.is_finished():
+			break
+	_check(survivor.result == &"exit" and survivor.next_leg.get("boss") == &"hooded" and survivor.next_leg.tower == 1.0,
+		"o eclipse conclui as três ondas com soldados vivos e preserva a torre")
+	_check(survivor.transition.get("player", {}).get("flask", -1) == 0, "Camp não recarrega o frasco")
 
 
 func _meet() -> void:

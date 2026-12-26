@@ -2,10 +2,14 @@ extends "task_base.gd"
 
 const Squad := preload("squad_controller.gd")
 const Shift := preload("encounter_shift.gd")
+const Mount := preload("mount_vehicle.gd")
+const Dragon := preload("dragon_controller.gd")
 
 var player := {}
 var boss := {}
 var squad: Squad
+var mount: Mount
+var dragon: Dragon
 var next_leg := {}
 var transition := {}
 var civilians: Array[Dictionary] = []
@@ -18,7 +22,9 @@ var _prey := {}
 var _calm := 0.0
 var _intro_age := -1.0
 var _ambient_age := 0.0
+var _hazard_age := 0.0
 var _cough := false
+var _survival := {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -26,8 +32,10 @@ static func supports(definition: Dictionary) -> bool:
 	match definition.get("archetype"):
 		"waves":
 			return not definition.get("waves", []).is_empty()
-		"duel_phases":
+		"duel_phases", "hazards_duel", "dragon_aerial", "escort_chase":
 			return definition.has("intro") and definition.has("victory")
+		"hazards_arena":
+			return not definition.get("waves", []).is_empty() and definition.has("survival")
 	return false
 
 
@@ -50,22 +58,37 @@ func setup(data: Dictionary = {}) -> void:
 	_ambient_age = float(_definition.get("ambient", {}).get("first", 0.0))
 	_cough = false
 	_prey.clear()
+	_survival.clear()
 	_rng.seed = int(data.get("seed", 0))
 	squad = null
+	mount = null
+	dragon = null
+	_hazard_age = 0.0
 	if not supports(_definition):
 		finish(&"invalid")
 		return
 	_setup_intro(data)
-	if _definition.archetype == &"duel_phases":
+	var arch := StringName(_definition.archetype)
+	if arch in [&"duel_phases", &"hazards_duel", &"dragon_aerial", &"escort_chase"]:
+		if arch == &"dragon_aerial":
+			dragon = Dragon.new()
+			dragon.setup(_definition.get("dragon", {}))
+		elif arch == &"escort_chase":
+			mount = Mount.new()
+			mount.setup(_definition.get("mount", {}))
 		var labels: Array = _definition.get("phases", [])
-		set_objective(&"duel", {"boss": _definition.boss, "phase": phase, "phases": labels.size(), "state": &"intro" if hud.cinematic else &"fight"})
+		set_objective(&"duel", {"boss": _definition.boss, "phase": phase, "phases": labels.size(), "state": &"intro" if hud.cinematic else &"fight", "archetype": arch})
 		var opponent := StringName(_definition.get("story_opponent", ""))
 		if opponent != &"" and opponent in data.get("team", []) and opponent != StringName(player.get("id", "")):
 			emit_feedback(&"story_opponent", {"actor": opponent, "available": false})
 		return
 	squad = Squad.new()
 	squad.setup({"pool": _definition.pool, "moves": _definition.moves,
-		"seed": _rng.seed, "radius": data.get("radius", 40.0)})
+		"seed": _rng.seed, "radius": data.get("radius", _definition.get("radius", 40.0))})
+	if _definition.has("survival"):
+		_survival = {"age": 0.0, "tower": 1.0, "cold": 0.0, "frozen": false,
+			"fires": _definition.survival.fire_points.map(func(_point: Array) -> bool: return true),
+			"jobs": {}, "zones": [], "relight": 0.0, "calm": 0.0}
 	if _definition.has("citizens"):
 		_calm = _definition.tune.calm
 		var config: Dictionary = _definition.citizens
@@ -85,9 +108,31 @@ func _on_step(dt: float) -> void:
 		finish(&"defeat")
 		return
 	if _intro_age >= 0.0:
+		if not _survival.is_empty():
+			squad.moves = []
+			squad.player = player
+			squad.step(dt)
+			_forward_squad()
 		_step_intro(dt)
+		if not _survival.is_empty():
+			if _intro_age < 0.0:
+				squad.moves = _definition.moves
+				squad.rest = .8
+			_update_objectives()
 		return
-	if _definition.archetype == &"duel_phases":
+	var arch := StringName(_definition.archetype)
+	if arch in [&"duel_phases", &"hazards_duel", &"dragon_aerial", &"escort_chase"]:
+		if dragon != null:
+			dragon.step(dt)
+		if mount != null:
+			mount.step(dt)
+		if arch == &"hazards_duel":
+			var hz: Dictionary = _definition.get("hazards", {})
+			var interval := float(hz.get("interval", 4.0))
+			_hazard_age += dt
+			if interval > 0.0 and _hazard_age >= interval:
+				_hazard_age -= interval
+				emit_feedback(&"arena_hazard", {"damage": float(hz.get("damage", 12.0)), "radius": float(hz.get("radius", 3.0))})
 		_step_duel(dt)
 		return
 	if id == &"Square" and elapsed - dt <= 2.8 and elapsed > 2.8:
@@ -96,6 +141,10 @@ func _on_step(dt: float) -> void:
 	squad.step(dt)
 	_forward_squad()
 	_clamp_members()
+	if not _survival.is_empty():
+		_step_survival(dt)
+		_update_objectives()
+		return
 	if _wave + 1 < _definition.waves.size():
 		var following: Dictionary = _definition.waves[_wave + 1]
 		if _remaining == 0 and squad.live_count() <= int(following.get("starts_at_live", -1)):
@@ -123,6 +172,8 @@ func strike(slot: int, amount: float, from: Vector3, heavy := false, quiet := fa
 	if is_finished() or _outro >= 0.0 or _intro_age >= 0.0 or squad == null:
 		return 0.0
 	var damage := squad.strike(slot, amount, from, heavy, quiet)
+	if damage > 0.0 and not _survival.is_empty() and _survival.jobs.has(slot):
+		_end_job(squad.members[slot], true)
 	if damage > 0.0 and _prey.get("slot", -1) == slot:
 		_release_prey(true)
 	_forward_squad()
@@ -132,6 +183,9 @@ func strike(slot: int, amount: float, from: Vector3, heavy := false, quiet := fa
 func _begin_wave() -> void:
 	_wave += 1
 	var wave: Dictionary = _definition.waves[_wave]
+	if not _survival.is_empty():
+		_survival.age = 0.0
+		_survival.calm = float(_definition.survival.job_delay[_wave])
 	_remaining = int(wave.count)
 	_gap = float(wave.get("first_gap", 0.0))
 	for row: Array in wave.initial:
@@ -150,6 +204,14 @@ func _reinforce(dt: float) -> void:
 	if _gap >= 0.0:
 		return
 	var entry: Dictionary = _definition.entry
+	if entry.get("pattern") == &"radial":
+		var gate := _vec(entry.gates[_rng.randi_range(0, entry.gates.size() - 1)])
+		var angle := atan2(gate.x, gate.z) + _jitter(entry, "jitter")
+		var direction := Vector3(sin(angle), 0.0, cos(angle))
+		if _spawn(direction * float(entry.from), direction * float(entry.to)):
+			_gap = float(wave.gap)
+		_forward_squad()
+		return
 	if entry.get("pattern") == &"lanes":
 		var lane: int = (int(wave.count) - _remaining) % entry.points.size()
 		var entrance := _vec(entry.points[lane])
@@ -175,7 +237,9 @@ func _reinforce(dt: float) -> void:
 	if entry.has("goal_radius"):
 		to = from.normalized() * float(entry.goal_radius)
 	else:
-		to = Vector3(clampf(from.x, -entry.x_limit, entry.x_limit), 0, from.z * entry.z_scale)
+		var x_limit := float(entry.get("x_limit", 12.0))
+		var z_scale := float(entry.get("z_scale", 0.55))
+		to = Vector3(clampf(from.x, -x_limit, x_limit), 0, from.z * z_scale)
 	if _spawn(from, to):
 		_gap = float(wave.gap)
 	_forward_squad()
@@ -188,10 +252,167 @@ func _jitter(entry: Dictionary, key: String) -> float:
 	return _rng.randf_range(-extent, extent)
 
 
+func on_boss_effect(kind: StringName, data: Dictionary) -> void:
+	if kind == &"cold_zone" and data.get("boss") == &"camp" and data.get("position") is Vector3:
+		add_cold_zone(data.position)
+
+
+func add_cold_zone(point: Vector3) -> bool:
+	if _survival.is_empty() or is_finished() or _outro >= 0.0 or _intro_age >= 0.0:
+		return false
+	_survival.zones.append({"position": point, "age": 0.0})
+	emit_feedback(&"cold_zone", {"position": point, "radius": _definition.tune.zone.r})
+	return true
+
+
+func _step_survival(dt: float) -> void:
+	var wave: Dictionary = _definition.waves[_wave]
+	if StringName(_definition.survival.freeze_effect) not in player.get("effects", []):
+		var quiet := _remaining == 0 and squad.live_count() == 0
+		_survival.age = minf(wave.duration, _survival.age + dt * (float(_definition.survival.fast) if quiet else 1.0))
+	if _survival.age >= wave.duration:
+		if _wave + 1 == _definition.waves.size():
+			_survival.zones.clear()
+			_outro = 0.0
+			hud.cinematic = true
+			return
+		_begin_wave()
+	_reinforce(dt)
+	_step_jobs(dt)
+	if not is_finished():
+		_step_cold(dt)
+
+
+func _step_jobs(dt: float) -> void:
+	var rules: Dictionary = _definition.survival
+	var jobs: Dictionary = _survival.jobs
+	var point: Vector3 = player.get("position", Vector3.ZERO)
+	var tune: Dictionary = _definition.tune
+	for slot: int in jobs.keys():
+		var member := squad.members[slot]
+		var job: Dictionary = jobs[slot]
+		var tower: bool = job.fire == -1
+		if member.state != &"hunt" or (not tower and not _survival.fires[job.fire]):
+			_end_job(member)
+			continue
+		var delta := (_vec(rules.tower_foot) if tower else _vec(rules.fire_points[job.fire])) - Vector3(member.position)
+		delta.y = 0.0
+		if job.age < 0.0:
+			var reach: float = rules.tower_reach if tower else rules.fire_reach
+			if delta.length() > reach:
+				member.position += delta.normalized() * minf(delta.length(), float(rules.job_speed) * dt)
+				member.yaw = atan2(delta.x, delta.z)
+				continue
+			job.age = 0.0
+		var face := _vec(rules.tower_point) - Vector3(member.position) if tower else delta
+		member.yaw = atan2(face.x, face.z)
+		var before: float = job.age
+		job.age += dt
+		if tower:
+			var beat: Array = rules.tower_beat
+			if floorf((before + beat[1]) / beat[0]) < floorf((job.age + beat[1]) / beat[0]):
+				_survival.tower = maxf(0.0, _survival.tower - tune.tower.blow)
+				emit_feedback(&"tower_hit", {"integrity": _survival.tower, "slot": slot})
+				if _survival.tower <= 0.0:
+					finish(&"defeat")
+					return
+		elif job.age > tune.fire.stamp:
+			_survival.fires[job.fire] = false
+			emit_feedback(&"fire_doused", {"index": job.fire})
+			_end_job(member)
+	_survival.calm -= dt
+	if _survival.calm > 0.0 or jobs.size() >= int(tune.gang[_wave]) or squad.live_count() < 2:
+		return
+	var candidate := {}
+	var distance := -1.0
+	for member in squad.members:
+		if member.slot == 0 or member.slot == squad.token or member.state != &"idle" or member.age <= .4:
+			continue
+		var current := _distance_xz(point, member.position)
+		if current > distance:
+			distance = current
+			candidate = member
+	if candidate.is_empty():
+		return
+	var lit: Array[int] = []
+	for index in _survival.fires.size():
+		if _survival.fires[index] and not jobs.values().any(func(job: Dictionary) -> bool: return job.fire == index):
+			lit.append(index)
+	var fire := -1
+	if lit.size() > 1 and _rng.randf() < rules.fire_chance:
+		lit.sort_custom(func(a: int, b: int) -> bool:
+			return _distance_xz(candidate.position, _vec(rules.fire_points[a])) < _distance_xz(candidate.position, _vec(rules.fire_points[b])))
+		fire = lit[0]
+	elif jobs.values().any(func(job: Dictionary) -> bool: return job.fire == -1):
+		_survival.calm = 1.0
+		return
+	jobs[candidate.slot] = {"fire": fire, "age": -1.0}
+	candidate.state = &"hunt"
+	candidate.age = 0.0
+	_survival.calm = float(tune.calm)
+	emit_feedback(&"camp_job", {"slot": candidate.slot, "fire": fire})
+
+
+func _end_job(member: Dictionary, stopped := false) -> void:
+	_survival.jobs.erase(member.slot)
+	if member.state == &"hunt":
+		member.state = &"crumple" if stopped else &"idle"
+		member.age = 0.0
+		member.velocity = Vector3.ZERO
+	if stopped:
+		emit_feedback(&"camp_job_stopped", {"slot": member.slot})
+
+
+func _step_cold(dt: float) -> void:
+	var rules: Dictionary = _definition.survival
+	var tune: Dictionary = _definition.tune
+	var point: Vector3 = player.get("position", Vector3.ZERO)
+	var inside := false
+	for zone: Dictionary in _survival.zones:
+		zone.age += dt
+		if zone.age > rules.zone_delay and zone.age < tune.zone.life and _distance_xz(point, zone.position) < tune.zone.r:
+			inside = true
+	_survival.zones = _survival.zones.filter(func(zone: Dictionary) -> bool: return zone.age < tune.zone.life)
+	var closest := -1
+	var nearest := float(tune.fire.warm)
+	for i in rules.fire_points.size():
+		var distance := _distance_xz(point, _vec(rules.fire_points[i]))
+		if distance < nearest:
+			nearest = distance
+			closest = i
+	var warm: bool = closest >= 0 and _survival.fires[closest]
+	var rate: float = -tune.fire.melt if warm else (tune.zone.fill if inside else tune.air[_wave])
+	_survival.cold = clampf(_survival.cold + rate * dt, 0.0, 1.0)
+	if not _survival.frozen and _survival.cold >= 1.0:
+		_survival.frozen = true
+		emit_feedback(&"frozen")
+	elif _survival.frozen and _survival.cold <= tune.bite.until:
+		_survival.frozen = false
+		emit_feedback(&"warmed")
+	hud.pace = tune.bite.pace if _survival.frozen else 1.0
+	if _survival.frozen and float(player.get("hp", 0.0)) > tune.bite.least:
+		player.hp = maxf(tune.bite.least, player.hp - tune.bite.drain * dt)
+	if closest >= 0 and not warm and nearest < tune.fire.near and player.get("state", &"move") == &"move":
+		_survival.relight += dt
+		if _survival.relight > tune.fire.light:
+			_survival.relight = 0.0
+			_survival.fires[closest] = true
+			emit_feedback(&"fire_relit", {"index": closest})
+	else:
+		_survival.relight = maxf(0.0, _survival.relight - 2.0 * dt)
+
+
+static func _distance_xz(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 func _spawn(from: Vector3, to: Vector3, yaw := 0.0) -> bool:
-	var slot := squad.spawn({"id": _definition.boss, "hp": _definition.tune.phaseHp[0],
+	var tune: Dictionary = _definition.get("tune", {})
+	var phase_hp: Array = tune.get("phaseHp", [])
+	var hp := float(phase_hp[0]) if not phase_hp.is_empty() else float(tune.get("hp", 100.0))
+	var slot := squad.spawn({"id": _definition.boss, "hp": hp,
 		"shield": not String(_definition.get("shield", "")).is_empty(), "from": from, "to": to,
-		"tune": _definition.tune})
+		"tune": tune})
 	if slot < 0:
 		return false
 	if from == to:
@@ -336,16 +557,29 @@ func _step_outro(dt: float) -> void:
 	var before := _outro
 	_outro += dt
 	_play_cues(_definition.outro, before, _outro)
+	if not _survival.is_empty() and _outro > _definition.survival.breach_pull_at:
+		var age := _outro - float(_definition.survival.breach_pull_at)
+		for member: Dictionary in squad.members:
+			if member.state not in [&"out", &"dying"]:
+				var point := _vec(_definition.survival.breach)
+				member.position = member.position.move_toward(point, dt * age * 14.0)
+				member.altitude = minf(2.6, age * age * 1.2)
+				if Vector3(member.position).distance_to(point) < 1.0:
+					member.state = &"out"
 	if _definition.has("eye_fade"):
 		hud.sickness = 1.0 - smoothstep(_definition.eye_fade[0], _definition.eye_fade[1], _outro)
 	if _outro > _definition.victory.delay:
 		var next: Variant = _definition.victory.next
 		if _definition.has("next_mode") and not _has_leg(context) and context.get("mode") != _definition.next_mode:
 			next = null
+		if _definition.victory.has("skip_next_mode") and context.get("mode") == _definition.victory.skip_next_mode:
+			next = null
 		next_leg = _runtime_leg(next) if next is Dictionary else {}
 		if not civilians.is_empty():
 			next_leg.lost = civilians.map(func(c: Dictionary) -> bool: return c.state == &"lost")
 		if not next_leg.is_empty():
+			if not _survival.is_empty():
+				next_leg.tower = _survival.tower
 			transition = Shift.new().shift(context.merged({"player": player}, true), next_leg)
 			emit_feedback(&"shift", next_leg)
 		finish(&"exit")
@@ -359,7 +593,7 @@ func _setup_intro(data: Dictionary) -> void:
 	_intro_age = 0.0
 	if intro.has("player"):
 		player.position = _vec(intro.player)
-		player.yaw = PI
+		player.yaw = float(intro.get("yaw", PI))
 	if intro.has("boss"):
 		boss.position = _vec(intro.boss)
 		boss.yaw = 0.0
@@ -403,7 +637,7 @@ func on_phase(index: int) -> void:
 
 
 func on_kill(target: StringName, details := {}) -> void:
-	if is_finished() or _intro_age >= 0.0 or _outro >= 0.0 or _definition.get("archetype") != &"duel_phases" or target != _definition.boss:
+	if is_finished() or _intro_age >= 0.0 or _outro >= 0.0 or not objectives.has(&"duel") or target != _definition.boss:
 		return
 	super.on_kill(target, details)
 	hud.cinematic = true
@@ -420,6 +654,10 @@ func _play_cues(cues: Array, from: float, to: float) -> void:
 		var kind := StringName(beat[1])
 		var payload: Dictionary = beat[2] if beat.size() > 2 else {}
 		match kind:
+			&"wave_entry":
+				var gate := _vec(_definition.entry.gates[payload.gate])
+				_spawn(gate * float(payload.from), gate * float(payload.to))
+				_forward_squad()
 			&"boss_arrived":
 				boss.hidden = false
 			&"boss_departed":
@@ -436,6 +674,9 @@ func _play_cues(cues: Array, from: float, to: float) -> void:
 func _update_objectives() -> void:
 	set_objective(&"waves", {"wave": _wave, "total": _definition.waves.size(),
 		"alive": squad.live_count(), "pending": _remaining})
+	if not _survival.is_empty():
+		set_objective(&"eclipse", {"progress": (_wave + _survival.age / _definition.waves[_wave].duration) / _definition.waves.size(),
+			"tower": _survival.tower, "cold": _survival.cold, "fires": _survival.fires})
 	if not civilians.is_empty():
 		set_objective(&"civilians", {"total": civilians.size(),
 			"safe": civilians.filter(func(c: Dictionary) -> bool: return c.state == &"safe").size(),

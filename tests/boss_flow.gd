@@ -77,8 +77,49 @@ func _initialize() -> void:
 	for i in 1240:
 		boss.tick(hero)
 	_check(boss.last_stand.used and boss.state == &"broken" and not boss.invulnerable, "último fôlego termina com guarda aberta")
+	_special_attacks(catalog)
 	print("Chefes: %d falha(s)." % failures)
 	quit(1 if failures else 0)
+
+
+func _special_attacks(catalog: Catalog) -> void:
+	var boss := Boss.new()
+	_check(boss.drain_feedback().is_empty(), "fila de efeitos inicia vazia")
+	var hero := {"id": &"shinkai", "hp": 100.0, "position": Vector3(0, 0, 5)}
+	boss.setup(catalog, &"camp")
+	boss.tick(hero)
+	boss.start_attack(&"plant")
+	for i in 35:
+		boss.tick(hero)
+	hero.position = Vector3(7, 0, 5)
+	for i in 90:
+		boss.tick(hero)
+	var zones := boss.drain_feedback().filter(func(event: Dictionary) -> bool: return event.kind == &"cold_zone")
+	_check(zones.size() == 1 and zones[0].data.position == Vector3(0, 0, 5), "plant fixa a zona na primeira cue")
+	boss.reset()
+	boss.tick(hero)
+	boss.start_attack(&"plant")
+	for i in 35:
+		boss.tick(hero)
+	boss.cut_attack()
+	boss.set_state(&"idle")
+	for i in 80:
+		boss.tick(hero)
+	_check(boss.drain_feedback().all(func(event: Dictionary) -> bool: return event.kind != &"cold_zone"), "plant interrompido não cria gelo")
+
+	boss.setup(catalog, &"sirius")
+	boss.mode = &"training"
+	boss.receive_hit = func(_actor: StringName, _hit: Dictionary) -> StringName: return &"perfect"
+	hero.position = Vector3(0, 0, 5)
+	boss.tick(hero)
+	boss.start_attack(&"gaze")
+	var hp := boss.hp
+	for i in 140:
+		boss.tick(hero)
+	var events := boss.drain_feedback()
+	_check(events.any(func(event: Dictionary) -> bool: return event.kind == &"projectile_reflected")
+		and events.any(func(event: Dictionary) -> bool: return event.kind == &"boss_override" and event.data.method == &"struckDown")
+		and boss.hp == hp - 260.0 and boss.state == &"recoil", "projetil devolvido aciona own.struckDown e interrompe Sirius")
 
 
 func _receive(_id: StringName, hit: Dictionary) -> StringName:

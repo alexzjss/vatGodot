@@ -79,6 +79,9 @@ var _landing := Vector3.ZERO
 var _hazards: Array[Dictionary] = []
 var _beams: Array[Dictionary] = []
 var _hazard_epoch := 0
+var _attack_epoch := 0
+var _cue_point := Vector3.ZERO
+var _effect_events: Array[Dictionary] = []
 
 
 func setup(catalog: Catalog, boss_id: StringName, seed := 0, starting_phase := 0) -> bool:
@@ -131,6 +134,7 @@ func reset(starting_phase := 0) -> void:
 	_executing_kill = false
 	_side = 0.0
 	_pressed = 0
+	_effect_events.clear()
 
 
 func final_phase() -> int:
@@ -207,6 +211,7 @@ func set_state(next: StringName, animation := &"") -> void:
 
 
 func cut_attack() -> void:
+	_attack_epoch += 1
 	_beams.clear()
 	if state == &"broken":
 		posture = 0.0
@@ -387,6 +392,8 @@ func start_attack(move: StringName) -> bool:
 	var attack: Dictionary = entry.attacks.get(String(move), {})
 	if attack.is_empty():
 		return false
+	_attack_epoch += 1
+	_cue_point = Vector3.ZERO
 	current_attack = attack
 	attack_id = move
 	attack_time = 0.0
@@ -450,13 +457,12 @@ func _step_attack(dt: float) -> void:
 	for i in attack.get("cues", []).size():
 		var cue: Array = attack.cues[i]
 		if crossed(start, time, cue[0]):
-			var cue_id := StringName(cue[1].get("$js", "") if cue[1].get("$js") != null else "")
-			if id == &"cronos" and attack_id == &"rewind":
-				publish(&"rewind_started", {"snapshots": hour.past.duplicate(true), "owed": hour.owed})
-			else:
-				dispatch(&"attack_cue", {"index": i, "cue": cue_id, "time": cue[0]})
+			_attack_cue(i, float(cue[0]), cue[1], hero_position)
 			if state != &"attack" or current_attack != attack:
 				return
+	_step_attack_override(start, time)
+	if state != &"attack" or current_attack != attack:
+		return
 	if attack.has("leap"):
 		var a: float = attack.leap[0]
 		var b: float = attack.leap[1]
@@ -514,6 +520,67 @@ func _step_attack(dt: float) -> void:
 		mind.follow(self, move)
 
 
+func _attack_cue(index: int, at: float, callback: Dictionary, point: Vector3) -> void:
+	var cue := StringName(callback.get("$js") if callback.get("$js") != null else "")
+	dispatch(&"attack_cue", {"index": index, "cue": cue, "time": at, "position": position,
+		"yaw": yaw, "target_position": point})
+	if state != &"attack":
+		return
+	match id:
+		&"cronos":
+			if attack_id == &"rewind":
+				publish(&"rewind_started", {"snapshots": hour.past.duplicate(true), "owed": hour.owed})
+		&"camp":
+			if attack_id == &"plant":
+				if index == 0:
+					_cue_point = player.get("position", point)
+				else:
+					dispatch(&"cold_zone", {"position": _cue_point})
+		&"guardian":
+			if cue == &"crack":
+				var spec: Dictionary = tune.crack
+				_add_hazard({"type": &"forward_lane", "position": position, "yaw": yaw, "delay": .42 / rate(),
+					"live": .1, "length": spec.len, "w": spec.w, "dmg": spec.dmg, "kind": &"r",
+					"heavy": true, "attack_epoch": _attack_epoch})
+		&"thunder":
+			if attack_id == &"storm":
+				var motion: Vector3 = player.get("velocity", Vector3.ZERO)
+				var origin: Vector3 = player.get("position", point)
+				for i in 4:
+					var center := origin + motion * (.15 if i == 0 else .5)
+					if i > 1:
+						center += Vector3(rng.randf_range(-4.0, 4.0), 0, rng.randf_range(-4.0, 4.0))
+					circle(center, 1.7, .85 + i * .24, 15.0)
+		&"sirius":
+			if cue == &"clutch" and flat_distance(point, position) <= 2.8:
+				var result := deliver(target, {"kind": &"r", "dmg": 0.0, "grab": &"sirius_throw", "src": position})
+				if result == &"hit":
+					dispatch(&"sirius_throw", {"position": point})
+			elif cue == &"shot":
+				var eye := position + Vector3.UP * 1.7
+				_add_hazard({"type": &"eye_shot", "position": eye, "speed": tune.beam.v,
+					"heading": (point + Vector3.UP * 1.2 - eye).normalized(), "returning": false})
+			elif cue == &"cross":
+				var spec: Dictionary = tune.cross
+				var heading := atan2(point.x - position.x, point.z - position.z)
+				for i in int(spec.n):
+					_add_hazard({"type": &"cross_track", "position": point, "delay": i * float(spec.gap),
+						"yaw": heading + i * 1.25 + (i % 2) * .4, "w": spec.w, "lane_delay": spec.delay, "dmg": spec.dmg})
+
+
+func _step_attack_override(from: float, to: float) -> void:
+	if id != &"rhadamanthus":
+		return
+	if attack_id == &"echoes":
+		for at in [.7, 2.3] if phase > 0 else [.7]:
+			if crossed(from, to, at):
+				dispatch(&"judge_echo", {"mirror": false})
+				if state != &"attack":
+					return
+	elif attack_id == &"verdict" and crossed(from, to, .2):
+		dispatch(&"judge_echo", {"mirror": true})
+
+
 func _attack_hazards(start: float, time: float, attack: Dictionary, point: Vector3) -> void:
 	var hero_velocity: Vector3 = target.get("velocity", Vector3.ZERO)
 	for at: float in attack.get("rifts", []):
@@ -565,9 +632,16 @@ static func inside(shape: Dictionary, point: Vector3, origin: Vector3, angle: fl
 
 func dispatch(kind: StringName, data: Dictionary) -> void:
 	var payload := data.merged({"boss": id, "attack": attack_id, "target": target.get("id", &"")})
+	_effect_events.append({"kind": kind, "data": payload.duplicate(true)})
 	if encounter_hook.is_valid():
 		encounter_hook.call(kind, payload)
 	publish(kind, payload)
+
+
+func drain_feedback() -> Array[Dictionary]:
+	var events := _effect_events
+	_effect_events = []
+	return events
 
 
 func deliver(actor: Dictionary, payload: Dictionary) -> StringName:
@@ -861,6 +935,14 @@ func _step_hazard(h: Dictionary, dt: float) -> bool:
 			var d: Vector3 = point - h.position
 			live = absf(d.x * f.z - d.z * f.x) < h.w * 0.5 + 0.2 and h.time >= h.delay
 			keep = h.time < h.delay + h.live
+		&"forward_lane":
+			if h.attack_epoch != _attack_epoch or state != &"attack":
+				return false
+			var forward := direction(h.yaw)
+			var offset := Vector3(point.x - h.position.x, 0, point.z - h.position.z)
+			var along := offset.dot(forward)
+			live = h.time >= h.delay and along > .5 and along < h.length + .3 and absf(offset.cross(forward).y) < h.w * .5 + .15
+			keep = h.time < h.delay + h.live
 		&"ring":
 			h.r += h.speed * dt
 			live = absf(dist - h.r) < 0.5
@@ -891,9 +973,53 @@ func _step_hazard(h: Dictionary, dt: float) -> bool:
 			return _step_tracking_hit(h, point)
 		&"wave":
 			return _step_wave(h, point, dt)
+		&"eye_shot":
+			return _step_eye_shot(h, point, dt)
+		&"cross_track":
+			if h.time < h.delay:
+				return true
+			var motion: Vector3 = player.get("velocity", Vector3.ZERO)
+			lane(point + motion * .2, h.yaw, h.w, h.lane_delay, h.dmg)
+			return false
 	if live and not h.done:
-		h.done = deliver(player, {"kind": h.kind, "dmg": h.dmg, "src": h.position}) != &"none"
+		var payload := {"kind": h.kind, "dmg": h.dmg, "src": h.position}
+		if h.get("heavy", false):
+			payload.heavy = true
+		h.done = deliver(player, payload) != &"none"
 	return keep
+
+
+func _step_eye_shot(h: Dictionary, point: Vector3, dt: float) -> bool:
+	var back: bool = h.returning
+	var goal := position + Vector3.UP * 1.25 if back else point + Vector3.UP * 1.2
+	var delta := goal - Vector3(h.position)
+	var speed := float(h.speed) * (1.5 if back else 1.0)
+	if delta.length() < (.75 + speed * dt if not back else 1.1):
+		if back:
+			_sirius_struck_down()
+			return false
+		if deliver(player, {"kind": &"p", "dmg": tune.beam.dmg, "src": position}) == &"perfect":
+			h.returning = true
+			h.time = .1
+			h.heading = (position + Vector3.UP * 1.25 - Vector3(h.position)).normalized()
+			dispatch(&"projectile_reflected", {"position": h.position})
+			return true
+		return false
+	if back or h.time < .5:
+		h.heading = Vector3(h.heading).lerp(delta.normalized(), minf(1.0, (14.0 if back else 9.0) * dt)).normalized()
+	h.position += h.heading * speed * dt
+	return h.time < (3.0 if back else 2.5) and h.position.y >= .1
+
+
+func _sirius_struck_down() -> void:
+	if dead or over:
+		return
+	dispatch(&"boss_override", {"method": &"struckDown"})
+	damage(tune.beam.back, 26.0, {"heavy": true})
+	if state == &"attack":
+		clear_hazards()
+		cut_attack()
+		set_state(&"recoil")
 
 
 func tracking_hit(type: StringName, delay: float, damage_: float, angle := 0.0) -> void:

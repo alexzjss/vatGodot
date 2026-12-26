@@ -19,7 +19,9 @@ func _initialize() -> void:
 
 func _hunts() -> void:
 	var camp := _registry.create(&"Camp", {"scope": &"hunts"})
-	_check(camp != null and _registry.create_for_boss(&"camp") == null, "Camp seleciona a variante da caçada sem substituir a campanha")
+	var campaign_camp := _registry.create_for_boss(&"camp")
+	_check(camp != null and campaign_camp != null and camp.get_script() != campaign_camp.get_script(),
+		"Camp seleciona a variante da caçada sem substituir a campanha")
 	_check(not camp.interact(&"contract", &"storm") and not camp.interact(&"contract", &"missing"), "acampamento bloqueia tempestade e contratos inválidos")
 	_check(camp.interact(&"contract", &"piasa") and camp.interact(&"contract", &"piasa"), "mural lê e aceita contrato")
 	_ticks(camp, 1.51)
@@ -40,6 +42,10 @@ func _hunts() -> void:
 	_check(forest.interact(&"rift") and forest.interact(&"nest"), "Hudson cruza o Reino Sombrio")
 	_ticks(forest, 13.01)
 	_check(forest.objectives.hunt.targets.size() == 1, "Wendigo chama filhote")
+	forest.player.position = forest.boss_position
+	forest.player.hp = 100.0
+	_ticks(forest, 6.0)
+	_check(_has(forest.drain_feedback(), &"minion_pounce") and forest.player.hp < 100.0, "filhote coordenado avança e atinge o jogador")
 	forest.on_kill(&"wendigo")
 	for i in 4:
 		forest.interact(&"salt", &"", i)
@@ -105,6 +111,15 @@ func _hunts() -> void:
 			_ticks(storm, 4.01)
 	_ticks(storm, 8.82)
 	_check(storm.result == &"win" and &"storm" in storm.progress.done, "três golpes encerram a tempestade")
+	var aerial := _registry.create_for_boss(&"raven", {"player": {"hp": 100.0}})
+	_ticks(aerial, 6.21)
+	aerial.on_damage(&"raven", 6000.0)
+	aerial.player.flight_light = true
+	_ticks(aerial, 14.5)
+	var flight_events := aerial.drain_feedback()
+	_check(_has(flight_events, &"air_lightning") and _has(flight_events, &"golden_lightning")
+		and aerial.player.hp < 100.0 and aerial.objectives.hunt.flight_mount.state == &"aloft",
+		"raios aéreos atingem a montaria e ela pode revidar")
 	var lost := _registry.create_for_boss(&"raven", {"player": {"hp": 0.0}})
 	lost.step(DT)
 	_check(lost.result == &"defeat", "jogador derrotado na caçada")
@@ -138,9 +153,17 @@ func _coliseum() -> void:
 
 func _frontier() -> void:
 	var judge := _registry.create(&"Judgement", {"scope": &"frontier", "player": {"hp": 100.0}})
-	_check(_registry.create_for_boss(&"engine") == null, "Judgement não substitui engine")
+	var engine := _registry.create_for_boss(&"engine")
+	_check(engine != null and engine.id == &"Judgement" and engine.get_script() != judge.get_script(), "Judgement da Fronteira não substitui engine")
 	judge.on_phase(1)
 	_check(judge.fall_from_bridge(Vector3.LEFT) and judge.player.hp < 100 and _has(judge.drain_feedback(), &"bridge_collapse"), "ponte cai e reposiciona com dano")
+	var hp: float = judge.player.hp
+	judge.on_boss_effect(&"judge_echo", {"boss": &"engine"})
+	_ticks(judge, 1.4)
+	_check(judge.player.hp == hp and not _has(judge.drain_feedback(), &"judge_echo_spawned"), "outro chefe não invoca eco")
+	judge.on_boss_effect(&"judge_echo", {"boss": &"rhadamanthus", "mirror": true})
+	_ticks(judge, 1.4)
+	_check(judge.player.hp < hp and _has(judge.drain_feedback(), &"judge_echo_spawned"), "veredito devolve o golpe do herói")
 	judge.on_kill(&"rhadamanthus")
 	_ticks(judge, 10.02)
 	var gate := _registry.create_for_boss(judge.next_leg.boss, {"leg": judge.next_leg})
@@ -153,6 +176,20 @@ func _frontier() -> void:
 	_ticks(audience, 3.01)
 	audience.on_phase(2)
 	_check(audience.objectives.frontier.phase == 2, "Sirius avança de fase")
+	audience.player.hp = 100.0
+	audience.on_boss_effect(&"sirius_throw", {"boss": &"sirius"})
+	_check(audience.hud.cinematic and not audience.climb_input(&"heavy"), "arremesso trava o duelo até a escalada")
+	_ticks(audience, 1.36)
+	_ticks(audience, .71)
+	_ticks(audience, 1.05)
+	_check(not audience.climb_input(&"light"), "entrada incorreta desliza da saliência")
+	for action in [&"heavy", &"light", &"dodge", &"heavy", &"parry"]:
+		_ticks(audience, .36)
+		_ticks(audience, 1.06)
+		_check(audience.climb_input(action), "entrada de escalada: %s" % action)
+		if action != &"dodge":
+			_ticks(audience, .43)
+	_check(not audience.hud.cinematic and audience.player.altitude == 0.0 and audience.player.hp < 100.0, "retorna pela janela")
 	audience.on_kill(&"sirius")
 	_ticks(audience, 19.02)
 	_check(audience.result == &"win" and _has(audience.drain_feedback(), &"redeemed"), "a audiência termina com Sirius livre")
@@ -174,6 +211,16 @@ func _wild() -> void:
 	var cleared := _registry.create(&"Land", {"zone": group.zone, "player": {"position": at}, "cleared_chapters": [&"pecado"]})
 	cleared.step(DT)
 	_check(not cleared.groups.has(group.id), "Land remove o grupo Oni depois do capítulo Pecado")
+	var night := _registry.create(&"Land")
+	var far := Vector3(5000, 0, 5000)
+	_check(not night.update_world({"position": far}), "Land rejeita posição sem região")
+	_check(night.update_world({"position": far, "region": &"snow", "night": true,
+		"ground_probe": func(point: Vector3) -> Vector3: return point}), "Land aceita posição e região externas")
+	night.step(DT)
+	_check(night.groups.size() == 1 and night.groups.values()[0].get("loose", false), "região nevada gera emboscada noturna")
+	night.update_world({"position": far * 2, "region": &"snow"})
+	_ticks(night, .26)
+	_check(night.groups.is_empty(), "emboscada temporária some após afastamento")
 	for target in [&"sata", &"mamonwild"]:
 		var encounter := _registry.create_for_boss(target)
 		encounter.on_kill(target)
