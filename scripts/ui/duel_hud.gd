@@ -51,7 +51,7 @@ func _ready() -> void:
 	resume.pressed.connect(func() -> void: resume_requested.emit())
 	back = Button.new()
 	back.text = "Voltar ao menu"
-	back.pressed.connect(Session.show_menu)
+	back.pressed.connect(get_node("/root/Session").show_menu)
 	panel.add_child(back)
 	overlay.hide()
 
@@ -63,7 +63,10 @@ func update_values(fight: RefCounted, dt: float) -> void:
 	for i in bars.size():
 		bars[i].max_value = maxima[i]
 		bars[i].value = values[i]
-	phase.text = "CRONOS  ·  %s" % ["I", "II", "III"][fight.phase]
+	var name_: String = fight.boss.entry.get("name", String(fight.boss.id))
+	var phases := ["I", "II", "III", "IV"]
+	var step: int = fight.phase
+	phase.text = "%s  ·  %s" % [name_.to_upper(), phases[step] if step < phases.size() else str(step + 1)]
 	react_time = maxf(0, react_time - dt)
 	if react_time <= 0:
 		feedback.text = ""
