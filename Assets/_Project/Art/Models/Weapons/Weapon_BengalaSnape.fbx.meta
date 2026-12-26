@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: 7a84c3ef317458e3af421eac9e84ca37
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VAT_Weapon_BengalaSnape
+    second: {fileID: 2100000, guid: f1f168e1f45450169848981ea8ec1bae, type: 2}
+  materials:
+    materialImportMode: 2
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 1
+    weldVertices: 1
+  tangentSpace:
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  animationType: 0
+  avatarSetup: 0

@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: d7e50a86bdd654cc9db7b7c89287df4e
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VAT_Weapon_PerfuradoraMontanhas
+    second: {fileID: 2100000, guid: a078eba5930e53f7b9a41e4a24a62520, type: 2}
+  materials:
+    materialImportMode: 2
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 1
+    weldVertices: 1
+  tangentSpace:
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  animationType: 0
+  avatarSetup: 0
