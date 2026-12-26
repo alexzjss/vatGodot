@@ -29,15 +29,28 @@ static func write_json(key: String, data: Dictionary) -> Error:
 	var error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(base_dir))
 	if error != OK:
 		return error
-	var file := FileAccess.open(_path(key), FileAccess.WRITE)
+	var path := ProjectSettings.globalize_path(_path(key))
+	var temp := path + ".tmp"
+	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
-		return FileAccess.get_open_error()
+		error = FileAccess.get_open_error()
+		if FileAccess.file_exists(temp):
+			DirAccess.remove_absolute(temp)
+		return error
 	var payload := data if data.has("schema_version") else {
 		"schema_version": SCHEMA_VERSION, "data": data,
 	}
-	file.store_string(JSON.stringify(payload))
+	var stored := file.store_string(JSON.stringify(payload))
 	file.flush()
-	return file.get_error()
+	error = file.get_error()
+	file.close()
+	if not stored and error == OK:
+		error = ERR_FILE_CANT_WRITE
+	if error == OK:
+		error = DirAccess.rename_absolute(temp, path)
+	if error != OK:
+		DirAccess.remove_absolute(temp)
+	return error
 
 
 static func erase(key: String) -> Error:

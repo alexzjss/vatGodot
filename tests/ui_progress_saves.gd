@@ -24,6 +24,7 @@ func _run() -> void:
 	var previous := Store.base_dir
 	Store.base_dir = "user://test_hud_%d/" % Time.get_ticks_usec()
 	Binds.load_binds()
+	_check_atomic_save()
 	await _check_ink()
 	await _check_flask()
 	await _check_hud()
@@ -34,6 +35,22 @@ func _run() -> void:
 	Binds.load_binds()
 	print("Interface, progressão e saves: %d falha(s)." % failures)
 	quit(1 if failures else 0)
+
+
+func _check_atomic_save() -> void:
+	var path := Store.base_dir.path_join("atomic.json")
+	Store.write_json("atomic", {"value": 1})
+	var pending := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	pending.store_string('{"value":')
+	pending.close()
+	_check(Store.read_json("atomic", {}).get("value") == 1, "gravação interrompida não altera o save anterior")
+	var result := Store.write_json("atomic", {"value": 2})
+	_check(result == OK and Store.read_json("atomic", {}).get("value") == 2 and not FileAccess.file_exists(path + ".tmp"), "gravação substitui save e remove temporário")
+	Store.erase("atomic")
+	DirAccess.make_dir_absolute(path)
+	result = Store.write_json("atomic", {"value": 3})
+	_check(result != OK and not FileAccess.file_exists(path + ".tmp"), "falha ao renomear remove o temporário")
+	DirAccess.remove_absolute(path)
 
 
 func _check_ink() -> void:
