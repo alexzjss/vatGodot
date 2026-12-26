@@ -224,8 +224,21 @@ namespace VAT.Editor
                 if (preserveExisting) return;
                 var existing = timeline.GetOutputTracks().OfType<AnimationTrack>()
                     .FirstOrDefault(track => track.name == "Humanoid");
-                if (existing != null && (existing.infiniteClip != null || existing.GetClips().Any() ||
-                    existing.GetChildTracks().Any())) return;
+                if (existing != null)
+                {
+                    var clips = existing.GetClips().ToArray();
+                    foreach (var timelineClip in clips)
+                    {
+                        if (timelineClip.asset is not AnimationPlayableAsset asset ||
+                            asset.clip == null || asset.clip == clip) continue;
+                        var animationPath = AssetDatabase.GetAssetPath(asset.clip);
+                        if (animationPath != $"{OutputFolder}/{spec.Id}.anim" &&
+                            animationPath != $"{FbxFolder}/{spec.Id}.fbx") continue;
+                        asset.clip = clip;
+                        EditorUtility.SetDirty(asset);
+                    }
+                    if (existing.infiniteClip != null || clips.Length > 0 || existing.GetChildTracks().Any()) return;
+                }
                 AddHumanoidClip(existing ?? timeline.CreateTrack<AnimationTrack>(null, "Humanoid"), spec, clip);
                 EditorUtility.SetDirty(timeline);
                 return;
