@@ -231,8 +231,10 @@ namespace VAT.Runtime.Combat
 
         public bool TryUltimate()
         {
-            if (recovery > 0 || !Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
+            if (!Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
             Combat.TryStartAction(CombatState.Ultimate);
+            bufferedAttack = null;
+            comboGrace = 0;
             if (technique != null) recovery = technique.StartUltimate();
             else BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2,
                 clip: motion == null ? null : MikhailMotion.Wakaze);

@@ -233,6 +233,18 @@ namespace VAT.Core.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => combo.TrySpendEnergy(-1));
         }
 
+        [Theory]
+        [InlineData(CombatState.GroundCombo)]
+        [InlineData(CombatState.AirCombo)]
+        public void UltimateCanReplaceAnActiveCombo(CombatState state)
+        {
+            var fighter = Fighter();
+            Assert.True(fighter.TryStartAction(state));
+            Assert.True(fighter.TryStartAction(CombatState.Ultimate));
+            Assert.Equal(CombatState.Ultimate, fighter.State);
+            Assert.False(fighter.CanStartAction(CombatState.Ultimate));
+        }
+
         [Fact]
         public void TrioPreservesIndividualResourcesAndEnforcesSwapCooldown()
         {
