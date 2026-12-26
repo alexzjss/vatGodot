@@ -89,7 +89,7 @@ namespace VAT.Runtime.Combat
         public void Move(Vector3 velocity, bool airborne, bool guarding, bool knockedDown)
         {
             bool landed = wasAirborne && !airborne;
-            wasAirborne = airborne;
+            if (!acting || airborne) wasAirborne = airborne;
             if (acting || guarding || knockedDown || airborne || Time.time < settleUntil || landed)
                 SetVisualDirection(Vector3.zero, acting);
             if (acting) return;
