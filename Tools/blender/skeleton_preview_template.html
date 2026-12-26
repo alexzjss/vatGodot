@@ -228,6 +228,7 @@ function updatePanel(rig) {
   const b = byName[state.selected];
   for (const [i, out] of [...document.querySelectorAll(".applied")].entries()) {
     const want = requested(b.name)[i], got = rig.angles[b.name][i], changed = Math.abs(want-got) > .01;
+    out.previousElementSibling.value = want;
     out.textContent = changed ? `pedido ${want.toFixed(0)}° → aplicado ${got.toFixed(0)}°` : `${got.toFixed(0)}°`;
     const outside = b.limits && (want < b.limits[i][0]-.01 || want > b.limits[i][1]+.01);
     out.className = "applied " + (changed || outside ? "bad" : "");

@@ -21,6 +21,8 @@ namespace VAT.Editor
 
             var name = System.IO.Path.GetFileNameWithoutExtension(assetPath.Substring(separator + 1));
             var importer = (ModelImporter)assetImporter;
+            if (importer.clipAnimations.Length > 0) return;
+
             var clips = importer.defaultClipAnimations;
             foreach (var clip in clips)
             {

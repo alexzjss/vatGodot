@@ -100,7 +100,8 @@ def _leg(preset, pose, side, controls, seed):
     return values, error
 
 
-def _arm(preset, pose, side, controls, seed):
+def _arm(preset, pose, side, controls, seed, guide=None):
+    """guide: ângulos interpolados entre as poses-chave, para manter a mesma solução ao longo do trajeto."""
     height = spec.PRESETS[preset][0]
     heads, _ = spec.joints(preset)
     position, rotation = spec.forward_kinematics(preset, pose)
@@ -121,6 +122,8 @@ def _arm(preset, pose, side, controls, seed):
         lower = qmul(upper, compose(f"LowerArm_{side}", (v[3], 0, forearm)))
         return elbow, add(elbow, qrot(lower, lower_bone))
 
+    reference = guide or seed
+
     def residual(v):
         elbow, wrist = chain(v)
         reach = sub(wrist, shoulder)
@@ -129,14 +132,16 @@ def _arm(preset, pose, side, controls, seed):
         bend = sub(bend, mul(axis, dot(bend, axis)))
         aim = sub(pole, mul(axis, dot(pole, axis)))
         return (list(mul(sub(wrist, target), 7/height)) + list(mul(sub(mul(bend, 1/height), mul(aim, .07)), 1.2))
-                + [v[2]*.0012] + [(a-b)*.0007 for a, b in zip(v, seed)])
+                + [v[2]*.0012] + [(a-b)*.0007 for a, b in zip(v, reference)])
 
-    values = _solve(residual, seed, limits)
-    if seed == ARM_SEED:
-        for other in ((0, -70, 0, 60), (90, -20, -40, 90), (40, -50, 50, 100), (100, 20, 0, 30)):
-            candidate = _solve(residual, other, limits)
-            if spec.dot_n(residual(candidate), residual(candidate)) < spec.dot_n(residual(values), residual(values)):
-                values = candidate
+    def cost(v):
+        steps = [(a-b)*.0015 for a, b in zip(v, seed)] if guide else []
+        return spec.dot_n(residual(v), residual(v))+spec.dot_n(steps, steps)
+
+    starts = [seed]
+    if guide or seed == ARM_SEED:
+        starts += [*([guide] if guide else []), (0, -70, 0, 60), (90, -20, -40, 90), (40, -50, 50, 100), (100, 20, 0, 30)]
+    values = min((_solve(residual, start, limits) for start in starts), key=cost)
     pose["angles"][f"UpperArm_{side}"] = tuple(values[:3])
     pose["angles"][f"LowerArm_{side}"] = (values[3], 0, forearm)
     wrist_pitch, wrist_yaw = controls[f"wrist_{side}"]
@@ -153,7 +158,7 @@ def _spread(angles, total, weights):
         angles[name] = spec.clamp(name, tuple(v*weight for v in total))
 
 
-def solve_frame(preset, controls, seeds):
+def solve_frame(preset, controls, seeds, guides=None):
     height = spec.PRESETS[preset][0]
     angles = {"Hips": (controls["pelvis"][0], controls["pelvis"][1], controls["pelvis"][2])}
     _spread(angles, controls["spine"], (("Spine", .45), ("Chest", .35), ("UpperChest", .25)))
@@ -172,7 +177,8 @@ def solve_frame(preset, controls, seeds):
     for side in "LR":
         values, errors[f"foot_{side}"] = _leg(preset, pose, side, controls, seeds.get(f"leg_{side}", LEG_SEED))
         seeds[f"leg_{side}"] = tuple(values)
-        values, errors[f"hand_{side}"] = _arm(preset, pose, side, controls, seeds.get(f"arm_{side}", ARM_SEED))
+        values, errors[f"hand_{side}"] = _arm(preset, pose, side, controls, seeds.get(f"arm_{side}", ARM_SEED),
+                                             (guides or {}).get(side))
         seeds[f"arm_{side}"] = tuple(values)
     pose["errors"] = errors
     return pose
@@ -483,25 +489,31 @@ def solve_clip(name, preset=spec.DEFAULT_PRESET):
     if clip.loop:
         for frame in frames[len(frames)*3//4:-1]:
             solve_frame(preset, frame, seeds)
-    poses = [solve_frame(preset, frame, seeds) for frame in frames]
-    _blend_arms(preset, frames, poses)
+    guides = _arm_guides(preset, frames)
+    poses = [solve_frame(preset, frame, seeds, guide) for frame, guide in zip(frames, guides)]
     if clip.loop:
         poses[-1] = poses[0]
     return poses
 
 
-def _blend_arms(preset, frames, poses):
-    """Nos clipes com poses-chave os braços interpolam em ângulos articulares, sem trocar de solução."""
-    bones = [f"{bone}_{side}" for side in "LR" for bone in ("UpperArm", "LowerArm")]
-    for index, frame in enumerate(frames):
+def _arm_guides(preset, frames):
+    """Nos clipes com poses-chave, resolve as chaves e interpola os braços em ângulos articulares."""
+    keys = sorted({i for frame in frames if "between" in frame for i in frame["between"][:2]})
+    seeds = {}
+    solved = {}
+    for i in keys:
+        solve_frame(preset, frames[i], seeds)
+        solved[i] = {side: seeds[f"arm_{side}"] for side in "LR"}
+    guides = []
+    for frame in frames:
         if "between" not in frame:
+            guides.append(None)
             continue
         start, end, t = frame["between"]
-        angles = poses[index]["angles"]
-        for bone in bones:
-            angles[bone] = _mix(poses[start]["angles"][bone], poses[end]["angles"][bone], t)
-        for side in "LR":
-            poses[index]["errors"][f"hand_{side}"] = 0
+        guides.append({side: _mix(solved[start][side], solved[end][side], t) for side in "LR"})
+    if guides and keys:
+        guides[-1] = solved[keys[-1]]
+    return guides
 
 
 def audit(name, preset, poses):
@@ -557,9 +569,11 @@ def main():
                 problems.append("mão atravessa o tronco ou a cabeça")
             if worst["foot"] > .04:
                 problems.append(f"alvo do pé errado em {worst['foot']*100:.1f}% da altura")
+            if worst["hand"] > .03:
+                problems.append(f"mão fora da trajetória em {worst['hand']*100:.1f}% da altura")
             failed += bool(problems)
             print(f"[{'FALHOU' if problems else 'OK'}] {preset} {clip.name}: chão {worst['ground']*100:+.1f}%, "
-                  f"pé {worst['foot']*100:.1f}%, mão-tronco {worst['torso']*100:.1f}%")
+                  f"pé {worst['foot']*100:.1f}%, mão {worst['hand']*100:.1f}%, mão-tronco {worst['torso']*100:.1f}%")
             for problem in problems[:5]:
                 print(f"    {problem}")
     print(f"Clipes: {len(CLIPS)} × {len(spec.PRESETS)} presets, com erro: {failed}")
