@@ -440,11 +440,14 @@ def anime_face(obj, directory, hero):
     eye_projection(obj, iris)
     face_material = ink_material("VAT_face", image=image_map(directory, "Face"),
                                  sdf=image_map(directory, "FaceSDF"))
+    for poly in mesh.polygons:
+        if poly.material_index == mouth:
+            poly.material_index = skin
     for i, mat in enumerate(old):
         original = next((node.image for node in mat.node_tree.nodes if node.type == "TEX_IMAGE"), None)
-        if i in {skin, mouth}:
+        if i == skin:
             mesh.materials[i] = face_material
-        elif i in painted:
+        elif i == mouth or i in painted:
             continue
         elif i == iris:
             pupil = image_map(directory, "Iris")
@@ -459,7 +462,7 @@ def anime_face(obj, directory, hero):
     centered = Vector((0, .011, 1.622))
     normals = [normal.vector.copy() for normal in mesh.corner_normals]
     for poly in mesh.polygons:
-        if poly.material_index not in {skin, mouth}:
+        if poly.material_index != skin:
             continue
         poly.use_smooth = True
         for loop in poly.loop_indices:
@@ -481,6 +484,10 @@ def anime_face(obj, directory, hero):
     bpy.ops.mesh.separate(type="SELECTED")
     bpy.ops.object.mode_set(mode="OBJECT")
     for part in bpy.context.selected_objects:
+        used_slots = {poly.material_index for poly in part.data.polygons}
+        for i in reversed(range(len(part.data.materials))):
+            if i not in used_slots:
+                part.data.materials.pop(index=i)
         if part != obj:
             part.name = f"{hero}_Eyes"
     obj.name = f"{hero}_Face"
