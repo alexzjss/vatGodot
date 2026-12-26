@@ -345,7 +345,13 @@ namespace VAT.Runtime.Demo
             bool inside = flat.magnitude <= impact.Range && Mathf.Abs(toward.y) < 2.5f &&
                 (aim >= .53f || flat.sqrMagnitude < .12f);
             if (impact.Vfx == MikhailVfxKind.KineticTornado)
-                inside = MikhailDemoHitGeometry.IsInsideTornado(GroundPoint(flat), GroundPoint(rig.transform.forward), toward.y);
+            {
+                var facing = GroundPoint(rig.transform.forward);
+                var chest = dummy.ChestCenter - rig.transform.position;
+                var head = dummy.HeadCenter - rig.transform.position;
+                inside = MikhailDemoHitGeometry.IsInsideTornado(GroundPoint(chest), facing, chest.y, TrainingDummyController.ChestRadius)
+                    || MikhailDemoHitGeometry.IsInsideTornado(GroundPoint(head), facing, head.y, TrainingDummyController.HeadRadius);
+            }
             else if (!inside && session.Active.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca && Mathf.Abs(toward.y) < 2.5f)
                 inside = MikhailDemoHitGeometry.IsWithinDashSweep(GroundPoint(huntingDashStart),
                     GroundPoint(rig.transform.position), GroundPoint(dummy.Center));

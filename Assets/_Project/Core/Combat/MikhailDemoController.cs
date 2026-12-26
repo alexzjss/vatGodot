@@ -43,12 +43,23 @@ namespace VAT.Core.Combat
         public static float TornadoRadius(float heightAboveBase, float progress) =>
             (.32f + heightAboveBase * .61f) * (.75f + progress * .25f);
 
-        public static bool IsInsideTornado(Vector2 targetOffset, Vector2 direction, float targetHeight)
+        public static bool IsInsideTornado(Vector2 targetOffset, Vector2 direction, float targetHeight, float targetRadius = 0)
         {
             float height = targetHeight - TornadoBaseHeight;
-            if (height < 0 || height > TornadoHeight) return false;
-            float radius = TornadoRadius(height, 0);
-            return Vector2.DistanceSquared(targetOffset, direction * TornadoForwardOffset) <= radius * radius;
+            if (height < -targetRadius || height > TornadoHeight + targetRadius) return false;
+            float distance = Vector2.Distance(targetOffset, direction * TornadoForwardOffset);
+            if (height >= 0 && height <= TornadoHeight && distance <= TornadoRadius(height, 0)) return true;
+            if (targetRadius <= 0) return false;
+
+            var point = new Vector2(distance, height);
+            var baseEdge = new Vector2(TornadoRadius(0, 0), 0);
+            var topEdge = new Vector2(TornadoRadius(TornadoHeight, 0), TornadoHeight);
+            var wall = topEdge - baseEdge;
+            float along = Math.Max(0, Math.Min(1, Vector2.Dot(point - baseEdge, wall) / wall.LengthSquared()));
+            var nearest = baseEdge + wall * along;
+            if (height < 0 && distance < baseEdge.X) nearest = new Vector2(distance, 0);
+            if (height > TornadoHeight && distance < topEdge.X) nearest = new Vector2(distance, TornadoHeight);
+            return Vector2.DistanceSquared(point, nearest) <= targetRadius * targetRadius;
         }
     }
 

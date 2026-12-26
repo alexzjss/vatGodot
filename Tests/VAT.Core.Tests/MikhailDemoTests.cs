@@ -27,6 +27,17 @@ public sealed class MikhailDemoTests
         Assert.Equal(expected, MikhailDemoHitGeometry.IsInsideTornado(new Vector2(x, y), Vector2.UnitX, height));
     }
 
+    [Theory]
+    [InlineData(1, 1f, .32f, true)]
+    [InlineData(1.1f, 1.67f, .155f, true)]
+    [InlineData(1.4f, 1.67f, .155f, false)]
+    [InlineData(0, 4.5f, .155f, true)]
+    [InlineData(0, 4.6f, .155f, false)]
+    public void KineticTornadoHitsWhenTheTargetVolumeOverlaps(float lateral, float height, float radius, bool expected)
+    {
+        Assert.Equal(expected, MikhailDemoHitGeometry.IsInsideTornado(new Vector2(1.35f, lateral), Vector2.UnitX, height, radius));
+    }
+
     [Fact]
     public void RigAndClipCatalogHasDistinctMembersAndEventsInsideTheClips()
     {

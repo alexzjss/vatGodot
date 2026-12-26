@@ -7,6 +7,12 @@ namespace VAT.Runtime.Demo
     {
         public TrainingDummyModel Model { get; private set; }
         public Vector3 Center => transform.position + Vector3.up;
+        public Vector3 ChestCenter => torso.TransformPoint(ChestOffset);
+        public Vector3 HeadCenter => torso.TransformPoint(HeadOffset);
+        public const float ChestRadius = .32f;
+        public const float HeadRadius = .155f;
+        private static readonly Vector3 ChestOffset = new Vector3(0, .55f, 0);
+        private static readonly Vector3 HeadOffset = new Vector3(0, 1.24f, 0);
         private Vector3 home, velocity;
         private Transform torso;
         private Renderer marker;
@@ -21,10 +27,10 @@ namespace VAT.Runtime.Demo
             torso = MikhailHumanoidRig.Anchor("Alvo articulado", transform, Vector3.up * .43f);
             MikhailHumanoidRig.Piece("Base", PrimitiveType.Cylinder, transform,
                 new Vector3(0, .10f, 0), new Vector3(.92f, .10f, .92f), armor);
-            MikhailHumanoidRig.Piece("Tronco", PrimitiveType.Capsule, torso, new Vector3(0, .55f, 0),
-                new Vector3(.64f, .45f, .33f), armor);
-            MikhailHumanoidRig.Piece("Elmo", PrimitiveType.Sphere, torso, new Vector3(0, 1.24f, 0),
-                new Vector3(.31f, .37f, .29f), armor);
+            MikhailHumanoidRig.Piece("Tronco", PrimitiveType.Capsule, torso, ChestOffset,
+                new Vector3(2 * ChestRadius, .45f, .33f), armor);
+            MikhailHumanoidRig.Piece("Elmo", PrimitiveType.Sphere, torso, HeadOffset,
+                new Vector3(2 * HeadRadius, .37f, .29f), armor);
             for (int side = -1; side <= 1; side += 2)
             {
                 var arm = MikhailHumanoidRig.Piece("Ombreira", PrimitiveType.Capsule, torso,
