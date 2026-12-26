@@ -423,7 +423,7 @@ def validate(path):
         check_unity_axes(path, report, preset)
     missing = missing_for_poses(rig, master)
     if missing:
-        report.warnings.append(f"poses não avaliadas; faltam: {', '.join(missing[:6])}")
+        report.check("poses avaliadas", False, f"faltam nós ou pais: {', '.join(missing[:6])}")
     else:
         check_poses(rig, report, preset, master)
     return report
