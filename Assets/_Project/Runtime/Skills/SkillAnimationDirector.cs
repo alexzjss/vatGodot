@@ -154,8 +154,16 @@ namespace VAT.Runtime.Skills
             lastRoot = nextRoot;
             if (step.sqrMagnitude > 0)
             {
-                if (controller != null && controller.enabled) controller.Move(step);
-                else transform.position += step;
+                if (controller == null || !controller.enabled)
+                    transform.position += step;
+                else if (Current.RootMotion.TeleportsOrBlinks)
+                {
+                    controller.enabled = false;
+                    transform.position += step;
+                    controller.enabled = true;
+                }
+                else
+                    controller.Move(step);
             }
 
             if (CurrentPhase != oldPhase) PhaseChanged?.Invoke(CurrentPhase);
