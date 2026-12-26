@@ -22,8 +22,9 @@ namespace VAT.Editor
         private static void Bootstrap()
         {
             var shader = Shader.Find(ShaderName);
-            var models = HeroNames.Select(name => Load<GameObject>(name == "Mikhail"
-                ? "Art/Models/ImportedFromWeb/mikhail/model.fbx" : $"Art/Models/{name}.fbx")).ToArray();
+            var models = HeroNames.Select(name =>
+                Load<GameObject>($"Art/Models/ImportedFromWeb/{name.ToLowerInvariant()}/model.fbx") ??
+                Load<GameObject>($"Art/Models/{name}.fbx")).ToArray();
             var mikhailMotion = Load<TextAsset>("Art/Animations/MikhailMotion.txt");
             var campaignSeed = Load<TextAsset>("Data/Seed/campaign_full.json");
             var trioSeed = Load<TextAsset>("Data/Seed/trio_kit.json");
@@ -157,15 +158,11 @@ namespace VAT.Editor
             Shader shader, Transform parent, Vector3 position, TextAsset mikhailMotion)
         {
             var fighter = CreateFighter(name, parent, position, out var visual);
-            if (name == "Mikhail")
-            {
-                var importedSkin = UnityEngine.Object.Instantiate(model, visual, false);
-                importedSkin.name = model.name;
-                MikhailMotionBuilder.Attach(fighter, importedSkin, mikhailMotion);
-                return new PrologueVerticalSliceController.HeroActor
-                    { Id = "mikhail", Fighter = fighter, Visual = visual };
-            }
-            var skin = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+            var id = name.ToLowerInvariant();
+            var skin = UnityEngine.Object.Instantiate(model, visual, false);
+            skin.name = model.name;
+            if (MikhailMotionBuilder.Attach(fighter, skin, mikhailMotion, id))
+                return new PrologueVerticalSliceController.HeroActor { Id = id, Fighter = fighter, Visual = visual };
             foreach (var renderer in skin.GetComponentsInChildren<Renderer>(true))
             {
                 var palette = renderer.sharedMaterials.Select(source =>
@@ -178,7 +175,7 @@ namespace VAT.Editor
                 renderer.sharedMaterials = palette;
             }
             return new PrologueVerticalSliceController.HeroActor
-                { Id = name.ToLowerInvariant(), Fighter = fighter, Visual = visual };
+                { Id = id, Fighter = fighter, Visual = visual };
         }
 
         private static Material CreateFighterMaterial(string hero, Shader shader, string slot, Color color)

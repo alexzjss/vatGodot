@@ -1,67 +1,116 @@
-# name duration impact (seconds; - for loops/unmarked)
-# key time (0–1), then bone:model-space pitch,twist,roll offsets in degrees
-@ Idle 2.0 -
+# name duration impact (seconds; - for unmarked), with optional hang or stride speed (m/s)
+# normalized time, then bone:model-space pitch,twist,roll in degrees; height offsets the hips in metres
+@ Idle 3.1 - hang
+0 hips:0,-2,0 chest:1,2,0 head:-1,0,0
+.32 spine:-1,0,0 chest:-1,3,1 upL:-2,0,1 upR:1,0,0 head:0,-2,0
+.64 chest:2,-1,0 upL:1,0,0 upR:-2,0,-1 head:1,1,0
+1 hips:0,-2,0 chest:1,2,0 head:-1,0,0
+@ Walk .88 - stride:1.8
 0
-.50 hips:1,0,-2 spine:-3,3,0 head:2,-2,0 upL:-2,0,1 upR:3,0,-2
 1
-@ Walk .82 -
-0 thL:-29,0,0 thR:24,0,0 shL:5,0,0 shR:30,0,0 ftR:-14,0,0 hips:0,-9,-4 chest:0,8,0 upL:14,0,0 upR:-12,0,0
-.25 thL:0,0,0 thR:-17,0,0 shL:16,0,0 shR:58,0,0 ftR:-20,0,0 hips:2,0,4 spine:4,0,0
-.50 thL:24,0,0 thR:-29,0,0 shL:30,0,0 shR:5,0,0 ftL:-14,0,0 hips:0,9,4 chest:0,-8,0 upL:-14,0,0 upR:12,0,0
-.75 thL:-17,0,0 thR:0,0,0 shL:58,0,0 shR:16,0,0 ftL:-20,0,0 hips:2,0,-4 spine:4,0,0
-1 thL:-29,0,0 thR:24,0,0 shL:5,0,0 shR:30,0,0 ftR:-14,0,0 hips:0,-9,-4 chest:0,8,0 upL:14,0,0 upR:-12,0,0
-@ Run .57 -
-0 thL:-51,0,0 thR:32,0,0 shL:13,0,0 shR:60,0,0 ftR:-29,0,0 hips:7,-13,-5 spine:13,0,0 chest:0,16,0 upL:38,0,0 upR:-23,0,0 foL:-31,0,0 foR:-23,0,0
-.25 thL:5,0,0 thR:-25,0,0 shL:27,0,0 shR:85,0,0 hips:10,0,3 spine:17,0,0 foL:-24,0,0 foR:-26,0,0
-.50 thL:32,0,0 thR:-51,0,0 shL:60,0,0 shR:13,0,0 ftL:-29,0,0 hips:7,13,5 spine:13,0,0 chest:0,-16,0 upL:-36,0,0 upR:23,0,0 foL:-28,0,0 foR:-18,0,0
-.75 thL:-25,0,0 thR:5,0,0 shL:85,0,0 shR:27,0,0 hips:10,0,-3 spine:17,0,0 foL:-28,0,0 foR:-24,0,0
-1 thL:-51,0,0 thR:32,0,0 shL:13,0,0 shR:60,0,0 ftR:-29,0,0 hips:7,-13,-5 spine:13,0,0 chest:0,16,0 upL:38,0,0 upR:-23,0,0 foL:-31,0,0 foR:-23,0,0
-@ Jump .68 -
+@ Run .64 - stride:4.8
 0
-.20 hips:9,-8,0 spine:-7,0,0 thL:-53,0,4 thR:15,0,-6 shL:58,0,0 shR:46,0,0 upL:-48,0,-8 upR:25,0,-10 foL:-23,0,0
-.53 hips:-5,-3,0 spine:11,0,0 thL:-39,0,4 thR:-18,0,-4 shL:70,0,0 shR:53,0,0 upL:-37,0,-14 upR:9,0,-16
-.81 hips:4,0,0 thL:-19,0,6 thR:-12,0,-4 shL:25,0,0 shR:27,0,0 upL:-21,0,-15 upR:-11,0,-15
 1
-@ Dash_Wind .25 -
+@ Sprint .48 - stride:7.3
 0
-.22 hips:14,-21,0 spine:26,-11,0 head:-25,7,0 thL:-49,0,5 thR:39,0,0 shL:46,0,0 shR:59,0,0 upL:43,0,-6 upR:67,0,-18 foL:-31,0,0 foR:-14,0,0
-.70 hips:18,-12,0 spine:28,5,0 head:-28,-2,0 thL:-25,0,5 thR:19,0,0 shL:33,0,0 shR:65,0,0 upL:35,0,-13 upR:58,0,-22
 1
-@ Attack_Light_1 .39 .17
+@ Jump_Start .17 -
 0
-.23 hips:-4,-24,-4 chest:-6,-28,10 head:4,16,0 thR:17,0,-7 thL:-21,0,8 shL:19,0,0 upL:7,0,-20 upR:-31,-44,-31 foR:-58,0,-12 haR:0,6,24
-.44 hips:6,29,5 spine:12,12,-8 chest:5,24,-18 head:-8,-19,4 thL:-31,0,9 thR:23,0,-7 shL:31,0,0 upL:23,0,-27 upR:-67,45,22 foR:-9,0,12 haR:13,24,-32
-.72 hips:4,22,2 chest:4,18,-9 upR:-52,36,32 foR:-21,0,15 haR:8,18,-21
+.43 height:-.14 hips:14,-4,0 spine:17,0,0 thL:-26,0,3 thR:-22,0,-3 shL:43,0,0 shR:39,0,0 upL:28,0,5 upR:26,0,-6
+.78 height:-.035 hips:4,0,0 spine:5,0,0 thL:-10,0,2 thR:-9,0,-2 shL:14,0,0 shR:16,0,0 upL:-17,0,6 upR:-8,0,-4
+1 thL:-30,0,4 shL:35,0,0 thR:13,0,-4 shR:23,0,0 upL:-43,0,6 upR:8,0,-9
+@ Jump_Air .76 -
+0 thL:-30,0,4 shL:35,0,0 thR:13,0,-4 shR:23,0,0 upL:-43,0,6 upR:8,0,-9
+.32 hips:-5,8,-3 thL:-59,0,8 thR:-13,0,-6 shL:66,0,0 shR:49,0,0 chest:4,-14,4 upL:-55,0,12 upR:17,0,-12 foL:-17,0,0
+.67 hips:5,3,0 spine:7,0,0 thL:-20,0,4 thR:-12,0,-6 shL:29,0,0 shR:22,0,0 upL:-20,0,12 upR:9,0,-16
+1 thL:-12,0,4 thR:-10,0,-4 shL:18,0,0 shR:16,0,0
+@ Land .31 -
+0 thL:-12,0,4 thR:-10,0,-4 shL:18,0,0 shR:16,0,0
+.22 height:-.18 hips:10,0,0 spine:26,0,0 head:-20,0,0 thL:-36,0,5 thR:-29,0,-5 shL:58,0,0 shR:51,0,0 upL:-25,0,14 upR:-12,0,-12
+.58 height:-.072 hips:5,0,0 spine:11,0,0 thL:-20,0,4 thR:-17,0,-4 shL:31,0,0 shR:27,0,0 upL:7,0,8 upR:12,0,-8
 1
-@ Attack_Light_2 .39 .16
+@ Dash_Forward .25 -
+0 height:-.045 hips:12,0,0 spine:12,0,0 thL:-16,0,2 shL:20,0,0
+.28 height:-.09 hips:25,-14,1 chest:17,11,0 head:-26,0,0 thL:-62,0,4 thR:37,0,-4 shL:64,0,0 shR:38,0,0 upL:-20,0,3 upR:54,0,-14 foR:-16,0,0
+.67 height:-.11 hips:17,9,0 spine:19,-8,0 thL:25,0,4 thR:-39,0,-5 shL:47,0,0 shR:40,0,0 upL:32,0,7 upR:28,0,-9
+1
+@ Dash_Side .25 -
+0 height:-.06 hips:6,0,-9 thR:-19,0,-12 shR:24,0,0
+.28 height:-.10 hips:5,-14,26 chest:7,19,-7 head:-9,-7,-15 thR:-24,0,-39 thL:3,0,16 shR:36,0,0 shL:21,0,0 upL:-21,0,-8 upR:13,0,-24 foR:-24,0,0
+.65 height:-.13 hips:7,-7,12 spine:19,7,-8 thR:-37,0,-26 thL:-17,0,12 shR:57,0,0 shL:26,0,0 upL:-35,0,12 upR:-18,0,-16
+1
+@ Dash_Back .25 -
+0 height:-.045 thL:-17,0,5 thR:-15,0,-4 shL:23,0,0 shR:20,0,0
+.24 hips:-14,5,0 chest:-16,-11,0 head:15,0,0 thL:-38,0,7 thR:31,0,-4 shL:43,0,0 shR:26,0,0 upL:-51,0,11 upR:-30,0,-14 foR:-37,0,0
+.68 height:-.13 hips:-8,-6,0 chest:14,4,0 thL:-23,0,6 thR:-35,0,-4 shL:28,0,0 shR:50,0,0 upL:-23,0,7 upR:-9,0,-10 foR:-22,0,0
+1
+@ Attack_Light_1 .35 .15
 0
-.22 hips:3,27,5 chest:4,30,-17 thR:-19,0,-8 shR:30,0,0 upL:18,0,-16 upR:-50,49,37 foR:-52,0,8 haR:7,12,-20
-.41 hips:6,-34,-4 spine:8,-12,6 chest:1,-28,15 head:-5,22,0 thR:-28,0,-10 shR:33,0,0 thL:22,0,5 upL:27,0,-23 upR:-49,-43,-34 foR:-11,0,-8 haR:9,-18,28
-.70 hips:2,-26,-4 chest:0,-20,11 upR:-36,-35,-39 foR:-20,0,-10
+.21 height:-.055 hips:2,-21,-5 chest:-4,-31,5 thL:-16,0,6 shL:23,0,0 upL:-12,0,11 upR:19,-48,-20 foR:-63,26,8 haR:-7,12,2
+.43 height:-.09 hips:6,36,7 chest:5,28,-15 head:-3,-27,3 thL:-32,0,8 shL:46,0,0 thR:15,0,-6 upL:22,0,18 upR:-48,38,13 foR:-12,12,0 haR:2,-11,-3
+.69 height:-.07 hips:8,43,5 chest:8,24,-13 upL:25,0,12 upR:-72,47,20 foR:-21,22,0 haR:5,-13,-4
+1 height:-.03 hips:3,24,4 chest:5,20,-9 upR:-56,39,15 foR:-23,12,0
+@ Attack_Light_2 .36 .14
+0 height:-.03 hips:3,24,4 chest:5,20,-9 upR:-56,39,15 foR:-23,12,0
+.19 height:-.06 hips:-6,36,6 chest:-9,26,-10 upL:-19,0,8 upR:-84,59,23 foR:-45,32,0 haR:-4,9,3
+.39 height:-.10 hips:9,-41,-6 chest:8,-26,16 head:-9,25,0 thR:-35,0,-8 shR:48,0,0 thL:13,0,6 upL:27,0,12 upR:-39,-48,-26 foR:-14,-27,0 haR:6,11,3
+.64 height:-.07 hips:10,-46,-7 chest:7,-24,15 upR:-19,-53,-22 foR:-22,-26,0 haR:4,7,3
+1 height:-.035 hips:7,-22,-5 chest:6,-17,10 upR:-23,-32,-18 foR:-33,-14,0
+@ Attack_Light_3 .40 .16
+0 height:-.035 hips:7,-22,-5 chest:6,-17,10 upR:-23,-32,-18 foR:-33,-14,0
+.23 height:-.15 hips:12,-37,-9 spine:17,-9,2 thL:-30,0,10 shL:52,0,0 thR:-17,0,-7 shR:29,0,0 upL:12,0,13 upR:34,-39,-27 foR:-28,-30,0 haR:2,6,1
+.40 height:-.065 hips:-7,23,6 spine:-11,12,-3 chest:-12,15,-10 head:11,-12,0 thL:-13,0,7 shL:25,0,0 upL:-24,0,15 upR:-107,26,4 foR:-12,21,0 haR:-8,-11,-3
+.67 hips:-9,28,4 spine:-16,7,-4 chest:-8,11,-10 upR:-126,33,11 foR:-33,27,0
+1 hips:-7,17,3 chest:-12,16,-6 upR:-108,25,9 foR:-38,19,0
+@ Attack_Light_4 .55 .23
+0 hips:-7,17,3 chest:-12,16,-6 upR:-108,25,9 foR:-38,19,0
+.24 height:-.045 hips:-11,-24,0 spine:-18,-10,4 chest:-7,-19,0 thL:-13,0,7 shL:29,0,0 upL:-66,0,9 upR:-141,-28,4 foR:-46,14,0 haR:-11,0,1
+.42 height:-.14 hips:15,28,8 spine:27,9,-9 chest:10,19,-12 head:-19,-14,0 thL:-42,0,10 shL:59,0,0 thR:15,0,-9 upL:-24,0,17 upR:-28,42,22 foR:-6,19,0 haR:13,-8,-4
+.63 height:-.165 hips:19,33,5 spine:28,8,-6 chest:5,13,-14 upL:5,0,14 upR:3,47,20 foR:-19,11,0 haR:7,-3,-4
 1
-@ Attack_Light_3 .44 .18
+@ Attack_Heavy .74 .34
 0
-.21 hips:8,-23,-9 spine:13,-12,3 thR:15,0,-5 thL:-27,0,10 shL:30,0,0 upL:19,0,-24 upR:29,-38,-36 foR:-45,0,0 haR:16,-22,13
-.41 hips:0,29,7 spine:-17,16,-9 chest:-11,19,-14 head:11,-15,0 thL:-12,0,10 thR:14,0,-8 upL:19,0,-13 upR:-118,17,28 foR:-15,0,-7 haR:-10,18,-24
-.75 hips:-5,19,5 chest:-13,14,-8 upR:-113,24,35 foR:-32,0,0
+.19 height:-.08 hips:6,20,3 chest:-4,17,-8 upL:-29,0,16 upR:-67,42,24 foR:-57,21,0
+.39 height:-.14 hips:-10,49,9 spine:-10,16,-6 chest:-13,22,-15 thR:-23,0,-8 shR:37,0,0 upL:-41,0,12 upR:-119,58,17 foR:-67,27,0 haR:-9,8,-2
+.46 height:-.115 hips:15,-38,-8 spine:16,-17,10 chest:11,-21,14 head:-12,26,1 thL:-39,0,9 shL:58,0,0 thR:14,0,-9 upL:16,0,17 upR:-47,-38,-18 foR:-14,-18,0 haR:12,14,4
+.69 height:-.145 hips:17,-47,-7 spine:22,-11,8 upL:22,0,11 upR:-12,-54,-17 foR:-22,-20,0 haR:8,9,4
 1
-@ Attack_Light_4 .56 .24
+@ Attack_Air .49 .20
+0 thL:-39,0,5 shL:51,0,0 thR:-16,0,-6 shR:31,0,0 upL:-21,0,10
+.23 hips:-9,-30,-7 chest:-12,-22,5 thL:-48,0,6 shL:65,0,0 thR:14,0,-9 shR:42,0,0 upL:-36,0,15 upR:-123,-33,-8 foR:-53,18,0 haR:-8,7,0
+.41 hips:12,36,6 spine:21,16,-11 chest:12,21,-16 head:-16,-21,0 thL:-9,0,9 shL:21,0,0 thR:-41,0,-7 shR:60,0,0 upL:19,0,14 upR:-29,48,16 foR:-9,23,0 haR:12,-9,-3
+.72 hips:10,25,2 spine:14,8,-5 thL:-19,0,8 shL:27,0,0 thR:-22,0,-7 shR:43,0,0 upR:4,29,16 foR:-25,10,0
+1 thL:-24,0,3 shL:32,0,0 thR:-12,0,-3 shR:20,0,0
+@ Guard_Loop 1.45 -
+0 height:-.075 hips:6,-11,0 chest:7,11,-3 thL:-24,0,9 thR:-15,0,-9 shL:37,0,0 shR:28,0,0 upL:-37,12,-9 upR:-51,20,6 foL:-44,-9,0 foR:-70,29,0 haR:-3,11,-2
+.51 height:-.091 hips:7,-13,0 chest:9,13,-3 thL:-26,0,9 thR:-17,0,-9 shL:40,0,0 shR:31,0,0 upL:-39,12,-9 upR:-54,20,6 foL:-46,-9,0 foR:-68,30,0 haR:-2,9,-2
+1 height:-.075 hips:6,-11,0 chest:7,11,-3 thL:-24,0,9 thR:-15,0,-9 shL:37,0,0 shR:28,0,0 upL:-37,12,-9 upR:-51,20,6 foL:-44,-9,0 foR:-70,29,0 haR:-3,11,-2
+@ Parry .36 -
+0 height:-.075 hips:6,-11,0 upL:-37,12,-9 upR:-51,20,6 foL:-44,-9,0 foR:-70,29,0
+.19 height:-.025 hips:-2,18,2 chest:-9,27,-4 head:4,-17,0 thL:-19,0,8 shL:31,0,0 upL:-29,0,12 upR:-75,34,25 foR:-35,45,0 haR:-4,-6,-4
+.47 height:-.06 hips:4,27,4 chest:-4,22,-4 upR:-84,44,28 foR:-36,40,0 haR:-5,-7,-3
+1
+@ Hit_React .38 -
 0
-.23 hips:-8,-21,-5 spine:-14,-11,0 thL:-22,0,6 shL:23,0,0 thR:18,0,-8 upR:-124,-24,-11 foR:-57,0,-12 upL:-61,17,10 foL:-43,0,0 haR:2,-12,20
-.43 hips:12,38,7 spine:24,15,-10 chest:6,23,-14 head:-14,-18,3 thL:-39,0,11 shL:42,0,0 thR:16,0,-5 upL:18,0,-24 upR:-37,38,30 foR:-9,0,8 haR:24,10,-24
-.73 hips:10,24,3 spine:15,7,-8 upR:5,25,24 foR:-12,0,0
+.18 height:-.052 hips:-10,12,3 spine:-21,12,-5 chest:-13,6,-7 head:-17,3,8 thR:-25,0,-6 shR:46,0,0 upL:38,0,11 upR:24,0,-10 foL:-23,0,0 foR:-25,0,0
+.51 height:-.084 hips:-7,9,2 spine:-12,6,-2 thR:-21,0,-5 shR:32,0,0 upL:14,0,12 upR:19,0,-11
 1
-@ Attack_Heavy .65 .30
+@ Stagger .61 -
 0
-.32 hips:-11,-15,-5 spine:-16,-9,3 chest:-9,-18,2 thL:-24,0,6 shL:27,0,0 thR:18,0,-7 upL:-79,10,7 foL:-59,0,0 upR:-139,-14,-7 foR:-63,0,0 haR:-17,0,15
-.46 hips:13,20,3 spine:30,12,-2 chest:12,15,-12 head:-15,-13,0 thL:-45,0,11 shL:53,0,0 thR:24,0,-7 upL:-46,13,-6 foL:-34,0,2 upR:-53,22,10 foR:-3,0,8 haR:22,4,-8
-.75 hips:10,7,2 spine:26,8,0 thL:-30,0,8 shL:41,0,0 upL:-24,9,-8 upR:-9,14,14 foR:-18,0,3
+.17 height:-.10 hips:9,21,15 spine:11,9,3 chest:12,-13,11 head:6,3,13 thL:-31,0,14 shL:38,0,0 thR:-12,0,-6 shR:31,0,0 upL:31,0,22 upR:29,0,-23
+.43 height:-.23 hips:19,-13,-12 spine:27,4,-9 chest:14,-8,3 head:12,8,-6 thL:-44,0,14 shL:64,0,0 thR:-29,0,-13 shR:50,0,0 upL:-29,0,14 upR:-18,0,-16 foR:-29,0,0
+.77 height:-.10 hips:10,-2,-5 spine:16,5,2 thL:-24,0,8 shL:33,0,0 thR:-16,0,-6 shR:29,0,0
 1
-@ Attack_Air .43 .17
-0 thL:-29,0,6 shL:48,0,0 thR:-16,0,-5 shR:34,0,0
-.22 hips:-8,33,4 chest:-12,29,-12 thL:-47,0,9 shL:55,0,0 thR:22,0,-9 shR:42,0,0 upL:-29,0,-18 upR:-104,31,37 foR:-54,0,5
-.40 hips:8,-30,-8 spine:16,-16,7 chest:12,-23,13 thL:-14,0,12 shL:32,0,0 thR:-37,0,-13 shR:75,0,0 upL:25,0,-25 upR:-41,-37,-31 foR:-10,0,-10 haR:9,-18,24
-.78 hips:6,-18,-4 thL:-20,0,8 shL:32,0,0 thR:-8,0,-6 shR:43,0,0 upR:-26,-22,-16
+@ Knockdown .48 -
+0
+.25 height:-.10 hips:-22,12,5 spine:-19,8,5 chest:-12,2,0 thL:-29,0,9 thR:-19,0,-9 shL:48,0,0 shR:38,0,0 upL:-30,0,24 upR:-20,0,-20
+.60 height:-.49 hips:-67,0,9 chest:-15,0,-9 head:22,0,3 thL:-54,0,8 thR:-38,0,-8 shL:42,0,0 shR:31,0,0 upL:-38,0,28 upR:-31,0,-28
+1 height:-.77 hips:-89,0,0 chest:2,0,0 head:12,-9,0 thL:-12,0,8 thR:-5,0,-9 shL:16,0,0 shR:8,0,0 upL:-12,0,27 upR:-7,0,-25
+@ Knockdown_Getup 1.03 -
+0 height:-.77 hips:-89,0,0 chest:2,0,0 head:12,-9,0 thL:-12,0,8 thR:-5,0,-9 shL:16,0,0 shR:8,0,0 upL:-12,0,27 upR:-7,0,-25
+.22 height:-.62 hips:-63,-14,15 spine:28,-12,10 head:19,14,0 thL:-60,0,13 thR:-31,0,-12 shL:62,0,0 shR:40,0,0 upL:19,0,29 upR:-21,0,-11
+.52 height:-.30 hips:12,-22,-8 spine:29,9,5 thL:-65,0,10 thR:-32,0,-10 shL:91,0,0 shR:67,0,0 upL:16,0,22 upR:-31,0,-14 foR:-35,0,0
+.78 height:-.14 hips:14,-10,5 spine:17,0,0 thL:-34,0,6 thR:-21,0,-6 shL:50,0,0 shR:37,0,0 upL:-9,0,9 upR:-20,0,-11 foR:-29,0,0
 1
 @ Passo_do_Cão_de_Caça .51 .17
 0

@@ -136,6 +136,7 @@ namespace VAT.Runtime.VerticalSlice
                 Rise();
             var fighter = Active.Fighter;
             fighter.SetMove(moves);
+            fighter.SetSprint(keyboard?.leftCtrlKey.isPressed == true || pad?.rightStickButton.isPressed == true);
             bool holdGuard = keyboard?.qKey.isPressed == true || pad?.leftShoulder.isPressed == true;
             if (holdGuard && !guardHeld) fighter.Combat.TryStartGuard();
             if (!holdGuard && guardHeld) fighter.Combat.ReleaseGuard();
@@ -145,12 +146,12 @@ namespace VAT.Runtime.VerticalSlice
                 pad?.buttonWest.wasPressedThisFrame == true) fighter.TryAttack(ComboInput.Light);
             if (keyboard?.kKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true)
                 fighter.TryAttack(ComboInput.Heavy);
-            if (fighter.HasMikhailMotion)
+            if (fighter.HasBasicMotion)
             {
                 if (keyboard?.spaceKey.wasPressedThisFrame == true) fighter.TryJump();
                 if (keyboard?.leftShiftKey.wasPressedThisFrame == true || pad?.leftStickButton.wasPressedThisFrame == true)
                     fighter.TryDash();
-                if (keyboard != null)
+                if (keyboard != null && fighter.HasMikhailSkills)
                     for (int i = 0; i < MikhailMotion.SkillNames.Length; i++)
                         if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) fighter.TryMikhailSkill(i);
             }
@@ -160,7 +161,7 @@ namespace VAT.Runtime.VerticalSlice
                 fighter.Combat.TryDrinkFlask();
 
             TickEnemy(fighter);
-            if (!fighter.HasMikhailMotion) Pose(Active.Visual, fighter.Combat.State, false);
+            if (!fighter.HasBasicMotion) Pose(Active.Visual, fighter.Combat.State, false);
             Pose(enemyVisual, enemy.Combat.State, true);
         }
 
@@ -176,7 +177,7 @@ namespace VAT.Runtime.VerticalSlice
                 actor.Fighter.BindCombat(flow.Party.Heroes[i].Combat, flow.Party.Heroes[i].Combo);
                 actor.Fighter.PlaceAt(heroStart.position);
                 actor.Fighter.Configure(enemy, cameraRig.transform, false);
-                Pose(actor.Visual, CombatState.Idle, false);
+                if (!actor.Fighter.HasBasicMotion) Pose(actor.Visual, CombatState.Idle, false);
             }
             enemy.BindCombat(flow.Boss, new ComboSystem());
             enemy.enabled = true;
@@ -319,9 +320,9 @@ namespace VAT.Runtime.VerticalSlice
                     "Tab / RB: trocar  •  F / A: levantar  •  Enter / Select: desistir se o trio cair");
             else
                 Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
-                    Active.Fighter.HasMikhailMotion
-                        ? "Espaço: pulo  •  Shift: dash  •  1–6: habilidades  •  Tab: trocar"
-                        : "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco");
+                    (Active.Fighter.HasBasicMotion ? "Espaço: pulo  •  Shift: dash  •  Ctrl: sprint  •  " : "") +
+                    "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco" +
+                    (Active.Fighter.HasMikhailSkills ? "  •  1–6: habilidades" : ""));
         }
 
         private void Panel(string title, string message, string action)
