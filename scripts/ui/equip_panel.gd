@@ -233,11 +233,14 @@ static func _attribute_cost(state: Dictionary, id: String) -> int:
 
 func raise_attribute(key: String) -> bool:
 	var state := Wild.load_save()
+	var attributes: Variant = state.at.get(hero_id)
+	if mode != "camp" or not attributes is Dictionary or not ATTR.has(key) or not attributes.has(key):
+		return false
 	var cost := _attribute_cost(state, hero_id)
-	if mode != "camp" or not state.at.has(hero_id) or not ATTR.has(key) or int(state.souls) < cost:
+	if int(state.souls) < cost:
 		return false
 	state.souls -= cost
-	state.at[hero_id][key] += 1
+	attributes[key] += 1
 	_save_progress()
 	return true
 

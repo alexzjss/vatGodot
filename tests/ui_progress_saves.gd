@@ -9,6 +9,7 @@ const Binds := preload("res://scripts/progress/binds.gd")
 const GearData := preload("res://scripts/progress/gear.gd")
 const Store := preload("res://scripts/progress/save_service.gd")
 const Icons := preload("res://scripts/ui/item_icons.gd")
+const Wild := preload("res://scripts/progress/wild_save.gd")
 
 var failures := 0
 
@@ -25,6 +26,7 @@ func _run() -> void:
 	Store.base_dir = "user://test_hud_%d/" % Time.get_ticks_usec()
 	Binds.load_binds()
 	_check_atomic_save()
+	_check_missing_attribute()
 	await _check_ink()
 	await _check_flask()
 	await _check_hud()
@@ -51,6 +53,18 @@ func _check_atomic_save() -> void:
 	result = Store.write_json("atomic", {"value": 3})
 	_check(result != OK and not FileAccess.file_exists(path + ".tmp"), "falha ao renomear remove o temporário")
 	DirAccess.remove_absolute(path)
+
+
+func _check_missing_attribute() -> void:
+	var equip: Control = load("res://scripts/ui/equip_panel.gd").new()
+	equip.mode = "camp"
+	var state := Wild.load_save()
+	state.souls = 1000
+	state.at.shinkai.erase("power")
+	_check(not equip.raise_attribute("power") and state.souls == 1000 and not state.at.shinkai.has("power"), "atributo ausente não gasta almas")
+	state.at.erase("shinkai")
+	_check(not equip.raise_attribute("power") and state.souls == 1000, "herói sem atributos não gasta almas")
+	equip.free()
 
 
 func _check_ink() -> void:
