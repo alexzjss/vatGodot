@@ -3,6 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } fr
 import { createRequire } from 'node:module';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { bakeArenas } from './bake_arenas.mjs';
 import { bakeDuel } from './bake_duel.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -38,6 +39,18 @@ async function copy(from, dest) {
 async function convertModel(from, dest) {
   const doc = await io.read(from);
   await doc.transform(dequantize());
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      const materialIds = primitive.getAttribute('_MAT');
+      if (materialIds?.getType() !== 'SCALAR' || primitive.getAttribute('TEXCOORD_1')) continue;
+      const count = materialIds.getCount(), ids = materialIds.getArray();
+      const uv2 = new Float32Array(count * 2);
+      for (let i = 0; i < count; i++) uv2[i * 2] = ids[i];
+      const uvAccessor = values => doc.createAccessor().setType('VEC2').setBuffer(materialIds.getBuffer()).setArray(values);
+      if (!primitive.getAttribute('TEXCOORD_0')) primitive.setAttribute('TEXCOORD_0', uvAccessor(new Float32Array(count * 2)));
+      primitive.setAttribute('TEXCOORD_1', uvAccessor(uv2));
+    }
+  }
   for (const texture of doc.getRoot().listTextures()) {
     if (texture.getMimeType() !== 'image/webp') continue;
     const image = await loadImage(Buffer.from(texture.getImage()));
@@ -94,6 +107,8 @@ try {
   await writeData('scenes.json', CENAS);
   await writeData('cronos.json', ATTACKS);
   await writeData('duel.json', await bakeDuel({ dep, web, io, staging }));
+  await bakeArenas({ dep, web, io, staging, files });
+  counts.data += 3;
   await writeData('source.json', { schema: 1, commit: git('rev-parse', 'HEAD').trim(),
     counts: { ...counts, data: counts.data + 1 }, assets: files });
   await mkdir(dirname(output), { recursive: true });
