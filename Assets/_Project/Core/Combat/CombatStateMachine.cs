@@ -121,7 +121,7 @@ namespace VAT.Core.Combat
             }
         }
 
-        public HitResult ReceiveHit(float damage, float guardDamage, bool parryable = true)
+        public HitResult ReceiveHit(float damage, float guardDamage, bool parryable = true, bool interrupt = true)
         {
             DifficultyTuning.CheckAmount(damage, nameof(damage));
             DifficultyTuning.CheckAmount(guardDamage, nameof(guardDamage));
@@ -143,7 +143,7 @@ namespace VAT.Core.Combat
             Health = Math.Max(0, Health - damage);
             if (Health > 0)
             {
-                State = CombatState.Hitstun;
+                if (interrupt) State = CombatState.Hitstun;
                 return HitResult.Hit;
             }
 

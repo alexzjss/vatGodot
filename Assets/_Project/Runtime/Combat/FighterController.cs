@@ -30,15 +30,18 @@ namespace VAT.Runtime.Combat
         private float pendingDamage;
         private bool tickCombat = true;
         private MikhailMotion motion;
+        private TrioTechniqueMotion technique;
         private ComboInput? bufferedAttack;
         private float comboGrace;
         private bool comboCanContinue;
         private float silverUntil;
         internal bool IsSilver => Time.time < silverUntil;
-        private readonly float[] nextSkill = new float[6];
-        private static readonly float[] SkillCooldowns = { 4, 3, 8, 10, 8, 18 };
-        private static readonly float[] SkillDamage = { 22, 18, 32, 40, 28, 0 };
-        private static readonly float[] SkillRange = { 7.2f, 8, 3.4f, 16, 5.5f, 0 };
+        private readonly float[] nextSkill = new float[5];
+        private static readonly float[] SkillCooldowns = { 4, 3, 10, 8, 18 };
+        private static readonly float[] SkillDamage = { 22, 18, 40, 28, 0 };
+        private static readonly float[] SkillRange = { 7.2f, 8, 16, 5.5f, 0 };
+        private bool houndBlocked;
+        private Transform heldVisual;
 
         private static readonly int StateParameter = Animator.StringToHash("CombatState");
         private static readonly int GroundedParameter = Animator.StringToHash("Grounded");
@@ -49,11 +52,20 @@ namespace VAT.Runtime.Combat
         public ComboSystem Combo { get; private set; }
         public bool IsInUltimate => Combat?.State == CombatState.Ultimate;
         public bool HasMikhailMotion => motion != null;
+        public bool HasTechniquePose => technique?.Acting == true || heldVisual != null;
+        public int SkillCount => technique == null ? (motion == null ? 0 : MikhailMotion.SkillNames.Length) : technique.SlotCount;
+        internal FighterController SkillOpponent => opponent;
+
+        public void PrepareSwap()
+        {
+            if (Combat.State == CombatState.Skill) EndRecovery();
+        }
 
         private void Awake()
         {
             body = GetComponent<CharacterController>();
             motion = GetComponent<MikhailMotion>();
+            technique = GetComponent<TrioTechniqueMotion>();
             if (animator == null) animator = GetComponent<Animator>();
             Combat ??= new CombatStateMachine(data == null ? 100 : data.MaxHealth,
                 data == null ? 30 : data.MaxGuard, data == null ? 0 : data.ExtraFlaskCharges);
@@ -78,6 +90,7 @@ namespace VAT.Runtime.Combat
             comboGrace = silverUntil = 0;
             comboCanContinue = false;
             System.Array.Clear(nextSkill, 0, nextSkill.Length);
+            technique?.ResetFight();
             if (motion != null) motion.ReturnToMovement();
         }
 
@@ -100,7 +113,7 @@ namespace VAT.Runtime.Combat
                 comboGrace -= delta;
                 if (comboGrace <= 0) Combo.ResetChain();
             }
-            if (recovery > 0)
+            if (recovery > 0 && technique?.Acting != true)
             {
                 recovery -= delta;
                 if (recovery <= 0)
@@ -115,7 +128,8 @@ namespace VAT.Runtime.Combat
             if (readPlayerInput) PollInput();
 
             var state = Combat.State;
-            var direction = Combat.IsFree ? moveDirection * moveSpeed * (IsSilver ? 1.34f : 1) : Vector3.zero;
+            var direction = Combat.IsFree ? moveDirection * moveSpeed * (IsSilver ? 1.34f : 1) *
+                (technique?.RunScale ?? 1) : Vector3.zero;
             if (state == CombatState.Dash || state == CombatState.Dodge) direction = dashDirection * dashSpeed;
             if (body.isGrounded && verticalSpeed < 0) verticalSpeed = -2;
             verticalSpeed += Physics.gravity.y * delta;
@@ -189,8 +203,15 @@ namespace VAT.Runtime.Combat
             return true;
         }
 
-        public bool TryMikhailSkill(int index)
+        public bool TryTechnique(int index)
         {
+            if (technique != null)
+            {
+                if (recovery > 0 || !technique.TrySlot(index, moveDirection)) return false;
+                Combat.TryStartAction(CombatState.Skill);
+                recovery = technique.Duration;
+                return true;
+            }
             if (motion == null || index < 0 || index >= SkillCooldowns.Length || Time.time < nextSkill[index] ||
                 recovery > 0 || !Combat.TryStartAction(CombatState.Skill)) return false;
             Combo.ResetChain();
@@ -210,16 +231,21 @@ namespace VAT.Runtime.Combat
 
         public bool TryUltimate()
         {
-            if (!Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
+            if (recovery > 0 || !Combat.CanStartAction(CombatState.Ultimate) || !Combo.TryUltimate()) return false;
             Combat.TryStartAction(CombatState.Ultimate);
-            BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2, clip: "Canhão_de_Aura");
+            if (technique != null) recovery = technique.StartUltimate();
+            else BeginRecovery(recoverySeconds * 2, damage: heavyDamage * 2,
+                clip: motion == null ? null : MikhailMotion.Wakaze);
             return true;
         }
 
         public HitResult ReceiveHit(float damage, float guardDamage)
         {
-            var result = Combat.ReceiveHit(damage, guardDamage);
-            if (result == HitResult.Hit || result == HitResult.PerfectParry || result == HitResult.Knockdown)
+            if (technique?.Avoiding == true || ((damage > 0 || guardDamage > 0) && technique?.TryAbsorb() == true))
+                return HitResult.Ignored;
+            bool interrupt = technique?.Armored != true;
+            var result = Combat.ReceiveHit(damage, guardDamage, interrupt: interrupt);
+            if ((interrupt && result == HitResult.Hit) || result == HitResult.PerfectParry || result == HitResult.Knockdown)
             {
                 Combo.ResetChain();
                 bufferedAttack = null;
@@ -244,6 +270,14 @@ namespace VAT.Runtime.Combat
 
         internal void ResolveMikhailImpact(string clip)
         {
+            if (clip == MikhailMotion.Wakaze)
+            {
+                var power = pendingDamage;
+                pendingDamage = 0;
+                motion.ReleaseWakaze();
+                ApplyDamage(power, 1.75f);
+                return;
+            }
             var skill = System.Array.IndexOf(MikhailMotion.SkillNames, clip);
             if (skill < 0)
             {
@@ -253,9 +287,29 @@ namespace VAT.Runtime.Combat
 
             var damage = pendingDamage;
             pendingDamage = 0;
-            if (skill == 5) silverUntil = Time.time + 15;
-            if (skill == 0) motion.EmitTakeoff(transform.forward);
-            if (skill == 0 && opponent != null &&
+            if (clip == MikhailMotion.Silver) silverUntil = Time.time + 15;
+            if (clip == MikhailMotion.Hound && houndBlocked) return;
+            motion.EmitWind(clip, transform.forward, opponent == null ? transform.position : opponent.transform.position, damage);
+            if (clip != MikhailMotion.Tornado)
+                ApplyDamage(damage, clip == MikhailMotion.Hound ? strikeRange : SkillRange[skill], clip == MikhailMotion.Hound);
+        }
+
+        internal void ResolveTornado(Vector3 center, float damage)
+        {
+            if (opponent != null && (opponent.transform.position - center).sqrMagnitude <= 1.65f * 1.65f)
+                DealDamage(damage);
+        }
+
+        internal void MoveMikhailForSkill(string clip)
+        {
+            if (clip == MikhailMotion.Wakaze)
+            {
+                MoveTowardOpponent(2.6f, 1.18f);
+                return;
+            }
+            houndBlocked = false;
+            motion.EmitTakeoff(transform.forward);
+            if (opponent != null &&
                 (opponent.transform.position - transform.position).sqrMagnitude <= SkillRange[0] * SkillRange[0])
             {
                 const float offset = 1.2f;
@@ -274,13 +328,19 @@ namespace VAT.Runtime.Combat
                     var targetFront = Vector3.MoveTowards(target, start, opponent.body.radius);
                     if (!HasHoundPathTo(targetFront))
                     {
+                        houndBlocked = true;
                         return;
                     }
                     body.Move(Vector3.MoveTowards(target, start, offset) - start);
                 }
             }
-            motion.EmitWind(skill, transform.forward, opponent == null ? transform.position : opponent.transform.position);
-            ApplyDamage(damage, skill == 0 ? strikeRange : SkillRange[skill], skill == 0);
+        }
+
+        internal void MoveTowardOpponent(float distance, float stop)
+        {
+            if (opponent == null) return;
+            var delta = Vector3.ProjectOnPlane(opponent.transform.position - transform.position, Vector3.up);
+            body.Move(delta.normalized * Mathf.Clamp(delta.magnitude - stop, 0, distance));
         }
 
         private bool HasRoomAt(Vector3 position)
@@ -318,19 +378,108 @@ namespace VAT.Runtime.Combat
         private bool BlocksBody(Collider collider) => collider != body &&
             !Physics.GetIgnoreLayerCollision(gameObject.layer, collider.gameObject.layer);
 
+        internal bool TargetInReach(float range, bool forward = true) => opponent != null && opponent.Combat != null &&
+            (opponent.transform.position - transform.position).sqrMagnitude <= range * range &&
+            (!forward || Vector3.Dot(transform.forward, opponent.transform.position - transform.position) >= 0);
+
+        internal bool ShiftSkill(Vector3 step, bool canHit)
+        {
+            if (step.sqrMagnitude < .000001f) return false;
+            var start = transform.position;
+            var end = start + step;
+            if (!HasHoundPathTo(end))
+            {
+                body.Move(step);
+                end = transform.position;
+            }
+            else if (HasRoomAt(end)) PlaceAt(end);
+            else
+            {
+                body.Move(step);
+                end = transform.position;
+            }
+            if (!canHit || opponent == null) return false;
+            var path = Vector3.ProjectOnPlane(end - start, Vector3.up);
+            var toTarget = opponent.transform.position - start;
+            if (path.sqrMagnitude < .000001f) return false;
+            var amount = Mathf.Clamp01(Vector3.Dot(toTarget, path) / path.sqrMagnitude);
+            if ((toTarget - amount * path).sqrMagnitude >= 1.25f * 1.25f) return false;
+            DealDamage(15);
+            return true;
+        }
+
+        internal void MoveAcrossOpponent(float distance)
+        {
+            if (!TargetInReach(distance - .7f)) return;
+            var direction = Vector3.ProjectOnPlane(opponent.transform.position - transform.position, Vector3.up).normalized;
+            var destination = opponent.transform.position + direction * 1.2f;
+            destination.y = transform.position.y;
+            if (HasHoundPathTo(destination) && HasRoomAt(destination))
+            {
+                PlaceAt(destination);
+                transform.rotation = Quaternion.LookRotation(-direction);
+            }
+            else MoveTowardOpponent(distance, 1.2f);
+        }
+
+        internal bool TrySkillHold(float seconds)
+        {
+            if (!Combat.IsFree || !Combat.TryStartAction(CombatState.Skill)) return false;
+            BeginRecovery(seconds);
+            heldVisual = transform.Find("Visual");
+            return true;
+        }
+
+        internal void PoseSkillHold(Quaternion rotation)
+        {
+            if (heldVisual != null) heldVisual.localRotation = rotation;
+        }
+
+        internal void ReleaseSkillHold()
+        {
+            PoseSkillHold(Quaternion.identity);
+            heldVisual = null;
+            if (Combat.State == CombatState.Skill) EndRecovery();
+        }
+
+        internal bool StrikeTechnique(float damage, float range, bool forward = true) =>
+            TargetInReach(range, forward) && DealDamage(damage);
+
+        internal void StrikeTechniqueRay(Vector3 origin, Vector3 direction, float range, float damage)
+        {
+            if (opponent == null) return;
+            var center = opponent.transform.TransformPoint(opponent.body.center);
+            var along = Vector3.Dot(center - origin, direction);
+            if (along <= 0 || along > range) return;
+            var point = origin + direction * along;
+            var miss = point - center;
+            if (Mathf.Abs(miss.y) > opponent.body.height * .5f || Vector3.ProjectOnPlane(miss, Vector3.up).magnitude > opponent.body.radius + .14f)
+                return;
+            foreach (var hit in Physics.RaycastAll(origin, direction, along, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+                if (BlocksBody(hit.collider) && hit.collider != opponent.body) return;
+            DealDamage(damage);
+        }
+
         private void ApplyDamage(float damage, float range, bool behind = false)
         {
-            if (damage <= 0 || opponent == null || opponent.Combat == null ||
-                (opponent.transform.position - transform.position).sqrMagnitude > range * range) return;
-            if (motion != null && !behind &&
-                Vector3.Dot(transform.forward, opponent.transform.position - transform.position) < 0) return;
+            if (TargetInReach(range, (motion != null || technique != null) && !behind)) DealDamage(damage);
+        }
+
+        private bool DealDamage(float damage)
+        {
+            if (damage <= 0) return false;
             if (IsSilver) damage *= 1.4f;
+            technique?.EmpowerHit(ref damage);
             var result = opponent.ReceiveHit(damage, damage);
+            if (result == HitResult.Blocked || result == HitResult.Hit || result == HitResult.Knockdown)
+                technique?.IndraContact(opponent);
             if (result == HitResult.Hit || result == HitResult.Knockdown)
             {
                 Combo.GainEnergy(chargePerHit);
                 if (!IsInUltimate) Combo.GainGauge(chargePerHit);
+                return true;
             }
+            return false;
         }
 
         public void EndRecovery()
@@ -338,6 +487,7 @@ namespace VAT.Runtime.Combat
             bool chain = Combat.State == CombatState.GroundCombo || Combat.State == CombatState.AirCombo;
             recovery = pendingDamage = 0;
             Combat.FinishAction();
+            technique?.Cancel();
             if (motion != null) motion.ReturnToMovement();
             if (chain && motion != null && comboCanContinue && Combo.LightCount < 4) comboGrace = .34f;
             else Combo.ResetChain();
@@ -349,6 +499,7 @@ namespace VAT.Runtime.Combat
         private void BeginRecovery(float seconds, ComboStrike strike = ComboStrike.None, float damage = 0, string clip = null)
         {
             recovery = seconds;
+            technique?.Cancel();
             pendingDamage = damage;
             comboCanContinue = strike == ComboStrike.Light || strike == ComboStrike.AirLight || strike == ComboStrike.Launcher;
             if (motion != null)
@@ -391,6 +542,8 @@ namespace VAT.Runtime.Combat
             if (keyboard.spaceKey.wasPressedThisFrame) TryDash(true);
             if (keyboard.hKey.wasPressedThisFrame) Combat.TryDrinkFlask();
             if (keyboard.eKey.wasPressedThisFrame && data != null && data.Skills?.Length > 0) TrySkill(data.Skills[0]);
+            for (int i = 0; i < SkillCount; i++)
+                if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) TryTechnique(i);
             if (keyboard.rKey.wasPressedThisFrame) TryUltimate();
             if (keyboard.fKey.wasPressedThisFrame) TryRise();
         }

@@ -55,8 +55,7 @@ namespace VAT.Editor
             weapon.rotation = bladeRotation * weapon.rotation;
             weapon.position = socket.position + bladeRotation * offset;
 
-            var bladeEnd = bounds.center;
-            bladeEnd[longest] += bounds.extents[longest] * (pointsUp ? 1 : -1);
+            var bladeEnd = BladeEnd(weapon.GetComponent<MeshFilter>().sharedMesh, longest, pointsUp);
             var tip = new GameObject("Blade Trail").transform;
             tip.SetParent(socket, false);
             tip.position = weapon.TransformPoint(bladeEnd);
@@ -125,6 +124,9 @@ namespace VAT.Editor
                 if (impact >= 0)
                     clip.AddEvent(new AnimationEvent { time = impact, functionName = "OnMikhailImpact",
                         stringParameter = clip.name, messageOptions = SendMessageOptions.RequireReceiver });
+                if (clip.name == MikhailMotion.Hound || clip.name == MikhailMotion.Wakaze)
+                    clip.AddEvent(new AnimationEvent { time = clip.name == MikhailMotion.Hound ? .13f : .23f,
+                        functionName = "OnSkillStep", stringParameter = clip.name });
                 var assetPath = $"{ClipFolder}/{clip.name}.anim";
                 var asset = AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
                 if (asset == null)
@@ -142,10 +144,42 @@ namespace VAT.Editor
             }
             var motionPlayer = fighter.gameObject.AddComponent<MikhailMotion>();
             motionPlayer.Configure(player, socket, trail);
-            motionPlayer.SetSkillBones(leftHand, transforms.First(t => t.name == "ftL"),
-                transforms.First(t => t.name == "ftR"));
+            var baseIndex = transforms.First(t => t.name == "f10L").position;
+            var baseLittle = transforms.First(t => t.name == "f40L").position;
+            var palmCenter = (baseIndex + baseLittle) * .5f;
+            var across = baseLittle - baseIndex;
+            var normal = Vector3.Cross(across, palmCenter - leftHand.position).normalized;
+            if (Vector3.Dot(normal, -root.up) < 0) normal = -normal;
+            var palm = Socket("Palm_L", leftHand, Vector3.Lerp(leftHand.position, palmCenter, .65f) + normal * .014f, normal);
+            motionPlayer.SetSkillBones(palm, Forefoot(transforms, root, "L"), Forefoot(transforms, root, "R"));
             player.clip = player.GetClip("Idle");
             player.clip.SampleAnimation(fighter.gameObject, 0);
+        }
+
+        internal static Transform Socket(string name, Transform bone, Vector3 position, Vector3 normal)
+        {
+            var socket = new GameObject(name).transform;
+            socket.SetParent(bone, false);
+            socket.SetPositionAndRotation(position, Quaternion.LookRotation(normal,
+                Mathf.Abs(Vector3.Dot(normal, Vector3.up)) > .99f ? Vector3.forward : Vector3.up));
+            return socket;
+        }
+
+        internal static Vector3 BladeEnd(Mesh mesh, int axis, bool positive)
+        {
+            using var snapshot = MeshUtility.AcquireReadOnlyMeshData(mesh);
+            using var positions = new Unity.Collections.NativeArray<Vector3>(mesh.vertexCount, Unity.Collections.Allocator.Temp);
+            snapshot[0].GetVertices(positions);
+            var end = positions[0];
+            foreach (var vertex in positions)
+                if (positive ? vertex[axis] > end[axis] : vertex[axis] < end[axis]) end = vertex;
+            return end;
+        }
+
+        private static Transform Forefoot(Transform[] bones, Transform root, string side)
+        {
+            var foot = bones.First(t => t.name == "ft" + side);
+            return Socket("Forefoot_" + side, foot, foot.position + root.forward * .09f - root.up * .045f, root.forward);
         }
 
         private static string[] Words(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries);

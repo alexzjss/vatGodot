@@ -150,17 +150,17 @@ namespace VAT.Runtime.VerticalSlice
                 if (keyboard?.spaceKey.wasPressedThisFrame == true) fighter.TryJump();
                 if (keyboard?.leftShiftKey.wasPressedThisFrame == true || pad?.leftStickButton.wasPressedThisFrame == true)
                     fighter.TryDash();
-                if (keyboard != null)
-                    for (int i = 0; i < MikhailMotion.SkillNames.Length; i++)
-                        if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) fighter.TryMikhailSkill(i);
             }
+            if (keyboard != null)
+                for (int i = 0; i < fighter.SkillCount; i++)
+                    if (keyboard[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) fighter.TryTechnique(i);
             if (keyboard?.rKey.wasPressedThisFrame == true || pad?.rightTrigger.wasPressedThisFrame == true)
                 fighter.TryUltimate();
             if (keyboard?.hKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
                 fighter.Combat.TryDrinkFlask();
 
             TickEnemy(fighter);
-            if (!fighter.HasMikhailMotion) Pose(Active.Visual, fighter.Combat.State, false);
+            if (!fighter.HasMikhailMotion) Pose(Active.Visual, fighter.HasTechniquePose ? CombatState.Idle : fighter.Combat.State, false);
             Pose(enemyVisual, enemy.Combat.State, true);
         }
 
@@ -209,6 +209,7 @@ namespace VAT.Runtime.VerticalSlice
 
         private void ApplySwap(FighterController old)
         {
+            old.PrepareSwap();
             old.Combat.ReleaseGuard();
             old.SetMove(Vector2.zero);
             Active.Fighter.PlaceAt(old.transform.position);
@@ -319,9 +320,8 @@ namespace VAT.Runtime.VerticalSlice
                     "Tab / RB: trocar  •  F / A: levantar  •  Enter / Select: desistir se o trio cair");
             else
                 Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
-                    Active.Fighter.HasMikhailMotion
-                        ? "Espaço: pulo  •  Shift: dash  •  1–6: habilidades  •  Tab: trocar"
-                        : "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco");
+                    $"1–{Active.Fighter.SkillCount}: habilidades  •  R / RT: supremo  •  Tab / RB: trocar  •  H / ↑: frasco" +
+                    (Active.Fighter.HasMikhailMotion ? "  •  Espaço: pulo  •  Shift: dash" : ""));
         }
 
         private void Panel(string title, string message, string action)

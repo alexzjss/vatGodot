@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using VAT.Core.Combat;
 using VAT.Core.Story;
 using VAT.Runtime.Combat;
 using VAT.Runtime.Story;
@@ -30,7 +31,8 @@ namespace VAT.Editor
             var battlesSeed = Load<TextAsset>("Data/Seed/battles_full.json");
             var ground = Load<Texture2D>("Art/Textures/Ground037_1K-JPG_Color.jpg");
             var rock = Load<Texture2D>("Art/Textures/aerial_rocks_02_diff_1k.jpg");
-            if (shader == null || models.Any(model => model == null) || campaignSeed == null || trioSeed == null ||
+            var techniqueShader = Shader.Find("VAT/Anime VFX Trail");
+            if (shader == null || techniqueShader == null || models.Any(model => model == null) || campaignSeed == null || trioSeed == null ||
                 battlesSeed == null || ground == null || rock == null || mikhailMotion == null)
             {
                 Debug.LogError("VAT: não foi possível carregar o shader, um FBX, um seed ou uma textura CC0.");
@@ -177,8 +179,75 @@ namespace VAT.Editor
                 }).ToArray();
                 renderer.sharedMaterials = palette;
             }
+            AttachTechniqueKit(fighter, skin, name == "Shinkai" ? TrioKit.Shinkai : TrioKit.Thomas);
             return new PrologueVerticalSliceController.HeroActor
                 { Id = name.ToLowerInvariant(), Fighter = fighter, Visual = visual };
+        }
+
+        private static void AttachTechniqueKit(FighterController fighter, GameObject skin, TrioKit kit)
+        {
+            PrefabUtility.UnpackPrefabInstance(skin, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var bones = skin.GetComponentsInChildren<Transform>(true);
+            Transform Bone(string name) => bones.First(t => t.name == name);
+            var root = fighter.transform;
+            var handAxis = Vector3.ProjectOnPlane(Bone("Hand.R").position - Bone("Hand.L").position, root.up);
+            var forward = Vector3.Cross(handAxis, root.up);
+            if (forward.sqrMagnitude > .01f)
+                skin.transform.rotation = Quaternion.FromToRotation(forward, root.forward) * skin.transform.rotation;
+            foreach (var animator in skin.GetComponentsInChildren<Animator>(true)) animator.enabled = false;
+
+            var limbs = new[] { "UpperArm.L", "LowerArm.L", "Hand.L", "UpperArm.R", "LowerArm.R", "Hand.R",
+                "UpperLeg.L", "LowerLeg.L", "Foot.L", "UpperLeg.R", "LowerLeg.R", "Foot.R" }.Select(Bone).ToArray();
+            var left = limbs[2];
+            var right = limbs[5];
+            var leftKnuckle = Bone("WeaponMount.L").position;
+            var rightKnuckle = Bone("WeaponMount.R").position;
+            var digit = (rightKnuckle - right.position).normalized;
+            var across = Vector3.Cross(root.forward, digit).normalized;
+            var palmL = MikhailMotionBuilder.Socket("Palm_L", left, Vector3.Lerp(left.position, leftKnuckle, .6f) - root.forward * .019f, -root.forward);
+            var palmR = MikhailMotionBuilder.Socket("Palm_R", right, Vector3.Lerp(right.position, rightKnuckle, .6f) - root.forward * .019f, -root.forward);
+            var index = MikhailMotionBuilder.Socket("IndexPad_R", right, rightKnuckle + digit * .038f -
+                across * .024f - root.forward * .012f, (digit - root.forward * .28f).normalized);
+            var knuckles = MikhailMotionBuilder.Socket("IndexMiddleKnuckles_R", right,
+                rightKnuckle - across * .016f + root.forward * .013f, root.forward);
+            Transform Sole(string side, bool heel = false)
+            {
+                var foot = Bone("Foot." + side);
+                var toe = Bone("Toe." + side);
+                var position = heel ? foot.position - root.forward * .035f - root.up * .105f
+                    : toe.position + root.forward * .02f - root.up * .052f;
+                return MikhailMotionBuilder.Socket(heel ? "Heel_" + side : "Sole_" + side, foot, position, -root.up);
+            }
+
+            Transform guard = null, tip = null;
+            if (kit == TrioKit.Shinkai)
+            {
+                var weapon = Bone("Shinkai_Katana");
+                var mesh = weapon.GetComponent<MeshFilter>().sharedMesh;
+                var bounds = mesh.bounds;
+                int axis = bounds.size.x >= bounds.size.y ? 0 : 1;
+                if (bounds.size.z > bounds.size[axis]) axis = 2;
+                var negative = bounds.center;
+                var positive = bounds.center;
+                negative[axis] = bounds.min[axis];
+                positive[axis] = bounds.max[axis];
+                bool positiveTip = Vector3.Distance(weapon.TransformPoint(positive), root.position + root.up) >
+                    Vector3.Distance(weapon.TransformPoint(negative), root.position + root.up);
+                var handle = positiveTip ? negative : positive;
+                var end = positiveTip ? positive : negative;
+                var grip = Vector3.Lerp(handle, end, .11f);
+                weapon.SetParent(Bone("WeaponMount.R"), true);
+                weapon.rotation = Quaternion.FromToRotation(weapon.TransformVector(end - handle), root.up + root.forward * .45f) * weapon.rotation;
+                weapon.position += rightKnuckle - weapon.TransformPoint(grip);
+                var forwardBlade = weapon.TransformVector(end - handle).normalized;
+                guard = MikhailMotionBuilder.Socket("BladeEdgeBase", weapon, weapon.TransformPoint(Vector3.Lerp(handle, end, .22f)), forwardBlade);
+                var edgeTip = MikhailMotionBuilder.BladeEnd(mesh, axis, positiveTip);
+                tip = MikhailMotionBuilder.Socket("BladeTip", weapon, weapon.TransformPoint(edgeTip), forwardBlade);
+            }
+            var fx = CreateMaterial(Shader.Find("VAT/Anime VFX Trail"), $"Technique {kit}",
+                kit == TrioKit.Shinkai ? new Color(.92f, .76f, .39f) : new Color(.37f, .72f, .25f));
+            fighter.gameObject.AddComponent<TrioTechniqueMotion>().Configure(kit, fx, Bone("Hips"), Bone("Chest"),
+                limbs, guard, tip, index, knuckles, palmL, palmR, Sole("L"), Sole("R"), Sole("R", true));
         }
 
         private static Material CreateFighterMaterial(string hero, Shader shader, string slot, Color color)

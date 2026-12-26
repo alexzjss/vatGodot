@@ -6,6 +6,53 @@ namespace VAT.Core.Tests
 {
     public sealed class CombatTests
     {
+        [Theory]
+        [InlineData(20, HitResult.Hit, CombatState.Skill, 80)]
+        [InlineData(0, HitResult.Ignored, CombatState.Skill, 100)]
+        [InlineData(100, HitResult.Knockdown, CombatState.Knockdown, 0)]
+        public void UninterruptedHitsKeepTheActionUnlessLethal(float damage, HitResult result, CombatState state, float health)
+        {
+            var fighter = Fighter();
+            Assert.True(fighter.TryStartAction(CombatState.Skill));
+            Assert.Equal(result, fighter.ReceiveHit(damage, 0, interrupt: false));
+            Assert.Equal(state, fighter.State);
+            Assert.Equal(health, fighter.Health);
+        }
+
+        [Theory]
+        [InlineData(TrioKit.Shinkai, 3, 0, TrioTechnique.Absorb)]
+        [InlineData(TrioKit.Shinkai, 3, 2, TrioTechnique.Absorb)]
+        [InlineData(TrioKit.Shinkai, 3, 3, TrioTechnique.Discharge)]
+        [InlineData(TrioKit.Thomas, 4, 3, TrioTechnique.Shukoudan)]
+        public void TechniqueSlotsResolvePerHeroAndFullChargeReplacesAbsorb(TrioKit kit, int slot, int charges, TrioTechnique expected)
+        {
+            Assert.True(TrioTechniques.TryPick(kit, slot, charges, out var action));
+            Assert.Equal(expected, action);
+        }
+
+        [Theory]
+        [InlineData(TrioKit.Shinkai, 4, TrioTechnique.ThousandThunders)]
+        [InlineData(TrioKit.Thomas, 5, TrioTechnique.SickPunch)]
+        public void UltimateIsSeparateFromRegularSlots(TrioKit kit, int count, TrioTechnique ultimate)
+        {
+            Assert.Equal(count, TrioTechniques.Count(kit));
+            Assert.False(TrioTechniques.TryPick(kit, -1, 0, out _));
+            Assert.False(TrioTechniques.TryPick(kit, count, 0, out _));
+            Assert.Equal(ultimate, TrioTechniques.Ultimate(kit));
+            Assert.Equal(0, TrioTechniques.Timing(ultimate).Cost);
+        }
+
+        [Fact]
+        public void EveryTechniqueHasAnImpactBeforeItsRecoveryEnds()
+        {
+            foreach (var technique in Enum.GetValues<TrioTechnique>())
+            {
+                var timing = TrioTechniques.Timing(technique);
+                Assert.InRange(timing.Impact, .01f, timing.Duration - .01f);
+            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => TrioTechniques.Timing((TrioTechnique)(-1)));
+        }
+
         [Fact]
         public void DifficultyIsSingleAndUsesTheApprovedValues()
         {
