@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_duel_and_form()
 	_ultimates()
 	_trio()
+	_trio_swap_during_ally_attack()
 	print("Simulação de combate: %d falha(s)." % failures)
 	quit(1 if failures else 0)
 
@@ -186,6 +187,27 @@ func _trio() -> void:
 	_check(not hits.is_empty() and hits.all(func(hit): return hit.damage < 20.0 and hit.posture < 4.0), "aliados usam escala de dano e postura soulslike")
 	var guest := Trio.new(&"kaizerluz", roster)
 	_check(guest.heroes.size() == 1 and not guest.swap(&"shinkai"), "Kaizerluz não integra o trio")
+
+
+func _trio_swap_during_ally_attack() -> void:
+	var trio := Trio.new(&"shinkai", roster)
+	var boss := _boss()
+	for i in range(600):
+		trio.step(DT, Vector3.ZERO, {}, boss)
+		if trio.striker != &"" and trio.heroes[trio.striker].state == &"attack":
+			break
+	var attacker: Player = trio.heroes.get(trio.striker)
+	if attacker == null or attacker.state != &"attack":
+		_check(false, "aliado entra em ataque antes da troca")
+		return
+	var waiting := &"mikhail" if attacker.id == &"thomas" else &"thomas"
+	_check(trio.heroes[waiting].state == &"move" and trio.swap(waiting), "troca para o aliado que espera durante o ataque")
+	_check(trio.striker == &"" and attacker.state == &"move" and attacker.clip == &"", "troca libera o aliado que atacava")
+	var hits := []
+	trio.event.connect(func(kind, data): if kind == &"ally_hit": hits.append(data.id))
+	for i in range(1440):
+		trio.step(DT, Vector3.ZERO, {}, boss)
+	_check(attacker.id in hits, "aliado volta a acertar golpes depois da troca")
 
 
 func _boss() -> Dictionary:

@@ -83,9 +83,9 @@ func swap(id: StringName, forced: bool = false, boss: Dictionary = {}) -> bool:
 		old.leave_control()
 	next.duel.stood = old.duel.stood
 	next.allow_rise = true
+	_release()
 	next.state = &"move"
 	active_id = id
-	_release()
 	_swap = 0.35
 	event.emit(&"hero_swapped", {"from": old.id, "to": id})
 	return true
@@ -103,7 +103,7 @@ func next_opponent() -> void:
 	for id in heroes:
 		heroes[id].next_opponent(float(roster.tuning.TUNE.rise.hp) if id in fallen else 0.0)
 	fallen.clear()
-	striker = &""
+	_clear_striker()
 	_rest = 0.0
 	_fall = 0.0
 
@@ -297,9 +297,18 @@ func _swing(ally: Player, ai: Dictionary, index: int) -> void:
 
 
 func _release() -> void:
-	striker = &""
+	_clear_striker()
 	var rest: Array = _hard.ally.rest
 	_rest = time + _rng.randf_range(rest[0], rest[1])
+
+
+func _clear_striker() -> void:
+	var ally: Player = heroes.get(striker)
+	if ally != null and ally.state == &"attack":
+		ally.state = &"move"
+		ally.clip = &""
+		ally.age = 0.0
+	striker = &""
 
 
 func _go(offset: Vector3, speed: float, stop: float) -> Vector3:
