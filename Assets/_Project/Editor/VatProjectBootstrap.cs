@@ -17,6 +17,7 @@ namespace VAT.Editor
         private const string SceneFolder = Root + "/Scenes";
         private const string ShaderName = "VAT/AnimeCelLit";
         private const string LitShaderName = "Universal Render Pipeline/Lit";
+        private const string SkyShaderName = "VAT/AnimeSky";
         private const string WebModels = "Art/Models/ImportedFromWeb";
         private static readonly string[] HeroNames = { "Shinkai", "Thomas", "Mikhail" };
 
@@ -25,6 +26,7 @@ namespace VAT.Editor
         {
             var shader = Shader.Find(ShaderName);
             var lit = Shader.Find(LitShaderName);
+            var sky = Shader.Find(SkyShaderName);
             var models = HeroNames.Select(name => Load<GameObject>($"{WebModels}/{name.ToLowerInvariant()}/model.fbx")).ToArray();
             var bossModel = Load<GameObject>($"{WebModels}/omega/model.fbx");
             var profile = Load<VolumeProfile>("Settings/VAT_AnimeVolumeProfile.asset");
@@ -36,7 +38,7 @@ namespace VAT.Editor
                 "Ground037_1K-JPG_AmbientOcclusion.jpg");
             var rock = LoadSurface("aerial_rocks_02_diff_1k.jpg", "aerial_rocks_02_nor_gl_1k.jpg",
                 "aerial_rocks_02_ao_1k.jpg");
-            if (shader == null || lit == null || profile == null || models.Any(model => model == null) ||
+            if (shader == null || lit == null || sky == null || profile == null || models.Any(model => model == null) ||
                 bossModel == null || campaignSeed == null || trioSeed == null || battlesSeed == null ||
                 !ground.IsValid || !rock.IsValid || mikhailMotion == null)
             {
@@ -48,7 +50,7 @@ namespace VAT.Editor
             if (!AssetDatabase.IsValidFolder(SceneFolder)) AssetDatabase.CreateFolder(Root, "Scenes");
             var prologues = LoreSeedLoader.LoadCampaignJson(campaignSeed.text).Acts.Single(act => act.Id == "prologos");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateLighting();
+            CreateLighting(sky);
             var volume = new GameObject("Pós-processamento anime").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
@@ -107,10 +109,7 @@ namespace VAT.Editor
             var lens = view.AddComponent<Camera>();
             lens.fieldOfView = 54;
             lens.farClipPlane = 38;
-            lens.allowHDR = true;
-            lens.clearFlags = CameraClearFlags.SolidColor;
-            lens.backgroundColor = new Color(.52f, .72f, .91f);
-            lens.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            ConfigureAtmosphereCamera(lens);
             view.AddComponent<AudioListener>();
             var rig = view.AddComponent<ArenaCameraRig>();
             var runtime = new GameObject("Fluxo do prólogo").AddComponent<PrologueVerticalSliceController>();
@@ -136,17 +135,43 @@ namespace VAT.Editor
         private static T Load<T>(string path) where T : UnityEngine.Object =>
             AssetDatabase.LoadAssetAtPath<T>($"{Root}/{path}");
 
-        private static void CreateLighting()
+        private static void ConfigureAtmosphereCamera(Camera camera)
         {
-            var sun = new GameObject("Luz da arena").AddComponent<Light>();
+            camera.clearFlags = CameraClearFlags.Skybox;
+            camera.allowHDR = true;
+            var additionalData = camera.GetUniversalAdditionalCameraData();
+            additionalData.renderPostProcessing = true;
+            additionalData.renderShadows = true;
+        }
+
+        private static void CreateLighting(Shader skyShader)
+        {
+            var sun = new GameObject("Sol de fim de tarde").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
-            sun.intensity = 1.48f;
-            sun.color = new Color(1f, .97f, .93f);
-            sun.transform.rotation = Quaternion.Euler(42, -26, 0);
+            sun.shadowStrength = .91f;
+            sun.intensity = 1.65f;
+            sun.color = new Color(1f, .88f, .72f);
+            sun.transform.rotation = Quaternion.Euler(23, -52, 0);
             RenderSettings.sun = sun;
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.63f, .70f, .82f);
+            const string skyPath = SceneFolder + "/Golden Hour Sky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(skyShader) { name = "Golden Hour Sky" };
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetVector("_SunDirection", -sun.transform.forward);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.51f, .64f, .85f);
+            RenderSettings.ambientEquatorColor = new Color(.78f, .65f, .56f);
+            RenderSettings.ambientGroundColor = new Color(.34f, .39f, .53f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = sky.GetColor("_Horizon");
+            RenderSettings.fogDensity = .061f;
         }
 
         private static Transform Anchor(string name, Transform parent, Vector3 localPosition)

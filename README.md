@@ -34,7 +34,8 @@ Na cena do prólogo gerada pelo bootstrap, **F1** abre uma versão do painel dur
 ## Materiais
 
 - `VAT/AnimeCelLit`: shader anime URP com sombra quente em duas ou três faixas, modo suave para o rosto, recorte de luz quente/frio, brilho de cabelo e contorno de nanquim. A espessura do contorno é em unidades do mundo com compensação limitada por distância. Nas faces com atlas, o recorte alfa fica ativo e o contorno fica desativado.
-- `Settings/VAT_AnimeVolumeProfile.asset`: perfil global da cena gerada, com ACES, Bloom para acentos HDR e gradação discreta. Piso, rochas e cenografia usam URP Lit com mapas CC0 de cor, normal e oclusão e com brilho baixo.
+- `VAT/AnimeSky`: céu procedural de fim de tarde, com nuvens pintadas, halo solar e névoa no horizonte. O bootstrap e a arena de testes geram a iluminação com sol quente, preenchimento frio e sombras no chão. Regenere as cenas salvas para aplicar a iluminação nova.
+- `Settings/VAT_AnimeVolumeProfile.asset`: perfil global com ACES, Bloom para acentos HDR, gradação de sombras frias e altas luzes quentes e vinheta discreta. Piso, rochas e cenografia usam URP Lit com mapas CC0 de cor, normal e oclusão e com brilho baixo.
 - `VAT/Anime VFX Trail`: atribua a um Trail Renderer ou à malha de um golpe. UV.x percorre o traço, UV.y vai de uma borda à outra. Use **Additive** para energia ou **Alpha** para tinta; a textura modula cor e opacidade.
 
 ## Testes do Core

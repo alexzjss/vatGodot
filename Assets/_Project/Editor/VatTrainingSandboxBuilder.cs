@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using VAT.Runtime.Combat;
 
 namespace VAT.Editor
@@ -41,13 +40,14 @@ namespace VAT.Editor
 
             var shader = Shader.Find(ShaderName);
             var lit = Shader.Find(LitShaderName);
+            var sky = Shader.Find(SkyShaderName);
             var profile = Load<VolumeProfile>("Settings/VAT_AnimeVolumeProfile.asset");
             var clips = Load<TextAsset>("Art/Animations/MikhailMotion.txt");
             var trioModels = TrainingHeroes.Select(name => Load<GameObject>(
                 $"{WebModels}/{name.ToLowerInvariant()}/model.fbx")).ToArray();
             var floorMaps = LoadSurface("Ground037_1K-JPG_Color.jpg", "Ground037_1K-JPG_NormalGL.jpg",
                 "Ground037_1K-JPG_AmbientOcclusion.jpg");
-            if (shader == null || lit == null || profile == null || clips == null ||
+            if (shader == null || lit == null || sky == null || profile == null || clips == null ||
                 !floorMaps.IsValid || trioModels.Any(model => model == null))
             {
                 Debug.LogError("VAT: faltam shaders, perfil URP, trilhas, texturas ou modelos para gerar a arena.");
@@ -67,7 +67,7 @@ namespace VAT.Editor
 
             if (!AssetDatabase.IsValidFolder(SceneFolder)) AssetDatabase.CreateFolder(Root, "Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateLighting();
+            CreateLighting(sky);
             var volume = new GameObject("Pós-processamento anime").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
@@ -93,8 +93,7 @@ namespace VAT.Editor
             var view = new GameObject("Câmera de treino");
             view.tag = "MainCamera";
             var camera = view.AddComponent<Camera>();
-            camera.allowHDR = true;
-            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            ConfigureAtmosphereCamera(camera);
             view.AddComponent<AudioListener>();
             var rig = view.AddComponent<ArenaCameraRig>();
             var catalogFighter = CreateFighter("Modelo importado", arena.transform, new Vector3(0, .02f, -1.15f), out var catalogVisual);
