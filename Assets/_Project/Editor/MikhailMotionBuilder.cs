@@ -144,16 +144,28 @@ namespace VAT.Editor
             }
             var motionPlayer = fighter.gameObject.AddComponent<MikhailMotion>();
             motionPlayer.Configure(player, socket, trail);
-            var baseIndex = transforms.First(t => t.name == "f10L").position;
-            var baseLittle = transforms.First(t => t.name == "f40L").position;
-            var palmCenter = (baseIndex + baseLittle) * .5f;
-            var across = baseLittle - baseIndex;
-            var normal = Vector3.Cross(across, palmCenter - leftHand.position).normalized;
-            if (Vector3.Dot(normal, -root.up) < 0) normal = -normal;
-            var palm = Socket("Palm_L", leftHand, Vector3.Lerp(leftHand.position, palmCenter, .65f) + normal * .014f, normal);
-            motionPlayer.SetSkillBones(palm, Forefoot(transforms, root, "L"), Forefoot(transforms, root, "R"));
+            motionPlayer.SetSkillBones(Palm(transforms, root, leftHand, "L"),
+                Forefoot(transforms, root, "L"), Forefoot(transforms, root, "R"));
+            var cannon = player.GetClip(MikhailMotion.Cannon);
+            var impactEvent = cannon.events.First(e => e.functionName == "OnMikhailImpact");
+            var carry = new GameObject("Weapon_Carry").transform;
+            carry.SetParent(transforms.First(t => t.name == "hips"), false);
+            carry.SetPositionAndRotation(carry.parent.position + root.right * .26f - root.forward * .12f,
+                Quaternion.LookRotation(root.up, -root.forward - root.up * .5f));
+            motionPlayer.SetCannonRig(Palm(transforms, root, hand, "R"), carry, impactEvent.time);
             player.clip = player.GetClip("Idle");
             player.clip.SampleAnimation(fighter.gameObject, 0);
+        }
+
+        private static Transform Palm(Transform[] transforms, Transform root, Transform hand, string side)
+        {
+            var baseIndex = transforms.First(t => t.name == "f10" + side).position;
+            var baseLittle = transforms.First(t => t.name == "f40" + side).position;
+            var palmCenter = (baseIndex + baseLittle) * .5f;
+            var across = baseLittle - baseIndex;
+            var normal = Vector3.Cross(across, palmCenter - hand.position).normalized;
+            if (Vector3.Dot(normal, -root.up) < 0) normal = -normal;
+            return Socket("Palm_" + side, hand, Vector3.Lerp(hand.position, palmCenter, .65f) + normal * .014f, normal);
         }
 
         internal static Transform Socket(string name, Transform bone, Vector3 position, Vector3 normal)

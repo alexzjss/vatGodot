@@ -10,6 +10,7 @@ namespace VAT.Runtime.Combat
         public const string Hound = "Passo_do_Cão_de_Caça", Blade = "Lâmina_de_Vento",
             Wakaze = "Wakaze", Cannon = "Canhão_de_Aura", Tornado = "Tornado_Cinético", Silver = "Forma_Prateada";
         public static readonly string[] SkillNames = { Hound, Blade, Cannon, Tornado, Silver };
+        private const float CannonBeamDuration = .66f;
 
         [SerializeField] private Animation player;
         [SerializeField] private Transform weaponSocket;
@@ -17,12 +18,22 @@ namespace VAT.Runtime.Combat
         [SerializeField] private Transform leftHand;
         [SerializeField] private Transform leftFoot;
         [SerializeField] private Transform rightFoot;
+        [SerializeField] private Transform rightHand;
+        [SerializeField] private Transform weaponCarry;
+        [SerializeField] private float cannonImpact;
         private Vector3 previousTip;
         private bool hasPreviousTip;
         private LineRenderer silverAura;
         private LineRenderer silverAuraRight;
         private LineRenderer silverGlow;
         private LineRenderer[] wakazeOrb;
+        private LineRenderer[] cannonOrb;
+        private LineRenderer[] cannonSparks;
+        private LineRenderer beamHalo;
+        private LineRenderer beamCore;
+        private Transform weaponGrip;
+        private Vector3 weaponGripPosition;
+        private Quaternion weaponGripRotation;
         private string current;
         private bool acting;
         private FighterController fighter;
@@ -40,8 +51,17 @@ namespace VAT.Runtime.Combat
         {
             var clip = player.GetClip(name);
             if (clip == null || clip.length <= 0) return 0;
+            ClearCannon();
             current = name;
             acting = true;
+            if (name == Cannon && weaponCarry != null)
+            {
+                weaponGrip = weaponSocket.parent;
+                weaponGripPosition = weaponSocket.localPosition;
+                weaponGripRotation = weaponSocket.localRotation;
+                weaponSocket.SetParent(weaponCarry, false);
+                weaponSocket.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
             if (trail != null)
             {
                 trail.Clear();
@@ -57,6 +77,7 @@ namespace VAT.Runtime.Combat
             acting = false;
             if (trail != null) trail.emitting = false;
             ClearWakaze();
+            ClearCannon();
         }
 
         public void Move(float speed, bool airborne)
@@ -87,6 +108,13 @@ namespace VAT.Runtime.Combat
             rightFoot = footR;
         }
 
+        public void SetCannonRig(Transform palm, Transform carry, float impact)
+        {
+            rightHand = palm;
+            weaponCarry = carry;
+            cannonImpact = impact;
+        }
+
         public void ResetBladeTrail()
         {
             if (trail != null) trail.Clear();
@@ -95,6 +123,8 @@ namespace VAT.Runtime.Combat
 
         private void LateUpdate()
         {
+            if (acting && current == Cannon && rightHand != null)
+                UpdateCannon(player[Cannon]);
             if (trail == null) return;
             if (acting && current == Wakaze && player[Wakaze].time < .31f && trail.sharedMaterial != null)
                 ChargeWakaze(player[Wakaze].time / .31f);
@@ -141,7 +171,12 @@ namespace VAT.Runtime.Combat
                     StartCoroutine(WindBlade(tip, direction, axis, tangent));
                     break;
                 case Cannon:
-                    if (leftHand != null) StartCoroutine(Beam(direction));
+                    ClearCannonCharge();
+                    if (rightHand != null)
+                    {
+                        beamHalo = Ribbon(Cannon, 2, .46f, CannonBeamDuration);
+                        beamCore = Ribbon(Cannon, 2, .16f, CannonBeamDuration);
+                    }
                     break;
             }
         }
@@ -162,23 +197,105 @@ namespace VAT.Runtime.Combat
             }
         }
 
-        private IEnumerator Beam(Vector3 direction)
+        private void UpdateCannon(AnimationState state)
         {
-            const float duration = .66f;
-            var beam = Ribbon(Cannon, 2, .46f, duration);
-            beam.startWidth = .035f;
-            var core = Ribbon(Cannon, 2, .16f, duration);
-            core.startWidth = .025f;
-            for (float elapsed = 0; elapsed < duration && beam != null && core != null; elapsed += Time.deltaTime)
+            var time = state.time;
+            var open = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact - .14f, cannonImpact, time));
+            var recoil = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact, cannonImpact + .16f, time));
+            var weight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .14f, time)) *
+                (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(cannonImpact + CannonBeamDuration, state.length, time)));
+            var shoulderCenter = (leftHand.parent.parent.parent.position + rightHand.parent.parent.parent.position) * .5f;
+            var tucked = shoulderCenter - transform.right * .30f - transform.up * .30f + transform.forward * .24f;
+            var extended = shoulderCenter - transform.up * .12f + transform.forward * (.54f - .10f * recoil);
+            var center = Vector3.Lerp(tucked, extended, open);
+            var spread = Vector3.Lerp(transform.up * .14f - transform.right * .055f, -transform.right * .14f, open);
+            AimPalm(leftHand, center + spread, Vector3.Slerp(-spread.normalized, transform.forward, open),
+                -transform.right - transform.up, weight);
+            AimPalm(rightHand, center - spread, Vector3.Slerp(spread.normalized, transform.forward, open),
+                transform.right - transform.up, weight);
+
+            if (time >= cannonImpact || beamCore != null)
             {
-                var muzzle = leftHand.position + leftHand.forward * .025f;
-                var end = muzzle + direction * 16;
-                beam.SetPosition(0, muzzle);
-                beam.SetPosition(1, end);
-                core.SetPosition(0, muzzle);
-                core.SetPosition(1, end);
-                yield return null;
+                ClearCannonCharge();
+                if (beamCore != null && beamHalo != null)
+                {
+                    var elapsed = Mathf.Max(0, time - cannonImpact);
+                    var fade = 1 - Mathf.InverseLerp(.49f, CannonBeamDuration, elapsed);
+                    beamHalo.startWidth = .12f * fade;
+                    beamCore.startWidth = .055f * fade;
+                    beamHalo.endWidth = (.46f + .05f * Mathf.Sin(elapsed * 46)) * fade;
+                    beamCore.endWidth = .16f * fade;
+                    var muzzle = (leftHand.position + rightHand.position) * .5f +
+                        (leftHand.forward + rightHand.forward).normalized * .06f;
+                    var end = muzzle + transform.forward * 16;
+                    beamHalo.SetPosition(0, muzzle);
+                    beamHalo.SetPosition(1, end);
+                    beamCore.SetPosition(0, muzzle);
+                    beamCore.SetPosition(1, end);
+                }
+                return;
             }
+            if (trail == null || trail.sharedMaterial == null) return;
+            cannonOrb ??= new[] { Ribbon(Cannon, 25, .043f, 0), Ribbon(Cannon, 25, .034f, 0),
+                Ribbon(Cannon, 25, .034f, 0) };
+            if (cannonSparks == null)
+            {
+                cannonSparks = new LineRenderer[6];
+                for (int i = 0; i < cannonSparks.Length; i++) cannonSparks[i] = Ribbon(Cannon, 2, .024f, 0);
+            }
+            var charge = Mathf.Clamp01(time / cannonImpact);
+            var focus = (leftHand.position + rightHand.position) * .5f;
+            var radius = Mathf.Lerp(.022f, .137f, charge) * (1 + .12f * Mathf.Sin(time * 40));
+            DrawOrb(cannonOrb, focus, radius);
+            for (int i = 0; i < cannonSparks.Length; i++)
+            {
+                var phase = Mathf.Repeat(time * (1.7f + charge) + i / (float)cannonSparks.Length, 1);
+                var angle = i * 2.39996f + time * 7;
+                var heading = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle * 1.4f), Mathf.Sin(angle)).normalized;
+                var distance = Mathf.Lerp(.70f, radius, phase);
+                cannonSparks[i].SetPosition(0, focus + heading * (distance + .12f));
+                cannonSparks[i].SetPosition(1, focus + heading * distance);
+            }
+        }
+
+        private static void AimPalm(Transform palm, Vector3 target, Vector3 normal, Vector3 pole, float weight)
+        {
+            var hand = palm.parent;
+            var elbow = hand.parent;
+            var shoulder = elbow.parent;
+            var a = Vector3.Distance(shoulder.position, elbow.position);
+            var b = Vector3.Distance(elbow.position, hand.position);
+            var palmRotation = Quaternion.FromToRotation(palm.forward, normal) * hand.rotation;
+            var wrist = target - palmRotation * (Quaternion.Inverse(hand.rotation) * (palm.position - hand.position));
+            var direction = (wrist - shoulder.position).normalized;
+            var reach = Mathf.Clamp(Vector3.Distance(wrist, shoulder.position), Mathf.Abs(a - b) + .001f, a + b - .001f);
+            var axis = Vector3.ProjectOnPlane(pole, direction).normalized;
+            var along = (a * a + reach * reach - b * b) / (2 * reach);
+            var joint = shoulder.position + direction * along + axis * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
+            var shoulderTurn = Quaternion.FromToRotation(elbow.position - shoulder.position, joint - shoulder.position);
+            shoulder.rotation = Quaternion.Slerp(Quaternion.identity, shoulderTurn, weight) * shoulder.rotation;
+            var elbowTurn = Quaternion.FromToRotation(hand.position - elbow.position,
+                shoulder.position + direction * reach - elbow.position);
+            elbow.rotation = Quaternion.Slerp(Quaternion.identity, elbowTurn, weight) * elbow.rotation;
+            hand.rotation = Quaternion.Slerp(hand.rotation, palmRotation, weight);
+        }
+
+        private void ClearCannonCharge()
+        {
+            ClearLines(ref cannonOrb);
+            ClearLines(ref cannonSparks);
+        }
+
+        private void ClearCannon()
+        {
+            ClearCannonCharge();
+            if (beamHalo != null) Destroy(beamHalo.gameObject);
+            if (beamCore != null) Destroy(beamCore.gameObject);
+            beamHalo = beamCore = null;
+            if (weaponGrip == null) return;
+            weaponSocket.SetParent(weaponGrip, false);
+            weaponSocket.SetLocalPositionAndRotation(weaponGripPosition, weaponGripRotation);
+            weaponGrip = null;
         }
 
         private IEnumerator SeedTornado(Vector3 hand, Vector3 ground, float damage)
@@ -216,15 +333,17 @@ namespace VAT.Runtime.Combat
                 }
         }
 
-        private void ClearWakaze()
+        private void ClearWakaze() => ClearLines(ref wakazeOrb);
+
+        private void ClearLines(ref LineRenderer[] lines)
         {
-            if (wakazeOrb == null) return;
-            foreach (var line in wakazeOrb)
+            if (lines == null) return;
+            foreach (var line in lines)
             {
                 line.enabled = false;
                 Destroy(line.gameObject);
             }
-            wakazeOrb = null;
+            lines = null;
         }
 
         public void ReleaseWakaze()
