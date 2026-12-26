@@ -343,14 +343,17 @@ namespace VAT.Runtime.Demo
             Vector3 flat = Vector3.ProjectOnPlane(toward, Vector3.up);
             float aim = Vector3.Dot(flat.normalized, rig.transform.forward);
             bool inside = flat.magnitude <= impact.Range && Mathf.Abs(toward.y) < 2.5f &&
-                (aim >= .53f || flat.sqrMagnitude < .12f || impact.Vfx == MikhailVfxKind.KineticTornado);
-            if (!inside && session.Active.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca && Mathf.Abs(toward.y) < 2.5f)
+                (aim >= .53f || flat.sqrMagnitude < .12f);
+            if (impact.Vfx == MikhailVfxKind.KineticTornado)
+                inside = MikhailDemoHitGeometry.IsInsideTornado(GroundPoint(flat), GroundPoint(rig.transform.forward), toward.y);
+            else if (!inside && session.Active.Skill == MikhailDemoSkillId.PassoDoCaoDeCaca && Mathf.Abs(toward.y) < 2.5f)
                 inside = MikhailDemoHitGeometry.IsWithinDashSweep(GroundPoint(huntingDashStart),
                     GroundPoint(rig.transform.position), GroundPoint(dummy.Center));
             var fired = session.TriggerAnimationEvent(eventName, inside, out bool hit);
             if (fired == null) return;
             Vector3 origin = fired.Vfx == MikhailVfxKind.AuraBeam || fired.Vfx == MikhailVfxKind.WakazeSphere
                 ? rig.CastHand.position : fired.Vfx == MikhailVfxKind.WindBlade ? rig.BladeRoot
+                : fired.Vfx == MikhailVfxKind.KineticTornado ? rig.transform.position
                 : rig.transform.position + Vector3.up * .70f;
             vfx.Dispatch(fired, origin, rig.transform.forward);
             if (hit)

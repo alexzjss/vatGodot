@@ -28,6 +28,9 @@ namespace VAT.Core.Combat
     public static class MikhailDemoHitGeometry
     {
         private const float DashContactRadius = .45f;
+        public const float TornadoForwardOffset = 1.35f;
+        public const float TornadoBaseHeight = -.10f;
+        public const float TornadoHeight = 4.5f;
 
         public static bool IsWithinDashSweep(Vector2 start, Vector2 end, Vector2 target)
         {
@@ -35,6 +38,17 @@ namespace VAT.Core.Combat
             float lengthSquared = segment.LengthSquared();
             float t = lengthSquared > 0 ? Math.Max(0, Math.Min(1, Vector2.Dot(target - start, segment) / lengthSquared)) : 0;
             return Vector2.DistanceSquared(target, start + segment * t) <= DashContactRadius * DashContactRadius;
+        }
+
+        public static float TornadoRadius(float heightAboveBase, float progress) =>
+            (.32f + heightAboveBase * .61f) * (.75f + progress * .25f);
+
+        public static bool IsInsideTornado(Vector2 targetOffset, Vector2 direction, float targetHeight)
+        {
+            float height = targetHeight - TornadoBaseHeight;
+            if (height < 0 || height > TornadoHeight) return false;
+            float radius = TornadoRadius(height, 0);
+            return Vector2.DistanceSquared(targetOffset, direction * TornadoForwardOffset) <= radius * radius;
         }
     }
 

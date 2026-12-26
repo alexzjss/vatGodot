@@ -16,6 +16,17 @@ public sealed class MikhailDemoTests
         Assert.False(MikhailDemoHitGeometry.IsWithinDashSweep(Vector2.Zero, Vector2.Zero, new Vector2(x, y)));
     }
 
+    [Theory]
+    [InlineData(1.35f, .70f, 1, true)]
+    [InlineData(1.35f, .75f, 1, false)]
+    [InlineData(0, 0, 1, false)]
+    [InlineData(4.9f, 0, 1, false)]
+    [InlineData(1.35f, 0, 4.41f, false)]
+    public void KineticTornadoOnlyHitsInsideTheVisibleFunnelAtImpact(float x, float y, float height, bool expected)
+    {
+        Assert.Equal(expected, MikhailDemoHitGeometry.IsInsideTornado(new Vector2(x, y), Vector2.UnitX, height));
+    }
+
     [Fact]
     public void RigAndClipCatalogHasDistinctMembersAndEventsInsideTheClips()
     {

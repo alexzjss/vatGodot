@@ -148,9 +148,10 @@ namespace VAT.Runtime.Demo
                                 + (side * Mathf.Cos(spin * 3) + up * Mathf.Sin(spin * 3)) * radius * Mathf.Sin(t * Mathf.PI);
                             break;
                         case MikhailVfxKind.KineticTornado:
-                            float h = t * 4.5f;
-                            float cone = (.32f + h * .61f) * (.75f + f * .25f);
-                            pos = effect.Origin + effect.Forward * 1.35f + up * (h - .8f)
+                            float h = t * MikhailDemoHitGeometry.TornadoHeight;
+                            float cone = MikhailDemoHitGeometry.TornadoRadius(h, f);
+                            pos = effect.Origin + effect.Forward * MikhailDemoHitGeometry.TornadoForwardOffset
+                                + up * (h + MikhailDemoHitGeometry.TornadoBaseHeight)
                                 + (side * Mathf.Cos(spin * 2) + effect.Forward * Mathf.Sin(spin * 2)) * cone;
                             break;
                         case MikhailVfxKind.WakazeSphere:
