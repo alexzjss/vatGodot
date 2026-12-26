@@ -219,6 +219,23 @@ func _dungeons() -> void:
 		"Lampião fica no chão até recolher de perto")
 
 
+func _infinity_entry() -> void:
+	var exploration := Task.new(SLOT, null, false)
+	var stone := exploration.entrance("infinity")
+	var approach := stone + Vector3(0, 0, 4)
+	approach.y = Land.floor(approach.x, approach.z)
+	var far := approach + Vector3(0, 0, 1.1)
+	far.y = Land.floor(far.x, far.z)
+	var infinity_prompt := func(option: Dictionary) -> bool:
+		return option.key == "enter" and option.id == "infinity"
+	_check(not exploration.choices(far, false).any(infinity_prompt) and exploration.enter("infinity", far).is_empty(),
+		"Pedra Azul fora do alcance de 5 m")
+	_check(exploration.choices(approach, false).any(infinity_prompt),
+		"Pedra Azul oferece entrada no chão, fora do colisor")
+	_check(not exploration.enter("infinity", approach).is_empty() and exploration.zone == "infinity",
+		"Pedra Azul aceita a entrada na mesma distância do prompt")
+
+
 func _movement() -> void:
 	var travel := Travel.new()
 	var dry := func(_offset: Vector3) -> float: return 0.0
@@ -303,6 +320,7 @@ func _rest_persistence() -> void:
 func _run() -> void:
 	_secrets()
 	_dungeons()
+	_infinity_entry()
 	_movement()
 	_persistence()
 	var world := Wild.instantiate()

@@ -17,6 +17,7 @@ const Foes = preload("res://scripts/world/foes.gd")
 const Finds = preload("res://scripts/world/finds.gd")
 const Progress = preload("res://scripts/world/progress.gd")
 const ENTRY_FLAGS = {"d_cata": "e_tomb", "d_engine": "e_lift", "d_ice": "e_ice"}
+const INFINITY_REACH = 5.0
 
 var save_game: Save
 var state: Dictionary
@@ -96,7 +97,7 @@ func enter(id: String, position: Vector3) -> Dictionary:
 	if field.battle or travel.swimming or travel.mounted or zone != "land" or not entry_allowed(id):
 		return {}
 	var at := entrance(id)
-	if Secrets.flat_distance(at, position) >= 3.4:
+	if Secrets.flat_distance(at, position) >= (INFINITY_REACH if id == "infinity" else 3.4):
 		return {}
 	back = position
 	return _arrive(id)
@@ -193,7 +194,7 @@ func choices(p: Vector3, night: bool) -> Array:
 	if zone == "land":
 		for id: String in Dungeons.DUNGEONS.keys() + Rooms.ROOMS.keys() + ["domino", "infinity", "giza", "forja"]:
 			var at := entrance(id)
-			if Secrets.flat_distance(p, at) < 2.6:
+			if Secrets.flat_distance(p, at) < (INFINITY_REACH if id == "infinity" else 2.6):
 				if entry_allowed(id):
 					options.append({"key": "enter", "id": id, "text": "Entrar", "at": at})
 				elif id == "d_bunker":
