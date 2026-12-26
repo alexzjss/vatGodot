@@ -54,6 +54,17 @@ namespace VAT.Core.Tests
         }
 
         [Fact]
+        public void OnlyConnectedFinishingBlowsHoldThePose()
+        {
+            Assert.Equal((.065f, -8f), TrioTechniques.ImpactFraming(TrioTechnique.ThousandThunders, true));
+            Assert.Equal((.085f, 9f), TrioTechniques.ImpactFraming(TrioTechnique.SickPunch, true));
+            Assert.Equal((.055f, 5f), TrioTechniques.ImpactFraming(TrioTechnique.Suplex, true));
+            Assert.Equal((0f, 0f), TrioTechniques.ImpactFraming(TrioTechnique.SickPunch, false));
+            Assert.Equal((0f, 0f), TrioTechniques.ImpactFraming(TrioTechnique.Raijin, true));
+            Assert.Equal((0f, 0f), TrioTechniques.ImpactFraming((TrioTechnique)(-1), true));
+        }
+
+        [Fact]
         public void DifficultyIsSingleAndUsesTheApprovedValues()
         {
             Assert.Equal(0.11f, DifficultyTuning.PerfectParryWindowSeconds);

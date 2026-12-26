@@ -15,6 +15,7 @@ namespace VAT.Runtime.Combat
 
         private Camera view;
         private MikhailMotion motion;
+        private TrioTechniqueMotion technique;
         private Vector3 axis = Vector3.forward;
         private bool framed;
         private bool skipCloseUp;
@@ -26,6 +27,7 @@ namespace VAT.Runtime.Combat
         {
             fighter = player;
             motion = player == null ? null : player.GetComponent<MikhailMotion>();
+            technique = player == null ? null : player.GetComponent<TrioTechniqueMotion>();
             target = lockTarget;
             focusHeight = actorFocusHeight;
             framed = false;
@@ -45,6 +47,8 @@ namespace VAT.Runtime.Combat
             if (!cinematic) skipCloseUp = false;
             bool close = cinematic && !skipCloseUp;
             var chest = source.position + Vector3.up * focusHeight;
+            if (close && technique != null && technique.IsPreparingPunch)
+                chest = Vector3.Lerp(chest, technique.CinematicAnchor.position, .55f);
             var focus = close || target == null ? chest :
                 Vector3.Lerp(chest, target.position + Vector3.up * (focusHeight + 0.10f), 0.4f);
             var right = Vector3.Cross(Vector3.up, axis);
@@ -53,11 +57,15 @@ namespace VAT.Runtime.Combat
                 : focus - axis * (distance + Mathf.Min(flat.magnitude * 0.25f, 3f)) + right * 0.8f + Vector3.up * height;
 
             var blend = framed ? 1 - Mathf.Exp(-smoothing * Time.deltaTime) : 1;
+            float impact = technique == null || skipCloseUp ? 0 : technique.ImpactWeight;
+            position += (right * .16f + Vector3.up * .08f) * impact;
             var point = Vector3.Lerp(transform.position, position, blend);
             var look = Quaternion.LookRotation(focus - point, Vector3.up);
             if (motion != null) look *= Quaternion.AngleAxis(motion.CinematicTilt, Vector3.forward);
+            if (technique != null)
+                look *= Quaternion.AngleAxis(technique.TechniqueRoll + (skipCloseUp ? 0 : technique.ImpactRoll), Vector3.forward);
             transform.SetPositionAndRotation(point, Quaternion.Slerp(transform.rotation, look, blend));
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, close ? ultimateFov : arenaFov, blend);
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, (close ? ultimateFov : arenaFov) - impact * 4, blend);
             framed = true;
         }
     }

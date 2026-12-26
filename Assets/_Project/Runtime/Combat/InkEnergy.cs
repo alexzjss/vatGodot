@@ -18,9 +18,14 @@ namespace VAT.Runtime.Combat
         private readonly Color[] colors;
         private readonly int samples;
 
-        internal InkEnergy(Transform parent, Material material, int samples, string name)
+        private readonly Color body, accent;
+
+        internal InkEnergy(Transform parent, Material material, int samples, string name,
+            Color? body = null, Color? accent = null)
         {
             this.samples = samples;
+            this.body = body ?? Azure;
+            this.accent = accent ?? Ice;
             actor = new GameObject(name);
             actor.transform.SetParent(parent, false);
             mesh = new Mesh { name = name };
@@ -50,7 +55,7 @@ namespace VAT.Runtime.Combat
         }
 
         internal void Paint(Func<float, Vector3> point, Func<float, float> width, float age, float opacity,
-            bool ember = false, bool black = false)
+            bool ember = false, bool black = false, Vector3? planeNormal = null)
         {
             var camera = Camera.main;
             var facing = camera == null ? Vector3.forward : -camera.transform.forward;
@@ -61,7 +66,7 @@ namespace VAT.Runtime.Combat
                 float t = step * i;
                 var center = point(t);
                 var tangent = point(Mathf.Min(1, t + step)) - point(Mathf.Max(0, t - step));
-                var edge = Vector3.Cross(tangent, facing).normalized;
+                var edge = Vector3.Cross(tangent, planeNormal ?? facing).normalized;
                 if (edge == Vector3.zero) edge = Vector3.Cross(tangent, Vector3.up).normalized;
                 float tooth = .74f + .26f * Mathf.Sin(t * 192 + age * 27) * Mathf.Cos(t * 61 - age * 15);
                 float size = width(t);
@@ -70,10 +75,10 @@ namespace VAT.Runtime.Combat
                     int index = (layer * samples + i) * 2;
                     float band = layer == 0 ? 1.13f : layer == 1 ? tooth : layer == 2 ? .61f : .28f;
                     float bias = layer > 1 ? size * (.07f + .12f * Mathf.Sin(t * 43 + layer)) : 0;
-                    var shift = facing * layer * .0015f;
+                    var shift = (planeNormal ?? facing) * layer * .0015f;
                     vertices[index] = local.MultiplyPoint3x4(center + edge * (size * band + bias) + shift);
                     vertices[index + 1] = local.MultiplyPoint3x4(center - edge * (size * band * .78f - bias) + shift);
-                    Color color = black || layer == 0 ? Ink : layer == 3 ? White : ember ? Gold : layer == 1 ? Azure : Ice;
+                    Color color = black || layer == 0 ? Ink : layer == 3 ? White : ember ? Gold : layer == 1 ? body : accent;
                     color.a = opacity;
                     colors[index] = colors[index + 1] = color;
                 }

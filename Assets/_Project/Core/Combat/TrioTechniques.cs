@@ -35,6 +35,14 @@ namespace VAT.Core.Combat
         public static TrioTechnique Ultimate(TrioKit kit) =>
             kit == TrioKit.Shinkai ? TrioTechnique.ThousandThunders : TrioTechnique.SickPunch;
 
+        public static (float Hold, float Roll) ImpactFraming(TrioTechnique action, bool contact) => action switch
+        {
+            TrioTechnique.ThousandThunders when contact => (.065f, -8),
+            TrioTechnique.SickPunch when contact => (.085f, 9),
+            TrioTechnique.Suplex when contact => (.055f, 5),
+            _ => (0, 0)
+        };
+
         public static (float Cost, float Cooldown, float Duration, float Impact) Timing(TrioTechnique action) => action switch
         {
             TrioTechnique.Indra => (40, 3, .57f, .34f),

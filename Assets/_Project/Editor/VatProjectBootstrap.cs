@@ -217,7 +217,8 @@ namespace VAT.Editor
             var fx = CreateMaterial(Shader.Find("VAT/Anime VFX Trail"), $"Technique {kit}",
                 kit == TrioKit.Shinkai ? new Color(.92f, .76f, .39f) : new Color(.37f, .72f, .25f));
             fighter.gameObject.AddComponent<TrioTechniqueMotion>().Configure(kit, fx, Bone("hips"), Bone("chest"),
-                limbs, guard, tip, index, knuckles, palmL, palmR, Sole("L"), Sole("R"), Sole("R", true));
+                limbs, guard, tip, index, knuckles, palmL, palmR, Sole("L"), Sole("R"), Sole("R", true),
+                MikhailMotionBuilder.InkMaterial());
         }
 
         private static GameObject InstantiateImportedModel(GameObject model, Transform parent)

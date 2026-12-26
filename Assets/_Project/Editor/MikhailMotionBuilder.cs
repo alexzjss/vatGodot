@@ -106,18 +106,7 @@ namespace VAT.Editor
                 library["Walk"].Speed, library["Run"].Speed, library["Sprint"].Speed);
             if (legacy)
             {
-                var inkShader = Shader.Find("VAT/Ink Energy");
-                if (inkShader != null)
-                {
-                    const string inkPath = Scenes + "/MikhailInkEnergy.mat";
-                    var ink = AssetDatabase.LoadAssetAtPath<Material>(inkPath);
-                    if (ink == null)
-                    {
-                        ink = new Material(inkShader);
-                        AssetDatabase.CreateAsset(ink, inkPath);
-                    }
-                    motionPlayer.SetInkMaterial(ink);
-                }
+                motionPlayer.SetInkMaterial(InkMaterial());
                 motionPlayer.SetRigBones(Palm(transforms, root, joints["haL"], "L"), joints["foR"],
                     Forefoot(root, joints["ftL"], "L"), Forefoot(root, joints["ftR"], "R"));
                 var carry = new GameObject("Weapon_Carry").transform;
@@ -294,6 +283,18 @@ namespace VAT.Editor
             belt.position += -.22f * root.right + .06f * root.up;
             belt.rotation = Quaternion.LookRotation(root.up, -.15f * root.right - .46f * root.up - root.forward);
             MountPiece(sheath, belt, root.up, .65f);
+        }
+
+        internal static Material InkMaterial()
+        {
+            const string path = Scenes + "/MikhailInkEnergy.mat";
+            var ink = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (ink != null) return ink;
+            var shader = Shader.Find("VAT/Ink Energy");
+            if (shader == null) return null;
+            ink = new Material(shader);
+            AssetDatabase.CreateAsset(ink, path);
+            return ink;
         }
 
         private static Quaternion PoseRotation(Vector3 angle, Quaternion toParent) =>
