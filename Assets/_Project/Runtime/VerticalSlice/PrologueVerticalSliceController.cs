@@ -3,8 +3,10 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.Combat;
+using VAT.Core.Skills;
 using VAT.Core.Story;
 using VAT.Runtime.Combat;
+using VAT.Runtime.Skills;
 using VAT.Runtime.Story;
 
 namespace VAT.Runtime.VerticalSlice
@@ -41,8 +43,18 @@ namespace VAT.Runtime.VerticalSlice
         private int enemyStrike;
         private bool guardHeld;
         private GUIStyle wrapped;
+        private SkillAnimationSpec[][] skillChoices;
+        private int[] skillIndices;
 
         private HeroActor Active => trio[flow.Party.ActiveIndex];
+        private SkillAnimationSpec SelectedSkill
+        {
+            get
+            {
+                var index = flow.Party.ActiveIndex;
+                return skillChoices[index].ElementAtOrDefault(skillIndices[index]);
+            }
+        }
 
         public void Configure(TextAsset campaign, TextAsset kits, TextAsset battles,
             DialogueStageDirector stageDirector, ArenaCameraRig camera, Transform stageView, GameObject stageRoot,
@@ -78,6 +90,12 @@ namespace VAT.Runtime.VerticalSlice
                 trio = flow.Trio.Select(kit => actors.Single(actor => actor.Id == kit.Id)).ToArray();
                 if (trio.Any(actor => actor.Fighter == null || actor.Visual == null))
                     throw new InvalidOperationException("Falta um lutador ou modelo do trio.");
+                skillChoices = trio.Select(actor =>
+                {
+                    var director = actor.Fighter.GetComponent<SkillAnimationDirector>();
+                    return director == null ? Array.Empty<SkillAnimationSpec>() : SkillCatalog.GetForCharacter(director.Character).ToArray();
+                }).ToArray();
+                skillIndices = new int[trio.Length];
                 arena.SetActive(false);
                 stage.SetActive(true);
                 cameraRig.SetTargets(null, null);
@@ -145,13 +163,35 @@ namespace VAT.Runtime.VerticalSlice
                 pad?.buttonWest.wasPressedThisFrame == true) fighter.TryAttack(ComboInput.Light);
             if (keyboard?.kKey.wasPressedThisFrame == true || pad?.buttonNorth.wasPressedThisFrame == true)
                 fighter.TryAttack(ComboInput.Heavy);
+            if (keyboard?.cKey.wasPressedThisFrame == true || pad?.dpad.right.wasPressedThisFrame == true)
+            {
+                var index = flow.Party.ActiveIndex;
+                if (skillChoices[index].Length > 0)
+                    skillIndices[index] = (skillIndices[index] + 1) % skillChoices[index].Length;
+            }
+            if (keyboard?.eKey.wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true)
+            {
+                var selected = SelectedSkill;
+                if (selected != null && selected.Category != SkillCategory.Ultimate) fighter.TryCatalogSkill(selected);
+            }
             if (keyboard?.rKey.wasPressedThisFrame == true || pad?.rightTrigger.wasPressedThisFrame == true)
-                fighter.TryUltimate();
+            {
+                var selected = SelectedSkill;
+                var ultimate = selected?.Category == SkillCategory.Ultimate
+                    ? selected : skillChoices[flow.Party.ActiveIndex].FirstOrDefault(spec => spec.Category == SkillCategory.Ultimate);
+                if (ultimate != null) fighter.TryCatalogSkill(ultimate);
+                else fighter.TryUltimate();
+            }
+            var skillDirector = fighter.GetComponent<SkillAnimationDirector>();
+            if (keyboard?.escapeKey.wasPressedThisFrame == true) skillDirector?.SkipCinematic();
             if (keyboard?.hKey.wasPressedThisFrame == true || pad?.dpad.up.wasPressedThisFrame == true)
                 fighter.Combat.TryDrinkFlask();
 
             TickEnemy(fighter);
-            Pose(Active.Visual, fighter.Combat.State, false);
+            if (skillDirector?.Current != null)
+                Active.Visual.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            else
+                Pose(Active.Visual, fighter.Combat.State, false);
             Pose(enemyVisual, enemy.Combat.State, true);
         }
 
@@ -309,8 +349,12 @@ namespace VAT.Runtime.VerticalSlice
                 Panel("O herói caiu", "Troque para um aliado de pé ou use Levante-se, uma vez por luta.",
                     "Tab / RB: trocar  •  F / A: levantar  •  Enter / Select: desistir se o trio cair");
             else
-                Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo",
-                    "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco");
+            {
+                var selected = SelectedSkill;
+                var technique = selected == null ? "" : $"\nC / →: selecionar  •  E / B: habilidade  •  {selected.DisplayName}";
+                Panel("Controles", "WASD / analógico: mover  •  J / X: leve  •  K / Y: pesado  •  Q / LB: guarda/aparo" + technique,
+                    "Tab / RB: trocar  •  R / RT: supremo  •  H / ↑: frasco  •  Esc: pular close");
+            }
         }
 
         private void Panel(string title, string message, string action)

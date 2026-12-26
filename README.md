@@ -16,6 +16,7 @@ Reconstrução do zero de *Vínculos Além do Tempo* em **Unity 6 LTS (6000.0.32
 | Golpes leve / pesado | J ou clique esquerdo / K | X / Y |
 | Guarda / aparo | Q | LB |
 | Trocar de herói | Tab | RB |
+| Selecionar / usar habilidade | C / E | → no direcional / B |
 | Supremo / frasco / levantar | R / H / F | RT / ↑ no direcional / A |
 | Desistir com o trio caído / tentar novamente após derrota | Enter / Enter | Select / A |
 
@@ -35,6 +36,38 @@ Instale o **SDK .NET 8** e execute na raiz. Os testes xUnit rodam sem o Editor U
 ```sh
 dotnet test Tests/VAT.Core.Tests/VAT.Core.Tests.csproj
 ```
+
+## Catálogo de habilidades
+
+O catálogo reúne 56 técnicas de Shinkai, Thomas, Mikhail e Kaiser. As quatro técnicas
+compartilhadas têm um único ID cada. Os nomes de forma no catálogo identificam as
+técnicas disponíveis naquela forma (não são comandos de transformação).
+
+- **Cena:** o bootstrap vincula `SkillAnimationDirector` e `SkillVfxTimelineBridge`
+  a cada herói do trio. `FighterController` usa energia ou a barra de supremo e
+  aplica dano nos eventos de impacto. A regra de sincronização entre aliados
+  não é implementada pela reprodução do clipe individual.
+- **Reprodução:** o diretor amostra a Timeline ou o clipe Humanoid vinculado;
+  sem vínculo, usa as poses do catálogo. O catálogo continua sendo a fonte de
+  deslocamento, fases, cancelamento, hit-stop e eventos.
+- **Efeitos:** adicione `SkillVfxTimelineBridge` e associe partículas, trilhas e a
+  fonte/clipes de áudio às chaves de evento desejadas. Indique uma câmera de
+  close dedicada, com prioridade de renderização sobre a câmera de jogo, e as
+  luzes da arena a atenuar. Deixe a luz de recorte dos lutadores fora dessa
+  lista. Use `SkipCinematic()` para pular somente o corte.
+- **Editor:** `VAT → Skills → Generate Humanoid AnimationClips & Timelines`
+  gera `Assets/_Project/Art/Animations/Skills/VAT_Skills.controller` e as
+  timelines em `Assets/_Project/GeneratedSkills`. Prefere os FBXs Humanoid
+  daquela pasta e gera um `.anim` procedural apenas quando um FBX não existe.
+  Para outro ator, configure seu personagem no diretor e use
+  `SkillAnimationAssetGenerator.BindDirector(director)` no Editor.
+  O catálogo e o controller incluem Kaiser, que ainda não tem modelo nem
+  participação jogável na vertical slice.
+
+Referências de movimento: [o passo de Zenitsu](https://tamashiiweb.com/item/15285/?wovn=en),
+[a esfera de Rasengan](https://naruto-official.com/en/news/01_1802),
+[a descarga do Kamehameha](https://en.dragon-ball-official.com/news/01_140.html)
+e [a perda de cor no Tsukuyomi](https://naruto-official.com/en/news/01_1287).
 
 ## Pipeline gratuito
 

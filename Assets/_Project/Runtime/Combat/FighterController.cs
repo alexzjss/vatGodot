@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VAT.Core.Combat;
+using VAT.Core.Skills;
 using VAT.Runtime.Data;
+using VAT.Runtime.Skills;
 
 namespace VAT.Runtime.Combat
 {
@@ -23,6 +25,8 @@ namespace VAT.Runtime.Combat
         [SerializeField, Min(0.01f)] private float recoverySeconds = 0.4f;
 
         private CharacterController body;
+        private SkillAnimationDirector skillDirector;
+        private float catalogDamagePerCue;
         private Vector3 moveDirection;
         private Vector3 dashDirection;
         private float verticalSpeed;
@@ -42,10 +46,26 @@ namespace VAT.Runtime.Combat
         private void Awake()
         {
             body = GetComponent<CharacterController>();
+            skillDirector = GetComponent<SkillAnimationDirector>();
             if (animator == null) animator = GetComponent<Animator>();
             Combat ??= new CombatStateMachine(data == null ? 100 : data.MaxHealth,
                 data == null ? 30 : data.MaxGuard, data == null ? 0 : data.ExtraFlaskCharges);
             Combo ??= new ComboSystem();
+        }
+
+        private void OnEnable()
+        {
+            if (skillDirector == null) return;
+            skillDirector.EventTriggered += OnSkillCue;
+            skillDirector.PlaybackEnded += OnSkillEnded;
+        }
+
+        private void OnDisable()
+        {
+            if (skillDirector == null) return;
+            skillDirector.Interrupt();
+            skillDirector.EventTriggered -= OnSkillCue;
+            skillDirector.PlaybackEnded -= OnSkillEnded;
         }
 
         public void Configure(FighterController target, Transform view, bool playerControlled)
@@ -85,6 +105,7 @@ namespace VAT.Runtime.Combat
             }
 
             if (readPlayerInput) PollInput();
+            if (skillDirector?.Current != null) return;
 
             var state = Combat.State;
             var direction = Combat.IsFree ? moveDirection * moveSpeed : Vector3.zero;
@@ -135,6 +156,7 @@ namespace VAT.Runtime.Combat
 
         public bool TryDash(bool dodge = false)
         {
+            if (dodge && skillDirector?.Current != null && !skillDirector.TryCancel(false)) return false;
             if (!Combat.TryStartAction(dodge ? CombatState.Dodge : CombatState.Dash)) return false;
             Combo.TryDashCancel();
             dashDirection = moveDirection.sqrMagnitude > 0.001f ? moveDirection.normalized : transform.forward;
@@ -144,11 +166,47 @@ namespace VAT.Runtime.Combat
 
         public bool TrySkill(SkillDataSO skill)
         {
+            if (skill != null && skillDirector != null && SkillCatalog.TryGetById(skill.SkillId, out var spec))
+                return TryCatalogSkill(spec, skill.EnergyCost, skill.Damage);
             if (skill == null || !Combat.CanStartAction(CombatState.Skill) || !Combo.TrySpendEnergy(skill.EnergyCost))
                 return false;
             Combat.TryStartAction(CombatState.Skill);
             BeginRecovery(skill.RecoverySeconds, damage: skill.Damage);
             return true;
+        }
+
+        public bool TryCatalogSkill(SkillAnimationSpec spec) =>
+            spec != null && TryCatalogSkill(spec, spec.EnergyCost,
+                spec.Category == SkillCategory.Ultimate ? heavyDamage * 2 : heavyDamage);
+
+        private bool TryCatalogSkill(SkillAnimationSpec spec, float energy, float damage)
+        {
+            var ultimate = spec.Category == SkillCategory.Ultimate;
+            var action = ultimate ? CombatState.Ultimate : CombatState.Skill;
+            if (skillDirector == null || !skillDirector.SupportsSkill(spec.Id) ||
+                (ultimate ? Combo.Gauge < Combo.MaxGauge : Combo.Energy < energy)) return false;
+            if (skillDirector.Current != null && !skillDirector.TryCancel(true)) return false;
+            if (!Combat.CanStartAction(action) || !skillDirector.CanPlay(spec.Id)) return false;
+            if (ultimate ? !Combo.TryUltimate() : !Combo.TrySpendEnergy(energy)) return false;
+
+            Combat.TryStartAction(action);
+            recovery = pendingDamage = verticalSpeed = 0;
+            var hits = 0;
+            foreach (var cue in spec.Events)
+                if (cue.Kind == TimelineEventKind.DamageBox) hits++;
+            catalogDamagePerCue = hits == 0 ? 0 : damage / hits;
+            return skillDirector.TryPlay(spec.Id);
+        }
+
+        private void OnSkillCue(SkillAnimationSpec _, SkillTimelineEvent cue)
+        {
+            if (cue.Kind == TimelineEventKind.DamageBox) ApplyStrike(catalogDamagePerCue);
+        }
+
+        private void OnSkillEnded(SkillAnimationSpec _, bool cancelled)
+        {
+            catalogDamagePerCue = 0;
+            if (Combat.State == CombatState.Skill || Combat.State == CombatState.Ultimate) EndRecovery();
         }
 
         public bool TryUltimate()
@@ -161,9 +219,11 @@ namespace VAT.Runtime.Combat
 
         public HitResult ReceiveHit(float damage, float guardDamage)
         {
+            if (skillDirector != null && skillDirector.IsInvulnerable) return HitResult.Ignored;
             var result = Combat.ReceiveHit(damage, guardDamage);
             if (result == HitResult.Hit || result == HitResult.PerfectParry || result == HitResult.Knockdown)
             {
+                skillDirector?.Interrupt();
                 Combo.ResetChain();
                 BeginRecovery(recoverySeconds);
             }
@@ -181,6 +241,11 @@ namespace VAT.Runtime.Combat
         {
             var damage = pendingDamage;
             pendingDamage = 0;
+            ApplyStrike(damage);
+        }
+
+        private void ApplyStrike(float damage)
+        {
             if (damage <= 0 || opponent == null || opponent.Combat == null ||
                 (opponent.transform.position - transform.position).sqrMagnitude > strikeRange * strikeRange) return;
             var result = opponent.ReceiveHit(damage, damage);
