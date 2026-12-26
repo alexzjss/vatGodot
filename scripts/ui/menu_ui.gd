@@ -86,6 +86,7 @@ static func clear(parent: Node) -> void:
 
 static func scroll(parent: Node) -> VBoxContainer:
 	var frame := ScrollContainer.new()
+	frame.follow_focus = true
 	frame.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(frame)

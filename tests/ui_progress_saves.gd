@@ -151,6 +151,8 @@ func _check_hud() -> void:
 	_check(captions == ["Continuar", "Ver equipamento", "Controles", "Opções", "Voltar ao menu"], "pausa mostra as cinco escolhas na ordem")
 	hud.controls_button.pressed.emit()
 	_check(hud._front.screen == &"controls" and hud._front.panel != null, "pausa abre Controles")
+	var scroll: ScrollContainer = hud._front.panel.rows.get_parent()
+	_check(scroll.follow_focus, "lista de controles rola junto com o foco")
 	Binds.rebind("kb", "slot0", 0, "KeyU")
 	Binds.rebind("kb", "flask", 0, "F6")
 	hud._front._go_back()
