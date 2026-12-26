@@ -186,11 +186,19 @@ namespace VAT.Editor
                 _ => null
             };
             var folder = $"Art/Textures/Characters/{hero}";
-            var albedo = map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
-            if (albedo != null && (map == "Face" || map == "Iris")) color = Color.white;
+            var faceLayer = part.StartsWith("Face", StringComparison.Ordinal)
+                || part.StartsWith("Eye", StringComparison.Ordinal);
+            var albedo = faceLayer
+                ? Load<Texture2D>($"Art/Textures/Characters/VRoid_{part}.png")
+                : map == null ? null : Load<Texture2D>($"{folder}/{map}.png");
+            if (albedo != null) color = Color.white;
             var material = CreateMaterial(shader, $"Fighter {hero} {SafeName(slot)}", color, albedo);
             material.SetColor("_BaseColor", color);
             material.SetTexture("_BaseMap", albedo);
+            material.SetFloat("_AlphaCutout", albedo != null && (faceLayer || map == "Iris") ? 1f : 0f);
+            var faceSdf = map == "Face" ? Load<Texture2D>($"{folder}/FaceSDF.png") : null;
+            material.SetTexture("_FaceSDF", faceSdf);
+            material.SetFloat("_UseFaceSDF", faceSdf != null ? 1f : 0f);
             var normal = map == "Cloth" ? Load<Texture2D>($"{folder}/ClothNormal.png") : null;
             material.SetTexture("_BumpMap", normal);
             if (normal != null) material.EnableKeyword("_NORMALMAP");
