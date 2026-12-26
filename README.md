@@ -75,7 +75,13 @@ As cores de vértice, UVs, atlas embutidos, pesos e formas faciais são dados do
 
 O importador Unity aplica `VAT/AnimeCelLit` aos materiais internos dos FBXs dessa pasta e habilita as cores de vértice nas malhas pintadas. Os FBXs de Mikhail, Shinkai, Thomas e Ômega também guardam em UV1 os IDs originais de superfície (cabelo, pele, metal, olhos, emissivos e tecido/couro), porque o FBX agrupa essas regiões em uma mesma malha. Essa UV não altera o atlas facial nem a geometria. O atlas usa recorte alfa e os tecidos sem pintura de vértice usam a cor do material, sem multiplicação.
 
-Reexecute **VAT → Bootstrap Vertical Slice Scene** para usar o Mikhail importado com a katana presa à mão direita. O bootstrap gera 17 clipes para o rig original a partir de `Art/Animations/MikhailMotion.txt`; os marcadores de impacto são eventos do clipe. Na luta, com Mikhail ativo, **Espaço** pula, **Shift** dá dash e **1–6** ativam suas habilidades. O arquivo de trilhas também pode ser usado no protótipo web.
+Reexecute **VAT → Bootstrap Vertical Slice Scene** para gerar os kits do trio. O bootstrap usa `Art/Animations/MikhailMotion.txt` para as animações básicas dos três heróis e as técnicas de Mikhail, e configura as poses procedurais das técnicas de Shinkai e Thomas. Os três pulam com **Espaço**, dão dash com **Shift** e correm com **Ctrl**.
+
+| Herói | Habilidades, na ordem das teclas numéricas | Supremo — R / RT |
+|---|---|---|
+| Mikhail | 1 Passo do Cão-de-Caça; 2 Lâmina de Vento; 3 Canhão de Aura; 4 Tornado Cinético; 5 Forma Prateada | Wakaze |
+| Shinkai | 1 Lâmina de Indra; 2 Raijin; 3 Passo Trovejante; 4 Absorver Carga / Descarga | Mil Trovões |
+| Thomas | 1 Chute Doentio; 2 Esquiva Doentia; 3 Inconsciência; 4 Suplex; 5 Shukoudan | Soco Doentio |
 
 ### Texturas CC0
 

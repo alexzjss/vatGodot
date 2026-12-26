@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using VAT.Core.Combat;
 using VAT.Core.Story;
 using VAT.Runtime.Combat;
 using VAT.Runtime.Story;
@@ -38,7 +39,9 @@ namespace VAT.Editor
                 "Ground037_1K-JPG_AmbientOcclusion.jpg");
             var rock = LoadSurface("aerial_rocks_02_diff_1k.jpg", "aerial_rocks_02_nor_gl_1k.jpg",
                 "aerial_rocks_02_ao_1k.jpg");
-            if (shader == null || lit == null || sky == null || profile == null || models.Any(model => model == null) ||
+            var techniqueShader = Shader.Find("VAT/Anime VFX Trail");
+            if (shader == null || techniqueShader == null || lit == null || sky == null ||
+                profile == null || models.Any(model => model == null) ||
                 bossModel == null || campaignSeed == null || trioSeed == null || battlesSeed == null ||
                 !ground.IsValid || !rock.IsValid || mikhailMotion == null)
             {
@@ -203,8 +206,47 @@ namespace VAT.Editor
             var skin = InstantiateImportedModel(model, visual);
             if (!MikhailMotionBuilder.Attach(fighter, skin, mikhailMotion, id))
                 PlaceImportedModel(skin, visual);
+            else if (id != "mikhail")
+                AttachTechniqueKit(fighter, skin, id == "shinkai" ? TrioKit.Shinkai : TrioKit.Thomas);
             return new PrologueVerticalSliceController.HeroActor
                 { Id = id, Fighter = fighter, Visual = visual };
+        }
+
+        private static void AttachTechniqueKit(FighterController fighter, GameObject skin, TrioKit kit)
+        {
+            var bones = skin.GetComponentsInChildren<Transform>(true);
+            Transform Bone(string name) => bones.First(t => t.name == name);
+            var root = fighter.transform;
+            var limbs = new[] { "upL", "foL", "haL", "upR", "foR", "haR",
+                "thL", "shL", "ftL", "thR", "shR", "ftR" }.Select(Bone).ToArray();
+            var palmL = MikhailMotionBuilder.Palm(bones, root, limbs[2], "L");
+            var palmR = MikhailMotionBuilder.Palm(bones, root, limbs[5], "R");
+            var distal = Bone("f12R");
+            var digit = (distal.position - Bone("f11R").position).normalized;
+            var index = MikhailMotionBuilder.Socket("IndexPad_R", distal,
+                distal.position + digit * .018f + palmR.forward * .008f, (digit + palmR.forward * .28f).normalized);
+            var knuckles = MikhailMotionBuilder.Socket("IndexMiddleKnuckles_R", limbs[5],
+                (Bone("f10R").position + Bone("f20R").position) * .5f - palmR.forward * .014f, -palmR.forward);
+            Transform Sole(string side, bool heel = false)
+            {
+                var foot = Bone("ft" + side);
+                var position = foot.position + root.forward * (heel ? -.035f : .09f) - root.up * .045f;
+                return MikhailMotionBuilder.Socket(heel ? "Heel_" + side : "Sole_" + side, foot, position, -root.up);
+            }
+
+            Transform guard = null, tip = null;
+            if (kit == TrioKit.Shinkai)
+            {
+                var weapon = Bone("Weapon_R");
+                tip = weapon.Find("Blade Trail");
+                guard = MikhailMotionBuilder.Socket("BladeEdgeBase", weapon,
+                    Vector3.Lerp(weapon.position, tip.position, .18f), (tip.position - weapon.position).normalized);
+            }
+            var fx = CreateMaterial(Shader.Find("VAT/Anime VFX Trail"), $"Technique {kit}",
+                kit == TrioKit.Shinkai ? new Color(.92f, .76f, .39f) : new Color(.37f, .72f, .25f));
+            fighter.gameObject.AddComponent<TrioTechniqueMotion>().Configure(kit, fx, Bone("hips"), Bone("chest"),
+                limbs, guard, tip, index, knuckles, palmL, palmR, Sole("L"), Sole("R"), Sole("R", true),
+                MikhailMotionBuilder.InkMaterial());
         }
 
         private static GameObject InstantiateImportedModel(GameObject model, Transform parent)

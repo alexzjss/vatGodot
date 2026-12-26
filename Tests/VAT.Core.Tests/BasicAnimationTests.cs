@@ -32,6 +32,23 @@ namespace VAT.Core.Tests
         }
 
         [Theory]
+        [InlineData("Passo_do_Cão_de_Caça", .51f, .17f, 8)]
+        [InlineData("Lâmina_de_Vento", .48f, .20f, 8)]
+        [InlineData("Canhão_de_Aura", 1.62f, .60f, 9)]
+        [InlineData("Tornado_Cinético", 1.04f, .40f, 8)]
+        [InlineData("Forma_Prateada", .83f, .23f, 8)]
+        [InlineData("Wakaze", 1.12f, .31f, 8)]
+        public void TechniqueChoreographyAddsKeyPosesWithoutMovingCombatEvents(string name, float duration, float impact, int frames)
+        {
+            var clip = BasicMotionLibrary.ParseMotionText(MotionText())[name];
+            Assert.Equal(duration, clip.Duration);
+            Assert.Equal(impact, clip.Impact);
+            Assert.True(clip.Frames.Count >= frames);
+            Assert.Contains(clip.Frames, frame => frame.HipHeight < 0 && frame.Phase < impact / duration);
+            Assert.Contains(clip.Frames, frame => frame.Phase > impact / duration && frame.Phase < .9f);
+        }
+
+        [Theory]
         [InlineData("Walk")]
         [InlineData("Run")]
         [InlineData("Sprint")]
