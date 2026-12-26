@@ -85,34 +85,48 @@ func _run() -> void:
 	world._place(at, 0.73)
 	world.task.state.flags.flow_test = 1
 	world.task.switch_hero("thomas")
-	var hero: String = world.task.hero
 	var position: Vector3 = world.player.position
 	var kills: int = world.task.state.kills
+	var terrain: Node = world.terrain
+	world.task.allies.members.thomas.hp = 0.5
 	world.task.encounter_step(position, false)
-	await process_frame
-	_check(session.route == &"combat" and session.encounter.get("encounter_id") == StringName(group.id)
-		and session.encounter.get("enemies") == group.kinds, "encontro de campo encaminha IDs ao duelo")
-	if session.route != &"combat" or main.active.fight == null:
-		_check(false, "duelo instanciado")
+	_check(session.route == &"world" and main.active == world and world.terrain == terrain
+		and world.task.field.pending.id == group.id, "encontro começa na mesma cena e no mesmo terreno")
+	if world.skirmish == null:
+		_check(false, "combate instanciado no mundo")
 		quit(1)
 		return
-	var duel: Node = main.active
-	var results := []
-	session.encounter_finished.connect(func(result: StringName) -> void: results.append(result))
-	duel.fight.boss._kneel()
-	duel.fight.boss.begin_execution()
-	duel.fight.boss.end_execution()
-	_check(duel.stage == &"end" and results == [&"victory"], "duelo entrega o resultado à sessão")
-	duel.hud.back.pressed.emit()
-	world = main.active
-	_check(session.route == &"world" and session.world_state.is_empty() and session.encounter.is_empty(),
-		"Voltar consome o snapshot e retorna ao mundo")
-	_check(world.player.position == position and is_equal_approx(world.camera_yaw, 0.73)
-		and world.task.hero == hero and world.task.state.flags.flow_test == 1, "posição, câmera, herói e progresso restaurados")
+	var fight = world.skirmish
+	_check(fight.fighters.size() == group.kinds.size() and fight.party_ids.size() == 3
+		and world.enemy_models.all(func(model: Dictionary) -> bool: return model.has("rig")),
+		"todos os inimigos e os três heróis participam")
+	world.task.state.flask = 1
+	fight.trio.flasks = 1
+	fight.queue_action(&"flask")
+	world.simulate(1.0 / 120.0, Vector3.ZERO)
+	_check(world.task.state.flask == 0 and fight.trio.active().state == &"drink", "frasco usa a dose da exploração")
+	fight.trio.active().leave_control()
+	fight.queue_action(&"swap_next")
+	world.simulate(1.0 / 120.0, Vector3.ZERO)
+	_check(world.task.hero != "thomas" and world.avatar_id == StringName(world.task.hero), "troca assume o aliado no terreno")
+	var enemy = fight.fighters[0]
+	enemy.damage(0.0, 10000.0)
+	_check(enemy.state == &"broken", "golpes podem quebrar a postura do inimigo no mundo")
+	for i in fight.fighters.size():
+		enemy = fight.fighters[i]
+		enemy._kneel()
+		enemy.begin_execution()
+		enemy.end_execution()
+		if i == 0 and fight.fighters.size() > 1:
+			_check(fight.result == &"", "derrubar um inimigo não encerra o grupo")
+	world.simulate(1.0 / 120.0, Vector3.ZERO)
+	_check(session.route == &"world" and main.active == world and world.terrain == terrain
+		and world.player.position.distance_to(position) < 12.0 and world.task.state.flags.flow_test == 1,
+		"vitória retoma a exploração sem trocar cenário ou perder progresso")
 	_check(not world.task.field.battle and world.task.field.defeated.has(group.id)
 		and world.task.state.kills == kills + group.kinds.size(), "vitória resolve o encontro e registra as baixas")
 	var retry_group: Dictionary = Foes.groups("land", Vector3.ZERO)[1]
-	await _check_return_without_victory(main, session, retry_group)
+	_check_return_without_victory(main, session, retry_group)
 	_check_campaign(main, session)
 	print("Fluxo do mundo aberto: %d falha(s)." % failures)
 	main.queue_free()
@@ -169,33 +183,31 @@ func _check_return_without_victory(main: Node, session: Node, group: Dictionary)
 	var world: Node = main.active
 	world._place(Data.point(group.at), 0.73)
 	var kills: int = world.task.state.kills
-	for outcome in [&"defeat", &""]:
-		var label := "derrota" if outcome == &"defeat" else "pausa"
+	for outcome in [&"", &"defeat"]:
+		var label := "derrota" if outcome == &"defeat" else "fuga"
 		world.task.encounter_step(world.player.position, false)
-		await process_frame
-		var reached: bool = session.route == &"combat" and session.encounter.get("encounter_id") == StringName(group.id)
+		var reached: bool = session.route == &"world" and world.skirmish != null and world.task.field.pending.id == group.id
 		_check(reached, "grupo pode ser enfrentado antes do retorno por " + label)
 		if not reached:
 			return
-		var duel: Node = main.active
 		if outcome == &"defeat":
-			duel.fight.player_hp = 1.0
-			duel.fight._hurt({"dmg": 100.0})
+			for id in world.skirmish.party_ids:
+				world.skirmish.trio.heroes[id].hp = 0.0
+				world.skirmish.trio.heroes[id].state = &"dead"
+			world.skirmish._sync_party()
 		else:
-			Input.action_press(&"pause_game")
-			duel._physics_process(0.0)
-			Input.action_release(&"pause_game")
-			_check(duel.paused, "duelo pausado antes de sair")
-		_check(session.last_result == outcome, "resultado antes do retorno por " + label)
-		duel.hud.back.pressed.emit()
-		world = main.active
-		await physics_frame
-		await physics_frame
-		await process_frame
-		var stayed: bool = session.route == &"world" and is_instance_valid(world) and world.steps > 0 and not world.task.field.battle
+			for enemy in world.skirmish.fighters:
+				enemy.position += Vector3(70, 0, 0)
+		world.simulate(1.0 / 120.0, Vector3.ZERO)
+		var stayed: bool = session.route == &"world" and main.active == world and not world.task.field.battle
 		_check(stayed, "retorno por %s não reinicia o combate no primeiro tick" % label)
 		if not stayed:
 			return
+		_check(not world.task.field.can_engage(), "intervalo após " + label)
+		if outcome == &"defeat":
+			var camp: Vector3 = world.task.camp_start()
+			_check(Vector2(world.player.position.x - camp.x, world.player.position.z - camp.z).length() < 0.01,
+				"derrota retorna ao acampamento")
 		_check(world.task.state.kills == kills and not world.task.field.defeated.has(group.id),
 			"retorno por %s não resolve o grupo" % label)
 		world.task.field.step(Field.REENGAGE_DELAY)

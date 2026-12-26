@@ -8,6 +8,7 @@ const Great = preload("res://scripts/world/great.gd")
 const Globe = preload("res://scripts/world/globe.gd")
 const Rooms = preload("res://scripts/world/rooms.gd")
 const Road = preload("res://scripts/world/road.gd")
+const Regions = preload("res://scripts/world/regions.gd")
 const Land = preload("res://scripts/world/land.gd")
 const Travel = preload("res://scripts/world/travel.gd")
 const Horses = preload("res://scripts/world/horses.gd")
@@ -34,6 +35,8 @@ var _f_cell := Vector2i.MAX
 var groups := []
 var _g_cell := Vector2i.MAX
 var _persistent: bool
+var _night_wait := 0.0
+var _ambush_sequence := 0
 
 
 func _init(slot: String = Save.PATH, session: Node = null, persistent: bool = true) -> void:
@@ -231,7 +234,7 @@ func choices(p: Vector3, night: bool) -> Array:
 	return options
 
 
-func encounter_step(p: Vector3, night: bool) -> void:
+func encounter_step(p: Vector3, night: bool, dt := 0.0) -> void:
 	if not field.can_engage() or not travel.can_attack():
 		return
 	var cell := Vector2i(floori(p.x / Finds.LAIR), floori(p.z / Finds.LAIR))
@@ -246,9 +249,36 @@ func encounter_step(p: Vector3, night: bool) -> void:
 		if distance > 35:
 			continue
 		if distance < (6 if group.get("tight", false) else 18):
-			var party: Array = [hero]
-			for id in Save.TEAM:
-				if id != hero and allies.can_switch(id):
-					party.append(id)
-			if field.begin(group, party):
+			if field.begin(group, _field_party()):
 				return
+	if dt > 0.0 and night and zone == "land":
+		_night_wait -= dt
+		if _night_wait <= 0.0:
+			_night_wait = randf_range(55.0, 95.0)
+			_night_ambush(p)
+
+
+func _field_party() -> Array:
+	var party: Array = [hero]
+	for id in Save.TEAM:
+		if id != hero and allies.can_switch(id):
+			party.append(id)
+	return party
+
+
+func _night_ambush(p: Vector3) -> bool:
+	var region := Land.region(p.x, p.z)
+	if region in ["start", "city"] or Land.covered(p.x, p.z):
+		return false
+	for camp: Dictionary in Regions.SPOTS.camps.values():
+		if Secrets.flat_distance(p, Data.point(camp.at)) < 22.0:
+			return false
+	var angle := randf() * TAU
+	var at := p + Vector3(sin(angle), 0.0, cos(angle)) * 15.0
+	if absf(Land.floor(at.x, at.z) - p.y) > 3.0 or Travel.water_at(at.x, at.z, zone) >= 0.95:
+		return false
+	var kinds: Array = ["w_rime", "w_rime"] if region in ["snow", "white"] else [
+		["w_wraith", "w_wraith"], ["w_wraith", "w_hollow"], ["w_wraith", "w_wraith", "w_wraith"]].pick_random()
+	_ambush_sequence += 1
+	return field.begin({"id": "ambush_%d" % _ambush_sequence, "zone": zone, "at": at,
+		"kinds": kinds, "mul": 0.9, "ambush": true}, _field_party())

@@ -11,6 +11,7 @@ const Great = preload("res://scripts/world/great.gd")
 const Structures = preload("res://scripts/world/structures.gd")
 const Trees = preload("res://scripts/world/trees.gd")
 const ChapterSpots = preload("res://scripts/world/chapterspots.gd")
+const FieldCombat = preload("res://scripts/world/field_combat.gd")
 const StoryFlow = preload("res://scripts/story/flow.gd")
 const Props = preload("res://scripts/world/props.gd")
 const Progress = preload("res://scripts/world/progress.gd")
@@ -82,6 +83,9 @@ var _dirty := false
 var _shown_wire: Array = []
 var session: Node
 var story_flow: StoryFlow
+var skirmish: FieldCombat
+var skirmish_origin := Vector3.ZERO
+var enemy_models: Array[Dictionary] = []
 var resume_state := {}
 var encounter_result: StringName
 var tactical_map: Control
@@ -118,6 +122,7 @@ func _ready() -> void:
 	task.secrets.solved.connect(_solved)
 	task.secrets.cue.connect(_cue)
 	task.field.encounter_requested.connect(_on_encounter_requested)
+	task.field.skirmish_started.connect(_start_skirmish)
 	_show_zone(spawn)
 	if resume_state.is_empty():
 		_place(spawn, camera_yaw)
@@ -156,6 +161,7 @@ func _exit_tree() -> void:
 		task.save_game.persist()
 	if task != null:
 		task.field.encounter_requested.disconnect(_on_encounter_requested)
+		task.field.skirmish_started.disconnect(_start_skirmish)
 
 
 func _solved(_id: String, at: Vector3) -> void:
@@ -395,6 +401,9 @@ func _physics_process(dt: float) -> void:
 
 
 func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = false) -> void:
+	if skirmish != null:
+		_step_skirmish(dt, wish)
+		return
 	steps += 1
 	clock += dt
 	task.field.step(dt)
@@ -442,7 +451,7 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 			_refresh_sky(p)
 	if steps % 6 == 1:
 		nearby = _choices(p, night)
-		task.encounter_step(p, night)
+		task.encounter_step(p, night, dt * 6.0)
 		_refresh_markers(p, night)
 		_refresh_hud()
 	_update_doors()
@@ -453,32 +462,170 @@ func simulate(dt: float, wish: Vector3, running: bool = false, jumping: bool = f
 	_dirty = false
 
 
-func _load_world_fighter(id: StringName) -> Dictionary:
+func _load_world_fighter(id: StringName, enemy := false) -> Dictionary:
 	if session == null:
 		return {}
 	var path := "res://assets/generated/duel/%s.glb" % id
+	var motion: Dictionary = {}
+	var data: Dictionary = session.read_data("data/duel.json").get("fighters", {}).get(String(id), {})
+	if enemy:
+		motion = session.read_data("data/boss_motion/%s.json" % id)
+		var body: String = motion.get("body", String(id))
+		data = session.read_data("data/boss_motion/models.json").get(body, {})
+		if not ResourceLoader.exists(path, "PackedScene"):
+			path = "res://assets/generated/fighters/%s/model.glb" % body
 	if not ResourceLoader.exists(path, "PackedScene"):
 		return {}
 	var node := (load(path) as PackedScene).instantiate() as Node3D
 	add_child(node)
-	var data: Dictionary = session.read_data("data/duel.json").get("fighters", {}).get(String(id), {})
 	_avatar_tune = session.read_data("data/tuning.json").tune
 	node.scale *= float(data.get("scale", 1.0))
 	var players := node.find_children("*", "AnimationPlayer", true, false)
 	var anim := players.front() as AnimationPlayer if not players.is_empty() else null
 	var motions := HeroPoses.new()
 	var style := StringName(data.get("moves", ""))
-	var motion := {"stance": motions.stance(id, style), "style": motions.locomotion_style(id, style),
-		"clips": motions.clips(id, style)}
+	if not enemy:
+		motion = {"stance": motions.stance(id, style), "style": motions.locomotion_style(id, style),
+			"clips": motions.clips(id, style)}
 	var model := {"node": node, "anim": anim, "action": &""}
 	if not Visual.setup(model, id, motion, data, _avatar_tune):
 		node.queue_free()
 		return {}
-	model.animator.natural = true
+	model.animator.natural = not enemy
 	return model
 
 
-func _update_avatar(dt: float, movement: Vector3, on_ground := false) -> void:
+func _start_skirmish(descriptor: Dictionary) -> void:
+	var data: Dictionary = session.read_data("data/tuning.json")
+	var duel: Dictionary = session.read_data("data/duel.json")
+	if data.is_empty() or duel.is_empty() or not session._load_catalog():
+		task.field.finish(&"", task.state)
+		return
+	var at: Variant = task.field.pending.at
+	skirmish_origin = Data.point(at) if at is Dictionary else at
+	skirmish_origin.y = 0.0
+	var start := player.position - skirmish_origin
+	start.y = 0.0
+	var request := descriptor.merged({"field": true, "player": {
+		"position": start, "yaw": task.travel.yaw, "flask": task.state.flask,
+	}})
+	skirmish = FieldCombat.new(data, duel, request, session.boss_catalog, session.read_data("data/roster.json"))
+	for id: StringName in skirmish.party_ids:
+		var member: Dictionary = task.allies.members[String(id)]
+		var actor = skirmish.trio.heroes[id]
+		actor.hp = actor.max_hp * float(member.hp)
+		if id != skirmish.active_hero_id:
+			var local: Vector3 = member.at - skirmish_origin
+			if Vector2(local.x - start.x, local.z - start.z).length() < 12.0:
+				actor.position = Vector3(local.x, 0.0, local.z)
+				actor.yaw = member.yaw
+	skirmish._sync_party()
+	for enemy in skirmish.fighters:
+		enemy_models.append(_load_world_fighter(enemy.id, true))
+	nearby.clear()
+	if descriptor.ambush:
+		_tell("Algo segue você no escuro")
+	exploration_audio_changed.emit(1, task.zone)
+	_refresh_hud()
+
+
+func _step_skirmish(dt: float, wish: Vector3) -> void:
+	if not is_equal_approx(dt, FieldCombat.Boss.STEP):
+		return
+	clock += dt
+	skirmish.select_target()
+	for action in [&"light", &"heavy", &"parry", &"dodge", &"swap_next", &"flask", &"skill", &"forma", &"ultimate"]:
+		if Input.is_action_just_pressed(action):
+			skirmish.queue_action(action)
+	var active: StringName = skirmish.active_hero_id
+	var before: Vector3 = skirmish.player_position
+	skirmish.step(dt, wish, Input.is_action_pressed(&"heavy"), Input.is_action_pressed(&"light"))
+	var at := _field_point(skirmish.player_position)
+	var motion := at - player.position
+	if active == skirmish.active_hero_id and (Travel.water_at(at.x, at.z, task.zone) >= 0.95
+			or player.test_move(player.global_transform, Vector3(motion.x, 0.0, motion.z))):
+		skirmish.trio.active().position = before
+		skirmish._sync_party()
+		at = _field_point(before)
+	player.position = at
+	player.velocity = Vector3.ZERO
+	task.hero = String(skirmish.active_hero_id)
+	task.state.lead = task.hero
+	task.state.flask = skirmish.flask
+	task.travel.yaw = skirmish.player_yaw
+	_sync_avatar()
+	for id: StringName in skirmish.party_ids:
+		var actor = skirmish.trio.heroes[id]
+		var frame: Dictionary = skirmish.hero_states[id].duplicate()
+		var local: Vector3 = frame.position
+		frame.position = _field_point(local) + Vector3.UP * local.y
+		var member: Dictionary = task.allies.members[String(id)]
+		member.merge({"at": frame.position, "yaw": actor.yaw, "velocity": actor.velocity,
+			"hp": actor.hp / actor.max_hp}, true)
+		if id == skirmish.active_hero_id:
+			if ally_nodes.has(task.hero):
+				ally_nodes[task.hero].node.hide()
+			_draw_field_pose(avatar, frame, dt)
+		else:
+			if not ally_nodes.has(String(id)):
+				var model := _load_world_fighter(id)
+				if not model.is_empty():
+					model.node.reparent(animals_root)
+					ally_nodes[String(id)] = model
+			_draw_field_pose(ally_nodes.get(String(id), {}), frame, dt)
+	for i in skirmish.fighters.size():
+		var enemy := skirmish.fighters[i]
+		var idle := enemy.state == &"idle"
+		var rate: float = enemy.rate() if enemy.state == &"attack" else 1.0
+		_draw_field_pose(enemy_models[i], {"position": _field_point(enemy.position) + Vector3.UP * (enemy.altitude + enemy.leap_height),
+			"yaw": enemy.yaw, "action": &"run" if idle and enemy.velocity.length() > 1.7 else enemy.clip,
+			"age": enemy.attack_time / rate if enemy.state == &"attack" else enemy.age, "rate": rate,
+			"locomotion": idle, "stance": &"move" if idle else enemy.state, "velocity": enemy.velocity}, dt)
+	_update_camera(dt)
+	if skirmish.result != &"":
+		_end_skirmish(skirmish.result)
+	elif skirmish.fighters.all(func(enemy: FieldCombat.Boss) -> bool:
+		return enemy.over or Secrets.flat_distance(enemy.position, skirmish.player_position) > 58.0):
+		_end_skirmish(&"")
+	_refresh_hud()
+
+
+func _field_point(local: Vector3) -> Vector3:
+	var at := skirmish_origin + local
+	at.y = _floor(at.x, at.z) + 0.06
+	return at
+
+
+func _draw_field_pose(model: Dictionary, frame: Dictionary, dt: float) -> void:
+	if model.is_empty():
+		return
+	model.node.show()
+	Visual.animate(model, frame, _avatar_tune, dt)
+
+
+func _end_skirmish(result: StringName) -> void:
+	for model in enemy_models:
+		if not model.is_empty():
+			model.node.queue_free()
+	enemy_models.clear()
+	skirmish = null
+	task.field.finish(result, task.state)
+	exploration_audio_changed.emit(0, task.zone)
+	if result == &"defeat":
+		task.change_zone("land")
+		task.allies.rest()
+		task.state.flask = task.state.flasks
+		var camp: Dictionary = Road.camp(task.state.camp)
+		var spawn := task.camp_start()
+		_show_zone(spawn)
+		_place(spawn, float(camp.get("yaw", PI)))
+		_update_camera(1.0)
+	_dirty = true
+	if persistent:
+		task.save_game.persist()
+
+
+func _sync_avatar() -> void:
 	if avatar_id != StringName(task.hero):
 		avatar_id = StringName(task.hero)
 		if not avatar.is_empty():
@@ -486,6 +633,10 @@ func _update_avatar(dt: float, movement: Vector3, on_ground := false) -> void:
 			avatar.node.queue_free()
 			avatar.clear()
 		avatar = _load_world_fighter(avatar_id)
+
+
+func _update_avatar(dt: float, movement: Vector3, on_ground := false) -> void:
+	_sync_avatar()
 	if avatar.is_empty():
 		return
 	var travel = task.travel
@@ -917,6 +1068,10 @@ func _refresh_hud() -> void:
 		status.text += " · Botas de Ferro"
 	if message_until > clock:
 		status.text += "\n" + message
+	if skirmish != null:
+		status.text += "\n%s · Vida %d%% · Postura %d%%" % [
+			skirmish.boss.entry.get("name", skirmish.boss.id), roundi(100.0 * skirmish.boss_hp / skirmish.boss_max),
+			roundi(skirmish.posture)]
 
 
 func _toggle_map() -> void:

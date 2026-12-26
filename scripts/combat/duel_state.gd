@@ -120,7 +120,7 @@ func _init(data: Dictionary, duel: Dictionary, _cronos: Dictionary, descriptor :
 	player_max = float(player.get("max_hp", player_max))
 	apply_player(player)
 
-	if not party.is_empty() and party != [&"shinkai"]:
+	if not party.is_empty() and (party != [&"shinkai"] or descriptor.get("field", false)):
 		var roster := Roster.new(roster_data, data)
 		trio = Trio.new(StringName(party[0]), roster, party)
 		if trio.active() == null:
@@ -262,11 +262,15 @@ func _step_party(dt: float, wish: Vector3, holding_heavy: bool, holding_charge: 
 		for id in party_ids:
 			if id != trio.active_id:
 				allies.append(_actor_target(trio.heroes[id]))
-		boss.tick(_actor_target(active), allies)
-		if not retain_feedback:
-			boss.drain_feedback()
+		_step_opponents(_actor_target(active), allies)
 		_separate_player()
 		_sync_party()
+
+
+func _step_opponents(active: Dictionary, allies: Array[Dictionary]) -> void:
+	boss.tick(active, allies)
+	if not retain_feedback:
+		boss.drain_feedback()
 
 
 func _sync_target() -> void:

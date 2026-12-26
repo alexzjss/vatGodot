@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal encounter_requested(descriptor: Dictionary)
+signal skirmish_started(descriptor: Dictionary)
 
 const Foes = preload("res://scripts/world/foes.gd")
 const Bosses = preload("res://scripts/world/bosses.gd")
@@ -31,8 +32,14 @@ func begin(group: Dictionary, party: Array) -> bool:
 		return false
 	var descriptor := {"mode": &"wild", "party": party.duplicate(), "boss": StringName(group.kinds[0]),
 		"arena": StringName(group.zone), "encounter_id": StringName(group.id),
-		"enemies": group.kinds.duplicate(), "multiplier": group.get("mul", 1.0)}
-	return _request(descriptor, group)
+		"enemies": group.kinds.duplicate(), "multiplier": group.get("mul", 1.0),
+		"tight": group.get("tight", false), "ambush": group.get("ambush", false)}
+	if not can_engage() or not skirmish_started.has_connections():
+		return false
+	battle = true
+	pending = group
+	skirmish_started.emit(descriptor)
+	return battle
 
 
 func boss(id: String, party: Array) -> bool:
