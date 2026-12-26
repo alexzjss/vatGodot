@@ -390,9 +390,9 @@ def refine_face(mesh, materials, skin, mouth, hero):
     skin_vertices = {i for p in mesh.polygons if p.material_index == skin for i in p.vertices}
     mouth_vertices = {i for p in mesh.polygons if p.material_index == mouth for i in p.vertices}
     eye_scale, eye_slant, chin_strength = {
-        "Shinkai": (.78, .13, .008),
-        "Thomas": (.85, .09, .008),
-        "Mikhail": (1.03, .09, .009),
+        "Shinkai": (.93, .055, .0065),
+        "Thomas": (.96, .048, .006),
+        "Mikhail": (1.04, .052, .007),
     }[hero]
 
     layers = [mesh.vertices]
@@ -407,11 +407,11 @@ def refine_face(mesh, materials, skin, mouth, hero):
                 tip = exp(-(x/.011)**2-((z-1.569)/.009)**2)
                 muzzle = exp(-(x/.032)**2-((z-1.540)/.012)**2)
                 if i in skin_vertices:
-                    p.y += .010*bridge+.006*tip+.004*muzzle
-                    p.x *= 1+.14*exp(-(x/.038)**2-((z-1.540)/.017)**2)
+                    p.y += .0055*bridge+.0025*tip+.003*muzzle
+                    p.x *= 1+.115*exp(-(x/.038)**2-((z-1.540)/.017)**2)
                 else:
-                    p.x *= 1.24
-                    p.y += .006*muzzle
+                    p.x *= 1.21
+                    p.y += .004*muzzle
             if p.y > .04 and p.z < 1.57:
                 chin = exp(-((p.z-1.514)/.033)**2)
                 jaw = min(1., abs(p.x)/.085)
@@ -419,7 +419,7 @@ def refine_face(mesh, materials, skin, mouth, hero):
                 p.y += .007*chin*(1-jaw)
                 p.x *= 1-.09*chin*jaw
             if p.y > .035 and abs(p.x) > .076:
-                p.x *= 1-.23*min(1., (abs(p.x)-.076)/.04)
+                p.x *= 1-.25*min(1., (abs(p.x)-.076)/.04)
         for i in eye:
             p = layer[i].co
             p.z = 1.603 + (p.z-1.603)*eye_scale + (abs(p.x)-.04)*eye_slant

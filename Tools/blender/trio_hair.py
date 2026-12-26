@@ -111,26 +111,31 @@ def crown_locks(hero):
                    polar(spread, a+flow*.23, tip), 2.65+(.45*sin(index*2.3)))
 
 
-def cap_section(angle, radius):
+def cap_section(angle, radius, height):
     back = max(0, -sin(angle))
     front = max(0, sin(angle))
-    return ((10+1.9*back)*radius*cos(angle), (9.2+8.1*back-.9*front)*radius*sin(angle))
+    taper = back*max(0, min(1, (.20-height)/7.4))
+    return ((10+1.9*back-1.9*taper)*radius*cos(angle),
+            (9.2+8.1*back-.9*front-5.6*taper)*radius*sin(angle))
 
 
 def nape_locks(hero):
     count, low, sweep = NAPE[hero]
-    for i in range(count):
-        a = pi + .22 + (pi-.44)*i/(count-1)
-        span = sin(a-pi)
-        tip = low + 3.2*(1-span) + .67*sin(i*3.4)
-        turn = sweep*(1 if a > 1.5*pi else -1)
+    for row, length in enumerate((count, count-2)):
+        for i in range(length):
+            a = pi + .23 + (pi-.46)*(i+.35*row)/(length-1+row)
+            span = -sin(a)
+            tip = low+4.0*row+3.4*(1-span)+.94*sin(i*2.9+row*.6)
+            turn = (sweep+.09*row)*(1 if a > 1.5*pi else -1)
 
-        def point(offset, angle, z):
-            radius = sqrt(1-(z/13)**2)*offset
-            return (*cap_section(angle, radius), z)
+            def point(offset, angle, z):
+                radius = sqrt(1-(z/13)**2)*offset
+                return (*cap_section(angle, radius, z), z)
 
-        yield (point(.93, a-turn, 9.3), point(1.11, a-turn, 5.9),
-               point(1.17, a-turn*.4, tip+3), point(1.04, a, tip), 2.25+.22*sin(i*2.6))
+            yield (point(.91, a-turn, 7.8+2.2*row),
+                   point(1.085, a-turn, 3.9+3.5*row),
+                   point(1.14, a-turn*.45, tip+2.2),
+                   point(.98+row*.10, a, tip), 1.8+.3*row+.29*sin(i*2.6))
 
 
 def anime_hair(hero):
@@ -148,9 +153,10 @@ def anime_hair(hero):
             a = 2*pi*col/steps
             back = max(0, -sin(a))
             front = max(0, sin(a))
-            end = 1.94-.82*front+.16*back + .034*back*cos(26*a)
+            end = 1.92-.80*front+.14*back+.075*back*cos(18*a+.4*sin(3*a))
             b = .012+(end-.012)*t
-            verts.append(ORIGIN + .01*Vector((*cap_section(a, sin(b)), 13*cos(b))))
+            z = 13*cos(b)
+            verts.append(ORIGIN + .01*Vector((*cap_section(a, sin(b), z), z)))
     for row in range(rows):
         for col in range(steps):
             c = (col+1) % steps
@@ -158,12 +164,16 @@ def anime_hair(hero):
     face(tuple(reversed(range(steps))), ((.23, .96),)*steps)
     face(tuple(range(rows*steps, (rows+1)*steps)), ((.23, .96),)*steps)
 
-    crown = list(nape_locks(hero)) + list(crown_locks(hero)) + CREST[hero]
+    nape = list(nape_locks(hero))
+    crown = list(crown_locks(hero)) + CREST[hero]
     crown += SIDE_NAPE[hero]
     for *handles, width in SIDE_NAPE[hero]:
         crown.append(tuple((-x, y-.65*(n/3), z+.65*(n/3)) for n, (x, y, z) in enumerate(handles))
                      + (width*.94,))
-    for i, (*handles, width) in enumerate(crown + FRINGE[hero]):
+    hair_locks = [(lock, hero == "Thomas" and i in {2, 19}) for i, lock in enumerate(nape)]
+    hair_locks.extend((lock, False) for lock in crown)
+    hair_locks.extend((lock, hero == "Thomas" and i == 6) for i, lock in enumerate(FRINGE[hero]))
+    for i, ((*handles, width), black) in enumerate(hair_locks):
         points = interpolate_bezier(*(Vector(p) for p in handles), 20)
         base = len(verts)
         gleam = .029*sin(i*2.3)
@@ -179,7 +189,10 @@ def anime_hair(hero):
                 verts.append(ORIGIN + .01*pos)
 
         def uv(t, k):
-            return (.02+.96*k/len(PROFILE), .035+.89*(1-t)+gleam)
+            u = .02+.96*k/len(PROFILE)
+            if hero == "Thomas":
+                u = .5*u+(.5 if black else 0)
+            return (u, .035+.89*(1-t)+gleam)
 
         ring = len(PROFILE)
         for j in range(len(points)-1):

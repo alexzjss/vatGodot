@@ -28,6 +28,7 @@ HAIR_PIGMENTS = {
     "Thomas": ((131, 143, 165), (226, 231, 241), (255, 255, 255)),
     "Mikhail": ((24, 23, 25), (57, 55, 56), (103, 99, 103)),
 }
+THOMAS_DARK_LOCK = ((12, 13, 20), (29, 33, 44), (74, 86, 112))
 
 
 def trim_paint(img, preserve_interior=False):
@@ -59,7 +60,8 @@ def as_rgb(pixels):
 
 
 def hair_map(hero):
-    u, v = np.meshgrid(np.linspace(0, 1, SIZE, dtype=np.float32),
+    width = TILE if hero == "Thomas" else SIZE
+    u, v = np.meshgrid(np.linspace(0, 1, width, dtype=np.float32),
                        np.linspace(0, 1, SIZE, dtype=np.float32))
     ridge = np.exp(-((u-.31)/.36)**2)
     edge = .72+.13*np.sin(np.pi*u)+.03*np.cos(27*u)
@@ -67,26 +69,39 @@ def hair_map(hero):
     value *= .76+.24*np.clip((v-.07)*7, 0, 1)
     fracture = abs((u*9+.17*np.sin(u*43)) % 1-.5)*2
     band = np.clip((.065-.045*fracture-abs(v-.39-.23*(u-.30)**2))*155, 0, 1)*ridge**3
-    shadow, pigment, gloss = np.asarray(HAIR_PIGMENTS[hero], dtype=np.float32)
-    diffuse = shadow + value[..., None]*(pigment-shadow)
-    return as_rgb(diffuse + (band*.52)[..., None]*(gloss-diffuse))
+
+    def paint(palette):
+        shadow, pigment, gloss = np.asarray(palette, dtype=np.float32)
+        diffuse = shadow + value[..., None]*(pigment-shadow)
+        return as_rgb(diffuse + (band*.52)[..., None]*(gloss-diffuse))
+
+    main = paint(HAIR_PIGMENTS[hero])
+    if hero != "Thomas":
+        return main
+    output = Image.new("RGB", (SIZE, SIZE))
+    output.paste(main, (0, 0))
+    output.paste(paint(THOMAS_DARK_LOCK), (TILE, 0))
+    return output
 
 
 def face_maps(hero):
     u, v = np.meshgrid(np.linspace(-1, 1, SIZE, dtype=np.float32),
                        np.linspace(-1, 1, SIZE, dtype=np.float32))
-    cheeks = np.exp(-((np.abs(u)-.47)/.25)**2 - ((v-.32)/.32)**2)
-    nose = np.exp(-((u+.026)/.088)**2 - ((v-.226)/.22)**2)
-    nose_shadow = np.exp(-((u-.112)/.082)**2 - ((v-.232)/.175)**2)
-    nose_base = np.exp(-((u-.025)/.13)**2 - ((v-.39)/.060)**2)
-    lower_lip = np.exp(-(u/.195)**4 - ((v-.65)/.077)**2)
-    jaw = np.exp(-((v-.88+.25*u*u)/.11)**2)
-    under = np.exp(-((v-.90)/.23)**2)
+    cheeks = np.exp(-((np.abs(u)-.52)/.24)**2-((v-.30)/.23)**2)
+    ears = np.exp(-((np.abs(u)-.88)/.14)**2-((v-.18)/.37)**2)
+    orbital = np.exp(-((np.abs(u)-.43)/.20)**2-((v+.024)/.106)**2)
+    nose = np.exp(-((u+.020)/.091)**2-((v-.26)/.23)**2)
+    nose_side = np.exp(-((u-.104)/.09)**2-((v-.29)/.14)**2)
+    nose_base = np.exp(-(u/.115)**2-((v-.398)/.041)**2)
+    lip_tint = np.exp(-(u/.143)**4-((v-.584)/.055)**2)
+    lip_light = np.exp(-(u/.10)**2-((v-.618)/.019)**2)
+    jaw = np.exp(-((v-.94+.19*u*u)/.16)**2)
     color = np.array(SKIN[hero], dtype=np.float32)
-    color = color + cheeks[..., None]*[7, -10, -12] + nose[..., None]*[16, 18, 17]
-    color -= nose_shadow[..., None]*[17, 27, 29] + nose_base[..., None]*[19, 29, 33]
-    color -= lower_lip[..., None]*[13, 21, 23]
-    color -= (under*.42+jaw*.58)[..., None]*[16, 24, 24]
+    color = color + cheeks[..., None]*[6, -10, -11] + ears[..., None]*[4, -9, -9]
+    color += nose[..., None]*[9, 13, 12] + lip_light[..., None]*[8, 5, 4]
+    color -= orbital[..., None]*[8, 13, 11] + nose_side[..., None]*[8, 13, 13]
+    color -= nose_base[..., None]*[13, 22, 22] + lip_tint[..., None]*[3, 12, 12]
+    color -= jaw[..., None]*[12, 17, 18]
     face = as_rgb(color)
     draw = ImageDraw.Draw(face)
 
@@ -94,35 +109,20 @@ def face_maps(hero):
         draw.line([(round(x*SIZE), round(y*SIZE)) for x, y in points],
                   fill=tint, width=width, joint="curve")
 
-    intense = hero == "Mikhail"
-    ink = {"Shinkai": (40, 31, 33), "Thomas": (67, 56, 58), "Mikhail": (40, 26, 29)}[hero]
-    brow = ([(.205, .392), (.247, .382), (.295, .408), (.361, .452), (.398, .475),
-             (.377, .481), (.323, .459), (.270, .427), (.237, .404)] if intense else
-            [(.202, .421), (.244, .391), (.290, .388), (.342, .407), (.393, .432),
-             (.375, .435), (.327, .418), (.280, .410), (.241, .410)])
-    if not intense:
-        brow = [(x, y+.031+(x-.2)*.14) for x, y in brow]
-    lash = [(.222, .531), (.255, .512), (.297, .506), (.337, .515), (.374, .534)]
-    for mirror in (False, True):
-        def point(x, y):
-            return (1-x if mirror else x, y)
-
-        draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in (point(*p) for p in brow)], fill=ink)
-        stroke([point(*p) for p in lash], ink, 15 if intense else 10)
-        stroke([point(.225, .532), point(.207, .524), point(.195, .511)], ink, 7)
-        if intense:
-            stroke([point(.216, .548), point(.237, .576), point(.265, .588),
-                    point(.295, .594), point(.331, .589)], ink, 9)
-    stroke([(.512, .614), (.505, .649), (.495, .677), (.519, .685)], (146, 91, 74), 8)
-    mouth = {
-        "Shinkai": [(.411, .793), (.454, .783), (.485, .785), (.522, .782), (.565, .785), (.595, .793)],
-        "Thomas": [(.405, .786), (.451, .790), (.486, .792), (.525, .790), (.567, .784), (.602, .775)],
-        "Mikhail": [(.404, .781), (.440, .786), (.482, .789), (.525, .790), (.570, .783), (.599, .775)],
+    ink, brow_drop = {
+        "Shinkai": ((45, 35, 40), .005),
+        "Thomas": ((82, 72, 76), -.007),
+        "Mikhail": ((47, 35, 37), .003),
     }[hero]
-    lip = [(.563, .796), (.528, .811), (.492, .815), (.447, .801)]
-    draw.polygon([(round(x*SIZE), round(y*SIZE)) for x, y in mouth+lip], fill=(206, 143, 119))
-    stroke(mouth, (97, 52, 54), 14 if intense else 12)
-    stroke([(.462, .816), (.502, .820), (.544, .813)], (176, 113, 98), 8)
+    brow = [(.208, .445), (.242, .429), (.284, .426), (.333, .432), (.393, .448),
+            (.383, .455), (.336, .445), (.281, .440), (.241, .439)]
+    for mirror in (False, True):
+        draw.polygon([(round((1-x if mirror else x)*SIZE), round((y+brow_drop)*SIZE))
+                      for x, y in brow], fill=ink)
+    stroke([(.507, .669), (.498, .678), (.509, .683)], (149, 96, 82), 8)
+    half_width = {"Shinkai": .082, "Thomas": .088, "Mikhail": .087}[hero]
+    stroke([(.5-half_width, .787), (.458, .785), (.484, .786), (.5, .788),
+            (.516, .786), (.542, .785), (.5+half_width, .787)], (125, 76, 70), 10)
     # Signed thresholds for mirrored left/right key light. Carve around the bridge and cheek.
     bridge = .15*np.exp(-((v-.20)/.24)**2)
     brow = .07*np.exp(-((v+.36)/.13)**2)
@@ -146,17 +146,17 @@ def iris_alpha(hero):
     radius = np.sqrt(x*x+y*y)
     angle = np.arctan2(y, x)
     pigment = np.asarray(EYES[hero], dtype=np.float32)
-    filaments = .062*np.sin(angle*39+radius*14)+.044*np.cos(angle*71-radius*8)
-    light = np.clip(.48+.37*y+.22*np.exp(-((radius-.66)/.18)**2)+filaments, 0, 1.18)
-    rgb = pigment*light[..., None]+10
-    rim = np.clip((radius-.82)/.15, 0, 1)*.84
-    pupil = np.clip((.43-np.sqrt((x*1.13)**2+(y+.14)**2))/.06, 0, 1)
+    filaments = .039*np.sin(angle*42+radius*15)+.025*np.cos(angle*68-radius*6)
+    light = np.clip(.56+.37*y+.28*np.exp(-((radius-.70)/.19)**2)+filaments, 0, 1.20)
+    rgb = pigment*light[..., None]+9
+    rim = np.clip((radius-.83)/.14, 0, 1)*.87
+    pupil = np.clip((.40-np.hypot(x*1.11, y+.08))/.042, 0, 1)
     weight = np.maximum(rim, pupil)[..., None]
     rgb = rgb*(1-weight) + weight*[15, 11, 20]
-    glare = np.clip((.133-np.hypot(x+.35, y+.17))/.019, 0, 1)
-    pin = .75*np.clip((.055-np.hypot(x-.37, y-.42))/.013, 0, 1)
+    glare = np.clip((.140-np.hypot((x+.30)*1.12, y+.25))/.015, 0, 1)
+    pin = .83*np.clip((.049-np.hypot(x-.34, y-.40))/.012, 0, 1)
     specular = np.maximum(glare, pin)[..., None]
-    image = as_rgb(rgb*(1-specular) + [253, 246, 230]*specular)
+    image = as_rgb(rgb*(1-specular) + [255, 253, 251]*specular)
     alpha = np.uint8(np.clip((.985-radius)*42, 0, 1)*255)
     image.putalpha(Image.fromarray(alpha))
     return image
