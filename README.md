@@ -36,6 +36,35 @@ Instale o **SDK .NET 8** e execute na raiz. Os testes xUnit rodam sem o Editor U
 dotnet test Tests/VAT.Core.Tests/VAT.Core.Tests.csproj
 ```
 
+## Catálogo de habilidades
+
+O catálogo reúne 56 técnicas de Shinkai, Thomas, Mikhail e Kaiser. As quatro técnicas
+compartilhadas têm um único ID cada. Os nomes de forma no catálogo identificam as
+técnicas disponíveis naquela forma (não são comandos de transformação).
+
+- **Cena:** adicione `SkillAnimationDirector` ao ator e indique o personagem, seu
+  Animator Humanoid, o CharacterController (opcional) e o pivô da arma (opcional).
+  Chame `TryPlay(id)`; `TryCancel(intoSkill)` respeita a janela do catálogo.
+  O diretor executa pose, deslocamento, fases, hit-stop e eventos. Controle de
+  custos, aplicação de dano e regras de equipe ficam a cargo do chamador.
+- **Efeitos:** adicione `SkillVfxTimelineBridge` e associe partículas, trilhas e a
+  fonte/clipes de áudio às chaves de evento desejadas. Indique uma câmera de
+  close dedicada, com prioridade de renderização sobre a câmera de jogo, e as
+  luzes da arena a atenuar. Deixe a luz de recorte dos lutadores fora dessa
+  lista. Use `SkipCinematic()` para pular somente o corte.
+- **Editor:** `VAT → Skills → Generate Humanoid AnimationClips & Timelines`
+  gera arquivos `.anim` e `.playable` em `Assets/_Project/GeneratedSkills`.
+  Em um PlayableDirector, vincule a faixa **Humanoid** ao Animator do ator.
+  Os marcadores anotam fases, cancelamento e eventos; a reprodução com efeitos
+  em jogo usa o diretor acima, não as duas fontes de pose simultaneamente.
+  As curvas de Kaiser usam o avatar de Shinkai como referência de escala
+  enquanto não há um FBX de Kaiser no projeto; são retargetáveis.
+
+Referências de movimento: [o passo de Zenitsu](https://tamashiiweb.com/item/15285/?wovn=en),
+[a esfera de Rasengan](https://naruto-official.com/en/news/01_1802),
+[a descarga do Kamehameha](https://en.dragon-ball-official.com/news/01_140.html)
+e [a perda de cor no Tsukuyomi](https://naruto-official.com/en/news/01_1287).
+
 ## Pipeline gratuito
 
 Execute os exemplos abaixo a partir da raiz. Para converter modelos ou migrar o elenco, mantenha o clone de `vatBattles` ao lado deste repositório ou ajuste os caminhos. Os arquivos em `AssetDownloads/` ficam fora da importação do Unity e do Git.
