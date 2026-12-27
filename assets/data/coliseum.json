@@ -1,0 +1,1073 @@
+{
+  "order": [
+    "colray",
+    "colkung",
+    "colallan",
+    "colconnor",
+    "colbowie",
+    "colclint",
+    "colgracie",
+    "colazrael"
+  ],
+  "bouts": [
+    "colray",
+    "colkung",
+    "colallan",
+    "colconnor",
+    "colbowie",
+    "colclint",
+    "colgracie"
+  ],
+  "final": "colazrael",
+  "barred": {
+    "acc": [
+      "rifle",
+      "picareta",
+      "hook",
+      "escudo",
+      "sal"
+    ],
+    "skills": [
+      "disparo",
+      "brothers",
+      "azrael"
+    ]
+  },
+  "fighters": {
+    "colray": {
+      "name": "Ray Dux",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Primeira luta de 7",
+          "Ray Dux, campeão do Vento"
+        ]
+      ],
+      "tune": {
+        "hp": 3400,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [
+        "colref",
+        "citizen",
+        "citizena",
+        "colkung",
+        "colallan",
+        "colconnor",
+        "colbowie",
+        "colclint",
+        "colgracie",
+        "colazrael"
+      ],
+      "attacks": [
+        "onetwo",
+        "crescents",
+        "gale",
+        "breeze",
+        "heel",
+        "cyclone"
+      ],
+      "ring": 0,
+      "bout": 0
+    },
+    "colkung": {
+      "name": "Kung Lee",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Segunda luta de 7",
+          "Kung Lee, kung fu"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.05
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [],
+      "attacks": [
+        "palms",
+        "tiger",
+        "sweep",
+        "crane"
+      ],
+      "ring": 1,
+      "mind": {
+        "keep": [
+          2.6,
+          4.4
+        ],
+        "pace": 2.6,
+        "riposte": [
+          "palms",
+          "sweep"
+        ],
+        "slips": 0.5,
+        "charge": [
+          "tiger",
+          "crane"
+        ],
+        "whiff": [
+          "palms",
+          "tiger"
+        ],
+        "cast": [
+          "tiger",
+          "crane"
+        ],
+        "far": [
+          "tiger",
+          "crane"
+        ],
+        "wind": [
+          "sweep",
+          "tiger"
+        ],
+        "corner": [
+          "crane",
+          "sweep"
+        ],
+        "wary": [
+          "sweep",
+          "crane"
+        ],
+        "kill": [
+          "tiger",
+          "palms"
+        ],
+        "follow": {
+          "palms": [
+            "sweep"
+          ],
+          "crane": [
+            "palms"
+          ]
+        },
+        "link": 0.3
+      },
+      "bout": 1
+    },
+    "colallan": {
+      "name": "Allan Vance",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Terceira luta de 7",
+          "Allan Vance, boxe"
+        ]
+      ],
+      "tune": {
+        "hp": 3300,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.06
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [],
+      "attacks": [
+        "onetwo",
+        "hookup",
+        "dempsey",
+        "straight",
+        "body"
+      ],
+      "ring": 2,
+      "mind": {
+        "keep": [
+          2,
+          3.4
+        ],
+        "pace": 3.4,
+        "riposte": [
+          "onetwo",
+          "hookup"
+        ],
+        "slips": 0.9,
+        "charge": [
+          "straight",
+          "dempsey"
+        ],
+        "whiff": [
+          "straight",
+          "onetwo"
+        ],
+        "cast": [
+          "straight"
+        ],
+        "far": [
+          "straight"
+        ],
+        "wind": [
+          "straight",
+          "body"
+        ],
+        "corner": [
+          "dempsey",
+          "straight"
+        ],
+        "wary": [
+          "body",
+          "hookup"
+        ],
+        "kill": [
+          "dempsey",
+          "straight"
+        ],
+        "follow": {
+          "onetwo": [
+            "body",
+            "hookup"
+          ],
+          "straight": [
+            "onetwo"
+          ]
+        },
+        "link": 0.5
+      },
+      "bout": 2
+    },
+    "colconnor": {
+      "name": "Connor",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Quarta luta de 7",
+          "Connor, só uma regra"
+        ]
+      ],
+      "tune": {
+        "hp": 3600,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [],
+      "attacks": [
+        "haymaker",
+        "rough",
+        "butt",
+        "tackle"
+      ],
+      "ring": 3,
+      "mind": {
+        "keep": [
+          2.2,
+          4
+        ],
+        "pace": 2.9,
+        "riposte": [
+          "rough",
+          "butt"
+        ],
+        "slips": 0.25,
+        "charge": [
+          "tackle",
+          "haymaker"
+        ],
+        "whiff": [
+          "haymaker",
+          "rough"
+        ],
+        "cast": [
+          "tackle"
+        ],
+        "far": [
+          "tackle"
+        ],
+        "wind": [
+          "butt",
+          "tackle"
+        ],
+        "corner": [
+          "tackle",
+          "rough"
+        ],
+        "wary": [
+          "butt",
+          "haymaker"
+        ],
+        "kill": [
+          "tackle",
+          "haymaker"
+        ],
+        "follow": {
+          "rough": [
+            "butt"
+          ],
+          "tackle": [
+            "haymaker"
+          ]
+        },
+        "link": 0.4
+      },
+      "bout": 3
+    },
+    "colbowie": {
+      "name": "Bowie Wick",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Quinta luta de 7",
+          "Bowie Wick, a dança"
+        ]
+      ],
+      "tune": {
+        "hp": 3200,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [],
+      "attacks": [
+        "moons",
+        "martelo",
+        "low",
+        "wheel"
+      ],
+      "ring": 4,
+      "mind": {
+        "keep": [
+          2.8,
+          5
+        ],
+        "pace": 3.3,
+        "riposte": [
+          "martelo",
+          "low"
+        ],
+        "slips": 0.75,
+        "charge": [
+          "wheel",
+          "martelo"
+        ],
+        "whiff": [
+          "moons",
+          "wheel"
+        ],
+        "cast": [
+          "wheel"
+        ],
+        "far": [
+          "wheel",
+          "martelo"
+        ],
+        "wind": [
+          "low",
+          "wheel"
+        ],
+        "corner": [
+          "wheel"
+        ],
+        "wary": [
+          "low",
+          "wheel"
+        ],
+        "kill": [
+          "wheel",
+          "moons"
+        ],
+        "follow": {
+          "moons": [
+            "low"
+          ],
+          "low": [
+            "martelo"
+          ],
+          "wheel": [
+            "moons"
+          ]
+        },
+        "link": 0.45
+      },
+      "bout": 4
+    },
+    "colclint": {
+      "name": "Clint",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Sexta luta de 7",
+          "Clint, o grandalhão"
+        ]
+      ],
+      "tune": {
+        "hp": 4200,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.34,
+        "rate": [
+          0.96
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [],
+      "attacks": [
+        "lariat",
+        "boot",
+        "slam",
+        "charge",
+        "hug"
+      ],
+      "ring": 0,
+      "mind": {
+        "keep": [
+          2.4,
+          4.2
+        ],
+        "pace": 1.9,
+        "riposte": [
+          "lariat",
+          "hug"
+        ],
+        "slips": 0.05,
+        "charge": [
+          "charge",
+          "boot"
+        ],
+        "whiff": [
+          "lariat",
+          "slam"
+        ],
+        "cast": [
+          "charge"
+        ],
+        "far": [
+          "charge"
+        ],
+        "wind": [
+          "boot",
+          "charge"
+        ],
+        "corner": [
+          "slam",
+          "charge"
+        ],
+        "wary": [
+          "slam",
+          "hug"
+        ],
+        "kill": [
+          "hug",
+          "charge"
+        ],
+        "follow": {
+          "boot": [
+            "lariat"
+          ]
+        },
+        "link": 0.25
+      },
+      "bout": 5
+    },
+    "colgracie": {
+      "name": "Gracie",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Sétima luta de 7",
+          "Gracie, jiu-jitsu"
+        ]
+      ],
+      "tune": {
+        "hp": 3400,
+        "winAt": 0,
+        "steps": [],
+        "postureDecay": 2.2,
+        "strikePosture": 0.5,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.44
+      },
+      "then": [],
+      "attacks": [
+        "hands",
+        "palm",
+        "trip",
+        "shoot"
+      ],
+      "ring": 1,
+      "mind": {
+        "keep": [
+          2.4,
+          4
+        ],
+        "pace": 2.7,
+        "riposte": [
+          "shoot",
+          "hands"
+        ],
+        "slips": 0.55,
+        "charge": [
+          "shoot"
+        ],
+        "whiff": [
+          "shoot",
+          "hands"
+        ],
+        "cast": [
+          "shoot"
+        ],
+        "far": [
+          "shoot"
+        ],
+        "wind": [
+          "trip",
+          "shoot"
+        ],
+        "corner": [
+          "shoot"
+        ],
+        "wary": [
+          "trip",
+          "shoot"
+        ],
+        "kill": [
+          "shoot"
+        ],
+        "follow": {
+          "hands": [
+            "shoot",
+            "trip"
+          ],
+          "trip": [
+            "shoot"
+          ]
+        },
+        "link": 0.4
+      },
+      "bout": 6
+    },
+    "colazrael": {
+      "name": "Azrael",
+      "task": "Bout",
+      "arena": "colosseum",
+      "phases": [
+        [
+          "Fora da lista",
+          "Azrael"
+        ],
+        [
+          "Ele para de brincar",
+          "Raio Vermelho"
+        ],
+        [
+          "A água lembra da corrente",
+          "O Dilúvio"
+        ]
+      ],
+      "tune": {
+        "hp": 8200,
+        "winAt": 0.1,
+        "steps": [
+          0.68,
+          0.38
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.42,
+        "rate": [
+          1.02,
+          1.1,
+          1.16
+        ],
+        "gap": [
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.38,
+            0.66
+          ],
+          [
+            0.28,
+            0.52
+          ]
+        ],
+        "brokenFor": 3.4,
+        "tell": 0.42
+      },
+      "then": [],
+      "attacks": [
+        "chain",
+        "lock",
+        "shin",
+        "rush",
+        "spark",
+        "skyfall",
+        "nova",
+        "current"
+      ],
+      "ring": 2,
+      "mind": {
+        "keep": [
+          2.6,
+          4.6
+        ],
+        "pace": 2.6,
+        "riposte": [
+          "lock",
+          "chain"
+        ],
+        "slips": 0.65,
+        "charge": [
+          "rush",
+          "shin"
+        ],
+        "whiff": [
+          "chain",
+          "lock"
+        ],
+        "cast": [
+          "rush",
+          "spark"
+        ],
+        "far": [
+          "rush",
+          "spark"
+        ],
+        "wind": [
+          "shin",
+          "rush"
+        ],
+        "corner": [
+          "chain",
+          "nova"
+        ],
+        "wary": [
+          "nova",
+          "lock"
+        ],
+        "kill": [
+          "lock",
+          "rush"
+        ],
+        "follow": {
+          "chain": [
+            "lock"
+          ],
+          "shin": [
+            "chain"
+          ],
+          "spark": [
+            "rush"
+          ]
+        },
+        "link": 0.4
+      },
+      "bout": 7
+    }
+  },
+  "frontier": {
+    "rhadamanthus": {
+      "name": "Rhadamanthus",
+      "task": "Judgement",
+      "arena": "pass",
+      "phases": [
+        [
+          "Ele julga nos portões",
+          "Rhadamanthus"
+        ],
+        [
+          "A ponte está condenada",
+          "Os Mortos que Ele Guarda"
+        ],
+        [
+          "Sentença final",
+          "O Pássaro-Trovão Negro"
+        ]
+      ],
+      "tune": {
+        "hp": 8200,
+        "winAt": 0.02,
+        "steps": [
+          0.66,
+          0.34
+        ],
+        "postureDecay": 1.4,
+        "strikePosture": 0.42,
+        "rate": [
+          1,
+          1.07,
+          1.14
+        ],
+        "gap": [
+          [
+            0.7,
+            1.1
+          ],
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.35,
+            0.65
+          ]
+        ],
+        "brokenFor": 6,
+        "brokenDmg": 1.35,
+        "tell": 0.5,
+        "far": 0.5,
+        "headDmg": 1.25,
+        "open": {
+          "hand": 2.6,
+          "parry": 3
+        },
+        "slam": {
+          "r": 2.5,
+          "dmg": 18
+        },
+        "claw": {
+          "r": 3.6
+        },
+        "sentence": {
+          "r": 1.5,
+          "delay": 0.95,
+          "dmg": 13
+        },
+        "quake": {
+          "back": 5
+        },
+        "echo": {
+          "lead": 1.25,
+          "reach": 3.4,
+          "hit": 16,
+          "self": 18,
+          "bolt": 13,
+          "dmg": 260,
+          "posture": 22
+        },
+        "bird": {
+          "lead": 1.5,
+          "w": 2.4,
+          "dmg": 17,
+          "dmgBack": 420
+        },
+        "fall": 14,
+        "cam": {
+          "dist": 6.4,
+          "near": 5,
+          "height": 3.3,
+          "look": 3.7,
+          "fov": 60
+        }
+      },
+      "then": [
+        "cronos",
+        "omega",
+        "trovao",
+        "shinkai",
+        "thomas",
+        "mikhail",
+        "royal",
+        "headsman",
+        "sirius",
+        "siriusfree"
+      ],
+      "goal": "Passar",
+      "attacks": [
+        "slam",
+        "hammer",
+        "swipe",
+        "swipes",
+        "sentence",
+        "quake",
+        "echoes",
+        "verdict",
+        "bird"
+      ]
+    },
+    "royal": {
+      "name": "Guarda Real",
+      "task": "Gate",
+      "arena": "gate",
+      "phases": [
+        [
+          "No portão do castelo",
+          "Guarda Real"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2100
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 70,
+        "postureDecay": 9,
+        "rate": [
+          1.05
+        ],
+        "gap": [
+          [
+            0.35,
+            0.75
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "then": [
+        "headsman",
+        "sirius",
+        "siriusfree",
+        "shinkai",
+        "thomas",
+        "mikhail"
+      ],
+      "attacks": [
+        "combo",
+        "lunge",
+        "step"
+      ]
+    },
+    "headsman": {
+      "name": "Carrasco",
+      "arena": "gate",
+      "phases": [
+        [
+          "No portão do castelo",
+          "Carrasco"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2900
+        ],
+        "block": 0.12,
+        "beside": 0.7,
+        "parried": 80,
+        "postureDecay": 9,
+        "rate": [
+          0.95
+        ],
+        "gap": [
+          [
+            0.35,
+            0.75
+          ]
+        ],
+        "tell": 0.5,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "held",
+        "exhale",
+        "surge"
+      ]
+    },
+    "sirius": {
+      "name": "Sirius",
+      "task": "Audience",
+      "arena": "throne",
+      "phases": [
+        [
+          "O filho dourado",
+          "Sirius"
+        ],
+        [
+          "Os olhos dele ficam vermelhos",
+          "O Herói Perfeito"
+        ],
+        [
+          "Ninguém pode deixá-lo",
+          "Estrela do Cão"
+        ]
+      ],
+      "tune": {
+        "hp": 10400,
+        "winAt": 0.02,
+        "steps": [
+          0.66,
+          0.34
+        ],
+        "postureDecay": 2.4,
+        "strikePosture": 0.42,
+        "rate": [
+          1.04,
+          1.12,
+          1.2
+        ],
+        "gap": [
+          [
+            0.5,
+            0.85
+          ],
+          [
+            0.32,
+            0.6
+          ],
+          [
+            0.2,
+            0.45
+          ]
+        ],
+        "brokenFor": 3.8,
+        "tell": 0.42,
+        "beam": {
+          "v": 24,
+          "dmg": 12,
+          "back": 260
+        },
+        "sweep": {
+          "wind": 0.85,
+          "run": 1,
+          "arc": 1.25,
+          "dmg": 17
+        },
+        "cross": {
+          "n": 5,
+          "gap": 0.34,
+          "w": 1.3,
+          "delay": 0.9,
+          "dmg": 15
+        },
+        "throw": {
+          "dmg": 14,
+          "slip": 6,
+          "laser": 12
+        }
+      },
+      "then": [
+        "siriusfree",
+        "shinkai",
+        "thomas",
+        "mikhail"
+      ],
+      "attacks": [
+        "jab3",
+        "hammer",
+        "lunge",
+        "nova",
+        "grab",
+        "gaze",
+        "sweep",
+        "cross"
+      ]
+    }
+  },
+  "gate_moves": [
+    {
+      "id": "combo",
+      "from": 2.8,
+      "w": 3,
+      "who": "royal"
+    },
+    {
+      "id": "lunge",
+      "from": 5.5,
+      "w": 2,
+      "who": "royal"
+    },
+    {
+      "id": "step",
+      "from": 3.6,
+      "w": 2,
+      "who": "royal"
+    },
+    {
+      "id": "held",
+      "from": 2.8,
+      "w": 2,
+      "who": "headsman"
+    },
+    {
+      "id": "exhale",
+      "from": 4.5,
+      "w": 2,
+      "who": "headsman"
+    },
+    {
+      "id": "surge",
+      "from": 2.6,
+      "w": 2,
+      "who": "headsman"
+    }
+  ],
+  "damage_multiplier": 1.25
+}
