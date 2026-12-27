@@ -39,6 +39,11 @@ T ativa a forma e V executa o supremo. A tela **Controles** permite remapear os 
 
 ## Exportar para Windows e Linux
 
+A ação **Exportação Windows e Linux** testa o jogo e publica o executável Windows
+e o pacote Linux x86_64 na [pré-release contínua `latest`](https://github.com/alexzjss/vatGodot/releases/tag/latest)
+a cada push em `main` ou execução manual. Tags `v*` também geram uma release com
+a versão da tag. A descrição da pré-release indica o commit da build atual.
+
 Em um ambiente Bash com Godot 4.8 estável e Python 3:
 
 ```sh
