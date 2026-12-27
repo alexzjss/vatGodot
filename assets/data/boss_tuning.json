@@ -1,0 +1,5514 @@
+{
+  "source_commit": "0d488df27261ab7819b9e170372f1e2eaa8a766b",
+  "DIFF": {
+    "dmg": 1.25,
+    "win": 0.86,
+    "slip": 0.94,
+    "wit": 1.15
+  },
+  "TUNE": {
+    "lod": {
+      "far": 7.5,
+      "near": 6.5
+    },
+    "tells": false,
+    "hard": {
+      "gap": 0.65,
+      "rate": 1.1,
+      "team": 0.3,
+      "flask": {
+        "n": 1,
+        "heal": 0.35,
+        "time": 1.4,
+        "at": 1.05,
+        "pace": 2
+      },
+      "ally": {
+        "dmg": 0.2,
+        "bond": 0.28,
+        "post": 0.2,
+        "hurt": 1,
+        "hurtBond": 0.67,
+        "far": 6.5,
+        "rest": [
+          0.8,
+          1.8
+        ]
+      },
+      "low": 0.35,
+      "finish": 0.75,
+      "swap": 0.45
+    },
+    "struggle": {
+      "rate": 6.1,
+      "top": 7.5,
+      "slip": 1.25,
+      "tire": 0.3,
+      "squeeze": {
+        "every": [
+          0.8,
+          1.5
+        ],
+        "for": 0.34,
+        "slip": 2.4,
+        "press": 0.55
+      }
+    },
+    "lock": {
+      "cool": 14,
+      "meet": 0.22,
+      "pulse": 0.72,
+      "from": 0.76,
+      "to": 1.18,
+      "push": 0.18,
+      "miss": 0.08,
+      "drift": 0.06,
+      "time": 6,
+      "dmg": 80,
+      "posture": 45,
+      "lose": 16
+    },
+    "rise": {
+      "wait": 0.9,
+      "time": 5,
+      "slip": 0.2,
+      "hp": 0.3,
+      "safe": 2.2
+    },
+    "clash": {
+      "rate": 5.7,
+      "top": 7,
+      "stage": 0.25,
+      "creep": 0.012,
+      "surge": {
+        "every": [
+          1,
+          1.7
+        ],
+        "for": 0.34,
+        "push": 1.9
+      }
+    },
+    "input": {
+      "buffer": 0.2,
+      "stickDeadzone": 0.18,
+      "stickOuter": 0.95,
+      "triggerThreshold": 0.35
+    },
+    "parry": {
+      "perfect": 0.128,
+      "guard": 0.32,
+      "late": 0.045,
+      "recover": 0.34,
+      "spamWindow": 0.5,
+      "spamScale": 0.55,
+      "chip": 0.35,
+      "aura": 8,
+      "riposteWindow": 1
+    },
+    "dodge": {
+      "time": 0.52,
+      "coil": 0.16,
+      "dist": 2.95,
+      "iStart": 0,
+      "iEnd": 0.14,
+      "cancel": 0.42,
+      "slip": 0.08,
+      "perfectSlow": 0.32,
+      "perfectSlowFor": 0.38,
+      "again": {
+        "rest": 1,
+        "guard": 0.75,
+        "cost": 0.25,
+        "max": 3,
+        "least": 0.06
+      }
+    },
+    "player": {
+      "hp": 100,
+      "run": 7.6,
+      "accel": 5,
+      "brake": 6,
+      "hurtInv": 0.75,
+      "turn": 12,
+      "turnRun": 7,
+      "curveFrom": 3,
+      "curve": 6,
+      "skid": 4.5
+    },
+    "mass": {
+      "lance": 1.15,
+      "maul": 1.45,
+      "drill": 1.25,
+      "hatchet": 1.1,
+      "brawl": 1.1,
+      "sword": 1.05,
+      "katana": 1,
+      "sambo": 1,
+      "karate": 0.85,
+      "rapier": 0.75
+    },
+    "recover": {
+      "light": 0.16,
+      "heavy": 0.26
+    },
+    "jump": {
+      "coil": 0.1,
+      "up": 9.7,
+      "rise": 28,
+      "fall": 44,
+      "cap": 30
+    },
+    "land": {
+      "soft": 4,
+      "hard": 18,
+      "slow": 0.7,
+      "drag": 0.34,
+      "sag": 0.24
+    },
+    "jolt": {
+      "light": 0.11,
+      "heavy": 0.28,
+      "hurt": 0.2,
+      "fov": 2
+    },
+    "knock": {
+      "light": 9,
+      "heavy": 15.5
+    },
+    "flinch": {
+      "light": 240,
+      "heavy": 440,
+      "big": 0.22,
+      "back": 2.4
+    },
+    "bite": {
+      "light": [
+        0.035,
+        0.13
+      ],
+      "heavy": [
+        0.06,
+        0.2
+      ],
+      "block": [
+        0.1,
+        0.24
+      ]
+    },
+    "stomp": {
+      "sag": 0.04,
+      "shake": 0.09
+    },
+    "tired": {
+      "stamina": 45,
+      "hp": 0.35
+    },
+    "pivot": {
+      "speed": 5.2,
+      "time": 0.25,
+      "brake": 13
+    },
+    "whiff": 0.24,
+    "plant": {
+      "most": 0.26,
+      "fast": 9
+    },
+    "aura": {
+      "start": 20,
+      "light": 1,
+      "heavy": 3,
+      "shot": 3
+    },
+    "hitstop": {
+      "light": 0.085,
+      "heavy": 0.19,
+      "perfect": 0.14,
+      "perfectFinisher": 0.2,
+      "hurt": 0.155,
+      "riposte": 0.18,
+      "exec": 0.24,
+      "given": 1.5
+    },
+    "shake": {
+      "light": 0.27,
+      "heavy": 0.54,
+      "perfect": 0.38,
+      "slam": 0.65,
+      "hurt": 0.52,
+      "phase": 0.9
+    },
+    "boss": {
+      "phaseHp": [
+        2600,
+        3100,
+        3600
+      ],
+      "posture": 100,
+      "strikePosture": 0.5,
+      "postureDecay": 1.6,
+      "rate": [
+        1,
+        1.08,
+        1.16
+      ],
+      "gap": [
+        [
+          0.75,
+          1.15
+        ],
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.3,
+          0.6
+        ]
+      ],
+      "brokenFor": 4.4,
+      "brokenDmg": 1.4,
+      "tell": 0.44,
+      "burst": 3.5
+    },
+    "mind": {
+      "react": 0.26,
+      "rest": 1.6,
+      "patience": 1.5,
+      "wall": 2.6,
+      "hold": [
+        0.2,
+        0.5
+      ],
+      "odds": 0.3,
+      "dodger": 0.65,
+      "feint": 0.15,
+      "feinter": 0.4
+    },
+    "rewind": {
+      "at": 0.55,
+      "back": 9,
+      "least": 260,
+      "most": 1100,
+      "end": 3,
+      "posture": 34
+    },
+    "habit": {
+      "read": [
+        3.5,
+        2.6,
+        2.4
+      ],
+      "other": 0.45,
+      "forget": 0.1,
+      "fresh": 0.05,
+      "slip": 0.4,
+      "answer": 0.18
+    },
+    "last": {
+      "wake": 2.7,
+      "open": 2
+    },
+    "omega": {
+      "hp": 11000,
+      "winAt": 0.3,
+      "steps": [
+        0.78,
+        0.54
+      ],
+      "postureDecay": 2.6,
+      "strikePosture": 0.42,
+      "rate": [
+        1.06,
+        1.14,
+        1.22
+      ],
+      "gap": [
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.32,
+          0.6
+        ],
+        [
+          0.16,
+          0.4
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.38,
+      "rift": {
+        "r": 2.3,
+        "delay": 0.72,
+        "dmg": 17
+      },
+      "lane": {
+        "w": 1.5,
+        "delay": 0.82,
+        "dmg": 16
+      },
+      "mirror": {
+        "n": 4,
+        "at": 5.6,
+        "dmg": 320,
+        "posture": 48
+      }
+    },
+    "slash": {
+      "hp": 1050,
+      "more": 1.25,
+      "back": 0.55,
+      "share": 0.5,
+      "down": {
+        "time": 5.5,
+        "dmg": 1.4
+      },
+      "size": 4.6,
+      "high": 58,
+      "ride": {
+        "time": 24,
+        "r": 5.2,
+        "dmg": 1.25,
+        "gust": [
+          5,
+          8
+        ],
+        "turn": 1.5,
+        "pull": 3.4
+      },
+      "hang": {
+        "grip": 0.42,
+        "slip": 0.12,
+        "stomp": [
+          2.1,
+          1.5
+        ],
+        "dmg": 11,
+        "posture": 24
+      }
+    },
+    "ritual": {
+      "hp": 9000,
+      "winAt": 0.3,
+      "steps": [
+        0.78,
+        0.54
+      ],
+      "postureDecay": 2.6,
+      "strikePosture": 0.42,
+      "fill": {
+        "held": 0.010526315789473684,
+        "free": 0.017241379310344827,
+        "chant": 0.0625
+      },
+      "calm": 2.5,
+      "push": 0.000014285714285714285,
+      "snap": 0.06,
+      "poise": 40,
+      "book": [
+        4.5,
+        7
+      ],
+      "diff": 0.4,
+      "fall": 12,
+      "below": 20,
+      "serpent": {
+        "v": 11,
+        "dmg": 11,
+        "turn": 1.15,
+        "turnFor": 1.2
+      }
+    },
+    "azazel": {
+      "hp": 8600,
+      "winAt": 0.35,
+      "steps": [
+        0.8,
+        0.58
+      ],
+      "weak": 0.8,
+      "postureDecay": 2.4,
+      "strikePosture": 0.44,
+      "rate": [
+        1,
+        1.07,
+        1.14
+      ],
+      "gap": [
+        [
+          0.55,
+          0.95
+        ],
+        [
+          0.4,
+          0.75
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.42,
+      "rift": {
+        "r": 1.4,
+        "delay": 0.7,
+        "dmg": 15
+      },
+      "root": {
+        "r": 1.35,
+        "delay": 0.66,
+        "dmg": 14
+      },
+      "vein": {
+        "v": 7.6,
+        "dmg": 13,
+        "turn": 2.3,
+        "life": 3.4
+      },
+      "choke": {
+        "reach": 14,
+        "delay": 1,
+        "drain": 5,
+        "slam": 12,
+        "hold": 3.2,
+        "posture": 22
+      },
+      "bell": {
+        "n": 3,
+        "at": 6.2,
+        "rings": 2.2,
+        "fly": 0.6,
+        "dmg": 130,
+        "cut": 3,
+        "posture": 34
+      }
+    },
+    "kansas": {
+      "pace": 0.62,
+      "look": 3.6
+    },
+    "walk": {
+      "pace": 1,
+      "look": 3.4,
+      "reach": 2.1,
+      "leave": 3.6,
+      "read": 14,
+      "skip": 0.9
+    },
+    "shade": {
+      "hp": 7600,
+      "winAt": 0.03,
+      "steps": [
+        0.72,
+        0.4
+      ],
+      "postureDecay": 2.3,
+      "strikePosture": 0.46,
+      "rate": [
+        1,
+        1.08,
+        1.16
+      ],
+      "gap": [
+        [
+          0.55,
+          0.95
+        ],
+        [
+          0.4,
+          0.7
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.4,
+      "rift": {
+        "r": 2,
+        "delay": 0.7,
+        "dmg": 14
+      },
+      "lane": {
+        "w": 1.5,
+        "delay": 0.86,
+        "dmg": 14
+      },
+      "echo": {
+        "delay": 0.62,
+        "dmg": 9
+      },
+      "roof": {
+        "every": [
+          [
+            5,
+            7
+          ],
+          [
+            3.6,
+            5.2
+          ],
+          [
+            2.4,
+            3.8
+          ]
+        ],
+        "delay": 1.15,
+        "r": 1.45,
+        "dmg": 13
+      },
+      "wall": {
+        "near": 0.85,
+        "every": 0.75,
+        "dmg": 2
+      },
+      "light": {
+        "near": 1.7,
+        "need": 0.45,
+        "time": 9,
+        "again": 7,
+        "frail": 1.3,
+        "posture": 16
+      }
+    },
+    "reaper": {
+      "hp": 8800,
+      "winAt": 0.22,
+      "steps": [
+        0.76,
+        0.48
+      ],
+      "postureDecay": 2.4,
+      "strikePosture": 0.44,
+      "rate": [
+        1,
+        1.07,
+        1.14
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.4,
+          0.75
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.42,
+      "rift": {
+        "r": 1.4,
+        "delay": 0.7,
+        "dmg": 15
+      },
+      "back": 0.36,
+      "thorn": {
+        "r": 1.2,
+        "delay": 0.7,
+        "dmg": 14
+      },
+      "row": {
+        "r": 0.82,
+        "delay": 0.52,
+        "step": 0.055,
+        "gap": 1.35,
+        "dmg": 13
+      },
+      "cage": {
+        "r": 2.3,
+        "delay": 1.05,
+        "dmg": 17
+      },
+      "chair": {
+        "lift": 0.5,
+        "v": 14,
+        "dmg": 12
+      },
+      "room": {
+        "chair": 75,
+        "lamp": 60,
+        "v": 20,
+        "posture": 9,
+        "burn": 13,
+        "fire": 5.5,
+        "r": 1.9,
+        "shield": 5,
+        "cool": 0.8
+      },
+      "dark": {
+        "first": 20,
+        "every": [
+          [
+            24,
+            30
+          ],
+          [
+            20,
+            26
+          ],
+          [
+            16,
+            22
+          ]
+        ],
+        "pace": 0.34,
+        "creak": 3.4,
+        "tread": 0.62,
+        "stride": 1.25,
+        "tell": 0.62,
+        "r": 1.5,
+        "dmg": 20,
+        "max": 9
+      }
+    },
+    "rimeguard": {
+      "hp": 4800,
+      "winAt": 0.02,
+      "steps": [
+        0.52
+      ],
+      "postureDecay": 1.6,
+      "strikePosture": 0.5,
+      "rate": [
+        1,
+        1.1
+      ],
+      "gap": [
+        [
+          0.7,
+          1.1
+        ],
+        [
+          0.45,
+          0.8
+        ]
+      ],
+      "brokenFor": 4.4,
+      "brokenDmg": 1.3,
+      "tell": 0.5,
+      "block": 0.1,
+      "dents": 4,
+      "low": 5.2,
+      "turn": [
+        1.7,
+        2.5
+      ],
+      "crash": 260,
+      "run": {
+        "aim": [
+          1.15,
+          0.95
+        ],
+        "lock": 0.34,
+        "v": 15.5,
+        "w": 2.3,
+        "dmg": 18
+      },
+      "lance": {
+        "r": 1.05,
+        "delay": 0.5,
+        "dmg": 10
+      },
+      "breath": {
+        "len": 9.5,
+        "w": 3.4,
+        "time": 1.05,
+        "dmg": 7
+      }
+    },
+    "camp": {
+      "phaseHp": [
+        250
+      ],
+      "waves": [
+        5,
+        6,
+        7
+      ],
+      "at": [
+        3,
+        3,
+        4
+      ],
+      "span": [
+        44,
+        48,
+        52
+      ],
+      "fast": 5,
+      "gang": [
+        1,
+        1,
+        2
+      ],
+      "calm": 7,
+      "gapIn": 1.6,
+      "tower": {
+        "blow": 0.05
+      },
+      "zone": {
+        "r": 2.7,
+        "life": 9,
+        "fill": 0.3
+      },
+      "air": [
+        0.006,
+        0.013,
+        0.021
+      ],
+      "bite": {
+        "pace": 0.62,
+        "drain": 1.6,
+        "until": 0.3,
+        "least": 6
+      },
+      "fire": {
+        "warm": 3.6,
+        "melt": 0.34,
+        "near": 2,
+        "light": 1.5,
+        "stamp": 2.6
+      },
+      "block": 1,
+      "beside": 0.7,
+      "parried": 34,
+      "postureDecay": 9,
+      "rate": [
+        1.02
+      ],
+      "gap": [
+        [
+          0.35,
+          0.8
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "hooded": {
+      "hp": 6600,
+      "winAt": 0.03,
+      "steps": [
+        0.68,
+        0.36
+      ],
+      "postureDecay": 2.1,
+      "strikePosture": 0.5,
+      "rate": [
+        1,
+        1.07,
+        1.13
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.45,
+          0.8
+        ],
+        [
+          0.35,
+          0.65
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "beat": 1.15,
+      "still": {
+        "n": 9,
+        "r": 1.9,
+        "delay": 0.95,
+        "dmg": 15
+      },
+      "many": {
+        "spin": 1.3,
+        "gap": 0.62,
+        "r": 4.6,
+        "dmg": 15,
+        "posture": 34
+      },
+      "slit": {
+        "n": 3,
+        "aim": 1,
+        "run": 0.55,
+        "dmg": 13,
+        "posture": 16
+      },
+      "hostage": {
+        "every": [
+          34,
+          44
+        ],
+        "time": 3,
+        "grace": 0.9,
+        "near": 2.6,
+        "price": 6
+      },
+      "pull": {
+        "every": [
+          10,
+          15
+        ],
+        "time": 3.6,
+        "v": 2.6,
+        "near": 1.9,
+        "dmg": 12
+      },
+      "ward": {
+        "r": 4.2,
+        "melt": 0.22,
+        "falls": 0.2,
+        "time": 28
+      },
+      "air": [
+        0.004,
+        0.007,
+        0.011
+      ]
+    },
+    "prison": {
+      "lunge": {
+        "from": 9,
+        "aim": 0.7,
+        "v": 13,
+        "dmg": 13
+      },
+      "dark": {
+        "fill": 4.4,
+        "calm": 1.6,
+        "reach": 4.6,
+        "burn": 26
+      }
+    },
+    "x09": {
+      "hp": 8600,
+      "winAt": 0.1,
+      "steps": [
+        0.7,
+        0.4
+      ],
+      "bonds": 3,
+      "postureDecay": 1.8,
+      "strikePosture": 0.42,
+      "rate": [
+        1,
+        1.07,
+        1.14
+      ],
+      "gap": [
+        [
+          0.65,
+          1.05
+        ],
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.35,
+          0.65
+        ]
+      ],
+      "brokenFor": 5,
+      "brokenDmg": 1.35,
+      "tell": 0.46,
+      "ram": {
+        "aim": [
+          1.25,
+          1.1,
+          0.95
+        ],
+        "lock": 0.34,
+        "v": 19,
+        "w": 2.2,
+        "dmg": 20,
+        "snared": 420,
+        "hang": 15
+      },
+      "burst": {
+        "r": 1.5,
+        "delay": 0.85,
+        "dmg": 13
+      },
+      "rock": {
+        "v": 16,
+        "dmg": 13
+      }
+    },
+    "depths": {
+      "hp": 7800,
+      "winAt": 0.04,
+      "steps": [
+        0.68,
+        0.36
+      ],
+      "postureDecay": 2.1,
+      "strikePosture": 0.46,
+      "rate": [
+        1,
+        1.08,
+        1.15
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.42,
+          0.75
+        ],
+        [
+          0.28,
+          0.55
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "toss": 1.45,
+      "crumble": 1.9,
+      "fall": 13,
+      "grasp": {
+        "delay": 1,
+        "reach": 3.6,
+        "slip": 0.22,
+        "hold": 3.6,
+        "drain": 4,
+        "posture": 26
+      }
+    },
+    "escape": {
+      "pace": 0.98,
+      "chase": 6.3,
+      "lead": 10,
+      "lash": 14,
+      "back": 6,
+      "every": [
+        1.5,
+        0.8
+      ],
+      "stone": {
+        "r": 1.5,
+        "delay": 1,
+        "dmg": 11
+      },
+      "pit": 14,
+      "bar": 11,
+      "leap": 8.6
+    },
+    "castle": {
+      "phaseHp": [
+        270
+      ],
+      "groups": [
+        3,
+        3
+      ],
+      "gapIn": 1.8,
+      "block": 1,
+      "beside": 0.7,
+      "parried": 34,
+      "postureDecay": 9,
+      "rate": [
+        1
+      ],
+      "gap": [
+        [
+          0.35,
+          0.8
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "claw": {
+      "phaseHp": [
+        1500,
+        1900
+      ],
+      "postureDecay": 1.8,
+      "strikePosture": 0.55,
+      "rate": [
+        1,
+        1.08
+      ],
+      "gap": [
+        [
+          0.65,
+          1.05
+        ],
+        [
+          0.45,
+          0.8
+        ]
+      ],
+      "brokenFor": 4,
+      "tell": 0.44,
+      "clutch": {
+        "at": 1.5,
+        "r": 2.3,
+        "dmg": 7
+      },
+      "grip": 170,
+      "back": 0.42,
+      "loosen": 24
+    },
+    "muster": {
+      "phaseHp": [
+        240
+      ],
+      "all": 6,
+      "first": 2,
+      "at": 3,
+      "gapIn": 1.5,
+      "block": 1,
+      "beside": 0.7,
+      "parried": 34,
+      "postureDecay": 9,
+      "rate": [
+        1.04
+      ],
+      "gap": [
+        [
+          0.35,
+          0.75
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "agouro": {
+      "hp": 5600,
+      "winAt": 0.03,
+      "steps": [
+        0.35
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.5,
+      "rate": [
+        1,
+        1.12
+      ],
+      "gap": [
+        [
+          0.55,
+          0.95
+        ],
+        [
+          0.3,
+          0.6
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "quill": 9,
+      "lane": {
+        "w": 0.9,
+        "delay": 1,
+        "dmg": 13
+      },
+      "alice": {
+        "light": 0.055,
+        "heavy": 0.12,
+        "mend": 0.03,
+        "again": 0.55,
+        "drift": 1.5,
+        "rush": 7
+      },
+      "vine": {
+        "r": 1.35,
+        "delay": 1,
+        "gap": 0.28,
+        "every": [
+          6.5,
+          9.5
+        ],
+        "dmg": 11
+      },
+      "grip": {
+        "first": 13,
+        "every": [
+          21,
+          28
+        ],
+        "delay": 1.25,
+        "hold": 5.5,
+        "drain": 3.2,
+        "slam": 14,
+        "after": 0.7
+      },
+      "beat": 1,
+      "recoil": 7
+    },
+    "flight": {
+      "pace": 0.98,
+      "chase": 6,
+      "lead": 9.5,
+      "lash": 11,
+      "back": 6,
+      "every": [
+        1.5,
+        0.85
+      ],
+      "stone": {
+        "r": 1.4,
+        "delay": 1,
+        "dmg": 9
+      },
+      "pit": 10,
+      "leap": 8.6,
+      "column": {
+        "see": 13,
+        "delay": 1.05,
+        "dmg": 9
+      }
+    },
+    "alkor": {
+      "hp": 5000,
+      "winAt": 0.03,
+      "steps": [
+        0.55
+      ],
+      "postureDecay": 2,
+      "strikePosture": 0.5,
+      "rate": [
+        1,
+        1.08
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.4,
+          0.75
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "star": {
+        "v": 17,
+        "dmg": 8
+      },
+      "moon": {
+        "time": 1.9,
+        "dmg": 13
+      },
+      "bolt": {
+        "v": 15,
+        "turn": 0.9,
+        "dmg": 9
+      },
+      "sigil": {
+        "r": 1.5,
+        "delay": 0.95,
+        "gap": 0.24,
+        "dmg": 13
+      },
+      "skull": {
+        "first": 9,
+        "every": [
+          15,
+          21
+        ],
+        "idle": 0.022,
+        "drink": 0.16,
+        "take": 0.15,
+        "dark": 13,
+        "starved": 11,
+        "energy": 7,
+        "back": 30,
+        "posture": 34
+      },
+      "blast": {
+        "r": 9.4,
+        "delay": 2.7,
+        "dmg": 34
+      }
+    },
+    "bruce": {
+      "hp": 4300,
+      "winAt": 0.03,
+      "steps": [
+        0.54
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.5,
+      "rate": [
+        1.02,
+        1.1
+      ],
+      "gap": [
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.35,
+          0.65
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.4,
+      "from": 5.4,
+      "knife": {
+        "v": 19,
+        "dmg": 9
+      },
+      "volley": {
+        "w": 1.3,
+        "delay": 1,
+        "gap": 0.42,
+        "dmg": 14
+      }
+    },
+    "akademia": {
+      "phaseHp": [
+        320
+      ],
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 36,
+      "postureDecay": 9,
+      "rate": [
+        1
+      ],
+      "gap": [
+        [
+          0.25,
+          0.6
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "lancer": {
+      "phaseHp": [
+        290
+      ],
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 36,
+      "postureDecay": 9,
+      "rate": [
+        1
+      ],
+      "gap": [
+        [
+          0.25,
+          0.6
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "cultist": {
+      "phaseHp": [
+        400
+      ],
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 44,
+      "postureDecay": 9,
+      "rate": [
+        1.05
+      ],
+      "gap": [
+        [
+          0.2,
+          0.5
+        ]
+      ],
+      "tell": 0.44,
+      "brokenFor": 1
+    },
+    "engine": {
+      "hp": 9000,
+      "winAt": 0.08,
+      "steps": [
+        0.68,
+        0.38
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.42,
+      "rate": [
+        0.94,
+        1,
+        1.08
+      ],
+      "gap": [
+        [
+          0.75,
+          1.15
+        ],
+        [
+          0.55,
+          0.9
+        ],
+        [
+          0.4,
+          0.7
+        ]
+      ],
+      "brokenFor": 4.2,
+      "tell": 0.48,
+      "cog": {
+        "v": 14,
+        "dmg": 10,
+        "big": 15
+      },
+      "rain": {
+        "r": 1.5,
+        "delay": 0.9,
+        "dmg": 12
+      },
+      "grind": {
+        "w": 2.4,
+        "delay": 0.95,
+        "v": 19,
+        "dmg": 17
+      },
+      "gate": {
+        "r": 2.1,
+        "delay": 1.25,
+        "dmg": 15
+      },
+      "fill": [
+        36,
+        30,
+        25
+      ],
+      "drain": 0.4,
+      "rod": 11,
+      "zap": 90,
+      "lock": 230,
+      "aid": {
+        "every": 12,
+        "dmg": 120,
+        "post": 16
+      },
+      "feed": 0.03,
+      "back": 0.16
+    },
+    "headmaster": {
+      "hp": 8000,
+      "winAt": 0.15,
+      "steps": [
+        0.7,
+        0.42
+      ],
+      "postureDecay": 2.4,
+      "strikePosture": 0.44,
+      "rate": [
+        1,
+        1.07,
+        1.14
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.45,
+          0.8
+        ],
+        [
+          0.25,
+          0.55
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "rift": {
+        "r": 1.4,
+        "delay": 0.7,
+        "dmg": 15
+      },
+      "salt": 5,
+      "spike": {
+        "r": 1.3,
+        "delay": 0.68,
+        "dmg": 13
+      },
+      "pyre": {
+        "v": 9,
+        "dmg": 16,
+        "turn": 1.7,
+        "turnFor": 1.5
+      },
+      "hurl": {
+        "r": 1.5,
+        "delay": 0.95,
+        "dmg": 14,
+        "up": 7.5,
+        "speed": 11
+      },
+      "deluge": {
+        "r": 1.15,
+        "delay": 0.95,
+        "dmg": 11
+      }
+    },
+    "parade": {
+      "phaseHp": [
+        250
+      ],
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 24,
+      "calm": 7,
+      "threat": 3,
+      "mend": 0.1,
+      "postureDecay": 9,
+      "rate": [
+        1
+      ],
+      "gap": [
+        [
+          0.3,
+          0.7
+        ]
+      ],
+      "tell": 0.5,
+      "brokenFor": 1,
+      "pool": 4,
+      "speed": 2.1,
+      "move": 0.5,
+      "first": 3.2,
+      "aim": 1.6,
+      "reach": 1.35,
+      "bullet": 14,
+      "shot": 0.15,
+      "club": 0.1,
+      "black": 0.34,
+      "crossfire": 9.5,
+      "ring": 0.95,
+      "patience": 9
+    },
+    "chase": {
+      "pace": 1.1,
+      "sprint": 9.4,
+      "run": 6.2,
+      "wait": 3,
+      "lost": 46,
+      "near": 16,
+      "far": 26,
+      "clear": 15,
+      "blink": 19,
+      "reach": 3.8,
+      "leap": 11,
+      "pit": 14,
+      "aim": 1.35,
+      "red": 1.25,
+      "blast": 2.3,
+      "bullet": 14,
+      "burst": 18,
+      "stun": 1.6,
+      "terrace": 5,
+      "crossfire": 7,
+      "pool": 4,
+      "ring": 1
+    },
+    "marksman": {
+      "hp": 6200,
+      "winAt": 0.05,
+      "steps": [
+        0.55
+      ],
+      "postureDecay": 2.6,
+      "strikePosture": 0.45,
+      "rate": [
+        1.02,
+        1.14
+      ],
+      "gap": [
+        [
+          0.55,
+          0.9
+        ],
+        [
+          0.3,
+          0.6
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "rift": {
+        "r": 2.2,
+        "delay": 0.75,
+        "dmg": 15
+      },
+      "lane": {
+        "w": 1.4,
+        "delay": 0.85,
+        "dmg": 15
+      }
+    },
+    "tower": {
+      "bullet": 13,
+      "back": 140,
+      "jolt": 16,
+      "ring": 1,
+      "lash": 10
+    },
+    "square": {
+      "phaseHp": [
+        290
+      ],
+      "guards": 8,
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 24,
+      "calm": 7,
+      "threat": 2.2,
+      "gapIn": 2.2,
+      "shame": 12,
+      "postureDecay": 9,
+      "rate": [
+        1
+      ],
+      "gap": [
+        [
+          0.2,
+          0.55
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "one": {
+      "hp": 9200,
+      "winAt": 0.25,
+      "steps": [
+        0.76,
+        0.5
+      ],
+      "postureDecay": 2.4,
+      "strikePosture": 0.42,
+      "rate": [
+        1,
+        1.07,
+        1.14
+      ],
+      "gap": [
+        [
+          0.55,
+          0.95
+        ],
+        [
+          0.4,
+          0.75
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "rift": {
+        "r": 2,
+        "delay": 0.7,
+        "dmg": 14
+      },
+      "sky": 11,
+      "height": 4,
+      "shelter": 2.6,
+      "beam": {
+        "aim": 1.05,
+        "folk": 3,
+        "v": 25,
+        "dmg": 14,
+        "back": 260
+      },
+      "dive": {
+        "aim": 1.7,
+        "lock": 0.45,
+        "w": 2.2,
+        "v": 34,
+        "dmg": 20,
+        "crash": 320
+      },
+      "cape": {
+        "hold": 0.6,
+        "near": 2.7,
+        "high": 12,
+        "n": 4,
+        "need": 3,
+        "beat": 0.95,
+        "first": 1.2,
+        "blow": 60,
+        "hurt": 7,
+        "throw": 220
+      },
+      "stomp": {
+        "r": 3.2,
+        "delay": 1.05,
+        "dmg": 18
+      },
+      "grab": {
+        "drain": 4,
+        "slam": 13,
+        "hold": 3,
+        "posture": 22
+      },
+      "half": {
+        "end": 0.02,
+        "miss": 0.4,
+        "rate": 1.1,
+        "gap": 0.6,
+        "blind": 1.2
+      },
+      "wake": {
+        "gold": 1.15,
+        "wind": 0.8
+      },
+      "beat": {
+        "from": 0.74,
+        "to": 1.12,
+        "eye": 1.25,
+        "team": 1.05,
+        "burn": 24,
+        "again": 8,
+        "back": 0.14
+      }
+    },
+    "hunter": {
+      "first": 5,
+      "cool": 20,
+      "fall": 180,
+      "ram": 90,
+      "posture": 45,
+      "dose": 10,
+      "stay": 5.2
+    },
+    "redgiant": {
+      "hp": 9500,
+      "winAt": 0.08,
+      "steps": [
+        0.52
+      ],
+      "postureDecay": 1.8,
+      "strikePosture": 0.42,
+      "rate": [
+        1,
+        1.1
+      ],
+      "gap": [
+        [
+          0.8,
+          1.2
+        ],
+        [
+          0.5,
+          0.85
+        ]
+      ],
+      "brokenFor": 4.2,
+      "tell": 0.5
+    },
+    "guardian": {
+      "hp": 7600,
+      "winAt": 0,
+      "steps": [
+        0.75,
+        0.5,
+        0.25
+      ],
+      "postureDecay": 1.5,
+      "strikePosture": 0.5,
+      "rate": [
+        1,
+        1.05,
+        1.1,
+        1.16
+      ],
+      "gap": [
+        [
+          0.8,
+          1.25
+        ],
+        [
+          0.65,
+          1.05
+        ],
+        [
+          0.55,
+          0.9
+        ],
+        [
+          0.4,
+          0.75
+        ]
+      ],
+      "brokenFor": 7,
+      "brokenDmg": 1.25,
+      "tell": 0.5,
+      "leash": 3.6,
+      "slam": {
+        "r": 2.9,
+        "dmg": 21
+      },
+      "fissure": {
+        "r": 1.15,
+        "delay": 0.92,
+        "dmg": 17
+      },
+      "crack": {
+        "len": 9.6,
+        "w": 1.5,
+        "dmg": 19
+      },
+      "bolt": {
+        "r": 1.65,
+        "delay": 0.85,
+        "dmg": 13
+      },
+      "tide": {
+        "v": 10,
+        "delay": 1.25,
+        "dmg": 18
+      },
+      "gale": {
+        "pull": 4.6
+      },
+      "pull": {
+        "reach": 13,
+        "slip": 0.16,
+        "time": 5
+      }
+    },
+    "crono": {
+      "hp": 7400,
+      "winAt": 0.12,
+      "steps": [
+        0.7,
+        0.4
+      ],
+      "postureDecay": 2,
+      "strikePosture": 0.46,
+      "rate": [
+        0.96,
+        1.03,
+        1.09
+      ],
+      "gap": [
+        [
+          0.7,
+          1.1
+        ],
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.35,
+          0.65
+        ]
+      ],
+      "brokenFor": 4.4,
+      "tell": 0.48,
+      "poise": 40,
+      "gust": {
+        "v": 13,
+        "dmg": 9,
+        "big": 14
+      },
+      "flame": {
+        "r": 1.45,
+        "delay": 0.85,
+        "dmg": 13
+      },
+      "bind": {
+        "delay": 1,
+        "hold": 2.2
+      },
+      "carve": {
+        "r": 3.4,
+        "life": 7,
+        "pace": 0.45
+      },
+      "glare": {
+        "v": 11,
+        "max": 19,
+        "dmg": 10,
+        "blind": 2.6
+      },
+      "ray": {
+        "w": 1.6,
+        "delay": 0.85,
+        "dmg": 13
+      }
+    },
+    "mamon": {
+      "hp": 8200,
+      "winAt": 0.35,
+      "steps": [
+        0.8,
+        0.58
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.44,
+      "rate": [
+        1.02,
+        1.08,
+        1.14
+      ],
+      "gap": [
+        [
+          0.55,
+          0.95
+        ],
+        [
+          0.4,
+          0.7
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "brokenFor": 4,
+      "tell": 0.4,
+      "taunt": [
+        0.2,
+        1.5
+      ],
+      "toss": {
+        "v": 17,
+        "dmg": 9,
+        "big": 14
+      },
+      "net": {
+        "w": 1.3,
+        "gap": 1.75,
+        "delay": 0.85,
+        "altar": 0.8,
+        "dmg": 13
+      },
+      "flame": {
+        "w": 2,
+        "lock": 0.42,
+        "dmg": 20,
+        "after": 10
+      }
+    },
+    "mamonfury": {
+      "hp": 8800,
+      "winAt": 0,
+      "steps": [
+        0.66,
+        0.34
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.42,
+      "rate": [
+        1.04,
+        1.1,
+        1.18
+      ],
+      "gap": [
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.35,
+          0.65
+        ],
+        [
+          0.2,
+          0.45
+        ]
+      ],
+      "brokenFor": 4,
+      "tell": 0.4,
+      "roots": {
+        "r": 1.25,
+        "delay": 0.72,
+        "step": 0.07,
+        "dmg": 15
+      },
+      "snare": {
+        "r": 1.5,
+        "delay": 0.85,
+        "slip": 0.22,
+        "hold": 2.6,
+        "crush": 16
+      },
+      "pyre": {
+        "r": 2.1,
+        "delay": 0.9,
+        "dmg": 14
+      },
+      "fire": {
+        "near": 1.1,
+        "every": 0.7,
+        "dmg": 5
+      }
+    },
+    "azrael": {
+      "at": 0.52,
+      "every": [
+        3.2,
+        4.6
+      ],
+      "dmg": 70,
+      "posture": 5,
+      "big": 300,
+      "bigPosture": 30,
+      "first": 6,
+      "cool": 16,
+      "spare": 0.06,
+      "free": 12,
+      "keep": 5.5
+    },
+    "blackring": {
+      "hp": 9400,
+      "winAt": 0,
+      "steps": [
+        0.68,
+        0.36
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.42,
+      "rate": [
+        1.02,
+        1.08,
+        1.15
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.45,
+          0.8
+        ],
+        [
+          0.3,
+          0.55
+        ]
+      ],
+      "brokenFor": 4,
+      "tell": 0.4,
+      "beam": {
+        "w": 1.3,
+        "delay": 0.85,
+        "dmg": 16
+      },
+      "stab": 14
+    },
+    "within": {
+      "hp": 3000,
+      "winAt": 0,
+      "steps": [],
+      "postureDecay": 2,
+      "strikePosture": 0.3,
+      "brokenDmg": 1,
+      "brokenFor": 2.6,
+      "rate": [
+        1
+      ],
+      "gap": [
+        [
+          0.6,
+          1.2
+        ]
+      ],
+      "tell": 0.55,
+      "root": 330,
+      "share": 140,
+      "open": 8,
+      "bareDmg": 1,
+      "thrown": 160,
+      "vein": 14
+    },
+    "cell": {
+      "hp": 5200,
+      "winAt": 0.06,
+      "steps": [
+        0.55
+      ],
+      "postureDecay": 1.6,
+      "strikePosture": 0.42,
+      "rate": [
+        1,
+        1.12
+      ],
+      "gap": [
+        [
+          0.7,
+          1.15
+        ],
+        [
+          0.45,
+          0.8
+        ]
+      ],
+      "brokenFor": 5,
+      "brokenDmg": 1.35,
+      "tell": 0.48,
+      "cry": {
+        "v": 11,
+        "dmg": 8,
+        "stun": 1.7,
+        "mash": 0.11,
+        "cut": 22
+      }
+    },
+    "turned": {
+      "hp": 3200,
+      "winAt": 0.06,
+      "steps": [
+        0.5
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.5,
+      "rate": [
+        1,
+        1.12
+      ],
+      "gap": [
+        [
+          0.6,
+          1
+        ],
+        [
+          0.4,
+          0.7
+        ]
+      ],
+      "brokenFor": 4.5,
+      "brokenDmg": 1.35,
+      "tell": 0.44,
+      "frail": 1.35
+    },
+    "beast": {
+      "hp": 9000,
+      "winAt": 0.14,
+      "steps": [
+        0.8,
+        0.56,
+        0.34
+      ],
+      "postureDecay": 1.1,
+      "strikePosture": 0.42,
+      "rate": [
+        1,
+        1.05,
+        1.1,
+        1.14
+      ],
+      "power": [
+        0.92,
+        0.92,
+        0.88,
+        0.8
+      ],
+      "gap": [
+        [
+          0.7,
+          1.1
+        ],
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.45,
+          0.75
+        ],
+        [
+          0.4,
+          0.65
+        ]
+      ],
+      "brokenFor": 6.5,
+      "brokenDmg": 1.35,
+      "tell": 0.52,
+      "keep": 25,
+      "far": 0.5,
+      "headDmg": 1.25,
+      "open": {
+        "hand": 2.3,
+        "head": 2.4,
+        "tail": 2.2,
+        "parry": 2.8,
+        "ray": 4
+      },
+      "slam": {
+        "r": 3.7,
+        "dmg": 20
+      },
+      "claw": {
+        "r": 5
+      },
+      "bite": {
+        "w": 4.6,
+        "dmg": 22
+      },
+      "sweep": {
+        "dmg": 17
+      },
+      "spear": {
+        "r": 1.75,
+        "dmg": 14
+      },
+      "pounce": {
+        "dmg": 22
+      },
+      "mist": {
+        "dmg": 12
+      },
+      "ray": {
+        "w": 2.6,
+        "dmg": 26
+      },
+      "read": [
+        99,
+        3.4,
+        3,
+        2.6
+      ],
+      "forget": 0.04,
+      "feed": {
+        "scale": 1,
+        "each": 0.03,
+        "fade": 170,
+        "rate": 0.14,
+        "harm": 0.32,
+        "time": 13,
+        "after": 0.32
+      },
+      "kin": {
+        "r": 4.6,
+        "first": 16,
+        "every": [
+          32,
+          44
+        ],
+        "save": 0.15,
+        "loss": 0.34
+      },
+      "climb": {
+        "time": 6.6,
+        "beats": [
+          1.6,
+          3.6,
+          5.4
+        ],
+        "ring": 1.15,
+        "slips": 2,
+        "dmg": 9,
+        "light": 26,
+        "heavy": 78,
+        "tail": 120,
+        "end": 420,
+        "ease": 0.18
+      },
+      "cam": {
+        "dist": 9.4,
+        "near": 7.2,
+        "height": 3.5,
+        "look": 5.6,
+        "fov": 62
+      }
+    },
+    "trovao": {
+      "phaseHp": [
+        4700,
+        5600
+      ],
+      "postureDecay": 2.4,
+      "strikePosture": 0.44,
+      "rate": [
+        1.05,
+        1.1
+      ],
+      "gap": [
+        [
+          0.45,
+          0.8
+        ],
+        [
+          0.4,
+          0.7
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "rift": {
+        "r": 2.1,
+        "delay": 0.78,
+        "dmg": 16
+      },
+      "lane": {
+        "w": 1.6,
+        "delay": 0.85,
+        "dmg": 16
+      },
+      "dive": {
+        "w": 2.6,
+        "delay": 1.05,
+        "dmg": 20
+      },
+      "bolt": {
+        "w": 1.5,
+        "delay": 0.62,
+        "dmg": 16
+      }
+    },
+    "trent": {
+      "hp": 10600,
+      "winAt": 0.3,
+      "steps": [
+        0.78,
+        0.54
+      ],
+      "postureDecay": 2.6,
+      "strikePosture": 0.4,
+      "rate": [
+        1.04,
+        1.11,
+        1.18
+      ],
+      "gap": [
+        [
+          0.45,
+          0.8
+        ],
+        [
+          0.3,
+          0.6
+        ],
+        [
+          0.18,
+          0.42
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.42,
+      "poise": 70,
+      "choke": 20,
+      "arrow": {
+        "n": [
+          3,
+          4,
+          5
+        ],
+        "v": 18,
+        "dmg": 11
+      },
+      "rain": {
+        "r": 1.7,
+        "delay": 0.85,
+        "dmg": 14
+      },
+      "hail": {
+        "n": 7,
+        "r": 6.2,
+        "gap": 0.44,
+        "v": 15
+      }
+    },
+    "keep": {
+      "hp": 4700,
+      "winAt": 0.02,
+      "steps": [
+        0.68,
+        0.36
+      ],
+      "postureDecay": 2.6,
+      "strikePosture": 0.4,
+      "rate": [
+        1.06,
+        1.13,
+        1.2
+      ],
+      "gap": [
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.35,
+          0.65
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "brokenFor": 4.2,
+      "tell": 0.42,
+      "poise": 70,
+      "choke": 20,
+      "ward": {
+        "cut": 0.3,
+        "wear": 1300,
+        "parry": 0.05,
+        "fin": 0.1,
+        "choke": 0.16,
+        "back": 0.45,
+        "open": 15
+      },
+      "aid": [
+        [
+          8,
+          10.5
+        ],
+        [
+          6.5,
+          8.5
+        ],
+        [
+          5.5,
+          7.5
+        ]
+      ],
+      "crack": {
+        "n": [
+          2,
+          3,
+          4
+        ],
+        "w": 1.15,
+        "delay": 1.25,
+        "open": 2.4,
+        "dmg": 10,
+        "tick": 0.8
+      },
+      "shade": {
+        "n": [
+          0,
+          2,
+          3
+        ],
+        "v": 3.7,
+        "life": 10,
+        "dmg": 4,
+        "hold": 2.4
+      },
+      "wave": {
+        "delay": 1.5,
+        "v": 17,
+        "dmg": 7,
+        "blind": 2.4
+      },
+      "beat": {
+        "max": 1.05,
+        "gap": 1.2,
+        "from": 0.72,
+        "to": 1.14
+      }
+    },
+    "sky": {
+      "hp": 11500,
+      "winAt": 0.02,
+      "steps": [
+        0.68,
+        0.36
+      ],
+      "postureDecay": 1.4,
+      "strikePosture": 1,
+      "rate": [
+        1,
+        1.1,
+        1.2
+      ],
+      "gap": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "brokenDmg": 1.25,
+      "move": 11.5,
+      "box": [
+        8.5,
+        4.6
+      ],
+      "bolt": {
+        "dmg": 17,
+        "every": 0.21,
+        "v": 46
+      },
+      "beam": {
+        "full": 0.95,
+        "dmg": [
+          55,
+          200
+        ]
+      },
+      "ult": 500,
+      "stun": 3,
+      "cut": 62,
+      "wait": [
+        1.15,
+        0.85,
+        0.6
+      ],
+      "bite": 18,
+      "breath": {
+        "dmg": 12,
+        "inhale": 1.45,
+        "burn": 2.3,
+        "v": [
+          4.4,
+          5.4,
+          6.2
+        ],
+        "r": 2
+      },
+      "rush": 20,
+      "ball": {
+        "dmg": 11,
+        "v": 17
+      },
+      "arrow": {
+        "dmg": 9,
+        "v": 21
+      },
+      "storm": {
+        "dmg": 14,
+        "r": 1.6,
+        "delay": 1.05
+      },
+      "beat": {
+        "max": 1.3,
+        "from": 0.74,
+        "to": 1.12,
+        "back": 0.14
+      }
+    },
+    "anim": {
+      "hold": 0,
+      "snap": 0.16,
+      "smear": 0.42,
+      "drag": 0.16,
+      "weight": {
+        "lead": 0.07,
+        "twist": 0.65,
+        "most": 34,
+        "sink": 0.085,
+        "back": 0.1,
+        "drop": 0.095,
+        "fwd": 0.16,
+        "bend": 11,
+        "heel": 38
+      },
+      "step": {
+        "reach": 0.17,
+        "lift": 0.09
+      },
+      "lean": {
+        "pull": 17,
+        "side": 14
+      },
+      "follow": {
+        "time": 0.42,
+        "arm": 0.72,
+        "blade": 0.65,
+        "most": 0.2,
+        "heavy": 1.9
+      }
+    },
+    "cloth": {
+      "weight": 9,
+      "hold": 0.022,
+      "drag": 0.955,
+      "reach": 0.15,
+      "stretch": 1.18,
+      "tether": 1.05,
+      "hang": 0.42,
+      "follow": 0.86,
+      "wind": 2.2
+    },
+    "look": {
+      "scene": 2,
+      "animeHead": 1,
+      "anime": 3,
+      "photo": 1,
+      "photoSoft": 1,
+      "gloss": 1,
+      "rim": 1.7,
+      "rim2": 1,
+      "shadow": 1,
+      "deep": 0.5,
+      "energy": 1,
+      "line": 1.7,
+      "paint": 1,
+      "saturation": 1.26,
+      "glow": 1.15,
+      "contrast": 1.12,
+      "dim": 0.62,
+      "edge": 1,
+      "light": 1
+    },
+    "roam": {
+      "pace": 0.65,
+      "farBlur": 0.4
+    },
+    "hair": {
+      "who": [
+        "mikhail",
+        "shinkai",
+        "thomas"
+      ],
+      "amount": 1,
+      "reach": 0.05,
+      "stiff": 110,
+      "damp": 8,
+      "lag": 0.45,
+      "jolt": 60,
+      "drag": 0.0055,
+      "hang": 0.028,
+      "breeze": 0.0035
+    },
+    "camera": {
+      "fov": 50,
+      "dist": 3.55,
+      "distPerMetre": 0.13,
+      "height": 1.95,
+      "shoulder": -0.7,
+      "angle": -0.5,
+      "lookBias": 0.46,
+      "lookHeight": 1.18,
+      "yawStiff": 5.2,
+      "posStiff": 11,
+      "orbitX": 0.9,
+      "orbitY": 0.55,
+      "orbitReturn": 2.4,
+      "maxRadius": 18.6
+    },
+    "judge": {
+      "hp": 8200,
+      "winAt": 0.02,
+      "steps": [
+        0.66,
+        0.34
+      ],
+      "postureDecay": 1.4,
+      "strikePosture": 0.42,
+      "rate": [
+        1,
+        1.07,
+        1.14
+      ],
+      "gap": [
+        [
+          0.7,
+          1.1
+        ],
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.35,
+          0.65
+        ]
+      ],
+      "brokenFor": 6,
+      "brokenDmg": 1.35,
+      "tell": 0.5,
+      "far": 0.5,
+      "headDmg": 1.25,
+      "open": {
+        "hand": 2.6,
+        "parry": 3
+      },
+      "slam": {
+        "r": 2.5,
+        "dmg": 18
+      },
+      "claw": {
+        "r": 3.6
+      },
+      "sentence": {
+        "r": 1.5,
+        "delay": 0.95,
+        "dmg": 13
+      },
+      "quake": {
+        "back": 5
+      },
+      "echo": {
+        "lead": 1.25,
+        "reach": 3.4,
+        "hit": 16,
+        "self": 18,
+        "bolt": 13,
+        "dmg": 260,
+        "posture": 22
+      },
+      "bird": {
+        "lead": 1.5,
+        "w": 2.4,
+        "dmg": 17,
+        "dmgBack": 420
+      },
+      "fall": 14,
+      "cam": {
+        "dist": 6.4,
+        "near": 5,
+        "height": 3.3,
+        "look": 3.7,
+        "fov": 60
+      }
+    },
+    "court": {
+      "phaseHp": [
+        2100
+      ],
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 70,
+      "postureDecay": 9,
+      "rate": [
+        1.05
+      ],
+      "gap": [
+        [
+          0.35,
+          0.75
+        ]
+      ],
+      "tell": 0.46,
+      "brokenFor": 1
+    },
+    "headsman": {
+      "phaseHp": [
+        2900
+      ],
+      "block": 0.12,
+      "beside": 0.7,
+      "parried": 80,
+      "postureDecay": 9,
+      "rate": [
+        0.95
+      ],
+      "gap": [
+        [
+          0.35,
+          0.75
+        ]
+      ],
+      "tell": 0.5,
+      "brokenFor": 1
+    },
+    "sirius": {
+      "hp": 10400,
+      "winAt": 0.02,
+      "steps": [
+        0.66,
+        0.34
+      ],
+      "postureDecay": 2.4,
+      "strikePosture": 0.42,
+      "rate": [
+        1.04,
+        1.12,
+        1.2
+      ],
+      "gap": [
+        [
+          0.5,
+          0.85
+        ],
+        [
+          0.32,
+          0.6
+        ],
+        [
+          0.2,
+          0.45
+        ]
+      ],
+      "brokenFor": 3.8,
+      "tell": 0.42,
+      "beam": {
+        "v": 24,
+        "dmg": 12,
+        "back": 260
+      },
+      "sweep": {
+        "wind": 0.85,
+        "run": 1,
+        "arc": 1.25,
+        "dmg": 17
+      },
+      "cross": {
+        "n": 5,
+        "gap": 0.34,
+        "w": 1.3,
+        "delay": 0.9,
+        "dmg": 15
+      },
+      "throw": {
+        "dmg": 14,
+        "slip": 6,
+        "laser": 12
+      }
+    },
+    "hunts": {
+      "gap": [
+        [
+          0.55,
+          0.95
+        ]
+      ],
+      "tell": 0.46,
+      "posture": 0.46,
+      "wendigo": {
+        "hp": 5200,
+        "brood": {
+          "every": 13,
+          "most": 2,
+          "hp": 34,
+          "dmg": 7,
+          "speed": 4.6
+        },
+        "tree": 2.6
+      },
+      "serpent": {
+        "hp": 6200,
+        "horse": {
+          "first": 7,
+          "every": 15,
+          "dmg": 260,
+          "post": 34
+        },
+        "regen": 9
+      },
+      "mine": {
+        "bird": 5600,
+        "sorrow": 0.34,
+        "calm": 0.14,
+        "sleep": 2.4
+      },
+      "swamp": {
+        "frog": 6000,
+        "shock": 18,
+        "wade": 0.72,
+        "every": 14,
+        "cocoon": 3,
+        "young": {
+          "hp": 24,
+          "dmg": 6,
+          "speed": 5
+        }
+      },
+      "piasa": {
+        "bird": 5000,
+        "scales": 0.55,
+        "soft": 1.25,
+        "stand": 13,
+        "shot": 700,
+        "down": 7
+      },
+      "snow": {
+        "hp": 6400,
+        "hide": 0.35,
+        "chest": 1.9,
+        "frost": 9,
+        "regrow": 12,
+        "first": 14,
+        "troopEvery": 26,
+        "herdEvery": 30,
+        "rider": {
+          "warn": 1.1,
+          "v": 19,
+          "w": 1.3,
+          "gap": 1.7,
+          "dmg": 15
+        },
+        "herd": {
+          "warn": 2,
+          "v": 15,
+          "dmg": 24,
+          "boss": 320
+        }
+      },
+      "storm": {
+        "hp": 7000,
+        "half": 0.5,
+        "hide": 0.7,
+        "eye": 1.8,
+        "sky": {
+          "speed": 7.5,
+          "box": [
+            6,
+            2.6
+          ],
+          "every": 2.4,
+          "bolt": 13,
+          "len": 1.5,
+          "window": 0.74,
+          "dive": 20,
+          "zap": 34
+        }
+      }
+    },
+    "gadreel": {
+      "hp": 8400,
+      "winAt": 0.03,
+      "steps": [
+        0.7,
+        0.38
+      ],
+      "postureDecay": 2.2,
+      "strikePosture": 0.46,
+      "rate": [
+        1.04,
+        1.12,
+        1.2
+      ],
+      "gap": [
+        [
+          0.4,
+          0.7
+        ],
+        [
+          0.26,
+          0.5
+        ],
+        [
+          0.14,
+          0.36
+        ]
+      ],
+      "brokenFor": 3.6,
+      "tell": 0.4,
+      "rift": {
+        "r": 1.4,
+        "delay": 0.7,
+        "dmg": 14
+      },
+      "ray": {
+        "w": 1.4,
+        "delay": 0.8,
+        "dmg": 15
+      },
+      "spike": {
+        "r": 1.3,
+        "delay": 0.72,
+        "dmg": 13
+      },
+      "lash": {
+        "delay": 1.25,
+        "dmg": 14,
+        "posture": 22,
+        "hurt": 70
+      },
+      "snare": {
+        "delay": 1.1,
+        "drain": 4,
+        "hold": 2.6,
+        "dmg": 12
+      },
+      "cage": {
+        "ring": 2.4,
+        "r": 0.95,
+        "core": 1.5,
+        "delay": 0.95,
+        "after": 0.55
+      },
+      "wild": [
+        [
+          7,
+          10
+        ],
+        [
+          4.5,
+          7
+        ]
+      ],
+      "heal": {
+        "n": 3,
+        "at": 8.5,
+        "hp": 3,
+        "rate": 45,
+        "hurt": 120,
+        "dry": 18
+      }
+    }
+  },
+  "MINDS": {
+    "marksman": {
+      "keep": [
+        3.2,
+        7
+      ],
+      "pace": 2.8,
+      "riposte": [
+        "stock"
+      ],
+      "slips": 0.4,
+      "charge": [
+        "shot",
+        "volley",
+        "step"
+      ],
+      "whiff": [
+        "lunge",
+        "stock"
+      ],
+      "cast": [
+        "lunge",
+        "shot"
+      ],
+      "far": [
+        "shot",
+        "volley",
+        "lunge"
+      ],
+      "wind": [
+        "sweep",
+        "step"
+      ],
+      "corner": [
+        "step",
+        "sweep"
+      ],
+      "wary": [
+        "shades",
+        "volley"
+      ],
+      "kill": [
+        "lunge",
+        "shot"
+      ],
+      "follow": {
+        "stock": [
+          "lunge"
+        ],
+        "shot": [
+          "step"
+        ],
+        "lunge": [
+          "stock"
+        ]
+      },
+      "link": 0.35
+    },
+    "cronos": {
+      "keep": [
+        1.8,
+        3
+      ],
+      "pace": 3.2,
+      "riposte": [
+        "jab3",
+        "kick2",
+        "slam"
+      ],
+      "slips": 0.4,
+      "charge": [
+        "lunge",
+        "leap",
+        "volley",
+        "jab3"
+      ],
+      "whiff": [
+        "lunge",
+        "kick2",
+        "jab3"
+      ],
+      "cast": [
+        "lunge",
+        "vanish",
+        "jab3"
+      ],
+      "far": [
+        "lunge",
+        "leap",
+        "vanish"
+      ],
+      "wind": [
+        "slam",
+        "vanish"
+      ],
+      "corner": [
+        "lunge",
+        "jab3",
+        "flurry"
+      ],
+      "wary": [
+        "volley",
+        "fan",
+        "vanish"
+      ],
+      "kill": [
+        "flurry",
+        "vanish",
+        "jab3"
+      ],
+      "follow": {
+        "volley": [
+          "lunge",
+          "leap"
+        ],
+        "fan": [
+          "leap",
+          "vanish"
+        ],
+        "slam": [
+          "kick2",
+          "flurry"
+        ],
+        "jab3": [
+          "slam"
+        ],
+        "lunge": [
+          "kick2"
+        ]
+      },
+      "link": 0.4
+    },
+    "omega": {
+      "keep": [
+        2.8,
+        4.8
+      ],
+      "pace": 2.8,
+      "riposte": [
+        "step",
+        "combo",
+        "pyre"
+      ],
+      "slips": 0.6,
+      "charge": [
+        "dash",
+        "waves",
+        "rifts"
+      ],
+      "whiff": [
+        "dash",
+        "combo",
+        "step"
+      ],
+      "cast": [
+        "dash",
+        "waves"
+      ],
+      "far": [
+        "dash",
+        "waves",
+        "step"
+      ],
+      "wind": [
+        "step",
+        "pyre"
+      ],
+      "corner": [
+        "dash",
+        "waves",
+        "combo"
+      ],
+      "wary": [
+        "waves",
+        "rifts",
+        "step"
+      ],
+      "kill": [
+        "flurry",
+        "dash",
+        "step"
+      ],
+      "follow": {
+        "rifts": [
+          "dash",
+          "step"
+        ],
+        "waves": [
+          "dash"
+        ],
+        "pyre": [
+          "combo",
+          "flurry"
+        ],
+        "dash": [
+          "pyre",
+          "combo"
+        ]
+      },
+      "link": 0.45
+    },
+    "ritual": {
+      "keep": [
+        3.4,
+        5.6
+      ],
+      "pace": 2.8,
+      "riposte": [
+        "step",
+        "combo",
+        "pyre"
+      ],
+      "slips": 0.6,
+      "charge": [
+        "serpents",
+        "dash",
+        "rifts"
+      ],
+      "whiff": [
+        "dash",
+        "combo",
+        "step"
+      ],
+      "cast": [
+        "dash",
+        "step"
+      ],
+      "far": [
+        "serpents",
+        "dash",
+        "step"
+      ],
+      "wind": [
+        "step",
+        "pyre"
+      ],
+      "corner": [
+        "serpents",
+        "dash"
+      ],
+      "wary": [
+        "rifts",
+        "step"
+      ],
+      "kill": [
+        "flurry",
+        "dash",
+        "step"
+      ],
+      "follow": {
+        "rifts": [
+          "dash",
+          "step"
+        ],
+        "serpents": [
+          "dash",
+          "step"
+        ],
+        "dash": [
+          "pyre"
+        ],
+        "pyre": [
+          "combo",
+          "flurry"
+        ]
+      },
+      "link": 0.45
+    },
+    "trovao": {
+      "keep": [
+        1.8,
+        2.8
+      ],
+      "pace": 3.6,
+      "riposte": [
+        "flurry",
+        "combo",
+        "tail"
+      ],
+      "slips": 0.5,
+      "charge": [
+        "rush",
+        "talon",
+        "arrows",
+        "charge",
+        "breath"
+      ],
+      "whiff": [
+        "flurry",
+        "combo",
+        "charge",
+        "maul"
+      ],
+      "cast": [
+        "rush",
+        "step",
+        "charge"
+      ],
+      "far": [
+        "rush",
+        "arrows",
+        "charge",
+        "swoop"
+      ],
+      "wind": [
+        "step",
+        "talon",
+        "tail"
+      ],
+      "corner": [
+        "rush",
+        "talon",
+        "flurry"
+      ],
+      "wary": [
+        "arrows",
+        "storm",
+        "breath",
+        "swoop"
+      ],
+      "kill": [
+        "rush",
+        "flurry",
+        "hunt"
+      ],
+      "follow": {
+        "arrows": [
+          "rush"
+        ],
+        "storm": [
+          "step",
+          "charge"
+        ],
+        "talon": [
+          "flurry",
+          "combo"
+        ],
+        "combo": [
+          "talon"
+        ],
+        "breath": [
+          "charge",
+          "hunt"
+        ],
+        "tail": [
+          "maul"
+        ],
+        "swoop": [
+          "hunt"
+        ]
+      },
+      "link": 0.5
+    },
+    "trent": {
+      "keep": [
+        2.4,
+        4
+      ],
+      "pace": 2.9,
+      "riposte": [
+        "step",
+        "combo",
+        "surge"
+      ],
+      "slips": 0.35,
+      "charge": [
+        "lunge",
+        "arrows",
+        "step"
+      ],
+      "whiff": [
+        "lunge",
+        "combo",
+        "step"
+      ],
+      "cast": [
+        "lunge",
+        "step"
+      ],
+      "far": [
+        "arrows",
+        "lunge",
+        "rain"
+      ],
+      "wind": [
+        "surge",
+        "step"
+      ],
+      "corner": [
+        "lunge",
+        "held",
+        "combo"
+      ],
+      "wary": [
+        "arrows",
+        "rain",
+        "surge"
+      ],
+      "kill": [
+        "lunge",
+        "held",
+        "combo"
+      ],
+      "follow": {
+        "arrows": [
+          "lunge",
+          "step"
+        ],
+        "rain": [
+          "lunge",
+          "held"
+        ],
+        "surge": [
+          "held",
+          "combo"
+        ],
+        "step": [
+          "exhale"
+        ],
+        "lunge": [
+          "combo"
+        ]
+      },
+      "link": 0.4
+    },
+    "fallen": {
+      "keep": [
+        2,
+        3.4
+      ],
+      "pace": 3.4,
+      "riposte": [
+        "step",
+        "combo",
+        "surge"
+      ],
+      "slips": 0.35,
+      "charge": [
+        "lunge",
+        "arrows",
+        "step"
+      ],
+      "whiff": [
+        "lunge",
+        "combo",
+        "step"
+      ],
+      "cast": [
+        "lunge",
+        "step"
+      ],
+      "far": [
+        "arrows",
+        "lunge",
+        "rain"
+      ],
+      "wind": [
+        "surge",
+        "step"
+      ],
+      "corner": [
+        "lunge",
+        "held",
+        "combo"
+      ],
+      "wary": [
+        "arrows",
+        "rain",
+        "surge"
+      ],
+      "kill": [
+        "lunge",
+        "held",
+        "combo"
+      ],
+      "follow": {
+        "arrows": [
+          "lunge",
+          "step"
+        ],
+        "rain": [
+          "lunge",
+          "held"
+        ],
+        "surge": [
+          "held",
+          "combo"
+        ],
+        "step": [
+          "exhale"
+        ],
+        "lunge": [
+          "combo"
+        ]
+      },
+      "link": 0.5
+    },
+    "azazel": {
+      "keep": [
+        3.6,
+        6.4
+      ],
+      "pace": 2.2,
+      "riposte": [
+        "bloom"
+      ],
+      "slips": 0.2,
+      "charge": [
+        "choke",
+        "roots",
+        "hunt"
+      ],
+      "whiff": [
+        "claw",
+        "whip",
+        "mist"
+      ],
+      "cast": [
+        "choke",
+        "mist"
+      ],
+      "far": [
+        "roots",
+        "hunt",
+        "mist"
+      ],
+      "wind": [
+        "mist",
+        "bloom"
+      ],
+      "corner": [
+        "whip",
+        "choke",
+        "roots"
+      ],
+      "wary": [
+        "roots",
+        "hunt",
+        "mist"
+      ],
+      "kill": [
+        "choke",
+        "mist",
+        "claw"
+      ],
+      "follow": {
+        "roots": [
+          "choke",
+          "mist"
+        ],
+        "hunt": [
+          "mist",
+          "choke"
+        ],
+        "whip": [
+          "choke",
+          "claw"
+        ],
+        "bloom": [
+          "whip"
+        ],
+        "mist": [
+          "bloom",
+          "claw"
+        ]
+      },
+      "link": 0.45
+    },
+    "engine": {
+      "keep": [
+        2.6,
+        4.4
+      ],
+      "pace": 2.4,
+      "riposte": [
+        "jab3",
+        "slam"
+      ],
+      "slips": 0,
+      "charge": [
+        "lunge",
+        "grind",
+        "cogs"
+      ],
+      "whiff": [
+        "lunge",
+        "fold",
+        "jab3"
+      ],
+      "cast": [
+        "lunge",
+        "grind",
+        "jab3"
+      ],
+      "far": [
+        "cogs",
+        "grind",
+        "fold"
+      ],
+      "wind": [
+        "slam",
+        "grind"
+      ],
+      "corner": [
+        "lunge",
+        "jab3",
+        "folds"
+      ],
+      "wary": [
+        "cogs",
+        "fold",
+        "grind"
+      ],
+      "kill": [
+        "folds",
+        "slam",
+        "jab3"
+      ],
+      "follow": {
+        "cogs": [
+          "lunge",
+          "grind"
+        ],
+        "grind": [
+          "fold",
+          "cogs"
+        ],
+        "slam": [
+          "jab3"
+        ],
+        "jab3": [
+          "slam"
+        ],
+        "lunge": [
+          "jab3"
+        ]
+      },
+      "link": 0.35
+    },
+    "headmaster": {
+      "keep": [
+        3.6,
+        6.4
+      ],
+      "pace": 2.2,
+      "riposte": [
+        "bloom"
+      ],
+      "slips": 0.2,
+      "charge": [
+        "choke",
+        "spikes",
+        "pyre",
+        "hurl"
+      ],
+      "whiff": [
+        "claw",
+        "whip",
+        "mist"
+      ],
+      "cast": [
+        "choke",
+        "mist",
+        "hurl"
+      ],
+      "far": [
+        "pyre",
+        "spikes",
+        "mist"
+      ],
+      "wind": [
+        "mist",
+        "bloom"
+      ],
+      "corner": [
+        "whip",
+        "hurl",
+        "spikes"
+      ],
+      "wary": [
+        "pyre",
+        "spikes",
+        "mist"
+      ],
+      "kill": [
+        "choke",
+        "mist",
+        "claw"
+      ],
+      "follow": {
+        "spikes": [
+          "choke",
+          "mist"
+        ],
+        "pyre": [
+          "mist",
+          "whip"
+        ],
+        "hurl": [
+          "pyre",
+          "spikes"
+        ],
+        "whip": [
+          "claw"
+        ],
+        "bloom": [
+          "whip"
+        ],
+        "mist": [
+          "bloom",
+          "claw"
+        ]
+      },
+      "link": 0.45
+    },
+    "reaper": {
+      "keep": [
+        3.6,
+        6.4
+      ],
+      "pace": 2.2,
+      "riposte": [
+        "bloom"
+      ],
+      "slips": 0.2,
+      "charge": [
+        "choke",
+        "cage",
+        "chairs",
+        "rows"
+      ],
+      "whiff": [
+        "claw",
+        "whip",
+        "mist"
+      ],
+      "cast": [
+        "choke",
+        "mist"
+      ],
+      "far": [
+        "rows",
+        "chairs",
+        "cage",
+        "mist"
+      ],
+      "wind": [
+        "mist",
+        "bloom"
+      ],
+      "corner": [
+        "whip",
+        "cage",
+        "choke"
+      ],
+      "wary": [
+        "cage",
+        "rows",
+        "mist"
+      ],
+      "kill": [
+        "choke",
+        "mist",
+        "claw"
+      ],
+      "follow": {
+        "cage": [
+          "mist",
+          "choke"
+        ],
+        "rows": [
+          "mist",
+          "cage"
+        ],
+        "chairs": [
+          "cage",
+          "rows"
+        ],
+        "whip": [
+          "claw"
+        ],
+        "bloom": [
+          "whip"
+        ],
+        "mist": [
+          "bloom",
+          "claw"
+        ]
+      },
+      "link": 0.45
+    },
+    "hooded": {
+      "keep": [
+        2.6,
+        5
+      ],
+      "pace": 3.6,
+      "riposte": [
+        "nick",
+        "heel"
+      ],
+      "slips": 0.5,
+      "charge": [
+        "heel",
+        "cross",
+        "drop"
+      ],
+      "whiff": [
+        "cross",
+        "nick"
+      ],
+      "cast": [
+        "heel",
+        "still"
+      ],
+      "far": [
+        "shards",
+        "heel",
+        "cross",
+        "still"
+      ],
+      "wind": [
+        "heel",
+        "drop"
+      ],
+      "corner": [
+        "heel",
+        "still"
+      ],
+      "wary": [
+        "shards",
+        "still",
+        "many"
+      ],
+      "kill": [
+        "heel",
+        "cross"
+      ],
+      "follow": {
+        "shards": [
+          "heel",
+          "cross"
+        ],
+        "nick": [
+          "drop"
+        ],
+        "heel": [
+          "nicks",
+          "nick"
+        ],
+        "still": [
+          "cross"
+        ],
+        "drop": [
+          "nick"
+        ]
+      },
+      "link": 0.35
+    },
+    "eclipse": {
+      "keep": [
+        3,
+        5.2
+      ],
+      "pace": 2,
+      "riposte": [
+        "bash",
+        "sweep"
+      ],
+      "slips": 0,
+      "charge": [
+        "charge",
+        "crush"
+      ],
+      "whiff": [
+        "sweep",
+        "bash"
+      ],
+      "cast": [
+        "charge",
+        "breath"
+      ],
+      "far": [
+        "charge",
+        "breath"
+      ],
+      "wind": [
+        "quake"
+      ],
+      "corner": [],
+      "wary": [
+        "breath",
+        "charge",
+        "sweep"
+      ],
+      "kill": [
+        "crush",
+        "bash"
+      ],
+      "follow": {
+        "bash": [
+          "sweep",
+          "crush"
+        ],
+        "breath": [
+          "charge"
+        ],
+        "sweep": [
+          "quake"
+        ]
+      },
+      "link": 0.25
+    },
+    "x09": {
+      "keep": [
+        3.4,
+        6.5
+      ],
+      "pace": 3.2,
+      "riposte": [
+        "spin",
+        "rake"
+      ],
+      "slips": 0,
+      "charge": [
+        "charge",
+        "hurl",
+        "maul"
+      ],
+      "whiff": [
+        "rake",
+        "spin",
+        "frenzy"
+      ],
+      "cast": [
+        "charge",
+        "hurl"
+      ],
+      "far": [
+        "charge",
+        "hurl",
+        "maul"
+      ],
+      "wind": [
+        "spin",
+        "maul"
+      ],
+      "corner": [],
+      "wary": [
+        "roar",
+        "charge",
+        "spin"
+      ],
+      "kill": [
+        "rake",
+        "charge",
+        "frenzy"
+      ],
+      "follow": {
+        "roar": [
+          "charge"
+        ],
+        "hurl": [
+          "charge",
+          "maul"
+        ],
+        "rake": [
+          "spin"
+        ],
+        "maul": [
+          "rake",
+          "frenzy"
+        ]
+      },
+      "link": 0.35
+    },
+    "agouro": {
+      "keep": [
+        2.8,
+        5.6
+      ],
+      "pace": 3.7,
+      "riposte": [
+        "rend",
+        "wings"
+      ],
+      "slips": 0.35,
+      "charge": [
+        "pierce",
+        "feathers",
+        "swoop"
+      ],
+      "whiff": [
+        "wings",
+        "rend",
+        "pierce"
+      ],
+      "cast": [
+        "pierce",
+        "flock"
+      ],
+      "far": [
+        "pierce",
+        "feathers",
+        "swoop"
+      ],
+      "wind": [
+        "flock",
+        "wings"
+      ],
+      "corner": [
+        "wings",
+        "swoop"
+      ],
+      "wary": [
+        "flock",
+        "feathers"
+      ],
+      "kill": [
+        "pierce",
+        "rend"
+      ],
+      "follow": {
+        "feathers": [
+          "pierce",
+          "swoop"
+        ],
+        "swoop": [
+          "rend"
+        ],
+        "flock": [
+          "wings",
+          "rend"
+        ],
+        "pierce": [
+          "wings"
+        ],
+        "storm": [
+          "flock",
+          "pierce"
+        ]
+      },
+      "link": 0.5
+    },
+    "alkor": {
+      "keep": [
+        5,
+        8.5
+      ],
+      "pace": 3.4,
+      "riposte": [
+        "burst",
+        "hidden",
+        "cuts"
+      ],
+      "slips": 0.4,
+      "charge": [
+        "burst",
+        "hidden",
+        "stars"
+      ],
+      "whiff": [
+        "hidden",
+        "rush",
+        "cuts"
+      ],
+      "cast": [
+        "stars",
+        "bolts",
+        "rush"
+      ],
+      "far": [
+        "bolts",
+        "moons",
+        "rush"
+      ],
+      "wind": [
+        "burst",
+        "hidden"
+      ],
+      "corner": [
+        "burst",
+        "cuts",
+        "sigils"
+      ],
+      "wary": [
+        "hidden",
+        "sigils"
+      ],
+      "kill": [
+        "hidden",
+        "rush"
+      ],
+      "follow": {
+        "moons": [
+          "hidden",
+          "rush",
+          "cuts"
+        ],
+        "stars": [
+          "sigils"
+        ],
+        "sigils": [
+          "stars",
+          "rush"
+        ],
+        "bolts": [
+          "moons"
+        ],
+        "burst": [
+          "bolts"
+        ]
+      },
+      "link": 0.4
+    },
+    "bruce": {
+      "keep": [
+        3,
+        5.6
+      ],
+      "pace": 3.8,
+      "riposte": [
+        "three",
+        "smoke"
+      ],
+      "slips": 0.55,
+      "charge": [
+        "line",
+        "spread",
+        "smoke"
+      ],
+      "whiff": [
+        "line",
+        "five",
+        "three"
+      ],
+      "cast": [
+        "line",
+        "knives"
+      ],
+      "far": [
+        "knives",
+        "line"
+      ],
+      "wind": [
+        "drop",
+        "smoke"
+      ],
+      "corner": [
+        "smoke",
+        "twice",
+        "drop"
+      ],
+      "wary": [
+        "smoke",
+        "twice",
+        "knives"
+      ],
+      "kill": [
+        "line",
+        "five"
+      ],
+      "follow": {
+        "spread": [
+          "line",
+          "drop"
+        ],
+        "knives": [
+          "line",
+          "smoke"
+        ],
+        "three": [
+          "spread"
+        ],
+        "five": [
+          "spread",
+          "smoke"
+        ],
+        "drop": [
+          "three"
+        ]
+      },
+      "link": 0.45
+    },
+    "claw": {
+      "keep": [
+        2.6,
+        4.6
+      ],
+      "pace": 3.1,
+      "riposte": [
+        "clutch",
+        "slam"
+      ],
+      "slips": 0.1,
+      "charge": [
+        "pounce",
+        "clutch",
+        "rake"
+      ],
+      "whiff": [
+        "clutch",
+        "rake",
+        "frenzy"
+      ],
+      "cast": [
+        "pounce",
+        "rake"
+      ],
+      "far": [
+        "pounce",
+        "roar"
+      ],
+      "wind": [
+        "clutch",
+        "slam"
+      ],
+      "corner": [
+        "pounce",
+        "rake"
+      ],
+      "wary": [
+        "slam",
+        "roar",
+        "rake"
+      ],
+      "kill": [
+        "rake",
+        "frenzy",
+        "pounce"
+      ],
+      "follow": {
+        "rake": [
+          "clutch",
+          "slam"
+        ],
+        "pounce": [
+          "rake",
+          "clutch"
+        ],
+        "roar": [
+          "pounce"
+        ],
+        "slam": [
+          "rake"
+        ]
+      },
+      "link": 0.35
+    },
+    "depths": {
+      "keep": [
+        1.8,
+        3.4
+      ],
+      "pace": 3.4,
+      "riposte": [
+        "boot",
+        "reap",
+        "claws"
+      ],
+      "slips": 0.5,
+      "charge": [
+        "behind",
+        "hammer",
+        "boot"
+      ],
+      "whiff": [
+        "claws",
+        "boot",
+        "grasp"
+      ],
+      "cast": [
+        "behind",
+        "hammer"
+      ],
+      "far": [
+        "behind",
+        "hammer"
+      ],
+      "wind": [
+        "reap",
+        "behind"
+      ],
+      "corner": [
+        "hammer",
+        "claws"
+      ],
+      "wary": [
+        "behind",
+        "hammer",
+        "reap"
+      ],
+      "kill": [
+        "boot",
+        "storm",
+        "grasp"
+      ],
+      "follow": {
+        "reap": [
+          "claws",
+          "boot"
+        ],
+        "claws": [
+          "reap",
+          "grasp"
+        ],
+        "hammer": [
+          "storm",
+          "claws"
+        ],
+        "behind": [
+          "claws",
+          "storm"
+        ]
+      },
+      "link": 0.4
+    },
+    "guardian": {
+      "keep": [
+        3.2,
+        6
+      ],
+      "pace": 2.4,
+      "riposte": [],
+      "slips": 0,
+      "charge": [
+        "crack",
+        "fissure",
+        "whip",
+        "storm"
+      ],
+      "whiff": [
+        "swipe",
+        "slam",
+        "whip"
+      ],
+      "cast": [
+        "fissure",
+        "crack",
+        "whip"
+      ],
+      "far": [
+        "fissure",
+        "storm",
+        "tide"
+      ],
+      "wind": [
+        "stomp",
+        "slam"
+      ],
+      "corner": [],
+      "wary": [
+        "storm",
+        "stomp",
+        "tide"
+      ],
+      "kill": [
+        "whip",
+        "swipe"
+      ],
+      "follow": {
+        "fissure": [
+          "crack",
+          "whip"
+        ],
+        "stomp": [
+          "swipe"
+        ],
+        "whip": [
+          "fissure"
+        ],
+        "gale": [
+          "twice"
+        ],
+        "storm": [
+          "slam",
+          "crack"
+        ]
+      },
+      "link": 0.4
+    },
+    "crono": {
+      "keep": [
+        4.4,
+        7.5
+      ],
+      "pace": 2.8,
+      "riposte": [
+        "away",
+        "glare",
+        "slam"
+      ],
+      "slips": 0.55,
+      "charge": [
+        "fold",
+        "folds",
+        "flame",
+        "gust"
+      ],
+      "whiff": [
+        "jab3",
+        "lunge",
+        "fold"
+      ],
+      "cast": [
+        "fold",
+        "gust",
+        "bind"
+      ],
+      "far": [
+        "gust",
+        "folds",
+        "flame"
+      ],
+      "wind": [
+        "away",
+        "glare"
+      ],
+      "corner": [
+        "gust",
+        "folds",
+        "bind"
+      ],
+      "wary": [
+        "away",
+        "glare",
+        "carve"
+      ],
+      "kill": [
+        "siege",
+        "folds",
+        "lunge"
+      ],
+      "follow": {
+        "bind": [
+          "lunge",
+          "fold"
+        ],
+        "carve": [
+          "folds",
+          "gust"
+        ],
+        "away": [
+          "gust",
+          "flame"
+        ],
+        "glare": [
+          "jab3",
+          "folds"
+        ],
+        "flame": [
+          "folds"
+        ],
+        "gust": [
+          "lunge"
+        ]
+      },
+      "link": 0.5
+    },
+    "blackring": {
+      "keep": [
+        2.6,
+        4.6
+      ],
+      "pace": 1.9,
+      "riposte": [
+        "shroud",
+        "cleave",
+        "combo"
+      ],
+      "slips": 0.5,
+      "charge": [
+        "lunge",
+        "shroud"
+      ],
+      "whiff": [
+        "shroud",
+        "lunge"
+      ],
+      "cast": [
+        "shroud",
+        "lunge"
+      ],
+      "far": [
+        "crescents",
+        "beam",
+        "shroud"
+      ],
+      "wind": [
+        "cleave",
+        "shroud"
+      ],
+      "corner": [
+        "lunge",
+        "beam"
+      ],
+      "wary": [
+        "beam",
+        "crescents",
+        "shroud"
+      ],
+      "kill": [
+        "flurry",
+        "shroud"
+      ],
+      "follow": {
+        "crescents": [
+          "shroud"
+        ],
+        "beam": [
+          "lunge"
+        ],
+        "combo": [
+          "shroud"
+        ]
+      },
+      "link": 0.4
+    },
+    "mamonfury": {
+      "keep": [
+        1.8,
+        3.4
+      ],
+      "pace": 2.8,
+      "riposte": [
+        "answer",
+        "nova",
+        "claws"
+      ],
+      "slips": 0.45,
+      "charge": [
+        "rush",
+        "dive"
+      ],
+      "whiff": [
+        "claws",
+        "rush"
+      ],
+      "cast": [
+        "rush",
+        "dive"
+      ],
+      "far": [
+        "hurl",
+        "roots",
+        "dive",
+        "rush"
+      ],
+      "wind": [
+        "nova",
+        "answer"
+      ],
+      "corner": [
+        "rush",
+        "roots"
+      ],
+      "wary": [
+        "roots",
+        "snare",
+        "hurl"
+      ],
+      "kill": [
+        "frenzy",
+        "rush",
+        "dive"
+      ],
+      "follow": {
+        "snare": [
+          "hurl",
+          "roots"
+        ],
+        "roots": [
+          "rush",
+          "dive"
+        ],
+        "hurl": [
+          "dive"
+        ],
+        "claws": [
+          "nova"
+        ]
+      },
+      "link": 0.5
+    },
+    "mamon": {
+      "keep": [
+        2.4,
+        4.2
+      ],
+      "pace": 2.2,
+      "riposte": [
+        "behind",
+        "taunt",
+        "rend"
+      ],
+      "slips": 0.6,
+      "charge": [
+        "dash",
+        "flick",
+        "behind"
+      ],
+      "whiff": [
+        "behind",
+        "dash",
+        "rend"
+      ],
+      "cast": [
+        "behind",
+        "dash"
+      ],
+      "far": [
+        "flick",
+        "flame",
+        "net",
+        "dash"
+      ],
+      "wind": [
+        "taunt",
+        "behind"
+      ],
+      "corner": [
+        "dash",
+        "flick",
+        "net"
+      ],
+      "wary": [
+        "net",
+        "flick",
+        "taunt"
+      ],
+      "kill": [
+        "flurry",
+        "behind",
+        "dash"
+      ],
+      "follow": {
+        "net": [
+          "dash",
+          "flame",
+          "behind"
+        ],
+        "flick": [
+          "dash",
+          "behind"
+        ],
+        "flame": [
+          "dash"
+        ],
+        "rend": [
+          "behind"
+        ]
+      },
+      "link": 0.45
+    },
+    "one": {
+      "keep": [
+        1.8,
+        3.4
+      ],
+      "pace": 3,
+      "riposte": [
+        "nova",
+        "jab3",
+        "hammer"
+      ],
+      "slips": 0.25,
+      "charge": [
+        "lunge",
+        "grab",
+        "gaze"
+      ],
+      "whiff": [
+        "grab",
+        "lunge",
+        "hammer",
+        "jab3"
+      ],
+      "cast": [
+        "grab",
+        "lunge",
+        "gaze"
+      ],
+      "far": [
+        "gaze",
+        "lunge",
+        "grab"
+      ],
+      "wind": [
+        "jab3",
+        "nova"
+      ],
+      "corner": [
+        "lunge",
+        "nova",
+        "grab"
+      ],
+      "wary": [
+        "nova",
+        "gaze"
+      ],
+      "kill": [
+        "hammer",
+        "grab",
+        "lunge"
+      ],
+      "follow": {
+        "gaze": [
+          "lunge",
+          "grab"
+        ],
+        "jab3": [
+          "grab",
+          "nova"
+        ],
+        "lunge": [
+          "jab3",
+          "hammer"
+        ],
+        "hammer": [
+          "nova"
+        ]
+      },
+      "link": 0.45
+    },
+    "shade": {
+      "keep": [
+        2.8,
+        4.8
+      ],
+      "pace": 2.4,
+      "riposte": [
+        "cleave",
+        "combo"
+      ],
+      "slips": 0.35,
+      "charge": [
+        "lunge",
+        "sink",
+        "crescents"
+      ],
+      "whiff": [
+        "combo",
+        "lunge",
+        "sink"
+      ],
+      "cast": [
+        "lunge",
+        "sink"
+      ],
+      "far": [
+        "crescents",
+        "sink",
+        "lunge"
+      ],
+      "wind": [
+        "cleave",
+        "sink"
+      ],
+      "corner": [
+        "sink",
+        "lunge",
+        "crescents"
+      ],
+      "wary": [
+        "sink",
+        "crescents"
+      ],
+      "kill": [
+        "flurry",
+        "sink",
+        "combo"
+      ],
+      "follow": {
+        "crescents": [
+          "sink",
+          "lunge"
+        ],
+        "sink": [
+          "cleave",
+          "combo"
+        ],
+        "cleave": [
+          "flurry",
+          "combo"
+        ],
+        "lunge": [
+          "cleave"
+        ]
+      },
+      "link": 0.45
+    },
+    "colray": {
+      "keep": [
+        2.6,
+        4.6
+      ],
+      "pace": 3,
+      "riposte": [
+        "onetwo",
+        "crescents"
+      ],
+      "slips": 0.5,
+      "charge": [
+        "gale",
+        "heel"
+      ],
+      "whiff": [
+        "onetwo",
+        "gale"
+      ],
+      "cast": [
+        "gale",
+        "breeze"
+      ],
+      "far": [
+        "gale",
+        "breeze",
+        "heel"
+      ],
+      "wind": [
+        "crescents",
+        "gale"
+      ],
+      "corner": [
+        "cyclone",
+        "gale"
+      ],
+      "wary": [
+        "heel",
+        "cyclone"
+      ],
+      "kill": [
+        "gale",
+        "onetwo"
+      ],
+      "follow": {
+        "onetwo": [
+          "crescents"
+        ],
+        "breeze": [
+          "gale"
+        ],
+        "crescents": [
+          "onetwo"
+        ]
+      },
+      "link": 0.35
+    },
+    "colkung": {
+      "keep": [
+        2.6,
+        4.4
+      ],
+      "pace": 2.6,
+      "riposte": [
+        "palms",
+        "sweep"
+      ],
+      "slips": 0.5,
+      "charge": [
+        "tiger",
+        "crane"
+      ],
+      "whiff": [
+        "palms",
+        "tiger"
+      ],
+      "cast": [
+        "tiger",
+        "crane"
+      ],
+      "far": [
+        "tiger",
+        "crane"
+      ],
+      "wind": [
+        "sweep",
+        "tiger"
+      ],
+      "corner": [
+        "crane",
+        "sweep"
+      ],
+      "wary": [
+        "sweep",
+        "crane"
+      ],
+      "kill": [
+        "tiger",
+        "palms"
+      ],
+      "follow": {
+        "palms": [
+          "sweep"
+        ],
+        "crane": [
+          "palms"
+        ]
+      },
+      "link": 0.3
+    },
+    "colallan": {
+      "keep": [
+        2,
+        3.4
+      ],
+      "pace": 3.4,
+      "riposte": [
+        "onetwo",
+        "hookup"
+      ],
+      "slips": 0.9,
+      "charge": [
+        "straight",
+        "dempsey"
+      ],
+      "whiff": [
+        "straight",
+        "onetwo"
+      ],
+      "cast": [
+        "straight"
+      ],
+      "far": [
+        "straight"
+      ],
+      "wind": [
+        "straight",
+        "body"
+      ],
+      "corner": [
+        "dempsey",
+        "straight"
+      ],
+      "wary": [
+        "body",
+        "hookup"
+      ],
+      "kill": [
+        "dempsey",
+        "straight"
+      ],
+      "follow": {
+        "onetwo": [
+          "body",
+          "hookup"
+        ],
+        "straight": [
+          "onetwo"
+        ]
+      },
+      "link": 0.5
+    },
+    "colconnor": {
+      "keep": [
+        2.2,
+        4
+      ],
+      "pace": 2.9,
+      "riposte": [
+        "rough",
+        "butt"
+      ],
+      "slips": 0.25,
+      "charge": [
+        "tackle",
+        "haymaker"
+      ],
+      "whiff": [
+        "haymaker",
+        "rough"
+      ],
+      "cast": [
+        "tackle"
+      ],
+      "far": [
+        "tackle"
+      ],
+      "wind": [
+        "butt",
+        "tackle"
+      ],
+      "corner": [
+        "tackle",
+        "rough"
+      ],
+      "wary": [
+        "butt",
+        "haymaker"
+      ],
+      "kill": [
+        "tackle",
+        "haymaker"
+      ],
+      "follow": {
+        "rough": [
+          "butt"
+        ],
+        "tackle": [
+          "haymaker"
+        ]
+      },
+      "link": 0.4
+    },
+    "colbowie": {
+      "keep": [
+        2.8,
+        5
+      ],
+      "pace": 3.3,
+      "riposte": [
+        "martelo",
+        "low"
+      ],
+      "slips": 0.75,
+      "charge": [
+        "wheel",
+        "martelo"
+      ],
+      "whiff": [
+        "moons",
+        "wheel"
+      ],
+      "cast": [
+        "wheel"
+      ],
+      "far": [
+        "wheel",
+        "martelo"
+      ],
+      "wind": [
+        "low",
+        "wheel"
+      ],
+      "corner": [
+        "wheel"
+      ],
+      "wary": [
+        "low",
+        "wheel"
+      ],
+      "kill": [
+        "wheel",
+        "moons"
+      ],
+      "follow": {
+        "moons": [
+          "low"
+        ],
+        "low": [
+          "martelo"
+        ],
+        "wheel": [
+          "moons"
+        ]
+      },
+      "link": 0.45
+    },
+    "colclint": {
+      "keep": [
+        2.4,
+        4.2
+      ],
+      "pace": 1.9,
+      "riposte": [
+        "lariat",
+        "hug"
+      ],
+      "slips": 0.05,
+      "charge": [
+        "charge",
+        "boot"
+      ],
+      "whiff": [
+        "lariat",
+        "slam"
+      ],
+      "cast": [
+        "charge"
+      ],
+      "far": [
+        "charge"
+      ],
+      "wind": [
+        "boot",
+        "charge"
+      ],
+      "corner": [
+        "slam",
+        "charge"
+      ],
+      "wary": [
+        "slam",
+        "hug"
+      ],
+      "kill": [
+        "hug",
+        "charge"
+      ],
+      "follow": {
+        "boot": [
+          "lariat"
+        ]
+      },
+      "link": 0.25
+    },
+    "colgracie": {
+      "keep": [
+        2.4,
+        4
+      ],
+      "pace": 2.7,
+      "riposte": [
+        "shoot",
+        "hands"
+      ],
+      "slips": 0.55,
+      "charge": [
+        "shoot"
+      ],
+      "whiff": [
+        "shoot",
+        "hands"
+      ],
+      "cast": [
+        "shoot"
+      ],
+      "far": [
+        "shoot"
+      ],
+      "wind": [
+        "trip",
+        "shoot"
+      ],
+      "corner": [
+        "shoot"
+      ],
+      "wary": [
+        "trip",
+        "shoot"
+      ],
+      "kill": [
+        "shoot"
+      ],
+      "follow": {
+        "hands": [
+          "shoot",
+          "trip"
+        ],
+        "trip": [
+          "shoot"
+        ]
+      },
+      "link": 0.4
+    },
+    "colazrael": {
+      "keep": [
+        2.6,
+        4.6
+      ],
+      "pace": 2.6,
+      "riposte": [
+        "lock",
+        "chain"
+      ],
+      "slips": 0.65,
+      "charge": [
+        "rush",
+        "shin"
+      ],
+      "whiff": [
+        "chain",
+        "lock"
+      ],
+      "cast": [
+        "rush",
+        "spark"
+      ],
+      "far": [
+        "rush",
+        "spark"
+      ],
+      "wind": [
+        "shin",
+        "rush"
+      ],
+      "corner": [
+        "chain",
+        "nova"
+      ],
+      "wary": [
+        "nova",
+        "lock"
+      ],
+      "kill": [
+        "lock",
+        "rush"
+      ],
+      "follow": {
+        "chain": [
+          "lock"
+        ],
+        "shin": [
+          "chain"
+        ],
+        "spark": [
+          "rush"
+        ]
+      },
+      "link": 0.4
+    },
+    "redgiant": {
+      "keep": [
+        5.8,
+        10.5
+      ],
+      "pace": 3.1,
+      "riposte": [
+        "stomp",
+        "sweep"
+      ],
+      "slips": 0,
+      "charge": [
+        "charge",
+        "rend",
+        "leap"
+      ],
+      "whiff": [
+        "sweep",
+        "cleave",
+        "stomp"
+      ],
+      "cast": [
+        "charge",
+        "rend"
+      ],
+      "far": [
+        "rend",
+        "leap",
+        "charge"
+      ],
+      "wind": [
+        "stomp",
+        "quake"
+      ],
+      "corner": [
+        "sweep"
+      ],
+      "wary": [
+        "quake",
+        "stomp",
+        "leap"
+      ],
+      "kill": [
+        "cleave",
+        "combo"
+      ],
+      "follow": {
+        "sweep": [
+          "stomp",
+          "cleave"
+        ],
+        "cleave": [
+          "sweep"
+        ],
+        "stomp": [
+          "sweep",
+          "rend"
+        ],
+        "charge": [
+          "sweep"
+        ],
+        "leap": [
+          "sweep",
+          "cleave"
+        ],
+        "rend": [
+          "charge",
+          "leap"
+        ]
+      },
+      "link": 0.3
+    },
+    "gadreel": {
+      "keep": [
+        2.2,
+        4.2
+      ],
+      "pace": 4,
+      "riposte": [
+        "step",
+        "cuts",
+        "burst"
+      ],
+      "slips": 0.6,
+      "charge": [
+        "rush",
+        "ray",
+        "step"
+      ],
+      "whiff": [
+        "rush",
+        "step",
+        "cuts"
+      ],
+      "cast": [
+        "rush",
+        "step",
+        "ray"
+      ],
+      "far": [
+        "rush",
+        "volley",
+        "ray",
+        "step"
+      ],
+      "wind": [
+        "step",
+        "burst",
+        "fall"
+      ],
+      "corner": [
+        "rush",
+        "roots",
+        "cuts"
+      ],
+      "wary": [
+        "volley",
+        "ray",
+        "lash"
+      ],
+      "kill": [
+        "flurry",
+        "rush",
+        "step"
+      ],
+      "follow": {
+        "cuts": [
+          "step",
+          "burst"
+        ],
+        "rush": [
+          "cuts",
+          "flurry"
+        ],
+        "step": [
+          "flurry",
+          "burst"
+        ],
+        "volley": [
+          "rush"
+        ],
+        "ray": [
+          "rush",
+          "step"
+        ],
+        "roots": [
+          "step",
+          "rush"
+        ],
+        "lash": [
+          "rush",
+          "step"
+        ],
+        "snare": [
+          "volley",
+          "ray"
+        ]
+      },
+      "link": 0.55
+    }
+  },
+  "LAST": {
+    "cronos": {
+      "who": "Cronos",
+      "name": "A Décima Segunda Badalada",
+      "sub": "Resta uma hora",
+      "say": "Você não mereceu o fim da hora.",
+      "clip": "dial",
+      "time": 7.6,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "omega": {
+      "who": "Omega",
+      "name": "Sol Negro",
+      "sub": "Ele mesmo abre a porta",
+      "say": "Então que não haja luz nenhuma.",
+      "clip": "mirror",
+      "time": 7,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "trovao": {
+      "who": "Trovão Branco",
+      "name": "Julgamento de Babel",
+      "sub": "O céu inteiro, de uma vez",
+      "say": "Charlie. Me dê tudo.",
+      "clip": "judgement",
+      "time": 7.4,
+      "run": {
+        "$js": "run"
+      }
+    },
+    "ritual": {
+      "who": "Omega",
+      "name": "A Serpente se Fecha",
+      "sub": "A última página do livro",
+      "say": "Ela morde. Sempre morde.",
+      "clip": "chant",
+      "time": 7.2,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "azazel": {
+      "who": "Azazel",
+      "name": "A Última Colheita",
+      "sub": "Tudo o que ele semeou",
+      "say": "Chegue mais perto, cordeirinho. Mais perto.",
+      "clip": "choir",
+      "time": 8,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "headmaster": {
+      "who": "Azazel",
+      "name": "A Última Colheita",
+      "sub": "Tudo o que ele semeou",
+      "say": "Chegue mais perto, cordeirinho. Mais perto.",
+      "clip": "choir",
+      "time": 8,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "reaper": {
+      "who": "Azazel",
+      "name": "Ninguém Sai da Mesa",
+      "sub": "A casa está com fome",
+      "say": "Você chegou como convidado. Fica como o jantar.",
+      "clip": "feast",
+      "time": 8.2,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "one": {
+      "who": "The One",
+      "name": "Céu Vermelho",
+      "sub": "O olho não se fecha",
+      "say": "Se eu não posso governar esta cidade, ela não ficará de pé.",
+      "clip": "nova",
+      "time": 7.4,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "shade": {
+      "who": "Sombra do Mal",
+      "name": "Seis Sombras",
+      "sub": "Ela nunca esteve sozinha",
+      "say": "Qual de nós projeta o outro?",
+      "clip": "night",
+      "time": 7.6,
+      "run": {
+        "$js": "run"
+      }
+    },
+    "guardian": {
+      "who": "O Guardião",
+      "name": "Todas as Correntes de Uma Vez",
+      "sub": "Ele arrasta o rio consigo",
+      "say": "ME. SOLTEM.",
+      "clip": "wrath",
+      "time": 7.6,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "crono": {
+      "who": "Cronos",
+      "name": "Sem Distância",
+      "sub": "Todo lugar é aqui",
+      "say": "Corra. É tudo o mesmo lugar.",
+      "clip": "six",
+      "time": 7,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "mamon": {
+      "who": "Mamon",
+      "name": "Com as Duas Mãos",
+      "sub": "Ele para de bocejar",
+      "say": "Ah. Aí está você. Tente continuar inteiro.",
+      "clip": "altar",
+      "time": 7.4,
+      "run": {
+        "$js": "run"
+      },
+      "step": {
+        "$js": "step"
+      }
+    },
+    "gadreel": {
+      "who": "Gadreel",
+      "name": "Nada Sobrou do Céu",
+      "sub": "Ele devolve tudo",
+      "say": "Se não vão abrir o portão, não saio daqui sozinho.",
+      "clip": "cage",
+      "time": 7.8,
+      "run": {
+        "$js": "run"
+      }
+    }
+  },
+  "reaction": {
+    "gravity": 24,
+    "poise": 4,
+    "crush": 3.5,
+    "iron": 3,
+    "wall": 8
+  }
+}

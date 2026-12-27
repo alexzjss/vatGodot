@@ -1,5 +1,0 @@
-{
-  "name": "VAT.Runtime",
-  "rootNamespace": "VAT.Runtime",
-  "references": ["VAT.Core", "Unity.InputSystem", "Unity.Cinemachine"]
-}

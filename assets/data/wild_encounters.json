@@ -1,0 +1,2472 @@
+{
+  "bosses": {
+    "w_wraith": {
+      "name": "Sombra dos Campos",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Sombra dos Campos"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          190
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 26.6,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "swing",
+        "jab",
+        "ram",
+        "slam"
+      ]
+    },
+    "w_hollow": {
+      "name": "Esvaziado",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Esvaziado"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          280
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 39.2,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "strings",
+        "lunge",
+        "fang",
+        "ram"
+      ]
+    },
+    "w_rime": {
+      "name": "Andarilho da Geada",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Andarilho da Geada"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          260
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 36.400000000000006,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "thrust",
+        "sweep",
+        "chop",
+        "ram",
+        "plant"
+      ]
+    },
+    "w_frozen": {
+      "name": "Alabardeiro Congelado",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Alabardeiro Congelado"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          360
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 50.400000000000006,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "thrust",
+        "sweep",
+        "chop",
+        "ram"
+      ]
+    },
+    "w_fiend": {
+      "name": "Demônio da Muralha",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Demônio da Muralha"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          380
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 53.2,
+        "postureDecay": 9,
+        "rate": [
+          1.06
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "thrust",
+        "sweep",
+        "chop",
+        "ram"
+      ]
+    },
+    "w_butcher": {
+      "name": "Açougueiro",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Açougueiro"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          950
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          0.96
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.5,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "held",
+        "exhale",
+        "surge"
+      ]
+    },
+    "w_keeper": {
+      "name": "O Coveiro",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "O Coveiro"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2300
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1.02
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.48,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "held",
+        "exhale",
+        "surge"
+      ]
+    },
+    "w_knight": {
+      "name": "O Cavaleiro Congelado",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "O Cavaleiro Congelado"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2100
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1.05
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "combo",
+        "lunge",
+        "step"
+      ]
+    },
+    "w_antler": {
+      "name": "O Galhado",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "O Galhado"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          2200
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1.04
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "rake",
+        "frenzy",
+        "clutch",
+        "slam",
+        "pounce",
+        "roar"
+      ]
+    },
+    "w_demon": {
+      "name": "Demônio das Salas Sem Fim",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "Demônio das Salas Sem Fim"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          720
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1.1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "rake",
+        "frenzy",
+        "clutch",
+        "slam",
+        "pounce",
+        "roar"
+      ]
+    },
+    "w_lord": {
+      "name": "O Senhor do Castelo Infinito",
+      "arena": "wild",
+      "phases": [
+        [
+          "",
+          "O Senhor do Castelo Infinito"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          4200
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1.14
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.42,
+        "brokenFor": 1
+      },
+      "attacks": [
+        "combo",
+        "lunge",
+        "step"
+      ]
+    },
+    "wild": {
+      "name": "O Mundo Aberto",
+      "task": "Land",
+      "arena": "wild",
+      "phases": [
+        [
+          "Nenhuma estrada marcada",
+          "O Mundo Aberto"
+        ]
+      ],
+      "tune": {
+        "phaseHp": [
+          1000
+        ],
+        "block": 1,
+        "beside": 0.7,
+        "parried": 90,
+        "postureDecay": 9,
+        "rate": [
+          1
+        ],
+        "gap": [
+          [
+            0.45,
+            0.95
+          ]
+        ],
+        "tell": 0.46,
+        "brokenFor": 1
+      },
+      "then": [
+        "shinkai",
+        "thomas",
+        "mikhail",
+        "thrall",
+        "cultist",
+        "trooper",
+        "soldier",
+        "headsman",
+        "royal",
+        "claw",
+        "sata",
+        "mamonwild",
+        "citizen",
+        "citizena"
+      ],
+      "attacks": [
+        "strings"
+      ]
+    },
+    "sata": {
+      "name": "Satã",
+      "task": "Hollow",
+      "arena": "wild",
+      "phases": [
+        [
+          "Ele esperava de joelhos",
+          "Satã"
+        ],
+        [
+          "A terra lembra dos seus mortos",
+          "O Senhor de Joelhos"
+        ],
+        [
+          "A última noite da guerra",
+          "Armadura Negra"
+        ]
+      ],
+      "tune": {
+        "hp": 7800,
+        "winAt": 0.02,
+        "steps": [
+          0.72,
+          0.4
+        ],
+        "postureDecay": 2.3,
+        "strikePosture": 0.46,
+        "rate": [
+          0.98,
+          1.06,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 3.6,
+        "tell": 0.4,
+        "rift": {
+          "r": 2,
+          "delay": 0.7,
+          "dmg": 14
+        },
+        "lane": {
+          "w": 1.5,
+          "delay": 0.86,
+          "dmg": 14
+        },
+        "echo": {
+          "delay": 0.62,
+          "dmg": 9
+        },
+        "roof": {
+          "every": [
+            [
+              5,
+              7
+            ],
+            [
+              3.6,
+              5.2
+            ],
+            [
+              2.4,
+              3.8
+            ]
+          ],
+          "delay": 1.15,
+          "r": 1.45,
+          "dmg": 13
+        },
+        "wall": {
+          "near": 0.85,
+          "every": 0.75,
+          "dmg": 2
+        },
+        "light": {
+          "near": 1.7,
+          "need": 0.45,
+          "time": 9,
+          "again": 7,
+          "frail": 1.3,
+          "posture": 16
+        }
+      },
+      "attacks": [
+        "combo",
+        "flurry",
+        "lunge",
+        "cleave",
+        "crescents",
+        "sink",
+        "night",
+        "iai",
+        "graves"
+      ]
+    },
+    "mamonwild": {
+      "name": "Mamon",
+      "task": "Square",
+      "arena": "wild",
+      "phases": [
+        [
+          "Ficou com um e jogou dois fora",
+          "Mamon"
+        ],
+        [
+          "Ele ergue a outra mão",
+          "Dois Dedos"
+        ],
+        [
+          "Ele parou de rir",
+          "Tudo de Uma Vez"
+        ]
+      ],
+      "tune": {
+        "hp": 9400,
+        "winAt": 0.02,
+        "steps": [
+          0.7,
+          0.36
+        ],
+        "postureDecay": 2.2,
+        "strikePosture": 0.44,
+        "rate": [
+          1.02,
+          1.08,
+          1.14
+        ],
+        "gap": [
+          [
+            0.55,
+            0.95
+          ],
+          [
+            0.4,
+            0.7
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "brokenFor": 4,
+        "tell": 0.4,
+        "taunt": [
+          0.2,
+          1.5
+        ],
+        "toss": {
+          "v": 17,
+          "dmg": 9,
+          "big": 14
+        },
+        "net": {
+          "w": 1.3,
+          "gap": 1.75,
+          "delay": 0.85,
+          "altar": 0.8,
+          "dmg": 13
+        },
+        "flame": {
+          "w": 2,
+          "lock": 0.42,
+          "dmg": 20,
+          "after": 10
+        }
+      },
+      "attacks": [
+        "rend",
+        "flurry",
+        "dash",
+        "behind",
+        "flick",
+        "net",
+        "flame",
+        "taunt",
+        "answer",
+        "altar"
+      ]
+    }
+  },
+  "kinds": {
+    "w_wraith": {
+      "body": "thrall",
+      "tint": [
+        0.05,
+        0.035,
+        0.1,
+        0.96
+      ],
+      "mist": "#6a4ad8",
+      "souls": 22,
+      "moves": [
+        [
+          "swing",
+          2.9,
+          3
+        ],
+        [
+          "jab",
+          3.1,
+          2
+        ],
+        [
+          "ram",
+          5.6,
+          2
+        ],
+        [
+          "slam",
+          2.6,
+          1
+        ]
+      ],
+      "rush": "ram",
+      "drop": [
+        [
+          "steel",
+          0.3,
+          1
+        ],
+        [
+          "bone",
+          0.2,
+          1
+        ]
+      ]
+    },
+    "w_hollow": {
+      "body": "cultist",
+      "mist": "#3ce0a0",
+      "souls": 38,
+      "moves": [
+        [
+          "strings",
+          2.8,
+          3
+        ],
+        [
+          "lunge",
+          6,
+          2
+        ],
+        [
+          "fang",
+          2.6,
+          1
+        ]
+      ],
+      "rush": "lunge",
+      "drop": [
+        [
+          "steel",
+          0.4,
+          1
+        ],
+        [
+          "bone",
+          0.3,
+          1
+        ]
+      ]
+    },
+    "w_rime": {
+      "body": "trooper",
+      "tint": [
+        0.62,
+        0.84,
+        1.05,
+        0.35
+      ],
+      "mist": "#bfeaff",
+      "souls": 34,
+      "moves": [
+        [
+          "thrust",
+          3.8,
+          3
+        ],
+        [
+          "sweep",
+          3.3,
+          3
+        ],
+        [
+          "chop",
+          2.7,
+          2
+        ],
+        [
+          "ram",
+          6.4,
+          2
+        ]
+      ],
+      "rush": "ram",
+      "drop": [
+        [
+          "frost",
+          0.3,
+          1
+        ],
+        [
+          "steel",
+          0.35,
+          1
+        ]
+      ]
+    },
+    "w_frozen": {
+      "body": "soldier",
+      "tint": [
+        0.42,
+        0.74,
+        1.1,
+        0.82
+      ],
+      "mist": "#9fe4ff",
+      "souls": 48,
+      "moves": [
+        [
+          "thrust",
+          4,
+          3
+        ],
+        [
+          "sweep",
+          3.5,
+          3
+        ],
+        [
+          "chop",
+          2.9,
+          2
+        ],
+        [
+          "ram",
+          6.4,
+          2
+        ]
+      ],
+      "rush": "ram",
+      "drop": [
+        [
+          "frost",
+          0.5,
+          1
+        ],
+        [
+          "steel",
+          0.4,
+          1
+        ]
+      ]
+    },
+    "w_fiend": {
+      "body": "soldier",
+      "tint": [
+        0.8,
+        0.13,
+        0.07,
+        0.86
+      ],
+      "mist": "#ff5a1c",
+      "souls": 58,
+      "moves": [
+        [
+          "thrust",
+          4,
+          3
+        ],
+        [
+          "sweep",
+          3.5,
+          3
+        ],
+        [
+          "chop",
+          2.9,
+          2
+        ],
+        [
+          "ram",
+          6.4,
+          2
+        ]
+      ],
+      "rush": "ram",
+      "drop": [
+        [
+          "horn",
+          0.5,
+          1
+        ],
+        [
+          "steel",
+          0.4,
+          1
+        ]
+      ]
+    },
+    "w_butcher": {
+      "body": "headsman",
+      "tint": [
+        0.72,
+        0.16,
+        0.1,
+        0.5
+      ],
+      "mist": "#ff5a1c",
+      "souls": 160,
+      "moves": [
+        [
+          "held",
+          2.8,
+          2
+        ],
+        [
+          "exhale",
+          4.5,
+          2
+        ],
+        [
+          "surge",
+          2.6,
+          2
+        ]
+      ],
+      "rush": "held",
+      "drop": [
+        [
+          "horn",
+          1,
+          2
+        ],
+        [
+          "steel",
+          1,
+          2
+        ]
+      ]
+    },
+    "w_demon": {
+      "body": "claw",
+      "tint": [
+        0.55,
+        0.05,
+        0.09,
+        0.8
+      ],
+      "mist": "#ff2a4a",
+      "souls": 120,
+      "moves": [
+        [
+          "rake",
+          2.9,
+          3
+        ],
+        [
+          "frenzy",
+          2.9,
+          2
+        ],
+        [
+          "slam",
+          2.8,
+          1
+        ],
+        [
+          "pounce",
+          7,
+          2
+        ]
+      ],
+      "rush": "pounce",
+      "drop": [
+        [
+          "horn",
+          0.7,
+          1
+        ],
+        [
+          "bone",
+          0.5,
+          1
+        ]
+      ]
+    },
+    "w_lord": {
+      "body": "royal",
+      "tint": [
+        0.46,
+        0.1,
+        0.62,
+        0.8
+      ],
+      "mist": "#ff3a6a",
+      "great": 1,
+      "souls": 2000,
+      "moves": [
+        [
+          "combo",
+          2.8,
+          3
+        ],
+        [
+          "lunge",
+          5.5,
+          2
+        ],
+        [
+          "step",
+          3.6,
+          3
+        ]
+      ],
+      "rush": "lunge",
+      "drop": [
+        [
+          "amber",
+          1,
+          3
+        ],
+        [
+          "horn",
+          1,
+          4
+        ]
+      ]
+    },
+    "w_keeper": {
+      "body": "headsman",
+      "tint": [
+        0.92,
+        0.74,
+        0.38,
+        0.42
+      ],
+      "mist": "#ffd27a",
+      "great": 1,
+      "souls": 700,
+      "moves": [
+        [
+          "held",
+          2.8,
+          2
+        ],
+        [
+          "exhale",
+          4.5,
+          2
+        ],
+        [
+          "surge",
+          2.6,
+          2
+        ]
+      ],
+      "rush": "held",
+      "drop": [
+        [
+          "amber",
+          1,
+          2
+        ],
+        [
+          "steel",
+          1,
+          4
+        ]
+      ]
+    },
+    "w_knight": {
+      "body": "royal",
+      "tint": [
+        0.5,
+        0.78,
+        1.12,
+        0.55
+      ],
+      "mist": "#c8f0ff",
+      "great": 1,
+      "souls": 800,
+      "moves": [
+        [
+          "combo",
+          2.8,
+          3
+        ],
+        [
+          "lunge",
+          5.5,
+          2
+        ],
+        [
+          "step",
+          3.6,
+          2
+        ]
+      ],
+      "rush": "lunge",
+      "drop": [
+        [
+          "amber",
+          1,
+          1
+        ],
+        [
+          "frost",
+          1,
+          4
+        ]
+      ]
+    },
+    "w_antler": {
+      "body": "claw",
+      "mist": "#ff5a3a",
+      "great": 1,
+      "souls": 750,
+      "moves": [
+        [
+          "rake",
+          2.9,
+          3
+        ],
+        [
+          "frenzy",
+          2.9,
+          2
+        ],
+        [
+          "slam",
+          2.8,
+          2
+        ],
+        [
+          "pounce",
+          7,
+          2
+        ]
+      ],
+      "rush": "pounce",
+      "drop": [
+        [
+          "amber",
+          1,
+          1
+        ],
+        [
+          "bone",
+          1,
+          5
+        ]
+      ]
+    }
+  },
+  "groups": [
+    {
+      "id": "oni0",
+      "zone": "land",
+      "at": [
+        -1300,
+        0,
+        2552
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_demon"
+      ],
+      "mul": 0.95,
+      "until_chapter": "pecado"
+    },
+    {
+      "id": "oni1",
+      "zone": "land",
+      "at": [
+        -1303,
+        0,
+        2534
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_demon"
+      ],
+      "mul": 0.95,
+      "until_chapter": "pecado"
+    },
+    {
+      "id": "oni2",
+      "zone": "land",
+      "at": [
+        -1298,
+        0,
+        2586
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 0.95,
+      "until_chapter": "pecado"
+    },
+    {
+      "id": "oni3",
+      "zone": "land",
+      "at": [
+        -1314,
+        0,
+        2564
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 0.95,
+      "until_chapter": "pecado"
+    },
+    {
+      "id": "st1",
+      "zone": "land",
+      "at": [
+        -30,
+        0,
+        268
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 0.7
+    },
+    {
+      "id": "st2",
+      "zone": "land",
+      "at": [
+        62,
+        0,
+        262
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 0.8
+    },
+    {
+      "id": "fa1",
+      "zone": "land",
+      "at": [
+        -214,
+        0,
+        196
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "fa2",
+      "zone": "land",
+      "at": [
+        -256,
+        0,
+        216
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "fa3",
+      "zone": "land",
+      "at": [
+        -266,
+        0,
+        144
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "fa4",
+      "zone": "land",
+      "at": [
+        -238,
+        0,
+        148
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "fa5",
+      "zone": "land",
+      "at": [
+        -228,
+        0,
+        216
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 0.9
+    },
+    {
+      "id": "fa6",
+      "zone": "land",
+      "at": [
+        -310,
+        0,
+        224
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "night": 1
+    },
+    {
+      "id": "ca1",
+      "zone": "land",
+      "at": [
+        -330,
+        0,
+        -126
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "ca2",
+      "zone": "land",
+      "at": [
+        -344,
+        0,
+        -172
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.2
+    },
+    {
+      "id": "ca3",
+      "zone": "land",
+      "at": [
+        -310,
+        0,
+        -182
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.2
+    },
+    {
+      "id": "ca4",
+      "zone": "land",
+      "at": [
+        -328,
+        0,
+        -215
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith",
+        "w_wraith",
+        "w_hollow"
+      ],
+      "mul": 1.25
+    },
+    {
+      "id": "sn1",
+      "zone": "land",
+      "at": [
+        238,
+        0,
+        128
+      ],
+      "kinds": [
+        "w_rime",
+        "w_rime"
+      ]
+    },
+    {
+      "id": "sn2",
+      "zone": "land",
+      "at": [
+        276,
+        0,
+        124
+      ],
+      "kinds": [
+        "w_rime",
+        "w_frozen",
+        "w_rime"
+      ]
+    },
+    {
+      "id": "sn3",
+      "zone": "land",
+      "at": [
+        324,
+        0,
+        136
+      ],
+      "kinds": [
+        "w_rime",
+        "w_rime",
+        "w_frozen"
+      ]
+    },
+    {
+      "id": "sn4",
+      "zone": "land",
+      "at": [
+        330,
+        0,
+        88
+      ],
+      "kinds": [
+        "w_frozen",
+        "w_frozen"
+      ]
+    },
+    {
+      "id": "sn5",
+      "zone": "land",
+      "at": [
+        290,
+        0,
+        72
+      ],
+      "kinds": [
+        "w_rime",
+        "w_rime",
+        "w_rime",
+        "w_frozen"
+      ]
+    },
+    {
+      "id": "ci1",
+      "zone": "land",
+      "at": [
+        250,
+        0,
+        -178
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "ci2",
+      "zone": "land",
+      "at": [
+        224,
+        0,
+        -204
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_hollow"
+      ],
+      "mul": 1.15
+    },
+    {
+      "id": "ci3",
+      "zone": "land",
+      "at": [
+        278,
+        0,
+        -210
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 1.15
+    },
+    {
+      "id": "ci4",
+      "zone": "land",
+      "at": [
+        236,
+        0,
+        -236
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_butcher",
+        "w_fiend"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "ci5",
+      "zone": "land",
+      "at": [
+        274,
+        0,
+        -260
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_fiend",
+        "w_hollow"
+      ],
+      "mul": 1.2
+    },
+    {
+      "id": "ci6",
+      "zone": "land",
+      "at": [
+        216,
+        0,
+        -266
+      ],
+      "kinds": [
+        "w_butcher",
+        "w_fiend"
+      ],
+      "mul": 1.2
+    },
+    {
+      "id": "ri1",
+      "zone": "land",
+      "at": [
+        70,
+        0,
+        -20
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "ri2",
+      "zone": "land",
+      "at": [
+        -118,
+        0,
+        -84
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "ri3",
+      "zone": "land",
+      "at": [
+        122,
+        0,
+        -160
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_hollow"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "wo1",
+      "zone": "land",
+      "at": [
+        -96,
+        0,
+        224
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "wo2",
+      "zone": "land",
+      "at": [
+        -150,
+        0,
+        120
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "wo3",
+      "zone": "land",
+      "at": [
+        -60,
+        0,
+        60
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "he1",
+      "zone": "land",
+      "at": [
+        140,
+        0,
+        170
+      ],
+      "kinds": [
+        "w_rime",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "he2",
+      "zone": "land",
+      "at": [
+        150,
+        0,
+        60
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "he3",
+      "zone": "land",
+      "at": [
+        180,
+        0,
+        -60
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_fiend"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "so1",
+      "zone": "land",
+      "at": [
+        -30,
+        0,
+        812
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "so2",
+      "zone": "land",
+      "at": [
+        96,
+        0,
+        806
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "so3",
+      "zone": "land",
+      "at": [
+        -160,
+        0,
+        786
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "so4",
+      "zone": "land",
+      "at": [
+        150,
+        0,
+        690
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "so5",
+      "zone": "land",
+      "at": [
+        286,
+        0,
+        790
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 1.2
+    },
+    {
+      "id": "so6",
+      "zone": "land",
+      "at": [
+        60,
+        0,
+        920
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "so7",
+      "zone": "land",
+      "at": [
+        -92,
+        0,
+        1024
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith",
+        "w_hollow"
+      ],
+      "mul": 1.15
+    },
+    {
+      "id": "so8",
+      "zone": "land",
+      "at": [
+        -188,
+        0,
+        1082
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_demon"
+      ],
+      "mul": 1.25
+    },
+    {
+      "id": "so9",
+      "zone": "land",
+      "at": [
+        52,
+        0,
+        1150
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow",
+        "w_wraith"
+      ]
+    },
+    {
+      "id": "so10",
+      "zone": "land",
+      "at": [
+        212,
+        0,
+        1062
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_fiend"
+      ],
+      "mul": 1.15
+    },
+    {
+      "id": "so11",
+      "zone": "land",
+      "at": [
+        -30,
+        0,
+        1190
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_hollow"
+      ]
+    },
+    {
+      "id": "so12",
+      "zone": "land",
+      "at": [
+        330,
+        0,
+        1110
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "gf1",
+      "zone": "land",
+      "at": [
+        16840,
+        0,
+        -13038.000000000002
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "gf2",
+      "zone": "land",
+      "at": [
+        16674,
+        0,
+        -13092.000000000002
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.15
+    },
+    {
+      "id": "gf3",
+      "zone": "land",
+      "at": [
+        16806,
+        0,
+        -13118.000000000002
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "night": 1,
+      "mul": 1.15
+    },
+    {
+      "id": "gm1",
+      "zone": "land",
+      "at": [
+        16050.000000000002,
+        0,
+        -14640.000000000002
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "gm2",
+      "zone": "land",
+      "at": [
+        16076.000000000002,
+        0,
+        -14716.000000000002
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_hollow"
+      ],
+      "mul": 1.15
+    },
+    {
+      "id": "gy1",
+      "zone": "land",
+      "at": [
+        17382,
+        0,
+        -7200
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith",
+        "w_hollow"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "gy2",
+      "zone": "land",
+      "at": [
+        17290,
+        0,
+        -6962
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.1
+    },
+    {
+      "id": "gi0",
+      "zone": "giza",
+      "at": [
+        -3,
+        0,
+        72
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith",
+        "w_hollow"
+      ],
+      "mul": 1.1,
+      "tight": 1
+    },
+    {
+      "id": "gi1",
+      "zone": "giza",
+      "at": [
+        33,
+        0,
+        57
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "gi2",
+      "zone": "giza",
+      "at": [
+        14,
+        0,
+        115
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.25,
+      "tight": 1
+    },
+    {
+      "id": "fo0",
+      "zone": "forja",
+      "at": [
+        0,
+        0,
+        -50
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_hollow"
+      ],
+      "mul": 1.2,
+      "tight": 1
+    },
+    {
+      "id": "fo1",
+      "zone": "forja",
+      "at": [
+        -1,
+        0,
+        -76
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 1.2,
+      "tight": 1
+    },
+    {
+      "id": "fo2",
+      "zone": "forja",
+      "at": [
+        40,
+        0,
+        -60
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "mul": 1.2,
+      "tight": 1
+    },
+    {
+      "id": "fo3",
+      "zone": "forja",
+      "at": [
+        0,
+        0,
+        -104
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend",
+        "w_demon"
+      ],
+      "mul": 1.3,
+      "tight": 1
+    },
+    {
+      "id": "in0",
+      "zone": "infinity",
+      "at": [
+        0,
+        0,
+        37
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_fiend"
+      ],
+      "mul": 1.35,
+      "tight": 1
+    },
+    {
+      "id": "in1",
+      "zone": "infinity",
+      "at": [
+        -34,
+        0,
+        13
+      ],
+      "kinds": [
+        "w_butcher",
+        "w_fiend"
+      ],
+      "mul": 1.3,
+      "tight": 1
+    },
+    {
+      "id": "in2",
+      "zone": "infinity",
+      "at": [
+        32,
+        0,
+        11
+      ],
+      "kinds": [
+        "w_fiend",
+        "w_demon",
+        "w_hollow"
+      ],
+      "mul": 1.35,
+      "tight": 1
+    },
+    {
+      "id": "in3",
+      "zone": "infinity",
+      "at": [
+        0,
+        0,
+        -23
+      ],
+      "kinds": [
+        "w_demon",
+        "w_butcher",
+        "w_fiend",
+        "w_hollow"
+      ],
+      "mul": 1.4,
+      "tight": 1
+    },
+    {
+      "id": "in4",
+      "zone": "infinity",
+      "at": [
+        -46,
+        0,
+        -30
+      ],
+      "kinds": [
+        "w_demon",
+        "w_hollow"
+      ],
+      "mul": 1.45,
+      "tight": 1
+    },
+    {
+      "id": "lord",
+      "zone": "infinity",
+      "at": [
+        0,
+        0,
+        -78
+      ],
+      "kinds": [
+        "w_lord"
+      ],
+      "once": 1,
+      "great": 1,
+      "tight": 1,
+      "card": [
+        "O Senhor do Castelo Infinito",
+        "Ele esperava por três"
+      ],
+      "give": {
+        "relic": "Corda do castelo infinito",
+        "pts": 3,
+        "souls": 1500,
+        "mats": {
+          "amber": 3,
+          "horn": 3
+        }
+      }
+    },
+    {
+      "id": "keeper",
+      "zone": "land",
+      "at": [
+        -92,
+        0,
+        -196
+      ],
+      "kinds": [
+        "w_keeper"
+      ],
+      "once": 1,
+      "great": 1,
+      "card": [
+        "O Coveiro",
+        "Ele ainda os conta"
+      ],
+      "give": {
+        "seed": 1,
+        "pts": 2
+      }
+    },
+    {
+      "id": "knight",
+      "zone": "land",
+      "at": [
+        246,
+        0,
+        -28
+      ],
+      "kinds": [
+        "w_knight"
+      ],
+      "once": 1,
+      "great": 1,
+      "card": [
+        "O Cavaleiro Congelado",
+        "Jurado a um rei que ninguém lembra"
+      ],
+      "give": {
+        "relic": "Último suspiro do cavaleiro",
+        "pts": 2
+      }
+    },
+    {
+      "id": "antler",
+      "zone": "land",
+      "at": [
+        -130,
+        0,
+        172
+      ],
+      "kinds": [
+        "w_antler"
+      ],
+      "once": 1,
+      "great": 1,
+      "night": 1,
+      "card": [
+        "O Galhado",
+        "Conte as árvores de novo"
+      ],
+      "give": {
+        "relic": "Veludo do Galhado",
+        "pts": 2
+      }
+    },
+    {
+      "id": "tu0",
+      "zone": "tunnel",
+      "at": [
+        -16,
+        0,
+        -40
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 1
+    },
+    {
+      "id": "tu1",
+      "zone": "tunnel",
+      "at": [
+        10,
+        0,
+        -88
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1
+    },
+    {
+      "id": "tu2",
+      "zone": "tunnel",
+      "at": [
+        20,
+        0,
+        -90
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 1
+    },
+    {
+      "id": "ho0",
+      "zone": "hollow",
+      "at": [
+        -22,
+        0,
+        92
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "ho1",
+      "zone": "hollow",
+      "at": [
+        8,
+        0,
+        71
+      ],
+      "kinds": [
+        "w_hollow"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "ho2",
+      "zone": "hollow",
+      "at": [
+        -38,
+        0,
+        61
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "ho3",
+      "zone": "hollow",
+      "at": [
+        -41,
+        0,
+        65
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "ho4",
+      "zone": "hollow",
+      "at": [
+        31,
+        0,
+        50
+      ],
+      "kinds": [
+        "w_hollow"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "ho5",
+      "zone": "hollow",
+      "at": [
+        58,
+        0,
+        56
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith"
+      ],
+      "mul": 1.15,
+      "tight": 1
+    },
+    {
+      "id": "d_bunker0",
+      "zone": "d_bunker",
+      "at": [
+        -46,
+        0,
+        6
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_bunker1",
+      "zone": "d_bunker",
+      "at": [
+        46,
+        0,
+        7
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_hollow"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_cata0",
+      "zone": "d_cata",
+      "at": [
+        0,
+        0,
+        -36
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_cata1",
+      "zone": "d_cata",
+      "at": [
+        0,
+        0,
+        -98
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_wraith",
+        "w_wraith"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_well0",
+      "zone": "d_well",
+      "at": [
+        0,
+        0,
+        -68
+      ],
+      "kinds": [
+        "w_wraith",
+        "w_wraith"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_engine0",
+      "zone": "d_engine",
+      "at": [
+        0,
+        0,
+        -36
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_engine1",
+      "zone": "d_engine",
+      "at": [
+        0,
+        0,
+        -100
+      ],
+      "kinds": [
+        "w_hollow",
+        "w_hollow",
+        "w_wraith"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_ice0",
+      "zone": "d_ice",
+      "at": [
+        0,
+        0,
+        -68
+      ],
+      "kinds": [
+        "w_rime",
+        "w_rime"
+      ],
+      "tight": 1
+    },
+    {
+      "id": "d_ice1",
+      "zone": "d_ice",
+      "at": [
+        0,
+        0,
+        -100
+      ],
+      "kinds": [
+        "w_frozen",
+        "w_rime"
+      ],
+      "tight": 1
+    }
+  ],
+  "chapter_hours": {
+    "pro-shinkai": 0.47,
+    "door": 0.92,
+    "norte": 0.62,
+    "sol": 0.45,
+    "vale": 0.97,
+    "pecado": 0.93,
+    "serraria": 0.7,
+    "venganza": 0.55,
+    "ouroboros": 0.98
+  },
+  "return_points": {
+    "sata": [
+      -260,
+      0,
+      201
+    ],
+    "mamonwild": [
+      250,
+      0,
+      -211
+    ]
+  }
+}
