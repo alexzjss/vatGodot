@@ -119,8 +119,11 @@ jobs:
           notes="Build de $GITHUB_SHA — $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null); then
               gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+              if [[ "$draft" == true ]]; then
+                gh release edit "$GITHUB_REF_NAME" --draft=false
+              fi
             else
               gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --title "$GITHUB_REF_NAME" --notes "$notes"
             fi
