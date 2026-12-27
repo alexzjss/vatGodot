@@ -2,26 +2,30 @@ name: Exportação Windows e Linux
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
-    inputs:
-      target:
-        description: Plataforma para exportar
-        type: choice
-        required: true
-        default: all
-        options: [all, linux, windows]
+
+concurrency:
+  group: exportacao-releases
+  queue: max
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   export:
     runs-on: ubuntu-24.04
     env:
       GODOT_RELEASE: 4.8-stable
-      EXPORT_TARGET: ${{ inputs.target || 'all' }}
     steps:
+      - name: Conferir espaço para a build
+        run: |
+          if (( $(df --output=avail -BG "$GITHUB_WORKSPACE" | tail -1 | tr -dc '0-9') < 16 )); then
+            sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          fi
+          df -h "$GITHUB_WORKSPACE"
+
       - name: Checkout do vatGodot
         uses: actions/checkout@v4
         with:
@@ -34,14 +38,27 @@ jobs:
           repository: alexzjss/vatBattles
           ref: 0d488df27261ab7819b9e170372f1e2eaa8a766b
           path: vatBattles
-          token: ${{ secrets.VATBATTLES_TOKEN || github.token }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: vatBattles/package-lock.json
+
+      - name: Cache das dependências do vatBattles
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: vatBattles/node_modules
+          key: vatbattles-node22-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vatBattles/package-lock.json') }}
+
+      - name: Instalar dependências
+        if: steps.deps.outputs.cache-hit != 'true'
+        working-directory: vatBattles
+        run: npm ci
+
+      - name: Converter assets
+        working-directory: vatGodot
+        run: node tools/convert_assets.mjs ../vatBattles
 
       - name: Cache do Godot
         uses: actions/cache@v4
@@ -67,31 +84,51 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.local/share/godot/export_templates/4.8.stable
-          key: godot-templates-${{ env.GODOT_RELEASE }}-${{ env.EXPORT_TARGET }}
-          restore-keys: |
-            godot-templates-${{ env.GODOT_RELEASE }}-all
+          key: godot-templates-${{ env.GODOT_RELEASE }}-all
 
-      - name: Converter assets, importar e exportar
+      - name: Importar recursos
         working-directory: vatGodot
-        run: ./tools/export_release.sh "$EXPORT_TARGET" --install-templates
+        run: godot --headless --path . --import
+
+      - name: Rodar testes headless
+        working-directory: vatGodot
+        run: ./tools/run_tests.sh
+
+      - name: Exportar Windows e Linux com PCK embutido
+        working-directory: vatGodot
+        run: ./tools/export_release.sh all --skip-convert --install-templates
 
       - name: Empacotar build Linux
-        if: ${{ env.EXPORT_TARGET != 'windows' }}
         working-directory: vatGodot
-        run: tar -czf build/VinculosAlemDoTempo-linux-x86_64.tar.gz -C build/linux VinculosAlemDoTempo.x86_64
+        run: tar -I 'gzip -1' -cf build/VinculosAlemDoTempo-linux-x86_64.tar.gz -C build/linux VinculosAlemDoTempo.x86_64
 
-      - name: Publicar build Linux
-        if: ${{ env.EXPORT_TARGET != 'windows' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: VinculosAlemDoTempo-linux
-          path: vatGodot/build/VinculosAlemDoTempo-linux-x86_64.tar.gz
-          if-no-files-found: error
+      - name: Publicar no GitHub Releases
+        working-directory: vatGodot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          assets=(build/windows/VinculosAlemDoTempo.exe build/VinculosAlemDoTempo-linux-x86_64.tar.gz)
+          for asset in "${assets[@]}"; do
+            size=$(stat -c %s "$asset")
+            if (( size == 0 || size >= 2147483648 )); then
+              echo "Arquivo fora do limite do GitHub Releases: $asset ($size bytes)" >&2
+              exit 1
+            fi
+          done
+          notes="Build de $GITHUB_SHA — $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
-      - name: Publicar build Windows
-        if: ${{ env.EXPORT_TARGET != 'linux' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: VinculosAlemDoTempo-windows
-          path: vatGodot/build/windows/
-          if-no-files-found: error
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+            else
+              gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --title "$GITHUB_REF_NAME" --notes "$notes"
+            fi
+          fi
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest "${assets[@]}" --clobber
+            gh release edit latest --prerelease --latest=false --notes "$notes"
+          else
+            gh release create latest "${assets[@]}" --target "$GITHUB_SHA" --title "Build automática" --prerelease --latest=false --notes "$notes"
+          fi
